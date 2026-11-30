@@ -7,7 +7,7 @@ The starting revision is e740a4db89441c1f1356549a5efcb460a4369d61. The active ap
 The public Preferences screen was captured on 0.13.0 at revision e740a4d. Account screenshots use synthetic identities and a test sign-in button. Real sign-in uses the Google-rendered button. [Published Preferences before the update](verification/0140/published-preferences-before.png) · [Desktop sign-in](verification/0140/desktop-before-sign-in.png) · [Desktop upload](verification/0140/desktop-after-upload.png) · [Mobile sign-in](verification/0140/mobile-before-sign-in.png) · [Mobile upload](verification/0140/mobile-after-upload.png)
 
 - [x] Fetch main, preserve the existing worktree and run the unit baseline.
-- [x] Eight backend tests pass, including a real process stop/start, session persistence, complete project retrieval, concurrent revision checks, recovery and atomic write failure.
+- [x] Nine backend tests passed on Windows, including a real process stop/start, session persistence, complete project retrieval, concurrent revision checks, recovery, linked-path rejection and atomic write failure. A tenth test exercises POSIX permissions on Linux.
 - [x] Google verifier and nonce/claim checks implemented. Synthetic HTTP tests cover cookie rotation, CSRF, revocation and two-user isolation.
 - [x] Guest and account interfaces, explicit uploads, restore, revision conflict and account export tested in Brave on desktop and emulated mobile.
 - [x] The local regression suite passed all 202 desktop and emulated-mobile cases. The existing unit suite passed 134 tests. Four separate account browser cases passed. Type checking, lint, and guest and account builds succeeded.

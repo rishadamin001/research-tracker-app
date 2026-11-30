@@ -29,8 +29,12 @@ export async function privateRoot(directory: string) {
     }
   }
   await mkdir(root, { recursive: true, mode: 0o700 });
-  if (relative(root, await realpath(root)) !== '' || (await lstat(root)).isSymbolicLink())
+  const rootInfo = await lstat(root);
+  if (relative(root, await realpath(root)) !== '' || rootInfo.isSymbolicLink())
     throw unavailable();
+  if (process.platform !== 'win32' && (rootInfo.uid !== process.getuid?.() || (rootInfo.mode & 0o077) !== 0)) {
+    throw new Error('DATA_DIR must belong to the service user and allow access only to that user (0700).');
+  }
   const lockPath = join(root, '.instance.lock');
   const lock = await open(lockPath, 'wx', 0o600);
   try {

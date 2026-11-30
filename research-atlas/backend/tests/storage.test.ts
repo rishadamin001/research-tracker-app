@@ -1,12 +1,31 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { createProject } from '../../src/lib/model';
 import { privateRoot } from '../src/storage/private-files.ts';
 import { JsonResearchStore } from '../src/storage/research-store.ts';
+
+test('the private directory rejects a linked ancestor before creating any child', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'atlas-root-test-'));
+  t.after(() => rm(root, {recursive:true, force:true}));
+  const target = join(root, 'target');
+  const alias = join(root, 'alias');
+  await mkdir(target, {mode:0o700});
+  await symlink(target, alias, process.platform === 'win32' ? 'junction' : 'dir');
+  await assert.rejects(privateRoot(join(alias, 'child')));
+  await assert.rejects(access(join(target, 'child')), {code:'ENOENT'});
+});
+
+test('a shared POSIX directory cannot become an account store', {skip:process.platform === 'win32'}, async t => {
+  const root = await mkdtemp(join(tmpdir(), 'atlas-shared-test-'));
+  t.after(() => rm(root, {recursive:true, force:true}));
+  await chmod(root, 0o755);
+  await assert.rejects(privateRoot(root), /0700/);
+  await assert.rejects(access(join(root, '.instance.lock')), {code:'ENOENT'});
+});
 
 test('writer exclusion, atomic revision conflict, owner isolation, restart and recovery', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'atlas-store-'));

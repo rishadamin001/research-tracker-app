@@ -1,5 +1,7 @@
 # Private JSON storage and recovery
 
+On POSIX, startup also checks the ownership and permissions of an existing DATA_DIR. Use a service-owned directory with mode 0700 when restoring or moving account data. The server checks linked ancestors before creating any directory.
+
 One private runtime directory holds account files keyed by a hash of the Google subject, session files keyed by a hash of the random session ID, and project collections keyed by the internal account UUID. DATA_DIR defaults to .research-atlas/private-data under the current user's home directory. Keep it outside any repository, static site or synced public folder. On Windows restrict its NTFS access to the service user and authorized backup operator. POSIX creation modes are 0700 for the directory and 0600 for files.
 
 One account has a maximum of 100 projects and 12 MiB of serialized project data. Individual JSON requests are limited to 10 MiB. An account-wide queue protects the complete read/check-revision/modify/write operation. A write validates the new collection, fsyncs a temporary file in the same directory, then renames it. On POSIX it also fsyncs the containing directory. Filesystems and Windows crash durability can differ. The previous valid collection occupies a .previous sibling. Checksums detect accidental modification. Files use cleartext and require operating-system access control.
