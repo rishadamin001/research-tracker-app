@@ -1,5 +1,7 @@
 # Privacy
 
+The public Pages application uses the local-only configuration. In an account-enabled installation, opening sign-in loads Google Identity Services. The Atlas server stores an opaque Google-subject mapping, internal ID, name, email, session records, and the complete projects you explicitly send. The session cookie is HttpOnly. Private server storage is readable by the operator. You can export and delete account data. Active project recovery copies are removed with the account. Local copies and independent backup media require separate deletion. [Storage choices](docs/CLOUD-PROJECT-STORAGE.md)
+
 Effective 8 November 2026. Public page: [Privacy & data](https://rishadamin001.github.io/research-tracker-app/#privacy). Maintained through [rishadamin001/research-tracker-app](https://github.com/rishadamin001/research-tracker-app). General privacy/support questions can be raised on the public issue tracker without sensitive details; a private support address is not configured.
 
 Project questions, notes, evidence extraction, and protocols are stored in unencrypted browser IndexedDB. No app account, central project server, or analytics is used. Anyone with access to the browser profile may access the data. Clearing browser storage can erase it.

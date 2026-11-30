@@ -1,5 +1,7 @@
 # Architecture
 
+The local-first application also has an optional single-instance Node account server. [Account architecture](docs/BACKEND-ARCHITECTURE.md) · [Versioned REST API](docs/API-REFERENCE.md) · [Database migration](docs/DATABASE-MIGRATION-PLAN.md)
+
 ## Interface and onboarding in 0.13
 
 The workspace shell owns navigation. The orientation controller highlights semantic `data-tour` targets and follows layout changes. The spotlight is nonmodal, so a learner can operate the highlighted control. Dialogs use the browser's modal behavior for actions that need a decision. Local tutorial keys are independent of project storage, encrypted backups and practice progress.

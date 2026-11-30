@@ -8,6 +8,8 @@ A free, browser-local academic research workspace for students and early-career 
 
 ## What you can do
 
+The 0.14 development branch adds a local account server, Google sign-in setup, and optional online copies of selected projects. [Run the full stack on Windows](research-atlas/docs/LOCAL-DEVELOPMENT.md) · [Account architecture](research-atlas/docs/BACKEND-ARCHITECTURE.md)
+
 | Workspace | What it helps you do |
 | --- | --- |
 | **Paper search** | Choose OpenAlex, Europe PMC or Crossref; manually retrieve up to 100 records per search, retain provider/filter/page history and export logs. Sort by quartile, provider relevance, citations, date or available cost. Open Scholar, PubMed, ResearchGate or Semantic Scholar query links externally. |

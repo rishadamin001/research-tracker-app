@@ -10,6 +10,8 @@ New in 0.10: record interpretations and next actions in the Researcher’s Noteb
 
 ## Run
 
+The 0.14 branch adds optional local account storage. Start both services with the [Windows development guide](docs/LOCAL-DEVELOPMENT.md). [Google sign-in setup](docs/GOOGLE-AUTH-SETUP.md) and [project backup and restore](docs/CLOUD-PROJECT-STORAGE.md) cover the owner setup and user workflow.
+
 Open [Research Atlas on GitHub Pages](https://rishadamin001.github.io/research-tracker-app/). To install it, open **Preferences → Install app** in a supported browser. On iPhone or iPad, use Safari’s **Share → Add to Home Screen**.
 
 For local development, use Node.js 24. Run `npm ci` and `npm run dev`, then open http://127.0.0.1:5174. For the production build, run `npm run build` and `npm run preview`, then open http://127.0.0.1:4173.

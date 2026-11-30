@@ -429,7 +429,7 @@ export default function Atlas() {
           restore={item=>{
             if (!ready || writeBlocked.current || storageOperation || projects.length>=100) throw new Error('Resolve local storage issues or free a project slot before restoring.');
             const copy={...item,id:crypto.randomUUID(),title:item.title.slice(0,19984)+' (online copy)'};
-            markDirty();setProjects(items=>[copy,...items]);return copy.id;
+            markDirty();setProjects(items=>[copy,...items]);return copy;
           }}/>}
         <label className="mode-select"><span>Workspace</span><select aria-label="Guidance mode" value={preferences.interfaceMode ?? 'guided'} onChange={event => changePreferences({ interfaceMode: event.target.value as 'guided' | 'expert' })}><option value="guided">Step-by-step guidance</option><option value="expert">Focus workspace</option></select></label>
         <button className="button small" data-tour="new-project" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus size={16} />New project</button>

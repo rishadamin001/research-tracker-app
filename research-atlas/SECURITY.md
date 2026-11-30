@@ -1,5 +1,7 @@
 # Security and recovery
 
+For the optional 0.14 account-enabled build, see the [backend security review](docs/BACKEND-SECURITY-REVIEW.md) and [private storage recovery procedure](docs/JSON-STORAGE.md).
+
 The public build contains no provider credentials and has no project upload endpoint. GitHub Pages serves static assets. Use the public app through its HTTPS URL.
 
 See the [security assessment](docs/SECURITY-ASSESSMENT-0103.md) for the measured production headers, dependency review and owner settings. Since 0.10.3, the build applies a browser policy through its generated HTML and supplies HTTP header configuration for hosts that support it. The [encrypted backup format](docs/ENCRYPTED-BACKUP-DESIGN.md) documents the optional portable file protection and the boundary around working browser data.
