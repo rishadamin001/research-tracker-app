@@ -1,0 +1,29 @@
+.account-storage {
+  display: grid;
+  gap: .8rem;
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+.account-storage > :is(h3, p, ul), .account-storage li > p { margin: 0; }
+.account-storage > :is(button, .text-button) { justify-self: start; }
+.account-storage > details, .account-storage > ul > li {
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  padding: .85rem;
+}
+.account-storage summary { cursor: pointer; font-weight: 650; }
+.account-storage fieldset {
+  display: grid;
+  gap: .5rem;
+  min-inline-size: 0;
+  margin: .75rem 0;
+  padding: .6rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+}
+.account-storage legend { padding-inline: .3rem; }
+.account-storage > ul { display: grid; gap: .65rem; padding: 0; list-style: none; }
+.account-storage > ul > li { display: grid; gap: .5rem; }
+.account-storage > [role="status"]:empty { display: none; }
+.account-storage > [role="status"]:not(:empty) { border-inline-start: 3px solid var(--action); padding-inline: .65rem; }
+.account-storage .preference-check { white-space: normal; }

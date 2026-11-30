@@ -4,8 +4,8 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { productionPolicy } from './scripts/production-policy';
 import { version } from './package.json';
 
-function securityPolicyPlugin(gateway: string | undefined): Plugin {
-  const policy = productionPolicy(gateway);
+function securityPolicyPlugin(gateway: string | undefined, accounts: boolean): Plugin {
+  const policy = productionPolicy(gateway, accounts);
   const commit = process.env.GITHUB_SHA;
   if (commit && !/^[0-9a-f]{40}$/.test(commit)) throw new Error('GITHUB_SHA must be a full Git commit SHA.');
   return {
@@ -33,7 +33,8 @@ function securityPolicyPlugin(gateway: string | undefined): Plugin {
 
 export default defineConfig(({ command, mode }) => ({
   base: './',
-  plugins: [react(), ...(command === 'build' ? [securityPolicyPlugin(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL)] : [])],
+  plugins: [react(), ...(command === 'build' ? [securityPolicyPlugin(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL, loadEnv(mode, process.cwd(), 'VITE_').VITE_ACCOUNT_FEATURES_ENABLED === 'true')] : [])],
+  server: {proxy:{'/api/v1':{target:'http://127.0.0.1:3000'}}},
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {
     outDir: 'out',

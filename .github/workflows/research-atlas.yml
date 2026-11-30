@@ -44,6 +44,13 @@ jobs:
           test "$status" -le 1
           node scripts/check-development-audit.mjs "$RUNNER_TEMP/atlas-npm-audit.json"
       - run: npm ci --no-audit
+      - name: Verify the optional account server
+        run: |
+          npm ci --prefix backend
+          npm audit --prefix backend --omit=dev --audit-level=high
+          npm run --prefix backend typecheck
+          npm run --prefix backend lint
+          npm test --prefix backend
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
@@ -55,6 +62,8 @@ jobs:
       - name: Verify production content policy
         run: node scripts/check-production-policy.mjs
       - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Test optional local accounts using synthetic identities
+        run: npm run test:accounts
       - name: Check the production policy in a browser
         run: node scripts/check-production-browser.mjs
       - name: Verify served release identity and project recovery
