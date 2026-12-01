@@ -1,0 +1,9 @@
+# Account service review
+
+The public Pages build has account features off. The prototype assumes an operating-system account with exclusive control over a private directory and one Node process. It uses the official Google verifier and a server-issued nonce, rejects unverified email, validates origin and CSRF for writes, rotates session IDs and signs cookies. Production cookies use the __Host- prefix, HttpOnly, SameSite=Lax and Secure. The loopback TLS proxy must sanitize forwarded headers.
+
+The server generates the owner identity. Protected operations run under an account lock and recheck the live session and account generation. Logout-all rotates the account generation. There is no bulk admin endpoint. Logs contain a generated request ID and status. Apply independent access controls to the reverse proxy, private files and backups. Per-IP rate limits, a bounded persistent session store and payload quotas reduce exposure. One-process limits are not a substitute for disk quotas, monitoring or load testing.
+
+Project files, recovery files and account exports contain readable research data. A host operator can access them. Browser-local copies remain on the device, including after account deletion. Google script execution is limited to the account-enabled sign-in experience, and the service worker does not cache API responses. Authenticated API responses use no-store. No Google ID token is persisted by the application.
+
+Residual gates include a real OAuth account, Android return flow, host-specific disk and restart behavior, backup retention, access review and a deployed TLS-cookie check. An automated test with synthetic identities does not establish production readiness. [Express security practices](https://expressjs.com/en/advanced/best-practice-security.html) · [OWASP session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)

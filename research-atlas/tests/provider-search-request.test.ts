@@ -128,6 +128,7 @@ test('a provider deadline permits one recovery attempt and bad filters do not re
   const fetch = t.mock.method(globalThis, 'fetch', async (input: string) => {
     const url = new URL(input);
     if (url.hostname === 'api.crossref.org') return new Response('', { status: 400 });
+    if (url.hostname === 'www.ebi.ac.uk') return Response.json({ hitCount: 0, resultList: { result: [] } });
     if (!timedOut) {
       timedOut = true;
       queueMicrotask(() => deadline?.abort(new DOMException('Timed out in fixture', 'TimeoutError')));
@@ -142,4 +143,6 @@ test('a provider deadline permits one recovery attempt and bad filters do not re
   await assert.rejects(runPublicationSearch('Crossref', 'bad words', '', false), /could not use these search terms or filters/);
   assert.equal(fetch.mock.callCount(), 3);
   assert.deepEqual(deadlines.slice(-2), [18_000, 10_000]);
+  await runPublicationSearch('Europe PMC', 'slow literature search', '', false);
+  assert.deepEqual(deadlines.slice(-2), [65_000, 40_000]);
 });

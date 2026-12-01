@@ -9,14 +9,16 @@ function gatewayOrigin(value: string) {
   return url.origin;
 }
 
-export function productionPolicy(gateway = '') {
+export function productionPolicy(gateway = '', accounts = false) {
   const connections = ["'self'", 'https://api.openalex.org', 'https://api.crossref.org', 'https://www.ebi.ac.uk'];
   const origin = gatewayOrigin(gateway);
   if (origin && !connections.includes(origin)) connections.push(origin);
+  if (accounts) connections.push('https://accounts.google.com/gsi/');
   const csp = [
     "default-src 'none'",
-    "script-src 'self'",
-    "style-src 'self'",
+    accounts ? "script-src 'self' https://accounts.google.com/gsi/client" : "script-src 'self'",
+    accounts ? "style-src 'self' https://accounts.google.com/gsi/style" : "style-src 'self'",
+    ...(accounts ? ['frame-src https://accounts.google.com/gsi/'] : []),
     "img-src 'self' data:",
     "font-src 'self'",
     "manifest-src 'self'",

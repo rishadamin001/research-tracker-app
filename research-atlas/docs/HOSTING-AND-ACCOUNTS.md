@@ -1,29 +1,64 @@
-# Where to host Atlas and when to add accounts
+# Hosting the optional account service
 
-**Keep the current GitHub Pages site and guest workspace.** The current app can search, save, write and recover projects without a hosted account. A student who loses their laptop can recover work from an encrypted backup they kept on another device. Automatic recovery without a previously exported file would require an additional service and consent.
+**Current free configuration:** serve the local-first app on the existing GitHub Pages site. Run the account service on your own computer for testing. Neither option needs a new subscription. No hosting purchase or public account deployment is part of this milestone.
 
-| Option | What changes for Atlas | Cost and operational decision |
-| --- | --- | --- |
-| GitHub Pages | Continue publishing the tested static build through the existing workflow. Browser storage stays at the current origin. | The public repository qualifies for Pages on GitHub Free. An owner site at the same origin could serve the Android association file. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) |
-| Cloudflare Pages and Workers | Pages can serve the static build. A Worker could run the existing optional provider gateway, protect a provider credential and enforce request limits. | Static and function requests have separate allowances. Assess free quotas and fail closed at the limit before enabling a service. [Pages Functions pricing](https://developers.cloudflare.com/pages/functions/pricing/) |
-| Hostinger static hosting | Upload the built site to a supported hosting plan. Configure a fallback and test the project path, service worker, cache and headers. | A hosting subscription and a domain each have a renewal decision. Atlas currently gains little from moving the static files alone. [Website types](https://www.hostinger.com/support/1583214-how-to-add-a-website-in-hostinger/) |
-| Hostinger with a backend | A supported managed Node plan could run a separate API. The current Worker would require a Node adapter, secret configuration, maintenance and tests. | Consider only after a concrete server feature justifies the ongoing cost. [Node deployment options](https://www.hostinger.com/support/how-to-deploy-a-nodejs-website-in-hostinger/) |
+| Option | Persistence, operations and costs |
+| --- | --- |
+| GitHub Pages | Serves static files with HTTPS. Use the ordinary account-disabled build. Express, sessions and a writable server disk need a separate environment. [Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) |
+| Existing Cloudflare Worker | Keep the scholarly gateway. Worker filesystem support uses a virtual filesystem and temporary writes. A persistent implementation would require a different storage adapter and deployment design. [Workers filesystem](https://developers.cloudflare.com/workers/runtime-apis/nodejs/fs/) |
+| Hostinger VPS | The US KVM 1 listing showed 50 GB NVMe and weekly backups, $155.76 upfront for 24 months ($6.49/month), then $11.99/month on renewal for the same term. A single VPS can host Node, the static app and an HTTPS reverse proxy. The operator maintains patches, TLS, restarts, backups and restore drills. [VPS plans](https://www.hostinger.com/vps-hosting) |
+| Hostinger managed Node | The US Node page listed a 50 GB Unlimited plan with managed SSL and daily backups, $133.92 for 48 months ($2.79/month) then $16.99/month for the same term. Before considering it, obtain written confirmation of a private writable directory retained across redeploys, one running instance, Node 24, restart hooks and proxy behavior. Space in the plan alone does not establish those properties. [Node hosting](https://www.hostinger.com/nodejs-hosting) |
+| Render | The free web service has an ephemeral filesystem. A paid service and separately billed persistent disk are required for this design. Disks attach to one instance, persist only below the mount path, and affect availability during deploys. Render manages TLS and periodic snapshots. Check the current compute, storage and bandwidth prices before making a decision. [Persistent disks](https://render.com/docs/disks) · [Pricing](https://render.com/pricing) |
 
-## What the services do
+These US plan examples are a dated comparison (30 November 2026). Local tax, term, currency and renewal offers can change.
 
-Domain registration gives control of a name. Hosting serves files. Backend execution runs code on requests. A database persists records. Authentication identifies an account, while authorization decides which records it may read or change. A scholarly API subscription grants a provider-specific allowance. Encryption protects data using keys. Monitoring detects failures and suspicious activity and requires decisions about log contents and retention. Android distribution adds signing, device testing, association, listing and review. Each is a separate responsibility.
+## Future operator deployment
 
-## If cross-device recovery becomes a requirement
+Use a single process and a persistent private local disk. Build the frontend with VITE_ACCOUNT_FEATURES_ENABLED=true only for the approved account-enabled host. Run npm ci in both active package directories, run tests, then npm run build in research-atlas. Serve only the out directory as static content. Apply the generated _headers values in the web server. On the same origin, route /api/v1/ to the loopback Express listener and disable caching for that prefix. The proxy must overwrite forwarded headers and set X-Forwarded-Proto to https. Use the account-enabled CSP and configure Cross-Origin-Opener-Policy: same-origin-allow-popups where the Google popup requires it.
 
-| Candidate | Identity and records | What to prove before adoption |
-| --- | --- | --- |
-| Supabase Auth and Postgres | An authenticated session identifies the user. Apply row-level security to every project and related record, including inserts and changes of ownership. Keep privileged credentials server-side. | Verify owner-only reads and writes with two accounts, logged-out access and deleted sessions. Review storage, database backups, retention and free-tier limits. [Auth](https://supabase.com/docs/guides/auth) · [Row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) |
-| Firebase Authentication and Firestore | Store records under an owner identity and validate ownership, fields and allowed operations in Security Rules. Trusted server code needs its own checks. | Exercise two-account isolation, unexpected fields, offline edits and quota exhaustion before choosing a billing plan. [Security Rules](https://firebase.google.com/docs/rules/basics) · [Pricing plans](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans) |
+Set NODE_ENV=production, APP_ORIGIN to the exact HTTPS origin, configure the Google client and a separate strong server secret, and set DATA_DIR to a persistent directory outside the deployment. Run npm start in backend under a service manager which allows graceful shutdown. Prevent internet access to the backend port. Atlas trusts a loopback proxy in production. A host that mandates an externally bound port or a non-loopback trusted proxy requires deployment-specific changes and review first.
 
-For a first pilot, compare **optional encrypted backup storage** before attempting automatic sync. Show the selected projects, destination and retention terms before uploading. Explain who holds the decryption key and how a lost passphrase affects recovery. Keep guest access, local export, session revocation, account deletion and removal of remote copies. Test how deletion interacts with backup retention. Keep unpublished research and paper-search terms out of diagnostic logs.
+Before release, stop/start and redeploy against synthetic data, restore an independent encrypted backup, verify previous session revocation, and test real Google sign-in, logout and recovery on desktop and Android. Define backup retention, deletion and incident ownership. Public accounts require separate owner approval.
 
-For editable sync, give every record a stable ID and revision. Require the server to compare the expected revision on writes, keep deletion markers and queue offline changes. When two edits diverge, keep both for inspection before merging. Test reconnects, duplicate requests, concurrent edits, interrupted writes, sign-out and changing accounts on a shared device.
+### Hostinger VPS configuration example
 
-## Moving an existing workspace
+This example assumes a future Linux VPS, Node 24, one dedicated service user named `atlas`, and an HTTPS reverse proxy on the same machine. Replace `atlas.example.org` with the approved hostname. Keep the checkout under `/srv/research-atlas` and use `/srv/research-atlas/research-atlas/out` as the **only** document root. Install locked dependencies in both package directories. Build from `research-atlas` with `VITE_ACCOUNT_FEATURES_ENABLED=true npm run build`. Do not reuse this account-enabled output for GitHub Pages.
 
-Keep the existing Pages address online. Rehearse with a synthetic project. Export an encrypted backup at the original origin, verify the file, open the candidate in a fresh browser profile, import as copies, and compare project counts, source links, notes and citations. Confirm Android downloads and restores separately. Offer this procedure before any change to the canonical address. Domain, hosting, account architecture and uploads each require a separate owner decision.
+Keep runtime settings in `/etc/research-atlas.env` (root-owned, mode 0600). Use the following names and supply real values privately before startup.
+
+```dotenv
+NODE_ENV=production
+HOST=127.0.0.1
+PORT=3000
+APP_ORIGIN=https://atlas.example.org
+CLOUD_STORAGE_ENABLED=true
+DATA_DIR=/var/lib/research-atlas
+GOOGLE_CLIENT_ID=
+SESSION_SECRET=
+```
+
+Use the absolute Node 24 executable path on the host for `ExecStart`. Example systemd service settings follow.
+
+```ini
+[Unit]
+Description=Research Atlas account service
+After=network.target
+
+[Service]
+User=atlas
+Group=atlas
+WorkingDirectory=/srv/research-atlas/research-atlas/backend
+EnvironmentFile=/etc/research-atlas.env
+ExecStart=/usr/bin/node --import tsx src/server.ts
+StateDirectory=research-atlas
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target
+```
+
+In the TLS virtual host, serve the static root above and proxy only `/api/v1/` to `http://127.0.0.1:3000`, preserving the request URI. Set `Host` to the approved hostname, overwrite `X-Forwarded-For` with the remote address and `X-Forwarded-Proto` with `https`. Configure the body size limit to accommodate the API's project uploads. Apply the built CSP and headers described above. Register the exact HTTPS origin in Google Auth Platform. Before directing users to the domain, verify the health endpoint, the Secure and HttpOnly session cookie, a synthetic project's restore after redeploy, and that the private data directory is unreachable over HTTP.

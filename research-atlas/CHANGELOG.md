@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0 development
+
+Optional Google identity, revocable sessions, explicit online project copies and revision-aware saves for a locally hosted account-enabled build. The existing public app retains its guest workflow. See [implementation and verification](docs/RELEASE-0140.md).
+
 ## 0.13.0
 
 The optional welcome and seven-stop spotlight highlight real workspace controls. Discover has visible filters and chips, search tips, paper previews, external database links and a search activity panel. Beginner exploration explains paper metadata. The six learning exercises retain their saved progress. The dashboard connects six stages of research, and project deletion and backup imports use explicit confirmation.

@@ -1,5 +1,7 @@
 # Research Atlas Google Play preparation
 
+For any future account-enabled listing, reassess Data Safety for optional collection of identity, email, session identifiers and uploaded user content. Document the service operator, processing by Google, transport encryption, retention, account export and deletion, and supply the required deletion entry points before submitting. Verify the browser-based Android Google flow on physical hardware. Historical guest-mode evidence below covers the published site. This milestone does not submit a Play release.
+
 **Physical Android verification, 24 November 2026.** A OnePlus 7T HD1901 running Android 12 exposed a launcher crash in the first debug build. Registering Android Browser Helper's internal settings activity fixed startup. The corrected APK was installed in place. Chrome opened the public 0.12.0 website at commit `e55bde87042217fab5bbed4ed3dc5dadab70803a` in a Custom Tab. Fullscreen domain association remains pending.
 
 The physical test used a synthetic project and the software keyboard. It checked question persistence, two distinct live literature pages, source screening, evidence with a locator and interpretation, and insertion into a manuscript. The layout fit a 384 CSS pixel portrait viewport and an 829 CSS pixel landscape viewport. An external scholarly link opened and Android Back returned to Atlas. The saved project reopened after switching to Home, returning to the wrapper and reloading with the Atlas tab offline. The original rotation mode and tab connectivity were restored.

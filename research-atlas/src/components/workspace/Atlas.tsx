@@ -46,6 +46,9 @@ import { JournalMatch } from '@/components/publishing/JournalMatch';
 import { ResearchReadiness } from '@/components/planning/ResearchReadiness';
 import { ResearchNotebook } from '@/components/evidence/ResearchNotebook';
 import { TaskStatusBadge } from './TaskStatusBadge';
+import { AccountAccess } from '@/components/auth/AccountAccess';
+
+const accountsAvailable = import.meta.env.VITE_ACCOUNT_FEATURES_ENABLED === 'true';
 
 type View = 'overview' | 'primer' | 'explore' | 'guide' | 'conferences' | 'paper-search' | 'roadmap' | 'projects' | 'preferences' | 'privacy' | 'terms' | 'support' | 'library' | 'publish-hub' | 'history' | 'notebook' | Stage;
 
@@ -94,6 +97,7 @@ export default function Atlas() {
   const [ready, setReady] = useState(false);
   const [saveState, setSaveState] = useState('Opening local workspace…');
   const [reviewReload, setReviewReload] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [storageConflict, setStorageConflict] = useState(false);
   const [storageOperation, setStorageOperation] = useState(false);
   const [recoveryRaw, setRecoveryRaw] = useState('');
@@ -420,6 +424,13 @@ export default function Atlas() {
         <button type="button" className="mobile-toggle icon-button" onClick={() => setMobile(true)} aria-label="Open navigation" aria-expanded={mobile}><Menu /></button>
         <div className="journey-breadcrumb">{current ? <><button className="text-button" onClick={() => go('roadmap')}>Project roadmap</button><ChevronRight size={15} /><span>{current.title}</span></> : <span>{view === 'notebook' ? 'Notebook' : mainNav.find(item => item.id === view)?.title ?? 'Get started'}</span>}</div>
         <span className="saved" role="status">{saveState}</span>
+        {accountsAvailable && <AccountAccess projects={projects} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)}
+          canRestore={ready && !storageOperation && !storageConflict && !recoveryRaw && projects.length<100}
+          restore={item=>{
+            if (!ready || writeBlocked.current || storageOperation || projects.length>=100) throw new Error('Resolve local storage issues or free a project slot before restoring.');
+            const copy={...item,id:crypto.randomUUID(),title:item.title.slice(0,19984)+' (online copy)'};
+            markDirty();setProjects(items=>[copy,...items]);return copy;
+          }}/>}
         <label className="mode-select"><span>Workspace</span><select aria-label="Guidance mode" value={preferences.interfaceMode ?? 'guided'} onChange={event => changePreferences({ interfaceMode: event.target.value as 'guided' | 'expert' })}><option value="guided">Step-by-step guidance</option><option value="expert">Focus workspace</option></select></label>
         <button className="button small" data-tour="new-project" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus size={16} />New project</button>
       </header>
@@ -475,7 +486,9 @@ export default function Atlas() {
         />}
         {view === 'publish-hub' && <><div className="page-heading"><div><span className="eyebrow">SHARE YOUR RESEARCH</span><h1>Publish your research</h1><p>Keep venue checks, conference dates, submission preparations, and reviewer replies together.</p></div></div><nav className="publish-tools" aria-label="Publishing tools">{([['match', 'Journal Match'], ['venues', 'Venue finder'], ['conferences', 'Conference finder'], ['submission', 'Submission & reviewer replies']] as const).map(([id,title]) => <button className="button secondary" key={id} aria-pressed={publishSection === id} onClick={() => setPublishSection(id)}>{title}</button>)}</nav>{publishSection === 'match' ? <JournalMatch key={project?.id ?? 'standalone'} project={project} update={update} onProjects={() => go('projects')} /> : publishSection === 'conferences' ? <ConferencePlanner /> : project ? publishSection === 'venues' ? <ExecutionWorkspace project={project} mode="publication" update={update} /> : <PlannerWorkbench project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} /> : <section className="panel"><h2>Start with a project</h2><p>Venue checks and submission notes belong to a particular study. You can browse conferences without creating a project.</p><button className="button" aria-haspopup="dialog" onClick={openNewProject}>Start a project</button></section>}</>}
         {view === 'conferences' && <ConferencePlanner />}
-        {view === 'preferences' && <><WorkspacePreferences value={preferences} onChange={changePreferences} /><InstallApp /></>}
+        {view === 'preferences' && <><WorkspacePreferences value={preferences} onChange={changePreferences} />
+          {accountsAvailable && <section className="panel"><h2>Account</h2><p>Manage sign-in, online projects and account exports.</p><button className="button secondary" aria-haspopup="dialog" onClick={()=>setAccountOpen(true)}>Manage account</button></section>}
+          <InstallApp /></>}
         {view === 'privacy' && <PrivacyData backupDate={backupDate} onBackup={backup} />}
         {(view === 'terms' || view === 'support') && <PublicInformation page={view} />}
 

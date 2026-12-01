@@ -6,6 +6,11 @@ test-results/
 test-results-*/
 playwright-report/
 .env*
+!.env.example
+*.private-backup
+atlas-data/
+private-data/
+private-runtime-data/
 .wrangler/
 *.jks
 *.keystore
