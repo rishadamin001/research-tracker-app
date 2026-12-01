@@ -1,5 +1,16 @@
 # Research Atlas 0.14.0 development record
 
+## Resume here
+
+The local release candidate is implemented in [draft PR #13](https://github.com/rishadamin001/research-tracker-app/pull/13) on `codex/atlas-014-accounts`. The last product code commit independently verified by CI is `caecd2202f2d92b857e0079e2dd0b1d6398f7ae6`. The public site served 0.13.0 at `e740a4d` when checked. Keep the static guest site and optional single-instance account server on their existing paths. The previous audit, architecture decisions, tests and screenshots below are the starting point for future sessions.
+
+### Remaining work and exact next steps
+
+1. **Real Google sign-in.** The owner needs to register a Google Web OAuth client for `http://localhost:5174` and configure the two local environment files using the [Google setup guide](GOOGLE-AUTH-SETUP.md). Start from `research-atlas` with `npm.cmd run dev:fullstack` and open that exact URL. Use a synthetic project. Verify the rendered Google button, account identity, session across reload, explicit upload, restore as a new copy, sign-out and a second account's isolation. Record the date, revision, browser and outcomes here using synthetic project names and redacted account details.
+2. **Physical Android account flow.** The last device inventory showed no connected phone. Once a phone and an approved compatible test origin are available, verify sign-in, the browser return, session persistence, account switching, sign-out, Android Back, offline edits and upload after reconnection, export/import and reopening. Record the device model, Android version, build revision and outcomes here. The desktop and emulated mobile results below cover synthetic identities.
+3. **Public account readiness.** Approval, a persistent private disk and a reviewed HTTPS configuration are prerequisites. Follow [hosting and accounts](HOSTING-AND-ACCOUNTS.md) for the host decision, backup retention and restore drill, process restart and redeploy checks, and secure cookie verification. Public accounts and Play publication are outside the local milestone.
+4. **After a code change.** Run the relevant targeted suite first. From `research-atlas`, use `npm.cmd --prefix backend test` for the API or `npm.cmd run test:accounts` for browser account behavior. Before release, require the full [Research Atlas checks](https://github.com/rishadamin001/research-tracker-app/actions/workflows/research-atlas.yml) and [live-provider checks](https://github.com/rishadamin001/research-tracker-app/actions/workflows/research-atlas-providers.yml) for the candidate. Record the checked revision and run links here. Documentation-only edits can reuse the product evidence below when the code and workflows match.
+
 The starting revision is e740a4db89441c1f1356549a5efcb460a4369d61. The active app uses React, IndexedDB and the Zod schema in src/lib/model.ts. The legacy root workspaces use a separate Express/SQLite server. The optional scholarly gateway serves provider requests. The Android launcher opens the hosted app in a browser. The 0.13 unit baseline passed 134/134 on Node 24.20.0.
 
 ## Verification checklist
@@ -15,7 +26,7 @@ The public Preferences screen was captured on 0.13.0 at revision e740a4d. Accoun
 - [x] The research journey recorded screening, a located finding, interpretation and cited writing. DOCX and encrypted exports passed. A desktop run used a real Crossref search and synthetic Google identities, backed up the complete project, and restored its fields and relationships in a separate browser profile.
 - [x] Live Crossref and OpenAlex returned two distinct pages. Europe PMC timed out in the initial desktop run. The subsequent research journey passed its Europe PMC continuation and recovery checks.
 - [x] Owner setup instructions, hosting comparison, privacy review and [draft release PR](https://github.com/rishadamin001/research-tracker-app/pull/13).
-- GitHub Actions reports per-revision results on the pull request.
+- [x] GitHub Actions passed for `caecd22`. The full checks covered Linux backend tests, dependency audits, type checking, lint, unit tests, DOCX validation, build and content policy, synthetic account browsers, recovery smoke tests and the complete Chromium, Firefox and WebKit regression suite. The separate live-provider workflow passed Crossref preview and production diagnostics and public literature searches. [Full checks](https://github.com/rishadamin001/research-tracker-app/actions/runs/46514545565) · [Live-provider checks](https://github.com/rishadamin001/research-tracker-app/actions/runs/46514545419)
 - [ ] Record real Google and Android account results when owner configuration is available.
 
 The account-enabled Playwright suite uses an isolated temporary API, real session cookies and JSON storage, and a synthetic Google identity adapter. It exercises the two user identities through the account panel and includes an axe check of the account dialog. The latest Android device inventory was empty. Real Google credentials, physical mobile OAuth, public TLS cookies and host persistence remain unverified. No public account backend or Play build was deployed.
