@@ -2,7 +2,7 @@
 
 ## Resume here
 
-The local release candidate is implemented in [draft PR #13](https://github.com/rishadamin001/research-tracker-app/pull/13) on `codex/atlas-014-accounts`. The last product code commit independently verified by CI is `caecd2202f2d92b857e0079e2dd0b1d6398f7ae6`. The public site served 0.13.0 at `e740a4d` when checked. Keep the static guest site and optional single-instance account server on their existing paths. The previous audit, architecture decisions, tests and screenshots below are the starting point for future sessions.
+Research Atlas 0.14.0 is live on GitHub Pages at merge commit `023507c64bb2dd74af5e1de826c1652aa7e3de23`. [PR #13](https://github.com/rishadamin001/research-tracker-app/pull/13) contains the full-stack implementation. The public artifact is the guest frontend. The optional Google and private storage services run locally. Start future work from this merge and the verification record below.
 
 ### Remaining work and exact next steps
 
@@ -35,8 +35,17 @@ The account-enabled Playwright suite uses an isolated temporary API, real sessio
 
 ## Guest frontend release
 
-The owner approved the GitHub Pages frontend release on 1 December 2026. The Pages build pins account features off and checks the final upload contents after browser tests. A clean local production build passed the file and browser-policy checks with local account development enabled in the separate development server. Hostinger VPS environment, service configuration, proxy boundaries and validation steps are in [hosting and accounts](HOSTING-AND-ACCOUNTS.md). The release workflow runs the full suite against the merge revision before uploading the static output. Verify the deployed revision and exercise the public guest journey after deployment.
+The owner approved the GitHub Pages frontend release on 1 December 2026. The Pages build pins account features off and checks the final upload contents after browser tests. A clean local production build passed the file and browser-policy checks with local account development enabled in the separate development server. Hostinger VPS environment, service configuration, proxy boundaries and validation steps are in [hosting and accounts](HOSTING-AND-ACCOUNTS.md). The release workflow runs the full suite against the merge revision before uploading the static output. The deployed revision and public guest journey were verified on 1 December 2026.
 
 The first release audit stopped on GHSA-ghv9-86vm-4v8m. Updated the ESLint development dependency cross-spawn from 7.0.6 to 7.1.2. The local full npm audit then reported zero vulnerabilities.
 
 Live Europe PMC testing reproduced a successful full-metadata response taking 23.8 seconds, beyond the previous 12-second request limit. Europe PMC now allows 40 seconds per attempt within a 65-second total limit. All six focused provider request tests passed, including retry, cancellation and provider-specific timeouts.
+
+### Deployed and verified on 1 December 2026
+
+The merge revision passed the [release suite](https://github.com/rishadamin001/research-tracker-app/actions/runs/46627423647), [live provider tests](https://github.com/rishadamin001/research-tracker-app/actions/runs/46627423577) and [Pages artifact checks and deployment](https://github.com/rishadamin001/research-tracker-app/actions/runs/46627423565). The release candidate passed 134 frontend unit tests, 10 backend tests, four account browser cases and 404 regression cases.
+
+- The live site identified itself as 0.14.0 at the merge revision. In a clean Brave browser, Overview, Preferences and Paper search showed guest controls and issued zero account API or Google sign-in requests.
+- Six public smoke checks passed, including project persistence, full-field restore in a fresh browser, offline reopening and the mobile lesson layout. The run recorded zero browser errors. [Production test report](smoke/production-latest.json)
+- Searching for “Hypothyroidism” returned 20 results followed by 20 additional records each from Europe PMC, Crossref and OpenAlex. Europe PMC also returned 20 on mobile emulation. The public search run recorded zero HTTP, network or console errors. Free providers can still throttle or time out. [Search test report](smoke/search-live.json)
+- Keep the optional local service operational with `npm.cmd run dev:fullstack`. The next account-platform test requires a physical Android phone and an approved compatible origin. Hosting preparation is documented. Public account hosting and Play publication remain deferred.

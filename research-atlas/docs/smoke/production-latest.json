@@ -1,21 +1,19 @@
 {
-  "commitSha": "6f8a99ae34563e76b7d0191609b557ef3fc8c6fc",
-  "packageVersion": "0.9.0",
+  "runnerCommit": null,
+  "expectedCommit": "023507c64bb2dd74af5e1de826c1652aa7e3de23",
+  "servedBuild": {
+    "commit": "023507c64bb2dd74af5e1de826c1652aa7e3de23",
+    "version": "0.14.0"
+  },
   "deploymentUrl": "https://rishadamin001.github.io/research-tracker-app/",
-  "checkedAt": "2026-11-09T12:56:16.221Z",
-  "appLoaded": true,
-  "projectPersistence": true,
-  "openAlexMode": "anonymous bounded basic pages",
-  "openAlexSearchResultCount": 40,
-  "crossrefLookup": true,
-  "unpaywallLookupIfConfigured": null,
-  "backupRestore": true,
-  "offlineProjectOpen": true,
-  "mobileOverflow": false,
-  "consoleErrors": [],
-  "openAlexSecondPage": true,
-  "returningDashboard": true,
-  "guidanceModePersists": true,
-  "libraryOpens": true,
-  "projectHistoryOpens": true
+  "checkedAt": "2026-12-01T10:44:00.948Z",
+  "checks": [
+    "Learn offers six practice lessons with feedback",
+    "Question draft persists through guidance changes and reload",
+    "Portable backup includes the question draft and notebook",
+    "Fresh browser context restores every project field",
+    "Restored project reopens offline",
+    "Learn fits Pixel 7 emulation"
+  ],
+  "errors": []
 }

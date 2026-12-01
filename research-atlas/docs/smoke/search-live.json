@@ -1,36 +1,57 @@
 {
-  "commitSha": "6f8a99ae34563e76b7d0191609b557ef3fc8c6fc",
+  "runnerCommit": null,
+  "servedBuild": {
+    "commit": "023507c64bb2dd74af5e1de826c1652aa7e3de23",
+    "version": "0.14.0"
+  },
   "url": "https://rishadamin001.github.io/research-tracker-app/",
-  "checkedAt": "2026-11-09T12:56:23.344Z",
+  "checkedAt": "2026-12-01T10:43:58.475Z",
   "query": "Hypothyroidism",
   "providers": [
     {
       "provider": "Europe PMC",
+      "device": "desktop",
+      "status": "passed",
+      "stage": "second page",
+      "consoleErrors": [],
       "firstPageCount": 20,
+      "newPageCount": 20,
       "twoPageCount": 40,
       "titles": [
-        "Hypothyroidism and meniere's disease: Insight from mendelian randomization study in a European population.",
         "Association between hypothyroidism and carotid intima-media thickness.",
-        "Early thyroid-stimulating hormone dynamics as an independent predictor of immune-related hypothyroidism during nivolumab therapy.",
-        "Overt and subclinical hypothyroidism during pregnancy: effects on neonatal amino acids, acylcarnitines, and TSH levels",
-        "Overt Versus Subclinical Hypothyroidism in Women with Abnormal Uterine Bleeding: A Prospective Observational Study."
-      ]
+        "Rethinking Levothyroxine-treated hypothyroidism through a phenotype-based framework for patients.",
+        "Difficult Extubation After Thoracoscopic Surgery in a Patient With Hypothyroidism: A Case Report.",
+        "Treatment-Related Risk Factors for Hypothyroidism in Childhood Cancer Survivors-A Case-Cohort Study Within Adult Life After Childhood Cancer in Scandinavia (ALiCCS).",
+        "Hypothyroidism and meniere's disease: Insight from mendelian randomization study in a European population."
+      ],
+      "screenshot": "docs/smoke/search-europe-pmc.png"
     },
     {
       "provider": "Crossref",
+      "device": "desktop",
+      "status": "passed",
+      "stage": "second page",
+      "consoleErrors": [],
       "firstPageCount": 20,
+      "newPageCount": 20,
       "twoPageCount": 40,
       "titles": [
         "Hypothyroidism: A Rare Presentation of Central Hypothyroidism With Thyroxine Malabsorption",
         "Primary Congenital Hypothyroidism: Pharmacokinetics of Levothyroxine for the Treatment of Hypothyroidism",
-        "An interesting case of hypothyroidism: hypothyroidism with bilateral foot drop",
         "Hypothyroidism and Deafness/ Outcome of L-thyroxine Therapy on Hearing loss in Hypothyroidism Patients",
+        "An interesting case of hypothyroidism: hypothyroidism with bilateral foot drop",
         "Atezolizumab/nivolumab"
-      ]
+      ],
+      "screenshot": "docs/smoke/search-crossref.png"
     },
     {
       "provider": "OpenAlex",
+      "device": "desktop",
+      "status": "passed",
+      "stage": "second page",
+      "consoleErrors": [],
       "firstPageCount": 20,
+      "newPageCount": 20,
       "twoPageCount": 40,
       "titles": [
         "Hypothyroidism",
@@ -38,9 +59,21 @@
         "Hypothyroidism",
         "Hypothyroidism and Atherosclerosis",
         "Hypothyroidism and the Heart"
-      ]
+      ],
+      "screenshot": "docs/smoke/search-openalex.png"
     }
   ],
+  "providerHttpErrors": [],
+  "providerNetworkErrors": [],
   "consoleErrors": [],
-  "failure": "locator.waitFor: Timeout 25000ms exceeded.\nCall log:\n  - waiting for getByRole('region', { name: 'Search result controls' }) to be visible\n"
+  "mobile": {
+    "provider": "Europe PMC",
+    "device": "mobile",
+    "status": "passed",
+    "stage": "mobile layout",
+    "consoleErrors": [],
+    "firstPageCount": 20,
+    "overflow": false,
+    "screenshot": "docs/smoke/search-mobile.png"
+  }
 }
