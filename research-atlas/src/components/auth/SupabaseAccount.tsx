@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { UserRound } from 'lucide-react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
-import { signInWithGoogle, supabase } from '@/lib/auth/supabase';
+import { signInWithGoogle, getSupabase } from '@/lib/auth/supabase';
 
 type Props = { open: boolean; onOpen: () => void; onClose: () => void };
 export function SupabaseAccount({ open, onOpen, onClose }: Props) {
+  const [supabase] = useState(getSupabase);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -22,7 +23,7 @@ export function SupabaseAccount({ open, onOpen, onClose }: Props) {
       setLoading(false);
     }).catch(() => { if (active) { setLoading(false); setError('Account connection unavailable. Your local workspace is available.'); } });
     return () => { active = false; data.subscription.unsubscribe(); };
-  }, []);
+  }, [supabase]);
   async function login() {
     setBusy(true); setError('');
     try {
