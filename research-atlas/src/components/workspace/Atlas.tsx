@@ -47,8 +47,10 @@ import { ResearchReadiness } from '@/components/planning/ResearchReadiness';
 import { ResearchNotebook } from '@/components/evidence/ResearchNotebook';
 import { TaskStatusBadge } from './TaskStatusBadge';
 import { AccountAccess } from '@/components/auth/AccountAccess';
+import { SupabaseAccount } from '@/components/auth/SupabaseAccount';
 
-const accountsAvailable = import.meta.env.VITE_ACCOUNT_FEATURES_ENABLED === 'true';
+const supabaseAccounts = import.meta.env.VITE_SUPABASE_AUTH_ENABLED === 'true';
+const accountsAvailable = import.meta.env.VITE_ACCOUNT_FEATURES_ENABLED === 'true' || supabaseAccounts;
 
 type View = 'overview' | 'primer' | 'explore' | 'guide' | 'conferences' | 'paper-search' | 'roadmap' | 'projects' | 'preferences' | 'privacy' | 'terms' | 'support' | 'library' | 'publish-hub' | 'history' | 'notebook' | Stage;
 
@@ -424,7 +426,8 @@ export default function Atlas() {
         <button type="button" className="mobile-toggle icon-button" onClick={() => setMobile(true)} aria-label="Open navigation" aria-expanded={mobile}><Menu /></button>
         <div className="journey-breadcrumb">{current ? <><button className="text-button" onClick={() => go('roadmap')}>Project roadmap</button><ChevronRight size={15} /><span>{current.title}</span></> : <span>{view === 'notebook' ? 'Notebook' : mainNav.find(item => item.id === view)?.title ?? 'Get started'}</span>}</div>
         <span className="saved" role="status">{saveState}</span>
-        {accountsAvailable && <AccountAccess projects={projects} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)}
+        {supabaseAccounts && <SupabaseAccount open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)}/>}
+        {accountsAvailable && !supabaseAccounts && <AccountAccess projects={projects} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)}
           canRestore={ready && !storageOperation && !storageConflict && !recoveryRaw && projects.length<100}
           restore={item=>{
             if (!ready || writeBlocked.current || storageOperation || projects.length>=100) throw new Error('Resolve local storage issues or free a project slot before restoring.');
