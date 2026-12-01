@@ -8,7 +8,6 @@ import { chromium, devices } from 'playwright';
 const url = new URL(process.argv[2] || 'http://127.0.0.1:4173/');
 const startServer = process.argv.includes('--serve');
 const providerHosts = { 'Europe PMC': 'www.ebi.ac.uk', Crossref: 'api.crossref.org', OpenAlex: 'api.openalex.org' };
-const resultTimeout = 25000;
 const report = {
   runnerCommit: process.env.GITHUB_SHA ?? null,
   servedBuild: null,
@@ -68,7 +67,7 @@ async function checkProvider(browser, provider, mobile = false) {
     const articles = page.locator('article.paper');
 
     async function waitForResult(expected) {
-      await expected.or(searchError).first().waitFor({ timeout: resultTimeout });
+      await expected.or(searchError).first().waitFor({ timeout: provider === 'Europe PMC' ? 75_000 : 25_000 });
       if (await searchError.isVisible()) throw Error(await searchError.getByRole('alert').innerText());
     }
 

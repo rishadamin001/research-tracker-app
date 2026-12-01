@@ -9,13 +9,12 @@ type PageRequest = { signal?: AbortSignal; run?: SearchRun; page?: SearchPage; p
 type ProviderState = { turn: Promise<void>; nextRequestAt: number; quota?: SearchQuota; lastStatus?: number };
 
 const requestPolicies = {
-  OpenAlex: { timeoutMs: 8_000, spacingMs: 110 },
-  'Europe PMC': { timeoutMs: 12_000, spacingMs: 150 },
+  OpenAlex: { timeoutMs: 8_000, totalDeadlineMs: 18_000, spacingMs: 110 },
+  'Europe PMC': { timeoutMs: 40_000, totalDeadlineMs: 65_000, spacingMs: 150 },
   // The public pool permits one list request per second and one in flight.
-  Crossref: { timeoutMs: 10_000, spacingMs: 1_000 },
-} satisfies Record<SearchProvider, { timeoutMs: number; spacingMs: number }>;
+  Crossref: { timeoutMs: 10_000, totalDeadlineMs: 18_000, spacingMs: 1_000 },
+} satisfies Record<SearchProvider, { timeoutMs: number; totalDeadlineMs: number; spacingMs: number }>;
 const providerStates = new Map<SearchProvider, ProviderState>();
-const totalDeadlineMs = 18_000;
 const maxRetryWaitMs = 2_000;
 const cachedPageLifetimeMs = 5 * 60_000;
 const cachedPages = new Map<string, { expiresAt: number; response: PageResponse }>();
@@ -134,11 +133,11 @@ export async function requestProviderPage(
   let release = () => {};
   const currentTurn = new Promise<void>(resolve => { release = resolve; });
   state.turn = previousTurn.then(() => currentTurn);
+  const { timeoutMs, spacingMs, totalDeadlineMs } = requestPolicies[provider];
   const deadline = AbortSignal.timeout(totalDeadlineMs);
   const queueSignal = request.signal ? AbortSignal.any([request.signal, deadline]) : deadline;
   const queuedAt = performance.now();
   let attempts = 0;
-  const { timeoutMs, spacingMs } = requestPolicies[provider];
   try {
     await waitFor(previousTurn, queueSignal);
     queueSignal.throwIfAborted();
