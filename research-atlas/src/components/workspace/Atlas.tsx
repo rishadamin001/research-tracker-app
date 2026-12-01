@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, ClipboardCheck, Compass, FolderOpen, LibraryBig, Map, Menu, Plus, Search, Settings, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, BookOpen, CalendarDays, Check, ClipboardCheck, Compass, FolderOpen, LibraryBig, Map, Menu, Plus, Search, Settings, X } from 'lucide-react';
 import { createProject, matrixCsv, protocolMarkdown, addPaper, type Project, type Stage } from '@/lib/model';
 import { appVersion, backupLimitBytes, createBackup, parseBackupFile, type BackupManifest, type ImportedBackup } from '@/lib/backup';
 import { download, loadWorkspace, saveWorkspace, subscribeWorkspace, WorkspaceConflictError } from '@/lib/storage';
@@ -407,7 +407,7 @@ export default function Atlas() {
     <a className="skip" href="#main" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to workspace</a>
     <aside inert={storageOperation} className={`sidebar journey-sidebar ${mobile ? 'open' : ''}`}>
       <a href="#overview" className="brand" onClick={event => { event.preventDefault(); go('overview'); }}>
-        <span className="brand-mark"><LibraryBig size={22} /></span><span>Research Atlas<small>RESEARCH WORKSPACE</small></span>
+        <span className="brand-mark"><LibraryBig size={18} /></span><span>Research Atlas</span>
       </a>
       <button type="button" className="mobile-close icon-button" onClick={() => setMobile(false)} aria-label="Close navigation"><X /></button>
       <nav aria-label="Main navigation">
@@ -419,13 +419,15 @@ export default function Atlas() {
         {next && <button className="text-button" onClick={() => go(next.id)}>Continue project <ArrowRight size={15} /></button>}
         <button className="text-button" onClick={() => go('screen')}><LibraryBig size={15} />Saved literature <span className="nav-count">{project.papers.length}</span></button>
       </div>}
-      <p className="journey-sidebar-note">Project data is stored in this browser. Download a backup from My projects.</p>
     </aside>
     <div className="main-shell">
       <header inert={storageOperation} className="topbar journey-topbar">
         <button type="button" className="mobile-toggle icon-button" onClick={() => setMobile(true)} aria-label="Open navigation" aria-expanded={mobile}><Menu /></button>
-        <div className="journey-breadcrumb">{current ? <><button className="text-button" onClick={() => go('roadmap')}>Project roadmap</button><ChevronRight size={15} /><span>{current.title}</span></> : <span>{view === 'notebook' ? 'Notebook' : mainNav.find(item => item.id === view)?.title ?? 'Get started'}</span>}</div>
-        <span className="saved" role="status">{saveState}</span>
+        <span className="topbar-spacer" aria-hidden="true" />
+        <span className={`saved save-indicator ${saveState === 'Saved on this device' ? 'is-saved' : 'is-pending'}`} role="status" title={saveState}>
+          {saveState === 'Saved on this device' ? <Check size={15} aria-hidden="true" /> : <span className="save-indicator-dot" aria-hidden="true" />}
+          <span className="visually-hidden">{saveState}</span>
+        </span>
         {supabaseAccounts && <SupabaseAccount open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)}/>}
         {accountsAvailable && !supabaseAccounts && <AccountAccess projects={projects} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)}
           canRestore={ready && !storageOperation && !storageConflict && !recoveryRaw && projects.length<100}

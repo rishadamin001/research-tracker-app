@@ -32,7 +32,6 @@
 .journey-active { border-color: var(--line); }
 .journey-active .text-button { justify-self: start; }
 .nav-count { padding: 1px 6px; border-radius: 5px; background: var(--accent-soft); font-variant-numeric: tabular-nums; }
-.journey-sidebar-note { color: var(--muted); }
 
 .journey-topbar {
   background: var(--surface);
@@ -101,5 +100,5 @@
 @media (max-width: 760px) {
   .settings-grid { grid-template-columns: 1fr; }
   .journey-sidebar:not(.open) { visibility: hidden; }
-  .journey-shell .topbar .saved { display: none; }
+  .journey-shell .topbar .save-indicator { display: grid; }
 }
