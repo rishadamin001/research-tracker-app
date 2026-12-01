@@ -62,9 +62,12 @@ jobs:
         run: npm run build
         env:
           VITE_ACCOUNT_FEATURES_ENABLED: 'false'
+          VITE_SUPABASE_AUTH_ENABLED: 'true'
       - name: Verify production content policy
         run: node scripts/check-production-policy.mjs
       - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Verify Pages Google PKCE sessions
+        run: node scripts/check-supabase-auth.mjs
       - name: Test optional local accounts using synthetic identities
         run: npm run test:accounts
       - name: Check the production policy in a browser
