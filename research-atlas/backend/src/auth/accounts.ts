@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { KeyedQueue, readPrivate, writeAtomic } from '../storage/private-files.ts';
 import { unavailable } from '../errors.ts';
 
-const profile = z.strictObject({
+export const profile = z.strictObject({
   id: z.uuid(),
   epoch: z.uuid(),
   name: z.string(),

@@ -3,7 +3,9 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { z } from 'zod';
 
 const options = z.object({
-  HOST: z.enum(['127.0.0.1', '::1']).default('127.0.0.1'),
+  HOST: z.enum(['127.0.0.1', '::1', '0.0.0.0']).default('127.0.0.1'),
+  DATABASE_URL: z.string().optional(),
+  RENDER: z.enum(['true']).optional(),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   APP_ORIGIN: z.url().default('http://localhost:5174'),
@@ -18,6 +20,15 @@ export function configuration(env: NodeJS.ProcessEnv = process.env) {
   const c = options.parse(env);
   const origin = new URL(c.APP_ORIGIN);
   const production = c.NODE_ENV === 'production';
+  if (c.RENDER && (!production || !c.DATABASE_URL))
+    throw new Error('Render requires production mode and persistent PostgreSQL storage.');
+  if (c.DATABASE_URL) {
+    const database = new URL(c.DATABASE_URL);
+    if (!['postgres:', 'postgresql:'].includes(database.protocol) || database.searchParams.get('sslmode') !== 'verify-full')
+      throw new Error('DATABASE_URL must use PostgreSQL with sslmode=verify-full.');
+  }
+  if (c.HOST === '0.0.0.0' && (!c.RENDER || !production || !c.DATABASE_URL))
+    throw new Error('Public binding requires the Render production PostgreSQL configuration.');
   if (
     origin.origin !== c.APP_ORIGIN ||
     (origin.protocol !== 'https:' &&
@@ -39,6 +50,8 @@ export function configuration(env: NodeJS.ProcessEnv = process.env) {
   }
   return {
     host: c.HOST,
+    databaseUrl: c.DATABASE_URL,
+    render: c.RENDER === 'true',
     port: c.PORT,
     production,
     origin: origin.origin,

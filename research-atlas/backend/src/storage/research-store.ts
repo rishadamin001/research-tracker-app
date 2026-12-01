@@ -13,9 +13,9 @@ const record = z.strictObject({
   updatedAt: z.iso.datetime(),
   data: projectSchema,
 });
-const contents = z.strictObject({ schemaVersion: z.literal(1), projects: z.array(record).max(100) });
+export const contents = z.strictObject({ schemaVersion: z.literal(1), projects: z.array(record).max(100) });
 const envelope = z.strictObject({ checksum: z.string(), payload: z.string() });
-type Collection = z.infer<typeof contents>;
+export type Collection = z.infer<typeof contents>;
 export type CloudProject = z.infer<typeof record>;
 export interface ResearchStore {
   list(owner: string): Promise<CloudProject[]>;
@@ -50,7 +50,7 @@ export class JsonResearchStore implements ResearchStore {
   async list(owner: string) {
     return (await this.read(owner)).collection.projects;
   }
-  private change<T>(owner: string, edit: (collection: Collection) => T) {
+  protected change<T>(owner: string, edit: (collection: Collection) => T): Promise<T> {
     return this.queue.run(owner, async () => {
       const { raw, collection } = await this.read(owner);
       const result = edit(collection);

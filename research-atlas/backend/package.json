@@ -19,6 +19,7 @@
     "express-session": "^1.19.0",
     "google-auth-library": "^11.3.4",
     "helmet": "^8.3.0",
+    "pg": "8.23.1",
     "tsx": "^4.23.15",
     "zod": "^4.6.6"
   },
@@ -26,6 +27,7 @@
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.19.0",
     "@types/node": "^24.19.4",
+    "@types/pg": "8.23.1",
     "typescript": "^5.9.3"
   }
 }

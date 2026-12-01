@@ -6,16 +6,22 @@ import { googleVerifier } from './auth/google.ts';
 import { JsonSessionStore } from './auth/session-store.ts';
 import { JsonResearchStore } from './storage/research-store.ts';
 import { accountRoutes } from './routes.ts';
+import { Pool } from 'pg';
+import { Database, PostgresAccounts, PostgresResearchStore, PostgresSessionStore } from './storage/postgres.ts';
 
 const config = configuration();
-const files = await privateRoot(config.dataDir);
-const sessions = new JsonSessionStore(files.root, config.idleMs, config.maxMs);
+const pool = config.databaseUrl ? new Pool({ connectionString: config.databaseUrl, max: 4, connectionTimeoutMillis: 10000 }) : undefined;
+const db = pool ? new Database(pool) : undefined;
+if (db) await db.query('SELECT 1 FROM atlas_private.accounts LIMIT 0');
+const files = db ? undefined : await privateRoot(config.dataDir);
+const sessions = db ? new PostgresSessionStore(db, config.idleMs, config.maxMs) : new JsonSessionStore(files!.root, config.idleMs, config.maxMs);
+const release = async () => { await files?.release(); await pool?.end(); };
 const router = config.enabled
   ? accountRoutes(
       config,
       sessions,
-      new Accounts(files.root),
-      new JsonResearchStore(files.root),
+      db ? new PostgresAccounts(db) : new Accounts(files!.root),
+      db ? new PostgresResearchStore(db) : new JsonResearchStore(files!.root),
       googleVerifier(config.clientId),
     )
   : undefined;
@@ -24,13 +30,13 @@ const cleanup = setInterval(() => {
 }, 60_000);
 cleanup.unref();
 const server = createApp(config, router).listen(config.port, config.host, () => {
-  console.info('Research Atlas API listening on loopback port ' + config.port);
+  console.info('Research Atlas API listening on ' + (config.render ? 'configured' : 'loopback') + ' port ' + config.port);
 });
 server.on('error', async () => {
   console.error('Research Atlas could not start its listener.');
   stopping = true;
   clearInterval(cleanup);
-  await files.release();
+  await release();
   process.exitCode = 1;
   if (process.connected) process.disconnect();
 });
@@ -40,7 +46,7 @@ function shutdown() {
   stopping = true;
   clearInterval(cleanup);
   server.close(async () => {
-    await files.release();
+    await release();
   });
 }
 process.once('SIGTERM', shutdown);

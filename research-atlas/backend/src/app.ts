@@ -5,12 +5,19 @@ import { randomUUID } from 'node:crypto';
 import { ZodError } from 'zod';
 import type { Config } from './config.ts';
 import { ApiError } from './errors.ts';
+import { fileURLToPath } from 'node:url';
+import { productionPolicy } from '../../scripts/production-policy';
 
 export function createApp(config: Config, accounts?: express.Router) {
   const app = express();
   app.disable('x-powered-by');
-  if (config.production) app.set('trust proxy', 'loopback');
-  app.use(helmet(), (_req, res, next) => {
+  if (config.production) app.set('trust proxy', config.render ? 1 : 'loopback');
+  app.use(helmet({
+    contentSecurityPolicy: false,
+    crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+  }), (_req, res, next) => {
+    const policy = productionPolicy(undefined, config.enabled);
+    for (const [name, value] of Object.entries(policy.headers)) res.set(name, value);
     res.set('Cache-Control', 'no-store');
     res.set('X-Request-Id', randomUUID());
     res.on('finish', () =>
@@ -43,6 +50,7 @@ export function createApp(config: Config, accounts?: express.Router) {
   api.use(express.json({ limit: '10mb' }));
   if (accounts) api.use(accounts);
   app.use('/api/v1', api);
+  if (config.render) app.use(express.static(fileURLToPath(new URL('../../out/', import.meta.url)), { dotfiles: 'deny' }));
   app.use((_req, _res, next) => next(new ApiError(404, 'NOT_FOUND', 'Resource unavailable.')));
   const errors: ErrorRequestHandler = (err, _req, res, next) => {
     if (res.headersSent) {

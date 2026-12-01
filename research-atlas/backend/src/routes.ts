@@ -22,8 +22,8 @@ const summary = ({ data, ...row }: Awaited<ReturnType<ResearchStore['list']>>[nu
 });
 export function accountRoutes(
   config: Config,
-  files: JsonSessionStore,
-  accounts: Accounts,
+  files: session.Store & Pick<JsonSessionStore, 'currentIdentity'>,
+  accounts: Pick<Accounts, 'queue' | 'signIn' | 'get' | 'save' | 'remove'>,
   store: ResearchStore,
   verify: VerifyGoogle,
 ) {
@@ -71,19 +71,26 @@ export function accountRoutes(
     const { credential } = z.strictObject({ credential: z.string().min(1).max(16000) }).parse(req.body);
     const claims = verifiedClaims(await verify(credential), config.clientId, challenge.nonce);
     const key = subjectKey(claims.sub);
-    await accounts.queue.run(key, async () => {
+    const data = await accounts.queue.run(key, async () => {
       const p = await accounts.signIn(key, claims.email, claims.name ?? claims.email);
       await new Promise<void>((ok, fail) => req.session.regenerate((err) => (err ? fail(err) : ok())));
       req.session.identity = { key, id: p.id, epoch: p.epoch, signedIn: Date.now() };
       req.session.csrf = token();
       await new Promise<void>((ok, fail) => req.session.save((err) => (err ? fail(err) : ok())));
-      res.json({ data: { user: expose(p), csrf: req.session.csrf } });
+      return { user: expose(p), csrf: req.session.csrf };
     });
+    res.json({ data });
   });
   type Action = (req: Request, res: Response, p: Profile, key: string) => Promise<unknown> | unknown;
   const authorized = (action: Action) => async (req: Request, res: Response) => {
     const ident = req.session.identity;
     if (!ident || Date.now() - ident.signedIn >= config.maxMs) throw denied();
+    // Send success only after the account transaction has durably committed.
+    const send = res.json.bind(res);
+    let response: unknown;
+    let ready = false;
+    res.json = (body: unknown) => { response = body; ready = true; return res; };
+    try {
     await accounts.queue.run(ident.key, async () => {
       const current = await files.currentIdentity(req.sessionID);
       if (!current || current.id !== ident.id || current.epoch !== ident.epoch) throw denied();
@@ -93,6 +100,10 @@ export function accountRoutes(
         throw new ApiError(401, 'ACCOUNT_CHANGED', 'The signed-in account changed. Open your account again.');
       await action(req, res, profile, ident.key);
     });
+    } finally {
+      res.json = send;
+    }
+    if (ready) res.json(response);
   };
   router.get(
     ['/auth/me', '/account'],
