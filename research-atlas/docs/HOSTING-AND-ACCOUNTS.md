@@ -19,3 +19,46 @@ Use a single process and a persistent private local disk. Build the frontend wit
 Set NODE_ENV=production, APP_ORIGIN to the exact HTTPS origin, configure the Google client and a separate strong server secret, and set DATA_DIR to a persistent directory outside the deployment. Run npm start in backend under a service manager which allows graceful shutdown. Prevent internet access to the backend port. Atlas trusts a loopback proxy in production. A host that mandates an externally bound port or a non-loopback trusted proxy requires deployment-specific changes and review first.
 
 Before release, stop/start and redeploy against synthetic data, restore an independent encrypted backup, verify previous session revocation, and test real Google sign-in, logout and recovery on desktop and Android. Define backup retention, deletion and incident ownership. Public accounts require separate owner approval.
+
+### Hostinger VPS configuration example
+
+This example assumes a future Linux VPS, Node 24, one dedicated service user named `atlas`, and an HTTPS reverse proxy on the same machine. Replace `atlas.example.org` with the approved hostname. Keep the checkout under `/srv/research-atlas` and use `/srv/research-atlas/research-atlas/out` as the **only** document root. Install locked dependencies in both package directories. Build from `research-atlas` with `VITE_ACCOUNT_FEATURES_ENABLED=true npm run build`. Do not reuse this account-enabled output for GitHub Pages.
+
+Keep runtime settings in `/etc/research-atlas.env` (root-owned, mode 0600). Use the following names and supply real values privately before startup.
+
+```dotenv
+NODE_ENV=production
+HOST=127.0.0.1
+PORT=3000
+APP_ORIGIN=https://atlas.example.org
+CLOUD_STORAGE_ENABLED=true
+DATA_DIR=/var/lib/research-atlas
+GOOGLE_CLIENT_ID=
+SESSION_SECRET=
+```
+
+Use the absolute Node 24 executable path on the host for `ExecStart`. Example systemd service settings follow.
+
+```ini
+[Unit]
+Description=Research Atlas account service
+After=network.target
+
+[Service]
+User=atlas
+Group=atlas
+WorkingDirectory=/srv/research-atlas/research-atlas/backend
+EnvironmentFile=/etc/research-atlas.env
+ExecStart=/usr/bin/node --import tsx src/server.ts
+StateDirectory=research-atlas
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target
+```
+
+In the TLS virtual host, serve the static root above and proxy only `/api/v1/` to `http://127.0.0.1:3000`, preserving the request URI. Set `Host` to the approved hostname, overwrite `X-Forwarded-For` with the remote address and `X-Forwarded-Proto` with `https`. Configure the body size limit to accommodate the API's project uploads. Apply the built CSP and headers described above. Register the exact HTTPS origin in Google Auth Platform. Before directing users to the domain, verify the health endpoint, the Secure and HttpOnly session cookie, a synthetic project's restore after redeploy, and that the private data directory is unreachable over HTTP.
