@@ -227,6 +227,7 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
           <p className="muted">{searchProviders[provider].description}</p>
           <p>Pick two or three ideas from your question. Try a short keyword phrase such as “student housing insecurity” and record alternative terms in separate searches. Save promising sources and read the full text before relying on a finding.</p>
           <p>Each source starts with 20 records. Load additional pages when useful, up to 100 records per search. Different databases cover different publications. For a review, document the sources you searched and what they might miss.</p>
+          <p>The search sends your keywords and filters to {provider}. Leave out confidential project or participant details.{provider === 'Crossref' && ' Crossref does not provide a reliable reading-access filter here; check the publisher or choose another source for open copies.'}</p>
           <External href={openAlexSearch.docsUrl}>OpenAlex advanced search guidance</External>
         </HelpPopover>}</div>
           <div className="applied-filters">{[year && ['From '+year,()=>setYear('')],openAccess && ['Open access',()=>setOpenAccess(false)],documentType && [documentType,()=>setDocumentType(undefined)],sourceType && [sourceType,()=>setSourceType(undefined)]].filter((chip): chip is [string,()=>void] => Array.isArray(chip)).map(([name,clear])=><button type="button" className="filter-chip" key={name} aria-label={'Remove filter '+name} onClick={clear}>{name} ×</button>)}</div>
@@ -239,7 +240,6 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
         {requestKind === 'search' && <button type="button" className="text-button" onClick={cancelRequest}>Cancel search</button>}
         {busy && !results && <div className="loading-paper" role="status"><strong>Retrieving papers from {provider}…</strong><i aria-hidden="true"/><i aria-hidden="true"/></div>}
         {!results && pageNotice && <p role="status">{pageNotice}</p>}
-        <p className="muted">The search sends your keywords and filters to {provider}. Leave out confidential project or participant details.{provider === 'Crossref' && ' Crossref does not provide a reliable reading-access filter here; check the publisher or choose another source for open copies.'}</p>
         <External href={searchWebsiteUrl(query)}>Search on Crossref</External>
         {tool && tool!=='tips' && <AtlasDialog title={searchToolNames[tool]} sheet onClose={()=>setTool(undefined)}>
           {tool==='filters' && <><div className="filter-row">
@@ -270,15 +270,13 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
         }
         searchInput.current?.focus();
       }} />
-      {!project && <p className="muted">Recent search records (up to 50) stay on this browser. They contain your search terms; export them above or clear them here. <button type="button" className="text-button" onClick={() => { try { localStorage.removeItem(searchHistoryKey); setLocalSearches([]); } catch { notify('Could not clear search history. Your browser may have blocked storage access.'); } }}>Clear search history</button></p>}
+      {!project && localSearches.length > 0 && <button type="button" className="text-button" title="Recent search terms stay in this browser until cleared" onClick={() => { try { localStorage.removeItem(searchHistoryKey); setLocalSearches([]); } catch { notify('Could not clear search history. Your browser may have blocked storage access.'); } }}>Clear search history</button>}
 
       {error && <section className="panel" aria-label="Search error"><p className="error" role="alert">{error}</p>{canRetryPage && <p>{results!.papers.length} earlier records are still available. This attempt did not add a page.</p>}<div className="button-row">{retryRun && <button type="button" className="button secondary" disabled={busy} onClick={retryFailedSearch}>{canRetryPage ? 'Retry this page' : 'Retry this search'}</button>}<External href={officialPublicationSearchUrl(retryRun?.provider ?? provider, retryRun?.userQuery ?? query)}>Open keywords on {retryRun?.provider ?? provider}</External></div><p className="muted">The official website may offer different filters. You can also choose another database above. Atlas keeps your selected provider during a search.</p>{retryRun && <SearchRunDetails run={retryRun} />}</section>}
       {libraryFull && <p className="info-bar">Your project has reached its 2,000-source limit. You can still review and export the saved library.</p>}
       {results && (
         <section className="panel" aria-label="Search result controls">
           <p role="status">{visible.length} of {results.papers.length} results shown for “{results.run.userQuery}”{project && ` · ${savedPapers.length} in your library`}</p>
-          <p>{results.run.provider}{results.run.resultCountReported !== undefined && ` reported ${results.run.resultCountReported.toLocaleString()} matches`}. Atlas has retrieved {results.papers.length} distinct provider records so far; this is not the full result set. Provider totals are not combined because indexes and duplicate records overlap.</p>
-          <p className="muted">{results.run.pages.filter(page => page.returnedCount !== undefined).length} pages retrieved · checked {new Date(results.run.completedAt).toLocaleString()}. Ranking applies to retrieved records only.</p>
           {pageNotice && <p className="info-bar" role="status" ref={resultNotice} tabIndex={-1}>{pageNotice}</p>}
           {latestPageIds && <button type="button" className="button secondary" onClick={() => setLatestOnly(!latestOnly)}>{latestOnly ? 'Show all retrieved papers' : latestPageIds.size ? `View ${latestPageIds.size} newly loaded papers` : 'View latest page'}</button>}
           {newIds.size > 0 && <p role="status">{newIds.size} newly discovered records compared with your previous search snapshot. These may include older publications.</p>}
@@ -290,13 +288,14 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
           {results.run.stopReason === 'app-limit' && <p>Stopped at the 100-record app limit. Refine the query or continue on the official provider website.</p>}
           {results.run.stopReason === 'provider-end' && <p role="status">End of the results returned by {results.run.provider} for this search. Other databases may contain additional relevant papers.</p>}
           {results.run.nextPage && results.run.quota?.remainingCredits === 0 && <p>The provider reported that its free allowance was exhausted when last checked{results.run.quota.resetsAt ? `; reset was scheduled for ${new Date(results.run.quota.resetsAt).toLocaleString()}` : ''}. Load next page will check again when the reported wait has ended. Your existing papers remain available.</p>}
-          <SearchRunDetails run={results.run} />
-          <p className="muted">Quartiles describe journals, not topic match. Choose relevance to keep the database’s search order. Other sorts reorder only the papers retrieved so far.</p>
           {project && <label className="checkbox"><input type="checkbox" checked={hideSaved} onChange={event => setHideSaved(event.target.checked)} /> Hide saved papers</label>}
-          <PaperOrderHelp />
-          <details>
-            <summary>What could I pay to read or publish?</summary>
-            <p>“Free open copy” means an open version is available. For other papers, the publisher or your library can confirm reading access and any price. A journal publishing fee is a separate charge to authors for publishing open access. It is a listed estimate. The journal can confirm current prices, waivers, and options for publishing through a subscription route.</p>
+          <details className="search-help"><summary>Help</summary>
+            <p>{results.run.provider}{results.run.resultCountReported !== undefined && ` reported ${results.run.resultCountReported.toLocaleString()} matches`}. Atlas has retrieved {results.papers.length} distinct provider records so far; this is not the full result set. Provider totals are not combined because indexes and duplicate records overlap.</p>
+            <p>{results.run.pages.filter(page => page.returnedCount !== undefined).length} pages retrieved · checked {new Date(results.run.completedAt).toLocaleString()}. Ranking applies to retrieved records only.</p>
+            <p>Quartiles describe journals, not topic match. Choose relevance to keep the database’s search order. Other sorts reorder only the papers retrieved so far.</p>
+            <PaperOrderHelp />
+            <p>“Free open copy” means an open version is available. Reading access and price depend on the publisher or your library. A journal publishing fee is a separate author charge; confirm current prices and waivers with the journal.</p>
+            <SearchRunDetails run={results.run} />
           </details>
           {!project && openProjects && visible.length > 0 && <button type="button" className="text-button" onClick={openProjects}>Open My projects to save papers</button>}
         </section>

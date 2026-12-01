@@ -49,7 +49,11 @@ try {
     await page.getByLabel('Search source', { exact: true }).selectOption(name);
     await page.getByRole('textbox', { name: 'Search literature' }).fill('campus study space');
     await page.getByRole('button', { name: 'Search papers', exact: true }).click();
-    await page.getByText(`${name} reported 0 matches.`, { exact: false }).first().waitFor({ timeout: 10000 });
+    const controls = page.getByRole('region', { name: 'Search result controls' });
+    await controls.waitFor({ timeout: 10000 });
+    const help = controls.locator('details.search-help');
+    if (await help.getAttribute('open') === null) await help.getByText('Help', { exact: true }).click();
+    await controls.getByText(`${name} reported 0 matches.`, { exact: false }).first().waitFor();
     await page.unroute(endpoint);
   }
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));

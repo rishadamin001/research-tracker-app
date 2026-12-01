@@ -34,6 +34,7 @@ test('standalone paper search distinguishes price types and sorts by full date',
   await expect(page.getByRole('button', { name: 'Open My projects to save papers' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save paper', exact: true })).toHaveCount(0);
   const searchDetails = page.getByRole('region', { name: 'Search result controls' });
+  await searchDetails.getByText('Help', { exact: true }).click();
   await searchDetails.getByText('Search details', { exact: true }).click();
   await expect(searchDetails.getByText('Executed query student housing', { exact: true })).toBeVisible();
   await expect(searchDetails.getByText(/3 records returned/)).toBeVisible();

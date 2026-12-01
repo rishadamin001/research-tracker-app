@@ -24,7 +24,7 @@ for (const url of urls) for (const [engine, launcher] of Object.entries({ chromi
     observation.firstPage = await page.locator('article.paper h3').allTextContents();
     await controls.getByRole('button', { name: 'Load next page', exact: true }).click();
     await Promise.race([
-      controls.getByText(/2 pages retrieved/).waitFor({ timeout: 25000 }),
+      controls.getByRole('button', { name: 'Show all retrieved papers', exact: true }).waitFor({ timeout: 25000 }),
       page.getByRole('button', { name: /Retry/ }).first().waitFor({ timeout: 25000 }),
     ]);
     const showAll = controls.getByRole('button', { name: 'Show all retrieved papers', exact: true });

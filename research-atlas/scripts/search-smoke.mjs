@@ -87,7 +87,9 @@ async function checkProvider(browser, provider, mobile = false) {
     } else {
       outcome.stage = 'second page';
       await controls.getByRole('button', { name: 'Load next page', exact: true }).click();
-      await waitForResult(controls.getByText(/2 pages retrieved/));
+      await waitForResult(controls.getByRole('button', { name: 'Show all retrieved papers', exact: true }));
+      await controls.getByText('Help', { exact: true }).click();
+      await controls.getByText(/2 pages retrieved/).waitFor();
       const showAll = controls.getByRole('button', { name: 'Show all retrieved papers', exact: true });
       if (await showAll.isVisible()) {
         outcome.newPageCount = await page.getByText('New in the latest loaded page', { exact: true }).count();

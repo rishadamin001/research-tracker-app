@@ -67,7 +67,7 @@ export function PracticeLessons({ openSection }: { openSection?: (target: Planne
     </div>
     {saveFailed && <p role="alert">Couldn’t save practice progress on this device. Your explanation is still visible while this page is open.</p>}
     <details className="practice-sources">
-      <summary>About these exercises</summary>
+      <summary>Help</summary>
       <p>These lessons use worked examples, practice from memory, and suggested dates for review. The practice feedback applies to the exercise. Review your own work with your instructor or supervisor.</p>
       <div className="planner-source-links">
         <External href="https://doi.org/10.1177/1529100612453266">Review of effective learning techniques</External>
