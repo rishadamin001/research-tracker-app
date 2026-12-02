@@ -20,7 +20,7 @@ export function productionPolicy(gateway = '', accounts = false) {
     accounts ? "script-src 'self' https://accounts.google.com/gsi/client" : "script-src 'self'",
     accounts ? "style-src 'self' https://accounts.google.com/gsi/style" : "style-src 'self'",
     ...(accounts ? ['frame-src https://accounts.google.com/gsi/'] : []),
-    "img-src 'self' data:",
+    "img-src 'self' data: https://lh3.googleusercontent.com https://lh4.googleusercontent.com https://lh5.googleusercontent.com https://lh6.googleusercontent.com",
     "font-src 'self'",
     "manifest-src 'self'",
     "worker-src 'self'",

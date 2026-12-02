@@ -1,31 +1,37 @@
-import { useEffect, useState } from 'react';
-import type { User } from '@supabase/supabase-js';
-import { UserRound } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { ChevronDown, FolderOpen, LogOut, Settings, Shield, UserRound } from 'lucide-react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { signInWithGoogle, getSupabase } from '@/lib/auth/supabase';
+import { AccountAvatar } from './AccountAvatar';
+import type { useAtlasSession } from './useAtlasSession';
+import './profile.css';
 
-type Props = { open: boolean; onOpen: () => void; onClose: () => void };
-export function SupabaseAccount({ open, onOpen, onClose }: Props) {
-  const [supabase] = useState(getSupabase);
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+type AccountDestination = 'account-profile' | 'projects' | 'preferences' | 'privacy';
+type Props = ReturnType<typeof useAtlasSession> & {
+  open: boolean;
+  onOpen: () => void;
+  onClose: () => void;
+  navigate: (destination: AccountDestination) => void;
+};
+
+export function SupabaseAccount({ user, loading, open, onOpen, onClose, navigate }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
   useEffect(() => {
-    let active = true;
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) { setUser(session?.user ?? null); setLoading(false); }
-    });
-    void supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      setUser(data.session?.user ?? null);
-      if (error) setError('Sign-in could not be completed. Please try again.');
-      setLoading(false);
-    }).catch(() => { if (active) { setLoading(false); setError('Account connection unavailable. Your local workspace is available.'); } });
-    return () => { active = false; data.subscription.unsubscribe(); };
-  }, [supabase]);
+    if (!open || !user) return;
+    function outside(event: PointerEvent) {
+      if (!root.current?.contains(event.target as Node)) onClose();
+    }
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [open, user, onClose]);
+
   async function login() {
-    setBusy(true); setError('');
+    setBusy(true);
+    setError('');
     try {
       const { error } = await signInWithGoogle();
       if (error) throw error;
@@ -34,28 +40,55 @@ export function SupabaseAccount({ open, onOpen, onClose }: Props) {
       setBusy(false);
     }
   }
+
   async function logout() {
-    setBusy(true); setError('');
+    setBusy(true);
+    setError('');
     try {
-      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      const { error } = await getSupabase().auth.signOut({ scope: 'local' });
       if (error) throw error;
-      setUser(null);
+      onClose();
+      requestAnimationFrame(() => trigger.current?.focus());
     } catch { setError('Sign-out could not finish. Please reconnect and try again.'); }
     finally { setBusy(false); }
   }
-  return <>
-    <button className="button secondary small" aria-haspopup="dialog" onClick={onOpen}><UserRound size={16}/>{user ? 'Your account' : 'Sign in'}</button>
-    {open && <AtlasDialog title={user ? 'Your account' : 'Sign in to Research Atlas'} sheet onClose={onClose}>
-      {loading ? <p role="status">Checking your session…</p> : user ? <>
-        <p><strong>{user.user_metadata.full_name ?? user.email}</strong><br/>{user.email}</p>
-        <p>Your research is saved in this browser. Online project storage is currently unavailable.</p>
-        <button className="button secondary" disabled={busy} onClick={() => void logout()}>Sign out</button>
-      </> : <>
-        <p>Use your Google account to sign in. Your projects stay in this browser. Online project storage is currently unavailable.</p>
-        <button className="button" disabled={busy} onClick={() => void login()}>Sign in with Google</button>
-        <button className="button secondary" onClick={onClose}>Continue without an account</button>
-      </>}
-      {error && <p role="alert">{error}</p>}
-    </AtlasDialog>}
-  </>;
+
+  return <div className="atlas-account" ref={root} onKeyDown={event => {
+    if (event.key === 'Escape' && user && open) {
+      onClose();
+      trigger.current?.focus();
+    }
+  }}>
+    {user ? <>
+      <button ref={trigger} type="button" className="button secondary small atlas-account-trigger" aria-label="Your account"
+        aria-expanded={open} aria-controls={panelId} onClick={open ? onClose : onOpen}>
+        <AccountAvatar key={user.id} user={user} /><ChevronDown size={14} aria-hidden="true" />
+      </button>
+      <div id={panelId} className="atlas-account-dropdown" hidden={!open}>
+        {([
+          ['account-profile', 'My Profile', UserRound],
+          ['projects', 'My Projects', FolderOpen],
+          ['preferences', 'Preferences', Settings],
+          ['privacy', 'Privacy', Shield],
+        ] as const).map(([destination, label, Icon]) => <button key={destination} type="button" className="nav-item"
+          onClick={() => { onClose(); navigate(destination); }}><Icon size={16} aria-hidden="true" />{label}</button>)}
+        <button type="button" className="nav-item" disabled={busy} onClick={() => void logout()}>
+          <LogOut size={16} aria-hidden="true" />Sign out
+        </button>
+        {error && <p role="alert">{error}</p>}
+      </div>
+    </> : <>
+      <button ref={trigger} type="button" className="button secondary small" aria-haspopup="dialog" onClick={onOpen}>
+        <UserRound size={16} aria-hidden="true" />Sign in
+      </button>
+      {open && <AtlasDialog title="Sign in to Research Atlas" sheet onClose={onClose}>
+        {loading ? <p role="status">Checking your session…</p> : <>
+          <p>Sign in with Google to keep a private profile across devices. Your research stays in this browser.</p>
+          <div className="button-row"><button className="button" disabled={busy} onClick={() => void login()}>Sign in with Google</button>
+            <button className="button secondary" onClick={onClose}>Continue without an account</button></div>
+        </>}
+        {error && <p role="alert">{error}</p>}
+      </AtlasDialog>}
+    </>}
+  </div>;
 }

@@ -1,5 +1,11 @@
 # Pages Google sign-in
 
+## 0.15.0 private profiles
+
+The owner reports that real Google sign-in now works. The earlier client-secret blocker below is historical. The existing Supabase project has the private `atlas_profiles` migration. The checked-in rollback-only isolation test passed with two synthetic authenticated accounts and the guest role. Users may export profile details and hide device activity from their profile. Projects, learning records, recent activity and backups stay local. Account deletion is deferred until a protected, verified deletion operation exists.
+
+Next: run the Pages release gate, confirm the deployed commit, then verify profile edits across two browser/device sessions, logout and real-account isolation. Do not use actual research data as a test fixture.
+
 Work continues from main aea5de1 on codex/pages-supabase-auth. PostgreSQL staging work is retained separately on codex/postgres-staging and is outside this release.
 
 Implemented the official Supabase JS client for existing project tnoeriblyzotelwizlgz with its public publishable key, PKCE, automatic code exchange, session persistence and refresh, tab state updates and local sign-out. Reused the account button, account dialog and Preferences entry. Pages keeps the Express account flag false and enables VITE_SUPABASE_AUTH_ENABLED. Project cloud storage controls are unavailable in this mode. IndexedDB and existing research storage are untouched.

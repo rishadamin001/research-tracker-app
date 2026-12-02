@@ -19,11 +19,12 @@ const sections = [
   { id: 'plan', label: 'My plan', icon: ListChecks },
 ] as const;
 
-export function ResearchPlanner({ onStart, onConferences, openSection, workbench }: {
+export function ResearchPlanner({ onStart, onConferences, openSection, workbench, initialLesson }: {
   onStart: () => void;
   onConferences: () => void;
   openSection?: OpenSection;
   workbench?: ReactNode;
+  initialLesson?: string;
 }) {
   const [section, setSection] = useState<typeof sections[number]['id']>('practice');
   const [showIntroduction, setShowIntroduction] = useState(false);
@@ -50,7 +51,7 @@ export function ResearchPlanner({ onStart, onConferences, openSection, workbench
         <button key={id} type="button" aria-pressed={section === id} onClick={() => chooseSection(id)}><Icon size={17} aria-hidden="true" />{label}</button>
       )}
     </nav>
-    {section === 'practice' && <PracticeLessons openSection={openSection} />}
+    {section === 'practice' && <PracticeLessons openSection={openSection} initialLesson={initialLesson} />}
     {section === 'journey' && <ResearchPlannerJourney openSection={openSection} />}
     {section === 'data' && <ResearchPlannerDataGuide openSection={openSection} />}
     {section === 'toolkit' && <ResearchPlannerToolkit />}

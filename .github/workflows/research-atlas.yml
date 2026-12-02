@@ -15,6 +15,8 @@ permissions:
 jobs:
   verify:
     name: Verify Research Atlas
+    # A Pages release runs these same checks through workflow_call before deployment.
+    if: inputs.upload_pages || github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Publish approved Research Atlas ')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults:

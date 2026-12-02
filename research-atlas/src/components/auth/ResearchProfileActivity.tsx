@@ -1,0 +1,54 @@
+import { ArrowRight, BookOpen, ClipboardCheck, FolderOpen, LibraryBig, Quote, Search } from 'lucide-react';
+import type { Project } from '@/lib/model';
+import { practiceLessons } from '@/lib/practice-lessons';
+import { readProgress } from '@/components/learning/practiceLessonProgress';
+import { readRecentProjects } from './profileData';
+
+export function ResearchProfileActivity({ projects, ready, experience, interest, continueProject, openProjects, openLesson, search }: {
+  projects: Project[];
+  ready: boolean;
+  experience?: string;
+  interest?: string;
+  continueProject: (project: Project) => void;
+  openProjects: () => void;
+  openLesson: (lessonId: string) => void;
+  search: (interest: string) => void;
+}) {
+  const papers = projects.flatMap(project => project.papers);
+  const progress = readProgress();
+  const complete = practiceLessons.filter(lesson => progress[lesson.id]?.checkedOption !== undefined);
+  const priority = experience === 'Experienced' ? 'writing' : experience === 'Some experience' ? 'methods' : 'question';
+  const sequence = [...practiceLessons].sort((a, b) => Number(b.id === priority) - Number(a.id === priority));
+  const lesson = sequence.find(item => progress[item.id]?.checkedOption === undefined) ?? sequence[0];
+  const recent = readRecentProjects().flatMap(id => projects.find(project => project.id === id) ?? []);
+  const stats = [
+    { label: 'Projects', value: projects.length, icon: FolderOpen },
+    { label: 'Saved papers', value: papers.length, icon: LibraryBig },
+    { label: 'Screened papers', value: papers.filter(paper => paper.decision !== 'unreviewed').length, icon: ClipboardCheck },
+    { label: 'Evidence claims', value: papers.reduce((total, paper) => total + (paper.evidenceClaims?.length ?? 0), 0), icon: Quote },
+  ];
+  return <>
+    <section className="panel atlas-profile-activity">
+      <div className="atlas-profile-section-heading"><h2>Research on this device</h2><span className="tag">Device only</span></div>
+      {!ready ? <p role="status">Opening local workspace…</p> : <>
+        <dl className="atlas-profile-stats">{stats.map(({ label, value, icon: Icon }) => <div key={label}>
+          <dt><Icon size={16} aria-hidden="true" />{label}</dt><dd>{value}</dd></div>)}</dl>
+        <h3>Recently opened projects</h3>
+        {recent.length ? <ul className="atlas-profile-projects">{recent.map(project => <li key={project.id}>
+          <strong>{project.title}</strong><button className="text-button" aria-label={'Continue research: ' + project.title}
+            onClick={() => continueProject(project)}>Continue research <ArrowRight size={15} /></button>
+        </li>)}</ul> : <button className="text-button" onClick={openProjects}>Open My Projects <ArrowRight size={15} /></button>}
+      </>}
+      <h3>Learning progress</h3>
+      <label className="atlas-profile-progress"><span>{complete.length} of {practiceLessons.length} lessons practiced</span>
+        <progress value={complete.length} max={practiceLessons.length} /></label>
+    </section>
+    <section className="panel">
+      <h2>Suggested next steps</h2>
+      <div className="button-row atlas-profile-suggestions">
+        <button className="button secondary" onClick={() => openLesson(lesson.id)}><BookOpen size={16} /> Practice: {lesson.title}</button>
+        <button className="button secondary" onClick={() => search(interest ?? '')}><Search size={16} />{interest ? 'Find papers on ' + interest : 'Explore papers'}</button>
+      </div>
+    </section>
+  </>;
+}

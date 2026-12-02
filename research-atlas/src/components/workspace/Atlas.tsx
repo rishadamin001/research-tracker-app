@@ -48,11 +48,14 @@ import { ResearchNotebook } from '@/components/evidence/ResearchNotebook';
 import { TaskStatusBadge } from './TaskStatusBadge';
 import { AccountAccess } from '@/components/auth/AccountAccess';
 import { SupabaseAccount } from '@/components/auth/SupabaseAccount';
+import { AccountProfile } from '@/components/auth/AccountProfile';
+import { useAtlasSession } from '@/components/auth/useAtlasSession';
+import { rememberRecentProject } from '@/components/auth/profileData';
 
 const supabaseAccounts = import.meta.env.VITE_SUPABASE_AUTH_ENABLED === 'true';
 const accountsAvailable = import.meta.env.VITE_ACCOUNT_FEATURES_ENABLED === 'true' || supabaseAccounts;
 
-type View = 'overview' | 'primer' | 'explore' | 'guide' | 'conferences' | 'paper-search' | 'roadmap' | 'projects' | 'preferences' | 'privacy' | 'terms' | 'support' | 'library' | 'publish-hub' | 'history' | 'notebook' | Stage;
+type View = 'overview' | 'primer' | 'explore' | 'guide' | 'conferences' | 'paper-search' | 'roadmap' | 'projects' | 'preferences' | 'privacy' | 'terms' | 'support' | 'library' | 'publish-hub' | 'history' | 'notebook' | 'account-profile' | Stage;
 
 const mainNav = [
   { id: 'overview', title: 'Home', icon: Compass },
@@ -65,13 +68,13 @@ const mainNav = [
 
 function currentView(): View {
   const page = window.location.hash.slice(1).split('?')[0];
-  if (roadmap.some(task => task.id === page) || mainNav.some(tab => tab.id === page) || ['primer', 'terms', 'support', 'projects', 'preferences', 'privacy', 'explore', 'conferences', 'history', 'notebook'].includes(page)) return page as View;
+  if (roadmap.some(task => task.id === page) || mainNav.some(tab => tab.id === page) || ['primer', 'terms', 'support', 'projects', 'preferences', 'privacy', 'explore', 'conferences', 'history', 'notebook', 'account-profile'].includes(page)) return page as View;
   return 'overview';
 }
 
 function currentTopic() {
   const [view, parameters] = window.location.hash.slice(1).split('?');
-  if (!['discover', 'paper-search'].includes(view) || !parameters) return undefined;
+  if (!['discover', 'paper-search', 'guide'].includes(view) || !parameters) return undefined;
   const topic = new URLSearchParams(parameters).get('topic');
   if (topic && topic.trim().length >= 3 && topic.length <= 300) return topic;
   return undefined;
@@ -85,6 +88,7 @@ function currentSourceSelection() {
 }
 
 export default function Atlas() {
+  const account = useAtlasSession(supabaseAccounts);
   const [view, setView] = useState<View>(currentView);
   const [searchTopic, setSearchTopic] = useState(currentTopic);
   const [reusedSearch, setReusedSearch] = useState<Project['searches'][number]['run']>();
@@ -202,6 +206,10 @@ export default function Atlas() {
 
   const project = projects.find(item => item.id === active);
   const current = roadmap.find(task => task.id === view);
+  const projectId = project?.id;
+  useEffect(() => {
+    if (ready && projectId && (current || view === 'roadmap' || view === 'notebook' || view === 'history')) rememberRecentProject(projectId);
+  }, [ready, projectId, view, current]);
   const next = project && nextTask(project);
   const status = project && current && taskStatus(project, current.id);
   const visibleTasks = project && preferences.openTasksOnly
@@ -428,7 +436,7 @@ export default function Atlas() {
           {saveState === 'Saved on this device' ? <Check size={15} aria-hidden="true" /> : <span className="save-indicator-dot" aria-hidden="true" />}
           <span className="visually-hidden">{saveState}</span>
         </span>
-        {supabaseAccounts && <SupabaseAccount open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)}/>}
+        {supabaseAccounts && <SupabaseAccount {...account} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)} navigate={go}/>}
         {accountsAvailable && !supabaseAccounts && <AccountAccess projects={projects} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)}
           canRestore={ready && !storageOperation && !storageConflict && !recoveryRaw && projects.length<100}
           restore={item=>{
@@ -482,7 +490,7 @@ export default function Atlas() {
             : <p className="panel" role="status">Opening paper search…</p>}
         </>}
         {view === 'library' && <AtlasLibrary projects={projects} activeProjectId={active} ready={ready} onChangeProjects={items => { markDirty(); setProjects(current => items.map(item => { const previous = current.find(p => p.id === item.id); return previous && previous !== item ? updateProject(previous, item) : item; })); }} onOpenProject={screenSavedPaper} onCreateProject={openNewProjectDialog} onFindPapers={() => setDiscoverySection('search')} notify={setNotice} />}
-        {view === 'guide' && <ResearchPlanner
+        {view === 'guide' && <ResearchPlanner key={searchTopic} initialLesson={searchTopic}
 
           onStart={() => go('primer')}
           onConferences={() => go('conferences')}
@@ -491,8 +499,15 @@ export default function Atlas() {
         />}
         {view === 'publish-hub' && <><div className="page-heading"><div><span className="eyebrow">SHARE YOUR RESEARCH</span><h1>Publish your research</h1><p>Keep venue checks, conference dates, submission preparations, and reviewer replies together.</p></div></div><nav className="publish-tools" aria-label="Publishing tools">{([['match', 'Journal Match'], ['venues', 'Venue finder'], ['conferences', 'Conference finder'], ['submission', 'Submission & reviewer replies']] as const).map(([id,title]) => <button className="button secondary" key={id} aria-pressed={publishSection === id} onClick={() => setPublishSection(id)}>{title}</button>)}</nav>{publishSection === 'match' ? <JournalMatch key={project?.id ?? 'standalone'} project={project} update={update} onProjects={() => go('projects')} /> : publishSection === 'conferences' ? <ConferencePlanner /> : project ? publishSection === 'venues' ? <ExecutionWorkspace project={project} mode="publication" update={update} /> : <PlannerWorkbench project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} /> : <section className="panel"><h2>Start with a project</h2><p>Venue checks and submission notes belong to a particular study. You can browse conferences without creating a project.</p><button className="button" aria-haspopup="dialog" onClick={openNewProject}>Start a project</button></section>}</>}
         {view === 'conferences' && <ConferencePlanner />}
+        {view === 'account-profile' && (account.user ? <AccountProfile key={account.user.id} user={account.user} projects={projects} ready={ready}
+          continueProject={item => { selectProject(item.id); go(nextTask(item)?.id ?? 'roadmap'); }}
+          openProjects={() => go('projects')} openLesson={lesson => go('guide', lesson)}
+          search={topic => go('paper-search', topic)} openPrivacy={() => go('privacy')} />
+          : <section className="panel"><h1>My Profile</h1>{account.loading ? <p role="status">Checking your session…</p>
+            : supabaseAccounts && <button className="button" aria-haspopup="dialog" onClick={() => setAccountOpen(true)}>Sign in to view profile</button>}</section>)}
         {view === 'preferences' && <><WorkspacePreferences value={preferences} onChange={changePreferences} />
-          {accountsAvailable && <section className="panel"><h2>Account</h2><p>Manage sign-in, online projects and account exports.</p><button className="button secondary" aria-haspopup="dialog" onClick={()=>setAccountOpen(true)}>Manage account</button></section>}
+          {accountsAvailable && <section className="panel"><h2>Account</h2><button className="button secondary" aria-haspopup={account.user ? undefined : 'dialog'}
+          onClick={() => account.user ? go('account-profile') : setAccountOpen(true)}>{account.user ? 'My Profile' : 'Manage account'}</button></section>}
           <InstallApp /></>}
         {view === 'privacy' && <PrivacyData backupDate={backupDate} onBackup={backup} />}
         {(view === 'terms' || view === 'support') && <PublicInformation page={view} />}
