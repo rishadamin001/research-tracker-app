@@ -12,10 +12,13 @@ test('conference planner exports the selected deadline and keeps edited events',
   const url = await listing.getByRole('link', { name: 'Open Google Calendar' }).getAttribute('href');
   expect(new URL(url!).searchParams.get('dates')).toBe('20261110/20261111');
   const download = page.waitForEvent('download');
+  await listing.getByLabel('Reminder for .ics files').selectOption('3');
   await listing.getByRole('button', { name: 'Download .ics' }).click();
   const file = await readFile((await (await download).path())!, 'utf8');
   expect(file).toContain('DTSTART;VALUE=DATE:20261110\r\nDTEND;VALUE=DATE:20261111');
+  expect(file).toContain('TRIGGER:-P3D');
   await listing.getByRole('button', { name: 'Save to tracker' }).click();
+  await expect(listing.getByRole('button', { name: 'Saved', exact: true })).toBeDisabled();
   await page.getByRole('button', { name: 'My tracker (1)' }).click();
   await page.getByRole('button', { name: 'Edit tracker entry' }).click();
   await page.getByLabel('Private tracker notes').fill('Prepare questions about flood resilience.');
@@ -26,16 +29,39 @@ test('conference planner exports the selected deadline and keeps edited events',
   await page.clock.setFixedTime(new Date('2027-01-01T12:00:00Z'));
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(listing).toHaveCount(0);
+  await page.getByText('Dates and deadlines', { exact: true }).click();
   await page.getByLabel('Show past events').check();
   await expect(listing).toBeVisible();
   await expect(listing.getByText('Ended', { exact: true })).toBeVisible();
+});
+
+test('conference discovery paginates, combines filters and resets at narrow widths', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-03T12:00:00Z'));
+  await page.goto('/#conferences');
+  await expect(page.locator('.conference-card')).toHaveCount(6);
+  await page.getByRole('button', { name: 'Load more conferences' }).click();
+  await expect(page.locator('.conference-card')).toHaveCount(12);
+  await page.getByLabel('Country', { exact: true }).selectOption('BD');
+  await page.getByLabel('Discipline', { exact: true }).selectOption('Engineering and technology');
+  await page.getByLabel('Event format', { exact: true }).selectOption('hybrid');
+  await page.getByLabel('Search curated conferences').fill('dhaka electrical');
+  await expect(page.locator('.conference-card')).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: /ICEEICT 2027/ })).toBeVisible();
+  const dates = page.getByText('Dates and deadlines', { exact: true });
+  await dates.focus();
+  await page.keyboard.press('Enter');
+  await page.getByLabel('Submission open').check();
+  await expect(page.locator('.conference-card')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Reset filters', exact: true }).click();
+  await expect(page.locator('.conference-card')).toHaveCount(6);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test('an empty curated search clearly leads to official directory discovery without inventing conference matches', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-09T06:00:00Z'));
   await page.goto('/#conferences');
   await page.getByRole('button', { name: 'International', exact: true }).click();
-  await expect(page.getByRole('status').filter({ hasText: '7 curated international events in this release' })).toBeVisible();
+  await expect(page.getByText(/10 curated international events in this release/)).toBeVisible();
   await page.getByLabel('Search curated conferences', { exact: true }).fill('public health');
   await expect(page.getByText(/No matches in our curated list with these filters/)).toBeVisible();
   await expect(page.getByText(/This does not mean no conferences exist/)).toBeVisible();
@@ -106,7 +132,20 @@ test('a conference review keeps evidence and open checks, and confirms removal',
   await page.keyboard.press('Escape');
   await expect(remove).toBeFocused();
   await remove.click();
-  await page.getByRole('button', { name: 'Remove event', exact: true }).click();
+  const confirm = page.getByRole('button', { name: 'Remove event', exact: true });
+  const contrast = await confirm.evaluate(button => {
+    function luminance(color: string) {
+      const rgb = color.match(/[\d.]+/g)!.slice(0, 3).map(channel => Number(channel) / 255)
+        .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+      return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+    }
+    const style = getComputedStyle(button);
+    const foreground = luminance(style.color);
+    const background = luminance(style.backgroundColor);
+    return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+  });
+  expect(contrast).toBeGreaterThanOrEqual(4.5);
+  await confirm.click();
   await expect(page.getByRole('button', { name: 'My tracker (0)' })).toBeVisible();
 });
 

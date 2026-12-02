@@ -4,6 +4,7 @@ import { Bookmark, CalendarDays, Check, Clock3, MapPin } from 'lucide-react';
 import { External } from '@/components/shared/External';
 import { conferenceCheckKeys, conferenceChecks, nextDeadline, shiftDate, showDate, type Conference } from '@/lib/conferences';
 import { ConferenceCalendarActions } from './ConferenceCalendarActions';
+import { conferenceFormats } from '@/lib/conference-filters';
 
 export function ConferenceCard({ event, today, isSaved, inTracker, onSave, onEdit }: {
   event: Conference; today: string; isSaved: boolean; inTracker: boolean; onSave: () => void; onEdit: () => void;
@@ -18,16 +19,16 @@ export function ConferenceCard({ event, today, isSaved, inTracker, onSave, onEdi
   return <article className="conference-card">
     <div className="conference-card-top">
       <span className="conference-badge">{event.field || (event.region === 'bangladesh' ? 'Bangladesh' : 'International')}</span>
-      <span className="conference-muted">{ended ? 'Ended' : running ? 'In progress' : 'Upcoming'}</span>
+      <span className="conference-muted">{event.status === 'cancelled' ? 'Cancelled' : event.status === 'postponed' ? 'Postponed' : ended ? 'Ended' : running ? 'In progress' : 'Upcoming'}</span>
     </div>
     <h2>{event.title}</h2>
     {event.organizer && <p className="conference-muted">{event.organizer}</p>}
     <p className="conference-icon-line"><CalendarDays size={16} aria-hidden="true" /> {dates}</p>
-    {event.location && <p className="conference-icon-line"><MapPin size={16} aria-hidden="true" /> {event.location}</p>}
+    {(event.location || event.format) && <p className="conference-icon-line"><MapPin size={16} aria-hidden="true" /> {[event.location, event.format && conferenceFormats[event.format]].filter(Boolean).join(' · ')}</p>}
     <div className="conference-deadline">
       <Clock3 size={17} aria-hidden="true" />
       {deadline ? <div><strong>{deadline.label}</strong><span>{showDate(deadline.date)}{deadline.cutoff ? ` · ${deadline.cutoff}` : ''}</span></div>
-        : <div>No future deadline in this listing. Check the event page.</div>}
+        : <div>No upcoming deadline listed</div>}
     </div>
     {event.notes && <p className="conference-notes">{event.notes}</p>}
     {inTracker && <details>
@@ -46,7 +47,12 @@ export function ConferenceCard({ event, today, isSaved, inTracker, onSave, onEdi
     <button type="button" className="text-button" aria-haspopup="dialog" onClick={()=>setDetails(true)}>Conference details</button>
     {details && <AtlasDialog title="Conference details" sheet onClose={()=>setDetails(false)}><h3>{event.title}</h3><dl className="venue-facts">
       <dt>Organizer</dt><dd>{event.organizer || 'Check the official announcement'}</dd><dt>When</dt><dd>{dates}</dd><dt>Where</dt><dd>{event.location || 'Location unconfirmed'}</dd>
-      <dt>Source check</dt><dd>{event.checked ? showDate(event.checked) : 'No independent check recorded'}</dd></dl>{event.url && <External href={event.url}>Open event source</External>}<p>Confirm the submission deadline, review process and fees with the organizer.</p></AtlasDialog>}
+      <dt>Disciplines</dt><dd>{event.disciplines?.join(', ') || event.field || 'Unspecified'}</dd>
+      {event.venue && <><dt>Venue</dt><dd>{event.venue}</dd></>}
+      <dt>Source check</dt><dd>{event.checked ? showDate(event.checked) : 'No independent check recorded'}</dd></dl>
+      {event.deadlines.length > 0 && <ul>{event.deadlines.map((item, index) => <li key={index}>{item.label} · {showDate(item.date)}{item.cutoff && ` · ${item.cutoff}`}</li>)}</ul>}
+      {event.url && <External href={event.url}>Open event source</External>}
+      {event.source && event.source !== event.url && <External href={event.source}>Original listing</External>}</AtlasDialog>}
     <ConferenceCalendarActions event={event} today={today} />
   </article>;
 }

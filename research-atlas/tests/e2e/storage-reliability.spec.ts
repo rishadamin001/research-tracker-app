@@ -151,8 +151,10 @@ test('local snapshots preview and restore a prior workspace without losing the r
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Snapshot research', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Review local snapshots', exact: true }).click();
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Clear local snapshots', exact: true }).click();
+  const confirmation = page.getByRole('dialog', { name: 'Clear local recovery snapshots?' });
+  await expect(confirmation.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
+  await confirmation.getByRole('button', { name: 'Delete snapshots', exact: true }).click();
   await expect(page.getByText('Local recovery snapshots deleted. Current projects were not changed.', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Snapshot research', exact: true })).toBeVisible();
   await page.reload();

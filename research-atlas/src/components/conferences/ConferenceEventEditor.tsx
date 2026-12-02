@@ -19,6 +19,7 @@ export function ConferenceEventEditor({ event, today, onSave, onCancel, onRemove
     const url = read('source');
     if (url && !safeUrl(url)) { setError('Enter a complete http or https source URL.'); return; }
     const parsed = conferenceSchema.safeParse({
+      ...event,
       id: event?.id ?? crypto.randomUUID(), title: read('title'), organizer: read('organizer'),
       field: read('field'), location: read('location'), region: read('region'), start: read('start'), end: read('end'),
       url, deadlines: deadlines.map(item => ({ ...item, label: item.label.trim(), cutoff: item.cutoff?.trim() })), notes: read('notes'),
@@ -43,8 +44,8 @@ export function ConferenceEventEditor({ event, today, onSave, onCancel, onRemove
       <legend>Deadline {index + 1}</legend>
       <div className="conference-form-grid">
         <label>Deadline label<input required value={deadline.label} maxLength={100} onChange={change => setDeadlines(items => items.map((item, i) => i === index ? { ...item, label: change.target.value } : item))} /></label>
-        <label>Deadline date<input required type="date" value={deadline.date} onChange={change => setDeadlines(items => items.map((item, i) => i === index ? { ...item, date: change.target.value } : item))} /></label>
-        <label>Organizer cutoff and time zone<input value={deadline.cutoff ?? ''} maxLength={120} onChange={change => setDeadlines(items => items.map((item, i) => i === index ? { ...item, cutoff: change.target.value } : item))} placeholder="For example, 13:00 CET" /></label>
+        <label>Deadline date<input required type="date" value={deadline.date} onChange={change => setDeadlines(items => items.map((item, i) => i === index ? { ...item, date: change.target.value, at: undefined } : item))} /></label>
+        <label>Organizer cutoff and time zone<input value={deadline.cutoff ?? ''} maxLength={120} onChange={change => setDeadlines(items => items.map((item, i) => i === index ? { ...item, cutoff: change.target.value, at: undefined } : item))} placeholder="For example, 13:00 CET" /></label>
       </div>
       <button type="button" className="button secondary" onClick={() => setDeadlines(items => items.filter((_, i) => i !== index))}>Remove deadline {index + 1}</button>
     </fieldset>)}

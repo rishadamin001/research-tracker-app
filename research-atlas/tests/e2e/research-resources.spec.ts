@@ -14,7 +14,7 @@ test('the visual guide leads into upcoming conferences', async ({ page }) => {
 
   const event = page.getByRole('article').filter({ has: page.getByRole('heading', { name: /Climate and Disaster Risk Management/ }) });
   await expect(event).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Conference planner', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Conference discovery', exact: true })).toBeVisible();
 });
 
 test('the beginner planner connects research steps, data choices, and tools', async ({ page }) => {

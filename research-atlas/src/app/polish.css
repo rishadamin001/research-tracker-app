@@ -53,7 +53,29 @@
 .journey-shell :is(.warm, .recommendation, .verification, .start-exercise dl, .notice, .info-bar) { background: var(--surface-soft); border-color: var(--line); color: var(--ink); }
 .journey-shell :is(.tag, .oa-badge) { background: var(--accent-soft); color: var(--green); }
 .paper-result-tags { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
-.journey-shell .danger { color: light-dark(#a32531, #ffb4bc); }
+.journey-shell :is(.danger, .text-button.danger) { color: light-dark(#a32531, #ffb4bc); }
+.journey-shell .button.danger {
+  background: #b91c1c; border-color: #b91c1c; color: #fff;
+}
+.journey-shell .button.danger:hover:not(:disabled) {
+  background: #991b1b; border-color: #991b1b; color: #fff;
+}
+.journey-shell details > summary {
+  display: flex; align-items: center; gap: .5rem; width: 100%;
+  min-height: 38px; padding: .4rem .55rem; border-radius: 7px;
+  list-style: none; cursor: pointer;
+}
+.journey-shell details > summary::-webkit-details-marker { display: none; }
+.journey-shell details > summary::marker { content: ''; }
+.journey-shell details > summary:hover { background: var(--surface-soft); }
+.journey-shell details > summary::before {
+  content: ''; display: block; width: .42rem; height: .42rem; flex: none;
+  border-right: 2px solid var(--muted); border-top: 2px solid var(--muted);
+  transform: rotate(45deg); margin-inline-end: .2rem; transition: transform 140ms ease;
+}
+.journey-shell details[open] > summary::before { transform: rotate(135deg); }
+.journey-shell[data-motion="off"] details > summary::before { transition: none; }
+.journey-shell summary > :is(.lucide-chevron-down, .lucide-chevron-right) { display: none; }
 .journey-shell .error { background: light-dark(#fff0f1, #48272f); border-color: light-dark(#f1c5ca, #73444d); color: light-dark(#8b2330, #ffd9df); }
 .journey-shell .text-button:hover { text-decoration: underline; }
 .journey-shell :is(input:not([type=checkbox]), textarea, select, .search-row) { background: var(--surface); border-color: var(--line); color: var(--ink); }

@@ -18,7 +18,7 @@ export function RemoveConferenceDialog({ title, onCancel, onRemove }: {
     <p>Your tracker entry for {title}, including your private notes, will be removed from this browser.</p>
     <div className="conference-actions">
       <button type="button" className="button secondary" onClick={onCancel}>Keep event</button>
-      <button type="button" className="button" onClick={onRemove}>Remove event</button>
+      <button type="button" className="button danger" onClick={onRemove}>Remove event</button>
     </div>
   </dialog>;
 }
