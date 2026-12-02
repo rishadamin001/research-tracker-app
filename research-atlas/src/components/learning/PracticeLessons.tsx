@@ -8,12 +8,12 @@ import { PracticeLessonExercise } from './PracticeLessonExercise';
 import './practice-lessons.css';
 
 const lessonIcons=[HelpCircle, Search, ClipboardCheck, Quote, Network, FilePenLine];
-export function PracticeLessons({ openSection }: { openSection?: (target: PlannerTarget) => void }) {
+export function PracticeLessons({ openSection, initialLesson }: { openSection?: (target: PlannerTarget) => void; initialLesson?: string }) {
   const [progress, setProgress] = useState(readProgress);
   const [activeId, setActiveId] = useState(() => {
     const due = practiceLessons.find(lesson => (progress[lesson.id]?.revisitAt ?? Infinity) <= Date.now());
     const unfinished = practiceLessons.find(lesson => progress[lesson.id]?.checkedOption === undefined);
-    return (due ?? unfinished ?? practiceLessons[0]).id;
+    return (practiceLessons.find(lesson => lesson.id === initialLesson) ?? due ?? unfinished ?? practiceLessons[0]).id;
   });
   const [saveFailed, setSaveFailed] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
