@@ -1,12 +1,12 @@
 {
   "runnerCommit": null,
-  "expectedCommit": "6bfa89e74c6b7d2474bc7518e1fad127337eb82a",
+  "expectedCommit": "851260260dba2514d2a3259847dc74d53197ce95",
   "servedBuild": {
-    "commit": "6bfa89e74c6b7d2474bc7518e1fad127337eb82a",
-    "version": "0.14.1"
+    "commit": "851260260dba2514d2a3259847dc74d53197ce95",
+    "version": "0.15.0"
   },
   "deploymentUrl": "https://rishadamin001.github.io/research-tracker-app/",
-  "checkedAt": "2026-12-01T20:49:18.195Z",
+  "checkedAt": "2026-12-02T17:43:37.767Z",
   "checks": [
     "Learn offers six practice lessons with feedback",
     "Question draft persists through guidance changes and reload",

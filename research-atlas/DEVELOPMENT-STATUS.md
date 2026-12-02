@@ -4,7 +4,9 @@
 
 The owner reports that real Google sign-in now works. The earlier client-secret blocker below is historical. The existing Supabase project has the private `atlas_profiles` migration. The checked-in rollback-only isolation test passed with two synthetic authenticated accounts and the guest role. Users may export profile details and hide device activity from their profile. Projects, learning records, recent activity and backups stay local. Account deletion is deferred until a protected, verified deletion operation exists.
 
-Next: run the Pages release gate, confirm the deployed commit, then verify profile edits across two browser/device sessions, logout and real-account isolation. Do not use actual research data as a test fixture.
+PR #16 merged and Pages deployed `851260260dba2514d2a3259847dc74d53197ce95`. Full release and deployment passed in run `46933435248`. Live Brave confirmed the build identity, real Google sign-in, loaded Google photo, verified-email label, profile creation and update, persistence through reload and a fresh sign-in, and logout. The original display name was restored and the local project count was unchanged. A separate live smoke check passed all six guest, backup, offline and mobile cases with zero browser errors. The profile export and activity visibility setting passed the mobile browser fixture.
+
+Next: obtain confirmation of persistence in an independent browser profile or physical second device. Database isolation passed with two synthetic accounts under the real authenticated role. Keep cloud research storage disabled.
 
 Work continues from main aea5de1 on codex/pages-supabase-auth. PostgreSQL staging work is retained separately on codex/postgres-staging and is outside this release.
 
