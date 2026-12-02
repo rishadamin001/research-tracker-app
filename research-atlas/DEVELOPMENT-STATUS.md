@@ -1,5 +1,12 @@
 # Pages Google sign-in
 
+## 0.16.0 conference discovery
+
+- A: Shared red destructive buttons and native chevron disclosures, safer removal dialogs and a first-lesson shortcut. Changes in `src/app/polish.css` and the affected workspace and evidence components.
+- B: Conference Discovery validates a bundled catalogue of 18 organizer-linked records (eight in Bangladesh, ten international). Search, combined filters, sorting and pagination are local. Invalid imports retain the supplied last valid catalogue. ConferenceAlert documents a free key-based API, but an unauthenticated probe redirected and public redistribution/cache rights were not verified. Automatic ingestion remains disabled. To enable it later, obtain written cache/redistribution and attribution terms, request a free key and store it as a GitHub Actions secret before testing a single authenticated page.
+- C: The existing tracker preserves saved entries and notes. Calendar links and ICS exports separate attendance and deadlines, handle all-day and verified UTC times, and support optional ICS alarms. Calendar access and automatic synchronization are outside this release.
+- D: Five targeted unit tests passed. All 42 desktop/mobile browser cases passed across the initial run and a focused rerun after fixing the accessible filter labels. The rerun also measured destructive button contrast and checked disclosure keyboard access. Branch `codex/atlas-016-conferences`. Next: wait for the full PR checks, merge through the existing Pages gate, then verify the deployed commit and calendar links. Independent second-device profile verification and secure account deletion remain outstanding.
+
 ## 0.15.0 private profiles
 
 The owner reports that real Google sign-in now works. The earlier client-secret blocker below is historical. The existing Supabase project has the private `atlas_profiles` migration. The checked-in rollback-only isolation test passed with two synthetic authenticated accounts and the guest role. Users may export profile details and hide device activity from their profile. Projects, learning records, recent activity and backups stay local. Account deletion is deferred until a protected, verified deletion operation exists.

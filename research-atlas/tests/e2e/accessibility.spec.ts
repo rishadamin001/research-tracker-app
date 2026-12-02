@@ -6,7 +6,7 @@ const views = [
     ['primer', 'Find your first research direction'],
     ['explore', 'Explore disciplines'],
     ['projects', 'My projects'],
-    ['conferences', 'Conference planner'],
+    ['conferences', 'Conference discovery'],
     ['preferences', 'Make Atlas yours'],
     ['paper-search', 'Paper search'],
     ['guide', 'Research planner'],

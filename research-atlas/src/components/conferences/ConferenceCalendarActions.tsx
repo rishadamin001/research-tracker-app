@@ -6,7 +6,12 @@ import { download } from '@/lib/storage';
 export function ConferenceCalendarActions({ event, today }: { event: Conference; today: string }) {
   const slots = calendarSlots(event, today);
   const [selection, setSelection] = useState('event');
+  const [reminder, setReminder] = useState('0');
+  const [customDays, setCustomDays] = useState('2');
   const slot = slots.find(item => item.id === selection) ?? slots[0];
+  if (!slot) return null;
+  const days = Number(reminder === 'custom' ? customDays : reminder);
+  const validReminder = Number.isInteger(days) && days >= (reminder === 'custom' ? 1 : 0) && days <= 30;
   return <details className="conference-calendar">
     <summary><CalendarDays size={17} aria-hidden="true" /> Add to calendar</summary>
     <label>Which date do you want to save?
@@ -15,10 +20,16 @@ export function ConferenceCalendarActions({ event, today }: { event: Conference;
         {slots.slice(1).map(item => <option key={item.id} value={item.id}>{item.label} · {showDate(item.start)}</option>)}
       </select>
     </label>
-    <p>Calendar entries are all-day reminders. Confirm the exact time and time zone with the organizer.</p>
+    <p>{slot.startTime ? 'Uses the organizer’s verified time.' : 'All-day entry. Check the organizer for the exact cutoff.'} Google Calendar opens an editor. Review and save it there.</p>
+    <label>Reminder for .ics files<select value={reminder} onChange={change => setReminder(change.target.value)}>
+      <option value="0">No reminder</option><option value="1">One day before</option><option value="3">Three days before</option>
+      <option value="7">One week before</option><option value="custom">Custom</option>
+    </select></label>
+    {reminder === 'custom' && <label>Days before (1–30)<input type="number" min="1" max="30" step="1" value={customDays} onChange={change => setCustomDays(change.target.value)} /></label>}
+    <p>Imported reminders vary by calendar app. These exports do not update automatically.</p>
     <div className="conference-actions">
       <a className="button secondary" href={googleCalendarUrl(slot)} rel="noreferrer">Open Google Calendar <ExternalLink size={14} aria-hidden="true" /></a>
-      <button className="button secondary" type="button" onClick={() => download(`${event.id}-${slot.id}.ics`, calendarIcs(event, slot), 'text/calendar;charset=utf-8')}>Download .ics</button>
+      <button className="button secondary" type="button" disabled={!validReminder} onClick={() => download(`${event.id}-${slot.id}.ics`, calendarIcs(event, slot, new Date(), days), 'text/calendar;charset=utf-8')}>Download .ics</button>
     </div>
   </details>;
 }

@@ -66,6 +66,13 @@
 }
 
 .conference-filters { align-items: end; }
+.conference-planner .conference-filters-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: .65rem;
+}
+.conference-query { font-weight: 650; }
+.conference-query input { display: block; width: 100%; margin-top: .35rem; min-height: 42px; }
+.conference-date-filters .conference-filters { padding: .5rem; }
+.conference-toolbar .conference-curated-count { margin: 0; }
 .conference-planner label { display: grid; gap: .35rem; font-weight: 650; min-width: 0; }
 .conference-planner input:not([type="checkbox"]), .conference-planner select, .conference-planner textarea {
   background: var(--surface, #fff);
@@ -100,8 +107,6 @@
 .conference-notes { white-space: pre-wrap; }
 .conference-calendar { border-top: 1px solid var(--line, #cfddd8); padding-top: .6rem; }
 .conference-planner summary { align-items: center; cursor: pointer; display: flex; font-weight: 650; gap: .45rem; }
-.conference-planner summary::after { content: '+'; margin-left: auto; }
-.conference-planner details[open] > summary::after { content: '−'; }
 .conference-calendar label { margin-top: .6rem; }
 .conference-calendar p { color: var(--muted, #475f58); font-size: .87rem; margin-block: .45rem; }
 .conference-directories ul, .conference-safety ol { padding-left: 1.25rem; }

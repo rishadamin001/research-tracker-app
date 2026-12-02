@@ -13,11 +13,13 @@ import { PaperPublished } from '@/components/discovery/PaperPublished';
 import { DiscoverySourceLinks } from '@/components/discovery/DiscoverySourceLinks';
 import { CitationNeighborhood } from './CitationNeighborhood';
 import { PublicationTimeline } from './PublicationTimeline';
+import { ConfirmRemoval } from '@/components/shared/ConfirmRemoval';
 
 export function ScreenPapers({ project, update, onNote }: Pick<EvidenceWorkspaceProps, 'project' | 'update' | 'onNote'>) {
   const [filter, setFilter] = useState<Paper['decision'] | 'all'>('all');
   const [query, setQuery] = useState('');
   const [order, setOrder] = usePaperOrder();
+  const [removing, setRemoving] = useState<Paper>();
   const reviewed = project.papers.filter(paper => (paper.decision === 'include' || paper.decision === 'exclude') && paper.reason.trim()).length;
   const criteria = project.screeningCriteria ?? [];
   const terms = query.trim().toLowerCase();
@@ -76,15 +78,15 @@ export function ScreenPapers({ project, update, onNote }: Pick<EvidenceWorkspace
             <DiscoverySourceLinks paper={paper} />
             {onNote && <button type="button" className="button secondary small" onClick={() => onNote(paper.id)}>Add my note</button>}
           <PaperScreening quickActions paper={paper} criteria={criteria} onDraft={screeningDraft => update({ papers: project.papers.map(item => item.id === paper.id ? { ...item, screeningDraft } : item) })} onRecord={event => recordDecision(paper, event)} />
-            <button type="button" className="text-button danger" onClick={() => {
-              if (window.confirm('Remove this paper, its screening history, and its saved evidence notes?')) {
-                update({ papers: project.papers.filter(item => item.id !== paper.id) });
-              }
-            }}>Remove paper</button>
+            <button type="button" className="text-button danger" aria-haspopup="dialog" onClick={() => setRemoving(paper)}>Remove paper</button>
         </EvidencePaperPanel>
       ))}
       <CitationNeighborhood papers={project.papers} />
       <PublicationTimeline papers={project.papers} />
+      {removing && <ConfirmRemoval title="Remove saved paper?" confirmLabel="Remove paper" onCancel={() => setRemoving(undefined)}
+        onConfirm={() => { update({ papers: project.papers.filter(item => item.id !== removing.id) }); setRemoving(undefined); }}>
+        <p><strong>{removing.title}</strong></p><p>This removes the saved source, its screening history and evidence. Earlier snapshots or backups may retain copies.</p>
+      </ConfirmRemoval>}
     </>
   );
 }

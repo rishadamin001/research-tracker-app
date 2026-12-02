@@ -42,7 +42,7 @@ test('Discover exposes notebook and Publish groups conferences without a project
   await expect(page.getByRole('heading', { name: 'Search notebook', exact: true })).toBeVisible();
   await page.goto('/#publish-hub');
   await page.getByRole('button', { name: 'Conference finder', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Conference planner', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Conference discovery', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Venue finder', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Start with a project', exact: true })).toBeVisible();
 });

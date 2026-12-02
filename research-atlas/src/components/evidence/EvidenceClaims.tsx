@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { claimReviewLabels, claimTypeLabels, evidenceClaimLimit, evidenceLevelLabels, gapRoles, type EvidenceClaim } from '@/lib/evidence-ledger';
 import { type Paper } from '@/lib/model';
 import { EvidenceClaimForm } from './EvidenceClaimForm';
+import { ConfirmRemoval } from '@/components/shared/ConfirmRemoval';
 
 export function EvidenceClaims({ paper, onChange, onEditingChange }: { paper: Paper; onChange: (claims: EvidenceClaim[]) => void; onEditingChange?: (editing: boolean) => void }) {
   const claims = paper.evidenceClaims ?? [];
   const [editingId, setEditingId] = useState<string>();
+  const [removing, setRemoving] = useState<EvidenceClaim>();
   function edit(id?: string) { setEditingId(id); onEditingChange?.(Boolean(id)); }
   const editing = claims.find(item => item.id === editingId);
   function editClaim(claim: EvidenceClaim) {
@@ -27,11 +29,7 @@ export function EvidenceClaims({ paper, onChange, onEditingChange }: { paper: Pa
       <div className="button-row">
         <button type="button" className="text-button" onClick={() => edit(claim.id)}>Edit claim</button>
         {claim.reviewStatus !== 'reviewed' && <button type="button" className="text-button" onClick={() => editClaim({ ...claim, reviewStatus: 'reviewed', reviewedAt: new Date().toISOString() })}>Mark claim reviewed</button>}
-        <button type="button" className="text-button danger" onClick={() => {
-          if (!window.confirm('Remove this evidence claim and its link to the candidate gap?')) return;
-          onChange(claims.filter(item => item.id !== claim.id));
-          if (editingId === claim.id) edit();
-        }}>Remove claim</button>
+        <button type="button" className="text-button danger" aria-haspopup="dialog" onClick={() => setRemoving(claim)}>Remove claim</button>
       </div>
     </li>)}</ul>}
     {editingId && <EvidenceClaimForm key={editingId} claim={editing} paper={paper} onCancel={() => edit()} onSave={claim => {
@@ -41,6 +39,10 @@ export function EvidenceClaims({ paper, onChange, onEditingChange }: { paper: Pa
       edit();
     }} />}
     {!editingId && claims.length < evidenceClaimLimit && <button type="button" className="button secondary small" onClick={() => edit('new')}>Add evidence claim</button>}
+    {removing && <ConfirmRemoval title="Remove evidence claim?" confirmLabel="Remove claim" onCancel={() => setRemoving(undefined)}
+      onConfirm={() => { onChange(claims.filter(item => item.id !== removing.id)); if (editingId === removing.id) edit(); setRemoving(undefined); }}>
+      <p><strong>{removing.claimText}</strong></p><p>This removes the claim and its link to the candidate gap. Earlier snapshots or backups may retain a copy.</p>
+    </ConfirmRemoval>}
     {claims.length >= evidenceClaimLimit && <p>This paper has 30 evidence claims. Export a project backup to keep a copy.</p>}
   </section>;
 }
