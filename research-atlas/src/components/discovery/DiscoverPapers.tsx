@@ -14,6 +14,7 @@ import { OrderSelect, PaperImpact, PaperOrderHelp, PublicationIdentity, usePaper
 import type { PaperSearchProps } from '@/components/evidence/evidence-workspace-types';
 import { readLocalSearches, searchHistoryKey } from './local-search-history';
 import { SearchRunDetails } from './SearchRunDetails';
+import { PaperPreview } from './PaperPreview';
 import { PaperPublished } from './PaperPublished';
 import { RelatedDiscovery } from './RelatedDiscovery';
 import { DiscoverySourceLinks } from './DiscoverySourceLinks';
@@ -259,7 +260,7 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
         </AtlasDialog>}
       </section>
 
-      {preview && <AtlasDialog title="Paper preview" sheet onClose={()=>setPreview(undefined)}><h3>{preview.title}</h3><p>{preview.authors}</p><PublicationIdentity title={preview.journal} publisher={preview.publisher} type={preview.venueType}/><h4>Abstract</h4><p>{preview.abstract || 'This database did not supply an abstract.'}</p><DiscoverySourceLinks paper={preview}/></AtlasDialog>}
+      {preview && <PaperPreview paper={preview} onClose={() => setPreview(undefined)} />}
       <SearchLog searches={project?.searches ?? localSearches} reuseSearch={search => {
         setQuery(search.run?.userQuery ?? search.query);
         if (search.run) {

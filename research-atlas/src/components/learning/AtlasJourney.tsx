@@ -10,20 +10,20 @@ const choiceIcons = { business: BriefcaseBusiness, compute: Cpu, leaf: Leaf, peo
 const stageIcons = [Compass, Sparkles, BookOpen, GitCompareArrows, Check];
 const tones = ['violet', 'blue', 'green', 'rose', 'amber'] as const;
 
-export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit }: {
+export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit, onReturnToProject }: {
   ready: boolean; projects: { id: string; title: string }[];
   onTransfer: (draft: JourneyDraft, destination: string) => string | undefined;
-  onOpenSearch: (query: string) => void; onExit: () => void;
+  onOpenSearch: (query: string) => void; onExit: () => void; onReturnToProject?: () => void;
 }) {
   const [draft, setDraft] = useState(readJourney);
   const [custom, setCustom] = useState('');
-  const [showCanvas, setShowCanvas] = useState(false);
+  const [showCanvas, setShowCanvas] = useState(() => window.matchMedia('(min-width: 761px)').matches);
   const [showHelp, setShowHelp] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [destination, setDestination] = useState('');
   const [transferError, setTransferError] = useState('');
   const [storageError, setStorageError] = useState(false);
-  const [reset, setReset] = useState(false);
+  const [pendingAction, setPendingAction] = useState<'reset' | 'home' | 'project'>();
   const heading = useRef<HTMLHeadingElement>(null);
   const questions = journeyQuestions(draft.answers);
   const index = Math.max(0, questions.findIndex(question => question.id === draft.step));
@@ -70,15 +70,16 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
         ? previous.papers.filter(item => journeyPaperKey(item) !== key) : [...previous.papers, paper].slice(0, 30) };
     });
   }
-  function leave() {
+  function leave(destination: 'home' | 'project') {
+    const exit = destination === 'project' ? onReturnToProject ?? onExit : onExit;
     if (!storageError) {
       if (custom.trim()) {
         addCustom();
-        requestAnimationFrame(onExit);
-      } else onExit();
+        requestAnimationFrame(exit);
+      } else exit();
       return;
     }
-    setReset(true);
+    setPendingAction(destination);
   }
   function edit(field: string, value: string) {
     setDraft(previous => ({ ...previous, answers: { ...previous.answers, [field]: [value] } }));
@@ -87,7 +88,7 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
   return <div className="atlas-journey" data-tone={tones[current.stage]}>
     <header className="atlas-journey-header">
       <span><Compass size={21} aria-hidden="true" /><strong>Atlas Journey</strong></span>
-      <button type="button" className="button secondary small" onClick={leave}>{storageError ? 'Exit journey' : 'Save and exit'}</button>
+      <div className="button-row">{(answered > 0 || index > 0 || draft.papers.length > 0) && <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setPendingAction('reset')}>Start a fresh draft</button>}{onReturnToProject && <button type="button" className="text-button" onClick={() => leave('project')}>Return to My Research</button>}<button type="button" className="button secondary small" onClick={() => leave('home')}>{storageError ? 'Exit journey' : 'Save and exit'}</button></div>
     </header>
     <nav aria-label="Journey stages"><ol className="atlas-journey-progress">
       {stages.map((stage, position) => {
@@ -145,7 +146,6 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
           {index > 0 && <button className="button secondary" onClick={() => go(questions[index - 1].id)}><ArrowLeft size={16} aria-hidden="true" />Back</button>}
           {current.id === 'plan' ? <>
             <button className="button" aria-haspopup="dialog" disabled={!ready} onClick={() => { setTransferError(''); setDestination(transferred ? draft.transferId : ''); setConfirm(true); }}>Review project transfer <ArrowRight size={17} aria-hidden="true" /></button>
-            <button className="text-button" aria-haspopup="dialog" onClick={() => setReset(true)}>Start a fresh draft</button>
           </> : <>
             <button className="text-button" onClick={() => go(questions[index + 1].id)}>{current.id === 'papers' ? 'Continue without more papers' : 'Skip for now'}</button>
             <button className="button" disabled={current.id === 'papers' ? !seed.papers.length : !picked.length && !custom.trim()} onClick={() => { if (custom.trim()) addCustom(); go(questions[index + 1].id); }}>Continue <ArrowRight size={17} aria-hidden="true" /></button>
@@ -155,7 +155,7 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
       <aside className="atlas-journey-canvas">
         <button type="button" className="atlas-canvas-toggle" aria-expanded={showCanvas} onClick={() => setShowCanvas(!showCanvas)}><Network size={19} aria-hidden="true" /> Research canvas <span>{answered} recorded</span></button>
         <div data-open={showCanvas} className="atlas-canvas-content">
-          <h2>Research canvas</h2><p className="muted">{answered} {answered === 1 ? 'decision' : 'decisions'} recorded</p>
+          <p className="muted">{answered} {answered === 1 ? 'decision' : 'decisions'} recorded</p>
           <dl>{planRows.filter(([, value, step]) => value || questions.findIndex(question => question.id === step) <= index).map(([label, value, step]) => <div key={step}><dt>{label}</dt><dd>{value || 'Open decision'} <button type="button" className="text-button" aria-label={'Edit ' + label} onClick={() => go(step)}>Edit</button></dd></div>)}</dl>
           {seed.questionDraft && <p><strong>Draft question</strong><br />{seed.questionDraft}</p>}
         </div>
@@ -170,8 +170,8 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
       <div className="button-row"><button className="button secondary" onClick={() => setConfirm(false)}>Keep editing</button><button className="button" onClick={() => { const error = onTransfer(draft, destination); if (error) setTransferError(error); else setConfirm(false); }}>{destination ? 'Add to selected project' : 'Create project'}</button></div>
       {transferError && <p className="notice" role="alert">{transferError}</p>}
     </AtlasDialog>}
-    {reset && <AtlasDialog title={storageError ? 'Leave this draft?' : 'Start a fresh draft?'} onClose={() => setReset(false)} description={storageError ? 'Your latest journey decisions may be lost when you leave.' : 'This clears the current journey draft. Projects you already created stay in your workspace.'}>
-      <div className="button-row"><button data-initial-focus className="button secondary" onClick={() => setReset(false)}>Keep this draft</button><button className="button danger" onClick={() => { if (storageError) onExit(); else { setDraft(freshJourney()); setCustom(''); setReset(false); requestAnimationFrame(() => heading.current?.focus()); } }}>{storageError ? 'Leave journey' : 'Start fresh'}</button></div>
+    {pendingAction && <AtlasDialog title={pendingAction === 'reset' ? 'Start a fresh draft?' : 'Leave this draft?'} onClose={() => setPendingAction(undefined)} description={pendingAction !== 'reset' ? 'Your latest journey decisions may be lost when you leave.' : 'This clears the current journey draft. Projects you already created stay in your workspace.'}>
+      <div className="button-row"><button data-initial-focus className="button secondary" onClick={() => setPendingAction(undefined)}>Keep this draft</button><button className="button danger" onClick={() => { if (pendingAction === 'home') onExit(); else if (pendingAction === 'project') onReturnToProject?.(); else { setDraft(freshJourney()); setCustom(''); setPendingAction(undefined); requestAnimationFrame(() => heading.current?.focus()); } }}>{pendingAction === 'reset' ? 'Start fresh' : 'Leave journey'}</button></div>
     </AtlasDialog>}
   </div>;
 }

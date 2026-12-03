@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { createProject } from '../../src/lib/model';
 
-test('six destinations, project tabs, guided mode and returning home stay connected', async ({ page }) => {
+test('seven destinations, project tabs, guided mode and returning home stay connected', async ({ page }) => {
   await page.goto('/');
   const openNavigation = page.getByRole('button', { name: 'Open navigation', exact: true });
   if (await openNavigation.isVisible()) await openNavigation.click();
   const navigation = page.getByRole('navigation', { name: 'Main navigation', exact: true });
-  await expect(navigation.getByRole('button')).toHaveText(['Home','My Research','Discover','Library','Learn','Publish']);
+  await expect(navigation.getByRole('button')).toHaveText(['Home','Atlas Journey','My Research','Discover','Library','Learn','Publish']);
   if (await page.getByRole('button', { name: 'Close navigation', exact: true }).isVisible()) await page.getByRole('button', { name: 'Close navigation', exact: true }).click();
   await page.getByRole('button', { name: 'New project', exact: true }).click();
   await page.getByLabel('Working title').fill('Student study spaces');
@@ -20,11 +20,11 @@ test('six destinations, project tabs, guided mode and returning home stay connec
   await page.getByRole('button', { name: 'Back to roadmap', exact: true }).click();
   if (await openNavigation.isVisible()) await openNavigation.click();
   await navigation.getByRole('button', { name: 'Home', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Your research today', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'How do commuter students choose study spaces?', exact: true })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Your next action' })).toContainText('Find evidence');
+  await expect(page.getByRole('heading', { name: 'Make a start on your research', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Your next action' })).toHaveCount(0);
   if (await openNavigation.isVisible()) await openNavigation.click();
   await navigation.getByRole('button', { name: 'My Research', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Your next action' })).toContainText('Find evidence');
   await projectNav.getByRole('button', { name: 'Study', exact: true }).click();
   await expect(page.getByText('Learn and check this step', { exact: true })).toBeVisible();
   await page.getByRole('combobox', { name: 'Guidance mode', exact: true }).selectOption('expert');
@@ -47,7 +47,7 @@ test('Discover exposes notebook and Publish groups conferences without a project
   await expect(page.getByRole('heading', { name: 'Start with a project', exact: true })).toBeVisible();
 });
 
-test('Home summarizes the three most recently edited notes and opens the Notebook', async ({ page }) => {
+test('My Research summarizes the three most recently edited notes and opens the Notebook', async ({ page }) => {
   const project = createProject('Commuter study notes');
   const createdAt = '2026-11-01T10:00:00.000Z';
   const longNote = `Review the study design. ${'A'.repeat(160)}`;
@@ -65,7 +65,7 @@ test('Home summarizes the three most recently edited notes and opens the Noteboo
   });
   await page.getByRole('button', { name: 'Import as new copies', exact: true }).click();
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
-  await page.goto('/#overview');
+  await page.goto('/#roadmap');
   const summary = page.getByRole('region', { name: 'Recent notebook notes', exact: true });
   await expect(summary.getByRole('listitem').locator('p')).toHaveText([
     `${longNote.slice(0, 160)}…`,
