@@ -1,6 +1,7 @@
 export const backupDateKey = 'atlas-last-backup';
 
 export const backupCheckDateKey = 'atlas-last-backup-check';
+const backupCheckChanged = 'atlas:backup-check-changed';
 
 export function readBackupDate(key: string) {
   try {
@@ -14,7 +15,10 @@ export function lastBackupDate() {
 }
 
 export function recordBackupFileCheck() {
-  try { localStorage.setItem(backupCheckDateKey, new Date().toISOString()); }
+  try {
+    localStorage.setItem(backupCheckDateKey, new Date().toISOString());
+    window.dispatchEvent(new Event(backupCheckChanged));
+  }
   catch { /* Checking a file does not require browser storage. */ }
 }
 
@@ -23,5 +27,9 @@ export function subscribeToBackupFileCheck(update: () => void) {
     if (event.key === backupCheckDateKey || event.key === null) update();
   };
   window.addEventListener('storage', onStorage);
-  return () => window.removeEventListener('storage', onStorage);
+  window.addEventListener(backupCheckChanged, update);
+  return () => {
+    window.removeEventListener('storage', onStorage);
+    window.removeEventListener(backupCheckChanged, update);
+  };
 }
