@@ -70,9 +70,6 @@ body:has(dialog[open]){overflow:hidden}
 .research-pathway button{display:grid;justify-items:start;gap:.2rem;background:var(--surface);border:1px solid var(--line);padding:.8rem;border-radius:.5rem;color:var(--ink)}
 .research-pathway button svg,.starter-field svg{color:var(--evaluate)}
 .research-pathway button:nth-child(4) svg{color:var(--plan)}.research-pathway button:nth-child(5) svg{color:var(--write)}
-.practice-list button{display:flex;align-items:flex-start;gap:.65rem}
-.practice-list button svg{color:var(--learn);flex:none}
-.practice-list button span.lesson-description{display:block;font-size:.8rem;font-weight:400;color:var(--muted);margin:.25rem 0}
 .paper-anatomy dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.6rem}
 .paper-anatomy dl>div{padding:.7rem;background:var(--surface-soft);border-radius:.5rem}
 .paper-anatomy dt{display:flex;gap:.4rem;align-items:center;font-weight:bold}.paper-anatomy dd{margin:.35rem 0;color:var(--muted)}

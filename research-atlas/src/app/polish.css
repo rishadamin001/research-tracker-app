@@ -76,6 +76,13 @@
 .journey-shell details[open] > summary::before { transform: rotate(135deg); }
 .journey-shell[data-motion="off"] details > summary::before { transition: none; }
 .journey-shell summary > :is(.lucide-chevron-down, .lucide-chevron-right) { display: none; }
+main[data-feature="learning"] { --section-accent: light-dark(#5b369b, #d1b8ff); }
+main[data-feature="discovery"] { --section-accent: light-dark(#1b5596, #afd0ff); }
+main[data-feature="evidence"] { --section-accent: light-dark(#14645f, #9de6dd); }
+main[data-feature="planning"] { --section-accent: light-dark(#795014, #ffd491); }
+main[data-feature="writing"] { --section-accent: light-dark(#3d418e, #bdc2ff); }
+main[data-feature="publishing"] { --section-accent: light-dark(#226247, #a3ebc6); }
+.journey-shell main[data-feature] :is(.page-heading > div > .eyebrow, .section-symbol) { color: var(--section-accent); }
 .journey-shell .error { background: light-dark(#fff0f1, #48272f); border-color: light-dark(#f1c5ca, #73444d); color: light-dark(#8b2330, #ffd9df); }
 .journey-shell .text-button:hover { text-decoration: underline; }
 .journey-shell :is(input:not([type=checkbox]), textarea, select, .search-row) { background: var(--surface); border-color: var(--line); color: var(--ink); }

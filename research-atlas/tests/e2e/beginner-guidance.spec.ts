@@ -65,7 +65,10 @@ test.describe('first visit and workspace orientation', () => {
 test('a learner sees the source example before interpreting it and can reveal a self-check', async ({ page }) => {
   await page.goto('/#guide');
   await page.getByRole('button', { name: 'Separate findings from interpretation' }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.getByText(/A fictional abstract says 12 of 20/)).toBeVisible();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Skip activity', exact: true }).click();
   const guidance = page.getByText(/A reader can locate the result/);
   await expect(guidance).toBeHidden();
   await page.getByText('Check your work', { exact: true }).press('Enter');

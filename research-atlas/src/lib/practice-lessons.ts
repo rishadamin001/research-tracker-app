@@ -11,11 +11,26 @@ export type PracticeLesson = {
   question: string;
   options: PracticeOption[];
   correct: number;
+  multiple?: { correct: readonly number[]; success: string; retry: string };
   reflection: string;
   application: { target: PlannerTarget; label: string; task: string; check: string };
 };
 
 export const practiceLessons: PracticeLesson[] = [
+  {
+    id: 'research', title: 'Understand research', takeaway: 'Start with a question, gather evidence, and explain what the evidence can support.',
+    examples: [
+      { discipline: 'Education', scenario: 'A campus wants to know when students use its library.', reasoning: 'Entry counts can describe usage. They cannot explain why students choose particular hours.' },
+      { discipline: 'Business', scenario: 'A shop tries a new checkout layout.', reasoning: 'Recording waiting times can help compare conditions. Staffing changes may also explain a difference.' },
+    ],
+    question: 'Which two steps help turn a hunch into a research plan?',
+    options: [{ answer: 'Write a specific question', feedback: 'A specific question guides what to measure.' },
+      { answer: 'Decide what evidence could answer it', feedback: 'Choose evidence that addresses the question.' },
+      { answer: 'Choose the conclusion before collecting evidence', feedback: 'A conclusion should follow the evidence.' }],
+    correct: 0, multiple: { correct: [0, 1], success: 'A specific question and relevant evidence give the study a clear direction.', retry: 'Select the steps that guide the investigation. The conclusion comes after examining evidence.' },
+    reflection: 'Name one hunch you could turn into a question.',
+    application: { target: 'question', label: 'Open my working question', task: 'Write a question that evidence could help answer.', check: 'Could another person tell what you would investigate?' },
+  },
   {
     id: 'question',
     title: 'Frame a research question',
@@ -153,5 +168,31 @@ export const practiceLessons: PracticeLesson[] = [
     correct: 0,
     reflection: 'Write a supported sentence for your topic. Which part of its source can a reader check?',
     application: { target: 'draft', label: 'Open Writing Studio', task: 'Add a sentence using one recorded finding. Link its citation and locator, then read the sentence beside the finding.', check: 'The sentence names the scope and any relevant caveat, and its citation leads to the recorded evidence.' },
+  },
+  {
+    id: 'gap', title: 'Investigate a possible research gap', takeaway: 'Treat a gap as a possibility to verify across relevant sources.',
+    examples: [
+      { discipline: 'Education', scenario: 'A review covers campus libraries but omits commuter students.', reasoning: 'Record the omission, then check later studies and alternate terms before making a claim.' },
+      { discipline: 'Environmental science', scenario: 'One study measures flooding in cities.', reasoning: 'A rural comparison could be useful, but this study alone cannot tell you whether someone already made it.' },
+    ],
+    question: 'A paper says rural areas were outside its scope. What should you do next?',
+    options: [{ answer: 'Record the limitation and search for rural studies', feedback: 'Searching related work lets you test whether the limitation points to a broader gap.' },
+      { answer: 'Declare that no rural studies exist', feedback: 'One paper cannot establish what the rest of the literature covers.' },
+      { answer: 'Ignore the limitation', feedback: 'It could be useful if you can verify it across other sources.' }],
+    correct: 0, reflection: 'What alternate search terms could help you check the possible gap?',
+    application: { target: 'paper-search', label: 'Search for related studies', task: 'Search two ways for evidence about a possible gap.', check: 'Record the sources and any findings that contradict your initial idea.' },
+  },
+  {
+    id: 'publish', title: 'Prepare to publish', takeaway: 'Check the venue’s scope, review process and author requirements before submitting.',
+    examples: [
+      { discipline: 'Health sciences', scenario: 'A journal requests an ethics approval statement.', reasoning: 'Check the author instructions and report the approval or exemption that actually applies.' },
+      { discipline: 'Computing', scenario: 'A conference uses anonymous review.', reasoning: 'Check its instructions for manuscript metadata, self-citations and supplementary files.' },
+    ],
+    question: 'An invitation promises quick publication. What should you check first?',
+    options: [{ answer: 'The venue’s official scope, review process and fees', feedback: 'Use the venue’s own information and check any indexing claims separately.' },
+      { answer: 'Only the email’s publication promise', feedback: 'An invitation is not evidence of a review process or indexing.' },
+      { answer: 'Whether the venue accepts every topic', feedback: 'Check whether its scope matches the work and how submissions are reviewed.' }],
+    correct: 0, reflection: 'Which author instruction would you need to check for your project?',
+    application: { target: 'publish', label: 'Open publication planning', task: 'Compare one venue’s requirements against your draft.', check: 'Confirm scope, costs, and submission rules from the venue’s own site.' },
   },
 ];
