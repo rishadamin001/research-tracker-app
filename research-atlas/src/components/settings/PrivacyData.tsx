@@ -1,11 +1,16 @@
 import { useState } from 'react';
 import { Database, Download, LockKeyhole } from 'lucide-react';
+import { AtlasDialog } from '@/components/shared/AtlasDialog';
+import { journeyKey } from '@/lib/atlas-journey';
+import { beginnerSessionKey } from '@/lib/beginner-exploration';
 import { External } from '@/components/shared/External';
 import { BackupStatus } from './BackupStatus';
 
 export function PrivacyData({ backupDate, onBackup }: { backupDate: string; onBackup: () => void }) {
   const [storage, setStorage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [clearJourney, setClearJourney] = useState(false);
+  const [journeyNotice, setJourneyNotice] = useState('');
 
   async function checkStorage(protect: boolean) {
     setBusy(true);
@@ -29,7 +34,18 @@ export function PrivacyData({ backupDate, onBackup }: { backupDate: string; onBa
       <p>Paper search without a project keeps the last 50 search records in this browser, including entered terms, filters, and provider response details. Use Clear search history in Paper search to remove them. Project search logs stay with the project and its backup.</p>
       <p>Evidence Desk remembers each project's last source search and screening filter in this browser. Clear source filters or delete the project to remove those settings.</p>
       <p>Home stores only the time of the last successful backup file check in this browser. The date applies to the copy you selected.</p>
-      <p>Beginner starter choices are saved for this browser tab, without fetched paper records. Use Clear starter choices to reset them. Journal Match drafts stay in the selected project; only your explicitly submitted query and requested ISSN lookups go to OpenAlex.</p>
+      <p>Atlas Journey stores draft decisions, saved paper records and submitted search history in this browser. Your draft stays separate from project backups until you transfer it to a project. Journal Match drafts stay in the selected project; only your explicitly submitted query and requested ISSN lookups go to OpenAlex.</p>
+      <button type="button" className="button secondary" aria-haspopup="dialog" onClick={() => setClearJourney(true)}>Clear Atlas Journey draft</button>
+      {journeyNotice && <p role="status">{journeyNotice}</p>}
+      {clearJourney && <AtlasDialog title="Clear Atlas Journey draft?" onClose={() => setClearJourney(false)} description="This removes the draft decisions, selected papers and search history from this browser. Projects and backups are kept.">
+        <div className="button-row"><button className="button secondary" data-initial-focus onClick={() => setClearJourney(false)}>Keep draft</button><button className="button danger" onClick={() => {
+          try {
+            localStorage.removeItem(journeyKey); sessionStorage.removeItem(beginnerSessionKey);
+            setJourneyNotice('Atlas Journey draft cleared.');
+          } catch { setJourneyNotice('Browser storage could not be cleared.'); }
+          setClearJourney(false);
+        }}>Clear draft</button></div>
+      </AtlasDialog>}
       <p>Question drafts, committed revisions, and bounded project history stay on this device. Atlas Library groups project references locally. Recovery snapshots retain up to eight earlier workspaces within a shared 10 MB limit; they can contain deleted projects and earlier private notes until rotated out or cleared. Review or clear snapshots under My projects. Clearing this site’s browser data also removes them. They are not off-device backups.</p>
       {import.meta.env.VITE_ACCOUNT_FEATURES_ENABLED==='true' && <><h3>Optional online storage</h3><p>Opening sign-in contacts Google. After sign-in the Atlas server keeps your account identity and a revocable session. Only projects you explicitly upload or save online are sent to private server storage. The server operator can technically read those files. Account deletion removes the active server records. Downloaded exports, device copies and independent backups have their own retention.</p></>}
       <h3>Sent when you use a lookup</h3>
@@ -56,4 +72,3 @@ export function PrivacyData({ backupDate, onBackup }: { backupDate: string; onBa
     <section className="panel"><h2>About this release</h2><p>Effective 7 November 2026. Research Atlas is maintained through the <External href="https://github.com/rishadamin001/research-tracker-app">rishadamin001/research-tracker-app repository</External>. Policy changes are recorded there.</p><p><a href="#terms">Terms &amp; limitations</a> · <a href="#support">Support &amp; recovery</a></p><p>For support or privacy questions, use the repository’s public support channel with a general description only. Do not post participant data, private backups, manuscripts, or identifying details.</p></section>
   </>;
 }
-

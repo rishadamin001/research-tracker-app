@@ -36,12 +36,12 @@ import { AtlasLibrary } from '@/components/references/AtlasLibrary';
 import { ProjectHistory } from './ProjectHistory';
 import { StorageRecovery } from '@/components/settings/StorageRecovery';
 import { EvidenceDesk } from '@/components/evidence/EvidenceDesk';
-import { BeginnerExplorer } from '@/components/learning/BeginnerExplorer';
+import { AtlasJourney } from '@/components/learning/AtlasJourney';
 import { ContextualGuidance } from '@/components/onboarding/ContextualGuidance';
 import { showResearchHint } from '@/components/onboarding/researchHints';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { WorkspaceOrientation } from '@/components/onboarding/WorkspaceOrientation';
-import type { BeginnerProjectSeed } from '@/lib/beginner-exploration';
+import { hasJourneyDraft, journeySeed, mergeJourneyProject, type JourneyDraft } from '@/lib/atlas-journey';
 import { JournalMatch } from '@/components/publishing/JournalMatch';
 import { ResearchReadiness } from '@/components/planning/ResearchReadiness';
 import { ResearchNotebook } from '@/components/evidence/ResearchNotebook';
@@ -95,7 +95,7 @@ export default function Atlas() {
     : ['screen', 'extract', 'library', 'notebook'].includes(view) ? 'evidence'
     : view === 'writing' ? 'writing'
     : ['publish-hub', 'publication', 'conferences'].includes(view) ? 'publishing'
-    : ['roadmap', 'topic', 'question', 'methods', 'data'].includes(view) ? 'planning' : undefined;
+    : ['roadmap', 'topic', 'question', 'methods', 'data'].includes(view) ? 'planning' : view === 'account-profile' ? 'profile' : view === 'projects' ? 'projects' : undefined;
   const [searchTopic, setSearchTopic] = useState(currentTopic);
   const [reusedSearch, setReusedSearch] = useState<Project['searches'][number]['run']>();
   const [sourceSelection, setSourceSelection] = useState(currentSourceSelection);
@@ -311,11 +311,23 @@ export default function Atlas() {
     projectTitle.current?.focus();
   }
 
-  function createFromExploration(seed: BeginnerProjectSeed) {
-    if (!ready || evidenceEditingRef.current) return;
-    if (projects.length >= 100) { setNotice('Back up and remove an old project before adding another.'); return; }
-    const item = { ...createProject(seed.title), ...seed };
-    markDirty(); setProjects(items => [item, ...items]); selectProject(item.id); go('roadmap');
+  function transferJourney(draft: JourneyDraft, destination: string) {
+    if (!ready || loadFailed.current || writeBlocked.current || storageOperation || evidenceEditingRef.current) {
+      return 'Resolve the open workspace or storage issue before transferring. Your draft remains in Atlas Journey.';
+    }
+    const existing = projects.find(item => item.id === (destination || draft.transferId));
+    if (destination && !existing) return 'This project is no longer available. Choose another destination.';
+    if (!existing && projects.length >= 100) return 'Free a project slot or choose an existing project.';
+    const seed = journeySeed(draft);
+    const item = existing ? mergeJourneyProject(existing, draft) : {
+      ...createProject(seed.title), id: draft.transferId, discipline: seed.discipline, topic: seed.topic, goal: seed.goal,
+      experience: seed.experience, setting: seed.setting, questionDraft: seed.questionDraft || undefined,
+      topicIdeas: seed.topicIdeas, constraints: seed.constraints, papers: seed.papers, searches: seed.searches,
+    };
+    markDirty();
+    setProjects(items => existing ? items.map(entry => entry.id === item.id ? { ...item, updatedAt: new Date().toISOString() } : entry) : [item, ...items]);
+    selectProject(item.id); go('roadmap');
+    return undefined;
   }
 
   function create() {
@@ -417,7 +429,7 @@ export default function Atlas() {
     // Safari leaves pointer-activated buttons unfocused. Native dialogs restore the active opener.
     const opener = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[aria-haspopup="dialog"]') : null;
     if (opener && document.activeElement !== opener) opener.focus({ preventScroll: true });
-  }}  data-theme={preferences.theme} data-density={preferences.density} data-motion={preferences.motion}>
+  }}  data-immersive={view === 'primer'} data-theme={preferences.theme} data-density={preferences.density} data-motion={preferences.motion}>
     <a className="skip" href="#main" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to workspace</a>
     <aside inert={storageOperation} className={`sidebar journey-sidebar ${mobile ? 'open' : ''}`}>
       <a href="#overview" className="brand" onClick={event => { event.preventDefault(); go('overview'); }}>
@@ -468,21 +480,19 @@ export default function Atlas() {
         </AtlasDialog>}
         <div className="stage-frame" key={view} inert={storageOperation}>
 
-        {view === 'overview' && project && <ResearchDashboard project={project} onNavigate={go} onOpenSource={id => openSource('screen', id)} backupDate={backupDate} saveState={saveState} />}
+        {view === 'overview' && project && <><div className="button-row"><button className="button secondary" onClick={() => go('primer')}>{hasJourneyDraft() ? 'Resume Atlas Journey' : 'Start Atlas Journey'}</button></div><ResearchDashboard project={project} onNavigate={go} onOpenSource={id => openSource('screen', id)} backupDate={backupDate} saveState={saveState} /></>}
         {view === 'overview' && !project && <>
-          <section className="journey-hero">
-            <span className="eyebrow">Your research workspace</span>
-            <h1>Turn curiosity into<br />a research project.</h1>
-            <p>Explore a topic, find papers, and build a draft with evidence you can trace.</p>
-            <button className="button light" aria-haspopup={project ? undefined : 'dialog'} onClick={project ? () => go('roadmap') : openNewProject} disabled={!ready}>{project ? 'Resume your project' : 'Start a research project'}<ArrowRight size={18} /></button>
+          <section className="atlas-home">
+            <div><span className="eyebrow">Your research workspace</span><h1>Make a start on your research</h1><p>Explore an idea, find papers, or pick up your draft.</p></div>
+            <LibraryBig className="atlas-home-icon" strokeWidth={1.15} aria-hidden="true" />
           </section>
           <section className="entry-grid intent-grid" aria-label="Choose a starting point">
-            <button className="entry-card" onClick={() => go('primer')}><BookOpen /><strong>I’m new to research</strong><span>Explore an interest and meet your first real papers.</span><span className="intent-action">Start guided path <ArrowRight size={17} /></span></button>
-            <button className="entry-card" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus /><strong>I already have a topic or question</strong><span>Build a project roadmap around what you want to understand.</span><span className="intent-action">Start a project <ArrowRight size={17} /></span></button>
-            <button className="entry-card" onClick={() => go('paper-search')}><Search /><strong>I need to find papers</strong><span>Search first. Create a project when you want to save evidence.</span><span className="intent-action">Search for papers <ArrowRight size={17} /></span></button>
+            <button className="entry-card" onClick={() => go('primer')}><BookOpen /><strong>I’m new to research</strong><span>Explore an interest and meet your first real papers.</span><span className="intent-action">{hasJourneyDraft() ? 'Resume Atlas Journey' : 'Start guided path'} <ArrowRight size={17} /></span></button>
+            <button className="entry-card" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus /><strong>I already have an idea</strong><span>Build a project roadmap around what you want to understand.</span><span className="intent-action">Start a project <ArrowRight size={17} /></span></button>
+            <button className="entry-card" onClick={() => go('paper-search')}><Search /><strong>Find academic papers</strong><span>Search first. Create a project when you want to save evidence.</span><span className="intent-action">Search for papers <ArrowRight size={17} /></span></button>
           </section>
           <nav className="secondary-paths" aria-label="More ways to explore"><button className="text-button" onClick={() => go('explore')}>Explore disciplines</button><button className="text-button" onClick={() => go('conferences')}>Find a conference</button><button className="text-button" onClick={() => go('projects')}>Open saved projects</button><button className="text-button" onClick={() => go('guide')}>Research planner</button></nav>
-          <section className="panel"><h2>Try a research skill</h2><p>Practice framing a question before you start a project.</p><button type="button" className="button secondary" onClick={() => go('guide', 'question')}>Practice framing a question</button></section>
+
           <BackupFileCheckStatus showEmpty={false} />
           <p className="muted">Your projects stay in this browser. Search sends only the terms you enter to the scholarly provider.</p>
         </>}
@@ -519,7 +529,7 @@ export default function Atlas() {
         {view === 'privacy' && <PrivacyData backupDate={backupDate} onBackup={backup} />}
         {(view === 'terms' || view === 'support') && <PublicInformation page={view} />}
 
-        {view === 'primer' && <BeginnerExplorer ready={ready} onCreateProject={createFromExploration} onOpenSearch={query => go('paper-search', query)} onLearn={() => go('guide')} />}
+        {view === 'primer' && <AtlasJourney ready={ready && !storageConflict && !recoveryRaw} projects={projects} onTransfer={transferJourney} onOpenSearch={query => go('paper-search', query)} onExit={() => go('overview')} />}
 
         {view === 'explore' && <>
           <div className="page-heading"><div><span className="eyebrow">TOPIC EXPLORATION</span><h1>Explore disciplines</h1><p>Choose a field or a topic to search for papers right away.</p></div></div>

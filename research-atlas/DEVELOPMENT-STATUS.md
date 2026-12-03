@@ -1,5 +1,11 @@
 # Pages Google sign-in
 
+## 0.18.0 Atlas Journey
+
+- Implemented a shared light/dark editorial design and the adaptive, browser-local Atlas Journey. Purpose-specific paths branch for experiences, comparison, building/evaluation, reviews, and open exploration. Existing scholarly providers supply optional early literature; confirmed transfers create a project or add to its empty planning fields and deduplicated source records. Learn now opens worked examples and project actions. Prior learning progress remains on this device.
+- Targeted unit tests passed branch routing, dependency invalidation, saved draft parsing and additive transfer. Desktop and mobile rendering passed 320–1440 px reflow, a reduced-motion check and an accessibility scan after correcting the canvas label contrast.
+- Next: complete targeted browser tests on the final diff, push the release branch, verify the full Pages suite and test the served commit. Check the independent profile sync/deletion items separately.
+
 ## 0.17.0 Atlas Academy
 
 - Interactive Learn dashboard, nine modules and a single five-step lesson player. Existing examples, reference sections, project actions, and local progress records retained. Added private mastery milestones, due reviews, multiple selection, Focus shortcuts, and an optional question template that transfers edited wording as a project draft.

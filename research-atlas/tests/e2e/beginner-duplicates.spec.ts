@@ -1,30 +1,50 @@
 import { expect, test } from '@playwright/test';
 import { createProject, paperSchema } from '../../src/lib/model';
 
-test('beginner explores actual records before explicitly creating an uncommitted project', async ({ page }) => {
+test('beginner explores actual records before confirming transfer of an uncommitted draft', async ({ page }) => {
   let queries = 0;
   await page.route('https://api.openalex.org/works?**', async route => {
     queries++;
-    await route.fulfill({ json: { meta: { count: 1 }, results: [{ id: 'https://openalex.org/W123', display_name: 'Commuter study spaces', publication_year: 2024, doi: null, authorships: [], primary_location: null }] } });
+    const record = { id: 'https://openalex.org/W123', display_name: 'Commuter study spaces', publication_year: 2024, doi: null, authorships: [], primary_location: null };
+    await route.fulfill({ json: { meta: { count: 2 }, results: [record, record] } });
   });
   await page.goto('/#primer');
-  await page.getByLabel('Your interest', { exact: true }).fill('student housing');
+  const skip = page.getByRole('button', { name: 'Skip for now', exact: true });
+  await skip.click();
+  await page.getByLabel('Your own answer').fill('student housing');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   expect(queries).toBe(0);
-  await page.getByRole('button', { name: 'Choose how to explore' }).click();
-  await page.getByRole('button', { name: 'Show real papers' }).click();
-  await expect(page.getByRole('heading', { name: 'Commuter study spaces' })).toBeVisible();
-  await page.getByLabel('Keep for my project').check();
-  await page.getByLabel('Working project title (optional)', { exact: true }).fill('Commuter project');
-  await page.getByLabel('A question to explore (optional draft)', { exact: true }).fill('How do commuters choose spaces?');
-  await page.getByRole('button', { name: 'Create project from this exploration' }).click();
+  await skip.click();
+  await page.getByRole('button', { name: 'Find papers', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Commuter study spaces' })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Preview record' }).click();
+  await expect(page.getByRole('dialog').getByText('The provider supplied bibliographic metadata only.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Save to plan' }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  for (let index = 0; index < 3; index++) await skip.click();
+  await page.getByRole('textbox', { name: 'Working title', exact: true }).fill('Commuter project');
+  await page.getByRole('button', { name: /What patterns can I investigate/ }).click();
+  await expect(page.getByLabel('Draft research question')).toHaveValue(/student housing/);
+  await page.getByLabel('Draft research question').fill('How do commuters choose spaces?');
+  const transfer = page.getByRole('button', { name: 'Review project transfer' });
+  await transfer.click();
+  await page.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(page).toHaveURL(/#primer$/);
+  await transfer.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Create project', exact: true }).click();
+  await expect(page).toHaveURL(/#roadmap$/);
   await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: /^Frame your question/ }).click();
   await page.getByRole('button', { name: 'Question wording', exact: true }).click();
   await expect(page.getByLabel('Your research question')).toHaveValue('How do commuters choose spaces?');
-  expect(queries).toBe(2);
+  expect(queries).toBe(1);
+  await page.goto('/#primer');
+  await transfer.click();
+  await expect(page.getByRole('dialog').getByLabel('Destination').getByRole('option')).toHaveCount(1);
+  await expect(page.getByRole('dialog').getByLabel('Destination').getByRole('option')).toHaveText('Commuter project');
 });
-
 test('duplicate merge is auditable and reversible in a project after reload', async ({ page }) => {
   const project = createProject('Duplicate review fixture');
   const source = { title: 'Student housing evidence review', authors: 'Test Author', year: 2024, doi: '10.1234/test', journal: 'Fixture Journal', url: 'https://example.org', oa: null, source: 'RIS import' };
@@ -43,4 +63,3 @@ test('duplicate merge is auditable and reversible in a project after reload', as
   await page.getByRole('button', { name: 'Undo review' }).click();
   await expect(page.getByText('Exact DOI: Student housing evidence review')).toBeVisible();
 });
-

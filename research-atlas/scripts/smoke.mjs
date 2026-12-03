@@ -59,17 +59,23 @@ try {
     version: document.querySelector('meta[name="atlas-build-version"]')?.content ?? null,
   }));
   if (expectedCommit) assert.equal(report.servedBuild.commit, expectedCommit, 'Published build must match the expected commit.');
-  await page.getByRole('heading', { name: 'Practice research skills' }).waitFor();
-  assert.equal(await page.getByRole('list', { name: 'Practice lessons' }).getByRole('button').count(), 9);
-  await page.getByRole('button', { name: /Frame a research question/ }).click();
+  await page.getByRole('heading', { name: 'Learn by doing' }).waitFor();
+  assert.equal(await page.getByRole('region', { name: 'Research guides' }).getByRole('article').count(), 9);
+  await page.goto(route('primer'));
+  await page.getByRole('heading', { name: 'What are you curious about?' }).waitFor();
+  await page.getByRole('button', { name: /Computing & engineering/ }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Machine learning', exact: true }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('radio').first().check();
-  await page.getByRole('button', { name: 'Check answer', exact: true }).click();
-  await page.locator('.practice-feedback').waitFor();
-  await page.screenshot({ path: `../atlas-${label}-learn.png` });
-  checked('Atlas Academy offers nine lessons with feedback');
-
+  await page.getByRole('button', { name: /Build a solution/ }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue without more papers' }).click();
+  await page.getByRole('heading', { name: 'Who would use the solution?' }).waitFor();
+  await page.reload();
+  await page.getByRole('heading', { name: 'Who would use the solution?' }).waitFor();
+  await page.getByRole('button', { name: 'Save and exit' }).click();
+  await page.screenshot({ path: '../atlas-' + label + '-learn.png' });
+  checked('Atlas Journey supports branched decisions, reload and exit');
   await page.getByRole('button', { name: 'New project', exact: true }).click();
   await page.getByLabel('Working title').fill('Release verification fixture');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
@@ -131,7 +137,7 @@ try {
   const mobile = await browser.newPage(devices['Pixel 7']);
   observe(mobile);
   await mobile.goto(route('guide'));
-  await mobile.getByRole('heading', { name: 'Practice research skills' }).waitFor();
+  await mobile.getByRole('heading', { name: 'Learn by doing' }).waitFor();
   assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await mobile.screenshot({ path: `../atlas-${label}-learn-mobile.png` });
   checked('Learn fits Pixel 7 emulation');
