@@ -182,3 +182,5 @@
   .atlas-home-network { align-self:start; width:clamp(3.3rem,19vw,6rem); }
   .academy-banner { grid-template-columns:1fr; gap:.7rem; }
 }
+
+@media (max-width: 650px) { .journey-shell .journey-topbar .save-indicator { inline-size: 28px; max-inline-size: 28px; flex: none; justify-self: start; } }

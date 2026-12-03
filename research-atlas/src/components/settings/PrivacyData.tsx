@@ -33,7 +33,7 @@ export function PrivacyData({ backupDate, onBackup }: { backupDate: string; onBa
       <p>Projects, screening decisions, evidence notes, drafts, budgets, and preferences are stored in this browser. Atlas has no required sign-in or app analytics. Opening the published site contacts its host, GitHub Pages.</p>
       <p>Paper search without a project keeps the last 50 search records in this browser, including entered terms, filters, and provider response details. Use Clear search history in Paper search to remove them. Project search logs stay with the project and its backup.</p>
       <p>Evidence Desk remembers each project's last source search and screening filter in this browser. Clear source filters or delete the project to remove those settings.</p>
-      <p>Home stores only the time of the last successful backup file check in this browser. The date applies to the copy you selected.</p>
+      <p>My projects shows the time of the last successful backup file check in this browser. The date applies to the copy you selected.</p>
       <p>Atlas Journey stores draft decisions, saved paper records and submitted search history in this browser. Your draft stays separate from project backups until you transfer it to a project. Journal Match drafts stay in the selected project; only your explicitly submitted query and requested ISSN lookups go to OpenAlex.</p>
       <button type="button" className="button secondary" aria-haspopup="dialog" onClick={() => setClearJourney(true)}>Clear Atlas Journey draft</button>
       {journeyNotice && <p role="status">{journeyNotice}</p>}

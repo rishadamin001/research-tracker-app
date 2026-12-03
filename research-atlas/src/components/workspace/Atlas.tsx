@@ -21,6 +21,7 @@ import { ResearchPlanner } from '@/components/learning/ResearchPlanner';
 import { PlannerWorkbench } from '@/components/planning/PlannerWorkbench';
 import { PrivacyData } from '@/components/settings/PrivacyData';
 import { BackupStatus } from '@/components/settings/BackupStatus';
+import { BackupFileCheckStatus } from '@/components/settings/BackupFileCheckStatus';
 import { backupDateKey, lastBackupDate } from '@/lib/backup-status-storage';
 import { NewProjectDialog } from './NewProjectDialog';
 import { EncryptedBackupTools } from '@/components/settings/EncryptedBackupTools';
@@ -587,7 +588,7 @@ export default function Atlas() {
 
         {view === 'projects' && <>
           <div className="page-heading"><div><span className="eyebrow">TRACK YOUR WORK</span><h1>My projects</h1><p>Open a project, review progress, and download a backup.</p></div></div>
-          <section className="panel"><h2>Back up and restore</h2><p>Download a backup and keep a copy somewhere you can access if this device is lost. On another device, import the file and compare the project and source counts before relying on the restored copy.</p><BackupStatus date={backupDate} />
+          <section className="panel"><h2>Back up and restore</h2><p>Download a backup and keep a copy somewhere you can access if this device is lost. On another device, import the file and compare the project and source counts before relying on the restored copy.</p><BackupStatus date={backupDate} /><BackupFileCheckStatus />
             <div className="button-row"><button className="button" onClick={backup} disabled={!ready}><ArrowDownToLine size={17} />Download backup</button><label className="button secondary upload">Import backup<input type="file" disabled={!ready} accept=".json,application/json" onChange={async event => {
               const input = event.currentTarget;
               const file = input.files?.[0];
