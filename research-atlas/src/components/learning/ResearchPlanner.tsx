@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react';
 import { BookOpen, Compass, FlaskConical, Wrench, ShieldCheck, ListChecks, ArrowRight, Search, FileText } from 'lucide-react';
-import { PracticeLessons } from './PracticeLessons';
+import { JourneyGuides } from './JourneyGuides';
 import { ResearchGuide } from './ResearchGuide';
 import type { OpenSection } from './ResearchPlannerTypes';
 import { ResearchPlannerJourney } from './ResearchPlannerJourney';
@@ -10,7 +10,7 @@ import { ResearchPlannerPublishingChecks } from './ResearchPlannerPublishingChec
 import './research-planner.css';
 
 const sections = [
-  { id: 'practice', label: 'Practice lessons', icon: BookOpen },
+  { id: 'practice', label: 'Research guides', icon: BookOpen },
   { id: 'journey', label: 'Your research journey', icon: Compass },
   { id: 'data', label: 'Data, surveys & analysis', icon: FlaskConical },
   { id: 'toolkit', label: 'Toolkit', icon: Wrench },
@@ -31,14 +31,14 @@ export function ResearchPlanner({ onStart, onConferences, openSection, workbench
   const [showIntroduction, setShowIntroduction] = useState(false);
   function chooseSection(id: typeof section) { setSection(id); setShowIntroduction(false); }
   return <div className="research-planner">
-    <div className="page-heading"><div><h1>Atlas Academy</h1>{guided && <p>Build your research skills with short lessons and examples.</p>}</div><button type="button" className="text-button" aria-expanded={showIntroduction} onClick={() => setShowIntroduction(!showIntroduction)}>{showIntroduction ? 'Hide introduction' : 'Show introduction'}</button></div>
+    <div className="page-heading"><div><h1>Learn by doing</h1>{guided && <p>Explore research decisions through worked examples and practical templates.</p>}</div><button type="button" className="text-button" aria-expanded={showIntroduction} onClick={() => setShowIntroduction(!showIntroduction)}>{showIntroduction ? 'Hide introduction' : 'Show introduction'}</button></div>
     {showIntroduction && <header className="planner-hero">
       <div>
         <h2>Plan and develop a research paper</h2>
         <p>Find your next step, see an example, and keep your plan beside the work. Start anywhere and come back as your project takes shape.</p>
         <div className="button-row">
           {workbench && <button type="button" className="button" onClick={() => chooseSection('plan')}>Open my plan <ArrowRight size={16} aria-hidden="true" /></button>}
-          <button type="button" className="button secondary" onClick={onStart}>Try the starter exercise <ArrowRight size={16} aria-hidden="true" /></button>
+          <button type="button" className="button secondary" onClick={onStart}>Start Atlas Journey <ArrowRight size={16} aria-hidden="true" /></button>
         </div>
       </div>
       <ol className="planner-hero-map" aria-label="Three phases of a research project">
@@ -52,7 +52,7 @@ export function ResearchPlanner({ onStart, onConferences, openSection, workbench
         <button key={id} type="button" aria-pressed={section === id} onClick={() => chooseSection(id)}><Icon size={17} aria-hidden="true" />{label}</button>
       )}
     </nav>
-    {section === 'practice' && <PracticeLessons openSection={openSection} initialLesson={initialLesson} guided={guided} />}
+    {section === 'practice' && <JourneyGuides onStart={onStart} openSection={openSection} initialLesson={initialLesson} />}
     {section === 'journey' && <ResearchPlannerJourney openSection={openSection} />}
     {section === 'data' && <ResearchPlannerDataGuide openSection={openSection} />}
     {section === 'toolkit' && <ResearchPlannerToolkit />}

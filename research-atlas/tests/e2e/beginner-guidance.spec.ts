@@ -1,19 +1,40 @@
 import { expect, test } from '@playwright/test';
 
-test('a beginner chooses an example, revisits it, or skips directly to Discover', async ({ page }) => {
-  await page.goto('/#primer');
-  const interest = page.getByRole('textbox', { name: 'Your interest', exact: true });
-  await page.getByRole('button', { name: 'Student housing', exact: true }).click();
-  await expect(interest).toHaveValue('Student housing');
-  await page.getByRole('button', { name: 'Choose how to explore' }).click();
-  await expect(page.getByRole('heading', { name: 'How would you like to start?' })).toBeFocused();
-  await page.getByRole('button', { name: 'Change interest' }).click();
-  await expect(interest).toHaveValue('Student housing');
-  await page.route('https://api.openalex.org/works?**', route => route.fulfill({ json: { meta: { count: 0 }, results: [] } }));
-  await page.getByRole('button', { name: /Skip for now/ }).click();
-  await expect(page).toHaveURL(/#paper-search\?topic=Student\+housing$/);
+test('Atlas Journey branches, restores a draft and keeps independent choices when the goal changes', async ({ page }) => {
+  await page.goto('/#overview');
+  await page.getByRole('button', { name: /Start guided path/ }).press('Enter');
+  await page.getByRole('button', { name: /Computing & engineering/ }).click();
+  const next = page.getByRole('button', { name: 'Continue', exact: true });
+  await next.press('Enter');
+  await expect(page.getByRole('heading', { name: 'What would you like to look at more closely?' })).toBeFocused();
+  await page.getByLabel('Your own answer').fill('Accessible campus apps');
+  await next.click();
+  await page.getByRole('button', { name: /Explore experiences/ }).click();
+  await next.click();
+  await page.getByRole('button', { name: 'Continue without more papers' }).click();
+  await page.getByRole('button', { name: 'Students', exact: true }).click();
+  await next.click();
+  await page.getByRole('button', { name: 'Interviews', exact: true }).click();
+  await next.click();
+  await page.getByRole('button', { name: 'One institution', exact: true }).click();
+  await next.click();
+  await page.getByRole('button', { name: 'Save and exit' }).click();
+  await page.getByRole('button', { name: /Resume Atlas Journey/ }).click();
+  await expect(page.getByRole('heading', { name: 'What can you work with?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Purpose', exact: true }).click();
+  await page.getByRole('button', { name: /Build a solution/ }).click();
+  await next.click();
+  await expect(page.getByLabel('Search terms')).toHaveValue('Accessible campus apps');
+  await page.getByRole('button', { name: 'Continue without more papers' }).click();
+  await expect(page.getByRole('heading', { name: 'Who would use the solution?' })).toBeVisible();
+  const skip = page.getByRole('button', { name: 'Skip for now', exact: true });
+  await skip.click();
+  await expect(page.getByRole('heading', { name: 'How could you tell if it helps?' })).toBeVisible();
+  await skip.click();
+  await expect(page.getByRole('button', { name: 'One institution' })).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'One institution' })).toHaveAttribute('aria-pressed', 'true');
 });
-
 test.describe('first visit and workspace orientation', () => {
   test.use({ storageState: {cookies:[],origins:[]} });
   test('the spotlight resumes, supports keyboard controls and remembers completion', async ({page})=>{
@@ -60,17 +81,4 @@ test.describe('first visit and workspace orientation', () => {
     await page.goto('/#preferences');
     await expect(page.getByRole('button',{name:'Replay workspace tour'})).toBeVisible();
   });
-});
-
-test('a learner sees the source example before interpreting it and can reveal a self-check', async ({ page }) => {
-  await page.goto('/#guide');
-  await page.getByRole('button', { name: 'Separate findings from interpretation' }).click();
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await expect(page.getByText(/A fictional abstract says 12 of 20/)).toBeVisible();
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip activity', exact: true }).click();
-  const guidance = page.getByText(/A reader can locate the result/);
-  await expect(guidance).toBeHidden();
-  await page.getByText('Check your work', { exact: true }).press('Enter');
-  await expect(guidance).toBeVisible();
 });

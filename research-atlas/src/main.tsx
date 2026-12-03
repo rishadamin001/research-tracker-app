@@ -7,6 +7,7 @@ import './app/workspace.css';
 import './app/polish.css';
 import './components/workspace/beginner-entry.css';
 import './app/interface.css';
+import './app/atlas-editorial.css';
 
 initAppInstall();
 createRoot(document.getElementById('root')!).render(<Atlas />);

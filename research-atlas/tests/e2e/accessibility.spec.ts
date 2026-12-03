@@ -2,14 +2,14 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const views = [
-    ['overview', 'Turn curiosity'],
-    ['primer', 'Find your first research direction'],
+    ['overview', 'Make a start on your research'],
+    ['primer', 'What are you curious about?'],
     ['explore', 'Explore disciplines'],
     ['projects', 'My projects'],
     ['conferences', 'Conference discovery'],
     ['preferences', 'Make Atlas yours'],
     ['paper-search', 'Paper search'],
-    ['guide', 'Atlas Academy'],
+    ['guide', 'Learn by doing'],
     ['privacy', 'Privacy & data'],
     ['terms', 'Terms & limitations'],
     ['support', 'Support & recovery'],

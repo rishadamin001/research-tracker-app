@@ -94,7 +94,7 @@ test('verifies legacy and encrypted files without writing, then restores an encr
     const restored = await fresh.newPage();
     const lastCheck = restored.getByText('Last successful backup file check', { exact: false });
     await restored.goto('/#overview');
-    await expect(restored.getByRole('heading', { name: /^Turn curiosity into/ })).toBeVisible();
+    await expect(restored.getByRole('heading', { name: /^Make a start on your research/ })).toBeVisible();
     await expect(lastCheck).toHaveCount(0);
     await restored.goto('/#projects');
     await restored.getByLabel('Verify backup', { exact: true }).setInputFiles(encrypted);
