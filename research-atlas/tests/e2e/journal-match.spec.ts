@@ -19,7 +19,7 @@ test('journal matching sends only the reviewed query and retains article-backed 
   await page.getByRole('button', { name: 'New project', exact: true }).click();
   await page.getByLabel('Working title').fill('Journal fit project');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await page.goto('/#publish-hub');
+  await page.goto('/#publish-hub?tool=match');
   await page.getByLabel('Manuscript title', { exact: true }).fill('Housing research');
   await page.getByLabel('Draft abstract (optional)', { exact: true }).fill('Private abstract wording never transmitted');
   await page.getByLabel('Keywords (optional)', { exact: true }).fill('student housing');
@@ -52,7 +52,7 @@ test('Journal Match reports empty successful runs and repeats the same effective
     return route.fulfill({ json: { meta: { count: results.length }, results } });
   });
 
-  await page.goto('/#publish-hub');
+  await page.goto('/#publish-hub?tool=match');
   const terms = `student housing ${'affordability'.repeat(18)}`;
   const query = page.getByLabel('Query to send to OpenAlex', { exact: true });
   const submit = page.getByRole('button', { name: 'Find candidate journals', exact: true });

@@ -45,7 +45,7 @@ import { showResearchHint } from '@/components/onboarding/researchHints';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { WorkspaceOrientation } from '@/components/onboarding/WorkspaceOrientation';
 import { hasJourneyDraft, journeySeed, mergeJourneyProject, readJourney, type JourneyDraft } from '@/lib/atlas-journey';
-import { JournalMatch } from '@/components/publishing/JournalMatch';
+import { PublishHub, publishToolFromHash, type PublishTool } from '@/components/publishing/PublishHub';
 import { ResearchReadiness } from '@/components/planning/ResearchReadiness';
 import { ResearchNotebook } from '@/components/evidence/ResearchNotebook';
 import { TaskStatusBadge } from './TaskStatusBadge';
@@ -107,6 +107,10 @@ export default function Atlas() {
   const [evidenceEditing, setEvidenceEditing] = useState(false);
   const evidenceEditingRef = useRef(false);
   const currentRoute = useRef(window.location.hash);
+  const routePosition = useRef<number>(window.history.state?.atlasPosition ?? 0);
+  const journeyDeparture = useRef<(() => boolean) | null>(null);
+  const [immersiveJourney, setImmersiveJourney] = useState(false);
+  const [pendingJourneyExit, setPendingJourneyExit] = useState<{ proceed: () => void }>();
   const [preferences, setPreferences] = useState(readPreferences);
   const [projects, setProjects] = useState<Project[]>([]);
   const [active, setActive] = useState('');
@@ -119,7 +123,7 @@ export default function Atlas() {
   const [recoveryRaw, setRecoveryRaw] = useState('');
   const [backupDate, setBackupDate] = useState(lastBackupDate);
   const [notice, setNotice] = useState('');
-  const [publishSection, setPublishSection] = useState<'match' | 'venues' | 'conferences' | 'submission'>('match');
+  const [publishTool, setPublishTool] = useState(() => publishToolFromHash(window.location.hash));
   const [discoverySection, setDiscoverySection] = useState<'search' | 'notebook'>('search');
   const [mobile, setMobile] = useState(false);
   const [newTitle, setNewTitle] = useState('');
@@ -144,10 +148,41 @@ export default function Atlas() {
   const writeBlocked = useRef(false);
 
   useEffect(() => {
+    window.history.replaceState({ ...window.history.state, atlasPosition: routePosition.current }, '');
+    let restoring: { position: number; proceed: () => void } | undefined;
+    let approvedHash: string | undefined;
     const onHash = () => {
-      if (evidenceEditingRef.current) { window.history.replaceState(null, '', currentRoute.current || '#overview'); setNotice('Save or cancel your open edits before leaving this view.'); return; }
+      if (evidenceEditingRef.current) { window.history.replaceState(window.history.state, '', currentRoute.current || '#overview'); setNotice('Save or cancel your open edits before leaving this view.'); return; }
+      const hash = window.location.hash;
+      const position: unknown = window.history.state?.atlasPosition;
+      if (restoring && position === restoring.position && hash === currentRoute.current) {
+        setPendingJourneyExit({ proceed: restoring.proceed });
+        restoring = undefined;
+        return;
+      }
+      const approved = approvedHash !== undefined && approvedHash === hash;
+      approvedHash = undefined;
+      if (!approved && currentView() !== 'primer' && journeyDeparture.current && !journeyDeparture.current()) {
+        const delta = typeof position === 'number' ? position - routePosition.current : 0;
+        if (delta) {
+          restoring = { position: routePosition.current, proceed: () => { approvedHash = hash; window.history.go(delta); } };
+          window.history.go(-delta);
+        } else {
+          window.history.pushState({ atlasPosition: ++routePosition.current }, '', currentRoute.current || '#primer');
+          setPendingJourneyExit({ proceed: () => {
+            window.history.replaceState(window.history.state, '', hash || window.location.pathname + window.location.search);
+            approvedHash = hash;
+            onHash();
+          } });
+        }
+        return;
+      }
+      if (typeof position === 'number') routePosition.current = position;
+      else window.history.replaceState({ ...window.history.state, atlasPosition: ++routePosition.current }, '');
       const destination = currentView();
-      currentRoute.current = window.location.hash;
+      currentRoute.current = hash;
+      if (destination !== 'primer') setImmersiveJourney(false);
+      if (destination === 'publish-hub') setPublishTool(publishToolFromHash(hash));
       setView(destination); setSearchTopic(currentTopic()); setReusedSearch(undefined); setSourceSelection(currentSourceSelection()); setMobile(false); window.scrollTo({ top: 0 }); main.current?.focus({ preventScroll: true });
     };
     window.addEventListener('hashchange', onHash);
@@ -231,26 +266,34 @@ export default function Atlas() {
     if (!writePreferences(updated)) setNotice('Your display changes apply until you close this page. Browser storage is unavailable.');
   }
 
-  function go(destination: View, topic?: string, reuse?: Project['searches'][number]['run']) {
+  function go(destination: View, topic?: string, reuse?: Project['searches'][number]['run'], tool?: PublishTool) {
     if (evidenceEditingRef.current) { setNotice('Save or cancel your open edits before leaving this view.'); return; }
     const carriedSource = ['screen', 'extract'].includes(destination) && ['screen', 'extract'].includes(view) ? sourceSelection : undefined;
-    const hash = topic ? `#${destination}?${new URLSearchParams({ topic })}` : carriedSource ? `#${destination}?${new URLSearchParams({ paper: carriedSource.paperId })}` : `#${destination}`;
-    if (window.location.hash !== hash) window.history.pushState(null, '', hash);
-    setView(destination);
-    setSearchTopic(topic);
-    setReusedSearch(reuse);
-    setSourceSelection(carriedSource);
-    currentRoute.current = hash;
-    setMobile(false);
-    window.scrollTo({ top: 0 });
-    main.current?.focus({ preventScroll: true });
+    const hash = destination === 'publish-hub' && tool && tool !== 'guide' ? '#publish-hub?tool=' + tool : topic ? `#${destination}?${new URLSearchParams({ topic })}` : carriedSource ? `#${destination}?${new URLSearchParams({ paper: carriedSource.paperId })}` : `#${destination}`;
+    function navigate() {
+      if (window.location.hash !== hash) window.history.pushState({ atlasPosition: ++routePosition.current }, '', hash);
+      if (destination !== 'primer') setImmersiveJourney(false);
+      if (destination === 'publish-hub') setPublishTool(tool ?? 'guide');
+      setView(destination);
+      setSearchTopic(topic);
+      setReusedSearch(reuse);
+      setSourceSelection(carriedSource);
+      currentRoute.current = hash;
+      setMobile(false);
+      window.scrollTo({ top: 0 });
+      main.current?.focus({ preventScroll: true });
+    }
+    if (destination !== 'primer' && journeyDeparture.current && !journeyDeparture.current()) {
+      setPendingJourneyExit({ proceed: navigate });
+      return;
+    }
+    navigate();
   }
-
   function openSource(destination: 'screen' | 'extract' | 'writing' | 'notebook', paperId: string, claimId?: string) {
     if (evidenceEditingRef.current) { setNotice('Save or cancel your open edits before leaving this view.'); return; }
     go(destination);
     const selection = { paperId, ...(claimId ? { claimId } : {}) };
-    window.history.replaceState(null, '', `#${destination}?${new URLSearchParams({ paper: paperId, ...(claimId ? { claim: claimId } : {}) })}`);
+    window.history.replaceState(window.history.state, '', `#${destination}?${new URLSearchParams({ paper: paperId, ...(claimId ? { claim: claimId } : {}) })}`);
     currentRoute.current = window.location.hash;
     setSourceSelection(selection);
     setLiteratureLayout('desk');
@@ -433,7 +476,7 @@ export default function Atlas() {
     // Safari leaves pointer-activated buttons unfocused. Native dialogs restore the active opener.
     const opener = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[aria-haspopup="dialog"]') : null;
     if (opener && document.activeElement !== opener) opener.focus({ preventScroll: true });
-  }}  data-immersive={view === 'primer'} data-theme={preferences.theme} data-density={preferences.density} data-motion={preferences.motion}>
+  }}  data-immersive={view === 'primer' && immersiveJourney} data-theme={preferences.theme} data-density={preferences.density} data-motion={preferences.motion}>
     <a className="skip" href="#main" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to workspace</a>
     <aside inert={storageOperation} className={`sidebar journey-sidebar ${mobile ? 'open' : ''}`}>
       <a href="#overview" className="brand" onClick={event => { event.preventDefault(); go('overview'); }}>
@@ -475,6 +518,11 @@ export default function Atlas() {
         {ready && preferences.interfaceMode !== 'expert' && <ContextualGuidance key={view} openLibrary={()=>go('library')}/>}
         {notice && <div className="notice" role="status">{notice}<button className="icon-button" onClick={() => setNotice('')} aria-label="Dismiss notice"><X size={16} /></button></div>}
         {ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={preferences.interfaceMode} view={view} guided={preferences.interfaceMode !== 'expert'} existing={projects.length > 0 || loadFailed.current} openMenu={setMobile} startProject={openNewProject} explore={()=>go('primer')} papers={()=>go('paper-search')} />}
+        {pendingJourneyExit && <AtlasDialog title="Leave this draft?" description="Atlas could not save your latest journey decisions in this browser." onClose={() => setPendingJourneyExit(undefined)}>
+          <div className="button-row"><button className="button secondary" data-initial-focus onClick={() => setPendingJourneyExit(undefined)}>Keep this draft</button><button className="button danger" onClick={() => {
+            setPendingJourneyExit(undefined); pendingJourneyExit.proceed();
+          }}>Leave journey</button></div>
+        </AtlasDialog>}
         {reviewReload && (storageConflict || recoveryRaw) && <AtlasDialog title="Reload the saved workspace?" onClose={()=>setReviewReload(false)}>
           <p>Reloading opens the most recently saved projects. Download a backup first to keep any edits visible only in this tab.</p>
           <div className="button-row"><button data-initial-focus className="button secondary" onClick={()=>setReviewReload(false)}>Keep this tab open</button><button className="button secondary" onClick={backup}>Download a backup</button><button className="button" onClick={()=>window.location.reload()}>Reload saved projects</button></div>
@@ -504,7 +552,8 @@ export default function Atlas() {
           openSection={target => go(target === 'analysis' ? 'data' : target === 'draft' ? 'writing' : target === 'publish' ? 'publication' : target)}
           workbench={<section className="panel"><h2>Plan beside your project</h2><p>Your timeline, budget, submission pack and reviewer replies live in your project Overview.</p><button className="button" aria-haspopup={project ? undefined : 'dialog'} onClick={project ? () => go('roadmap') : openNewProject}>{project ? 'Open project plan' : 'Start a project'}</button></section>}
         />}
-        {view === 'publish-hub' && <><div className="page-heading"><div><span className="eyebrow">SHARE YOUR RESEARCH</span><h1>Publish your research</h1><p>Keep venue checks, conference dates, submission preparations, and reviewer replies together.</p></div></div><nav className="publish-tools" aria-label="Publishing tools">{([['match', 'Journal Match'], ['venues', 'Venue finder'], ['conferences', 'Conference finder'], ['submission', 'Submission & reviewer replies']] as const).map(([id,title]) => <button className="button secondary" key={id} aria-pressed={publishSection === id} onClick={() => setPublishSection(id)}>{title}</button>)}</nav>{publishSection === 'match' ? <JournalMatch key={project?.id ?? 'standalone'} project={project} update={update} onProjects={() => go('projects')} /> : publishSection === 'conferences' ? <ConferencePlanner /> : project ? publishSection === 'venues' ? <ExecutionWorkspace project={project} mode="publication" update={update} /> : <PlannerWorkbench project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} /> : <section className="panel"><h2>Start with a project</h2><p>Venue checks and submission notes belong to a particular study. You can browse conferences without creating a project.</p><button className="button" aria-haspopup="dialog" onClick={openNewProject}>Start a project</button></section>}</>}
+        {view === 'publish-hub' && <PublishHub tool={publishTool} onTool={tool => go('publish-hub', undefined, undefined, tool)}
+          project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} />}
         {view === 'conferences' && <ConferencePlanner />}
         {view === 'account-profile' && (account.user ? <AccountProfile key={account.user.id} user={account.user} projects={projects} ready={ready}
           continueProject={item => { selectProject(item.id); go(nextTask(item)?.id ?? 'roadmap'); }}
@@ -519,7 +568,7 @@ export default function Atlas() {
         {view === 'privacy' && <PrivacyData backupDate={backupDate} onBackup={backup} />}
         {(view === 'terms' || view === 'support') && <PublicInformation page={view} />}
 
-        {view === 'primer' && <AtlasJourney ready={ready && !storageConflict && !recoveryRaw} projects={projects} onTransfer={transferJourney} onOpenSearch={query => go('paper-search', query)} onExit={() => go('overview')} onReturnToProject={project ? () => go('roadmap') : undefined} />}
+        {view === 'primer' && <AtlasJourney departureCheck={journeyDeparture} immersive={immersiveJourney} onToggleImmersive={() => setImmersiveJourney(value => !value)} ready={ready && !storageConflict && !recoveryRaw} projects={projects} onTransfer={transferJourney} onOpenSearch={query => go('paper-search', query)} onExit={() => go('overview')} onReturnToProject={project ? () => go('roadmap') : undefined} />}
 
         {view === 'explore' && <>
           <div className="page-heading"><div><span className="eyebrow">TOPIC EXPLORATION</span><h1>Explore disciplines</h1><p>Choose a field or a topic to search for papers right away.</p></div></div>
@@ -578,7 +627,7 @@ export default function Atlas() {
           {view === 'screen' && <DuplicateReview project={project} update={update} disabled={evidenceEditing} />}
           {view === 'profile' || view === 'topic' || view === 'question' || view === 'methods' ? <PlanningWorkspace key={`${project.id}-${view}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} saveState={saveState} update={update} next={advance} /> : null}
           {(view === 'screen' || view === 'extract') && <nav className="button-row" aria-label="Literature workspace layout"><button type="button" className="button secondary" aria-pressed={literatureLayout === 'desk'} onClick={() => setLiteratureLayout('desk')}>Evidence Desk</button><button type="button" className="button secondary" aria-pressed={literatureLayout === 'cards'} disabled={evidenceEditing} onClick={() => setLiteratureLayout('cards')}>Cards & matrix</button></nav>}
-          {(view === 'screen' || view === 'extract') && literatureLayout === 'desk' && <EvidenceDesk key={`${project.id}-${view}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} initialPaperId={sourceSelection?.paperId} update={update} onWrite={(paperId, claimId) => openSource('writing', paperId, claimId)} onNote={openNote} onEditingChange={setOpenEdits} onSelectionChange={paperId => { if (!paperId || project.papers.filter(paper => paper.id === paperId).length !== 1) return; setSourceSelection({ paperId }); window.history.replaceState(null, '', `#${view}?${new URLSearchParams({ paper: paperId })}`); currentRoute.current = window.location.hash; }} />}
+          {(view === 'screen' || view === 'extract') && literatureLayout === 'desk' && <EvidenceDesk key={`${project.id}-${view}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} initialPaperId={sourceSelection?.paperId} update={update} onWrite={(paperId, claimId) => openSource('writing', paperId, claimId)} onNote={openNote} onEditingChange={setOpenEdits} onSelectionChange={paperId => { if (!paperId || project.papers.filter(paper => paper.id === paperId).length !== 1) return; setSourceSelection({ paperId }); window.history.replaceState(window.history.state, '', `#${view}?${new URLSearchParams({ paper: paperId })}`); currentRoute.current = window.location.hash; }} />}
           {view === 'discover' || (view === 'screen' || view === 'extract') && literatureLayout === 'cards' ? <EvidenceWorkspace key={`${project.id}-${view}-${searchTopic ?? ''}`} project={project} mode={view} update={update} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} initialQuery={view === 'discover' ? searchTopic : undefined} /> : null}
           {view === 'discover' && <><ContextGuide stage="discover" expanded={false} /><ProjectShell project={project} view={view} onNavigate={go} /></>}
           {view === 'data' || view === 'writing' || view === 'publication' ? <ExecutionWorkspace key={`${project.id}-${view}-${view === 'writing' ? `${sourceSelection?.paperId ?? ''}-${sourceSelection?.claimId ?? ''}` : ''}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} initialSelection={view === 'writing' ? sourceSelection : undefined} onNote={openNote} update={update} /> : null}
