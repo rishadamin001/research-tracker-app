@@ -2,9 +2,15 @@
 
 ## 0.18.2 navigation freedom and publishing guide
 
-- Atlas Journey uses ordinary workspace navigation by default, with optional immersion and a visible exit. Draft decisions and pending custom input are saved on departure. Failed writes guard sidebar actions, browser history and page unload; confirmed reset still clears the draft.
-- Publish opens an interactive guide for journals, conferences, venue checks and submission. Existing tools use shareable tab routes; research records and search integrations were preserved.
-- Local typecheck, lint, 140 unit tests, production build and Pages policy checks passed. All 24 targeted browser cases passed after correcting a desktop-only test locator and rerunning the storage-failure scenario on both layouts. Four accessibility scans passed, and both views reflowed at 320, 390 and 1440 px. GitHub Pages still serves 0.18.1. For release, run the mandatory full Pages verification suite before publication.
+- Shipped default Atlas Journey navigation, optional immersion, draft recovery, and confirmation when saving fails. Release verification caught a WebKit focus race. The follow-up commit moves focus during the step transition so it cannot steal focus from the next input.
+- Publish opens the publishing guide and exposes direct routes to Journal Match, Venue finder, Conference Finder, and submission tools. Existing Journal Match results use shared publication cards with available logos and quartiles. Conference Finder retains its browsing, filtering, tracker and calendar tools. Project journal shortlists and preparation checklists already exist.
+- Pending publishing requirements: make Conference Finder the default Publish view; build the dedicated four-path conditional Journal Explorer; import manuscript fields from an existing project; add side-by-side comparison; modernize the Conference Finder interface; unify the publishing shortlist and preparation progress. Resume with the default route and Journal Explorer paths.
+- PR #23 merged the original commit 2b47ff929f2497adfd6f458a530698a1dd22897b and its WebKit fix after the full checks passed (run 47197413332). Pages run 47200430652 published 46c9ad6c41a12ad2ec403a04c2270205693734f6 after 420 browser cases, 140 frontend tests, 10 backend tests, four account browser tests and the required release checks passed.
+- Live desktop and mobile verified the exact commit, workspace navigation, immersive exit, draft recovery, active project, and Publish deep links. Public-site screenshots are in work/atlas-0182-preview.
+
+### Release completion
+
+Reuse existing commits and targeted results. Push the branch, wait for mandatory PR checks, merge, deploy with the existing GitHub Pages gate, and verify the public build identity and affected flows. Report the live version, deployed commit, checks, public URL and open requirements.
 
 ## 0.18.1 permanent Home and applied Academy
 
