@@ -2,9 +2,11 @@
 
 ## 0.18.0 Atlas Journey
 
-- Implemented a shared light/dark editorial design and the adaptive, browser-local Atlas Journey. Purpose-specific paths branch for experiences, comparison, building/evaluation, reviews, and open exploration. Existing scholarly providers supply optional early literature; confirmed transfers create a project or add to its empty planning fields and deduplicated source records. Learn now opens worked examples and project actions. Prior learning progress remains on this device.
-- Targeted unit tests passed branch routing, dependency invalidation, saved draft parsing and additive transfer. Desktop and mobile rendering passed 320–1440 px reflow, a reduced-motion check and an accessibility scan after correcting the canvas label contrast.
-- Next: complete targeted browser tests on the final diff, push the release branch, verify the full Pages suite and test the served commit. Check the independent profile sync/deletion items separately.
+- Shipped the browser-local conditional journey, early literature previews, an editable research canvas and confirmed project transfer. Existing project values and references are preserved. Learn uses worked examples and direct project-tool links. The shared editorial design supports both themes and reduced motion.
+- Tested experiences, building/evaluation, comparison, reviews and open exploration. Local checks covered dependency invalidation, draft reload, additive transfer, 320 px reflow, accessibility and a six-check production backup/offline smoke.
+- PR #19 deployed source commit 096e79f397e331ff49e23a2af8285ccecc07b4 in Pages run 47088987842. All 404 browser cases, 140 frontend tests, 10 backend tests, four account browser tests, PKCE, dependency, export, production policy and artifact checks passed.
+- The live site served the exact commit. Desktop and mobile verified guest review branching, reload, explicit project transfer, reduced motion and nine Learn guides with no page errors. Europe PMC returned real hypothyroidism papers and one was saved during the desktop check. Before/after screenshots are in the workspace's work/journey-preview folder.
+- Journey drafts stay in this browser and enter project backups after transfer. Next independent account work remains a second-device profile sync check and protected account deletion. No auth or backend configuration was changed.
 
 ## 0.17.0 Atlas Academy
 
