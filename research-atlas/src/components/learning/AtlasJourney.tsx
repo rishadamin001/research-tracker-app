@@ -79,10 +79,14 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
     };
   });
 
+  useLayoutEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  }, [draft.step, draft.transferId]);
+
   function go(id: string) {
     setCustom(''); setShowHelp(false);
     setDraft(previous => ({ ...previous, step: id }));
-    requestAnimationFrame(() => { heading.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); });
   }
 
   function toggle(value: string) {
@@ -202,7 +206,7 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
     </AtlasDialog>}
     {confirmReset && <AtlasDialog title="Start a fresh draft?" onClose={() => setConfirmReset(false)} description="This clears the current journey draft. Projects you already created stay in your workspace.">
       <div className="button-row"><button data-initial-focus className="button secondary" onClick={() => setConfirmReset(false)}>Keep this draft</button><button className="button danger" onClick={() => {
-        setDraft(freshJourney()); setCustom(''); setConfirmReset(false); requestAnimationFrame(() => heading.current?.focus());
+        setDraft(freshJourney()); setCustom(''); setConfirmReset(false);
       }}>Start fresh</button></div>
     </AtlasDialog>}
   </div>;
