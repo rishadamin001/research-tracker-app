@@ -19,7 +19,6 @@ export const defaultPreferences: Preferences = {
   autoTours: true,
   contextHelp: true,
   showNavigator: true,
-  compactResults: undefined,
 };
 
 const key = 'atlas-workspace-preferences';
@@ -36,7 +35,7 @@ export function readPreferences(): Preferences {
       autoTours: saved.autoTours !== false,
       contextHelp: saved.contextHelp !== false,
       showNavigator: saved.showNavigator !== false,
-      compactResults: typeof saved.compactResults === 'boolean' ? saved.compactResults : undefined,
+      ...(typeof saved.compactResults === 'boolean' ? { compactResults: saved.compactResults } : {}),
     };
   } catch {
     return defaultPreferences;

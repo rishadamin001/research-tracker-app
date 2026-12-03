@@ -41,7 +41,7 @@ export function WorkspacePreferences({ value, onChange }: {
         <label className="preference-check"><input type="checkbox" checked={value.showNavigator !== false} onChange={event => onChange({ showNavigator: event.target.checked })} /> Show Research Navigator in Guided Explorer</label>
         <label className="preference-check"><input type="checkbox" checked={value.openTasksOnly} onChange={event => onChange({ openTasksOnly: event.target.checked })} /> Hide completed tasks on the roadmap</label>
         <p>Open the roadmap to switch between all tasks and unfinished work at any time.</p>
-        <button className="button secondary" onClick={() => onChange(defaultPreferences)}><RotateCcw size={16} />Restore display defaults</button>
+        <button className="button secondary" onClick={() => onChange({ ...defaultPreferences, compactResults: undefined })}><RotateCcw size={16} />Restore display defaults</button>
       </section>
     </div>
   </>;
