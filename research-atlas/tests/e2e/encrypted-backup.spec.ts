@@ -111,6 +111,8 @@ test('verifies legacy and encrypted files without writing, then restores an encr
     await expect(restored.getByRole('button', { name: 'Import as new copies', exact: true })).toHaveCount(0);
     await expect(restored.getByRole('heading', { name: /Encrypted backup fixture/ })).toHaveCount(0);
     await restored.goto('/#overview');
+    await expect(lastCheck).toHaveCount(0);
+    await restored.goto('/#projects');
     await expect(lastCheck.locator('time')).toHaveAttribute('datetime', verifiedAt!);
     await restored.goto('/#projects');
 
@@ -139,7 +141,7 @@ test('verifies legacy and encrypted files without writing, then restores an encr
   }
 });
 
-test('Home records successful backup file checks separately from downloads and imports', async ({ page }) => {
+test('My projects reports successful backup file checks separately from downloads and imports', async ({ page }) => {
   const fixture = {
     name: 'backup-file-check-fixture.json',
     mimeType: 'application/json',
@@ -154,24 +156,19 @@ test('Home records successful backup file checks separately from downloads and i
   await page.getByLabel('Import backup', { exact: true }).setInputFiles(fixture);
   await page.getByRole('button', { name: 'Import as new copies', exact: true }).click();
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
-  await page.goto('/#overview');
   await expect(noCheck).toBeVisible();
   await expect(download).toHaveCount(0);
 
-  await page.goto('/#projects');
   const downloaded = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download backup', exact: true }).click();
   await downloaded;
   await verify.setInputFiles({ ...fixture, buffer: Buffer.from('invalid JSON') });
   await expect(page.getByRole('alert')).toContainText('JSON');
-  await page.goto('/#overview');
   await expect(noCheck).toBeVisible();
   await expect(download).toBeVisible();
 
-  await page.goto('/#projects');
   await verify.setInputFiles(fixture);
   await expect(page.getByRole('heading', { name: 'Backup checked', exact: true })).toBeVisible();
-  await page.goto('/#overview');
   await expect(check).toBeVisible();
   const checkedAt = await page.evaluate(key => localStorage.getItem(key), backupCheckKey);
   expect(checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
