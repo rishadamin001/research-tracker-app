@@ -2,9 +2,11 @@
 
 ## 0.18.1 permanent Home and applied Academy
 
-- Restored Home as the permanent landing page and moved project activity into My Research. Added Atlas Journey to primary navigation and kept draft resume, reset confirmation, active-project return and project transfer independent.
-- Restored shared publication identity, quartiles, source details and previews in Journey literature. Academy uses applied activities and progress inferred from local research records.
-- Next: run the Pages release suite, check the deployed commit and record the before/after, My Research, Journey, ranked paper and Academy captures.
+- Home keeps its three starting cards with or without an active project. Project activity belongs to My Research. Atlas Journey is in primary navigation, with resume, reset confirmation and return to the active project. Shared paper identity, quartiles, ranking source and previews are used in Discover and Journey. Academy progress comes from actual research work.
+- PRs #20–22 released commit 623db118da96754cdc45627a914a67f043be6097 through Pages run 47182675516. All 408 browser cases, 140 frontend tests, 10 backend tests, four account browser cases, signed-in Home and PKCE checks, exports and artifact checks passed.
+- The earlier gates caught a missing backup verification receipt and a same-tab refresh defect. The receipt now appears in My projects and updates after verification without reloading. Encrypted backup and restore cases passed.
+- The live desktop and mobile checks confirmed the exact commit, Home before and after project creation, My Research, Journey, draft-only paper saving, Academy progress and reduced motion. Screenshots are in the workspace's work/atlas-0181-preview folder. The paper-card screenshots use a controlled publication fixture.
+- Next independent account work remains second-device profile sync verification and protected account deletion. No backend or hosting configuration changed.
 
 ## 0.18.0 Atlas Journey
 
