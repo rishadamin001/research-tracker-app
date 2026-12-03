@@ -1,4 +1,6 @@
 'use client';
+import { EditableExample } from '@/components/shared/EditableExample';
+
 
 import { Plus, Search } from 'lucide-react';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -209,7 +211,7 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
           <div className="search-row">
             <Search size={21} aria-hidden="true" />
             <input
-              aria-label="Search literature"
+              aria-label="Search literature" data-tour="discover-query"
               ref={searchInput}
               placeholder="Try student housing insecurity"
               value={query}
@@ -220,8 +222,9 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
             />
             <button type="submit" className="button" disabled={busy}>{busy ? 'Searching…' : 'Search papers'}</button>
           </div>
+          <EditableExample text="student housing insecurity" value={query} apply={setQuery} disabled={busy} />
           <div className="search-settings">
-            <label className="field"><span>Search source</span><select aria-label="Search source" value={provider} disabled={busy} onChange={event => { const source = event.target.value as SearchProvider; setProvider(source); if (source === 'Crossref') setOpenAccess(false); setDocumentType(undefined); setSourceType(undefined); setFailedRun(undefined); setError(''); }}>{Object.entries(searchProviders).map(([source, value]) => <option key={source} value={source}>{value.label}</option>)}</select></label>
+            <label className="field"><span>Search source</span><select aria-label="Search source" data-tour="discover-filters" value={provider} disabled={busy} onChange={event => { const source = event.target.value as SearchProvider; setProvider(source); if (source === 'Crossref') setOpenAccess(false); setDocumentType(undefined); setSourceType(undefined); setFailedRun(undefined); setError(''); }}>{Object.entries(searchProviders).map(([source, value]) => <option key={source} value={source}>{value.label}</option>)}</select></label>
             <OrderSelect label="Sort papers" labels={{ ...paperOrderLabels, original: 'Relevance · provider order' }} order={order} onChange={setOrder} />
           </div>
           <div className="search-tool-anchor"><SearchTools count={[year,openAccess,documentType,sourceType].filter(Boolean).length} onOpen={key=>setTool(tool===key?undefined:key)}/>{tool==='tips' && <HelpPopover title="Search tips" onClose={closeTool}>
@@ -315,7 +318,7 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
           || savedPaper.journalFee?.amount !== paper.journalFee?.amount || savedPaper.journalFee?.currency !== paper.journalFee?.currency
           || savedPaper.journalFee?.usd !== paper.journalFee?.usd);
         return (
-          <article className="panel paper" key={paper.id}>
+          <article className="panel paper" data-tour="discover-paper" key={paper.id}>
             <div className="paper-result-tags">
               {latestPageIds?.has(paper.id) && <span className="tag">New in the latest loaded page</span>}
               <span className="tag">{paper.source} · <PaperPublished paper={paper} /></span>

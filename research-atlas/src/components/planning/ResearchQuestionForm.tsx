@@ -1,3 +1,4 @@
+import { EditableExample } from '@/components/shared/EditableExample';
 import { useId } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { disciplines } from '@/lib/content';
@@ -45,11 +46,12 @@ export function ResearchQuestionForm({ project, update, next, saveState, interfa
           <small id={`${questionId}-hint`}>Write your own question here. Wait for the draft saved message before reloading. Save question revision creates a committed version.</small>
           {interfaceMode !== 'expert' && <details><summary>Why this matters</summary><p>A bounded question tells you which sources or observations can answer it and which fall outside the study.</p></details>}
           <textarea id={questionId} aria-describedby={`${questionId}-hint`} value={draft} onChange={event => update({ questionDraft: event.target.value })} rows={4} maxLength={20000} disabled={historyFull} />
+          <EditableExample text="How do first-year students describe access to quiet study spaces on campus?" value={draft} apply={questionDraft => update({ questionDraft })} disabled={historyFull} />
           <label className="field"><span>Reason for this question revision (optional)</span><input value={changeReason} onChange={event => update({ questionDraftReason: event.target.value })} maxLength={2000} placeholder="For example, narrow to commuters after examining evidence access" disabled={historyFull} /></label>
           {interfaceMode !== 'expert' && <details className="task-example"><summary>See an example</summary><p>{pathway?.questionExample ?? discipline?.example ?? 'How do commuter students choose study spaces at one campus?'}</p></details>}
         </div> },
         { id: 'objectives', title: 'Objectives and review', description: 'Describe the work needed to answer your question and check what is still missing.', content: <>
-          <PlanningTextField label="Research objectives" value={project.objectives} onChange={objectives => update({ objectives })} hint="List the steps needed to answer your question, such as describing a pattern or comparing sources." multiline />
+          <PlanningTextField label="Research objectives" value={project.objectives} onChange={objectives => update({ objectives })} hint="List the steps needed to answer your question, such as describing a pattern or comparing sources." example="Describe housing access for [group] and identify the main barriers reported in [setting]." multiline />
           <details><summary>Hypothesis, if applicable {project.hypothesis.trim() && <small>(draft recorded)</small>}</summary><PlanningTextField label="Hypothesis" value={project.hypothesis} onChange={hypothesis => update({ hypothesis })} hint="Only include a prediction if it fits your design. Not every research question needs a hypothesis." multiline /></details>
           <h4>Your recorded ingredients</h4><ul className="question-checklist">
             <li>{project.problem.trim() ? 'Problem described' : 'Problem still blank'}</li><li>{project.setting.trim() ? 'Scope described' : 'Scope still blank'}</li><li>{draft.trim() ? 'Question wording drafted' : 'Question wording still blank'}</li><li>{project.objectives.trim() ? 'Objectives recorded' : 'Objectives still blank'}</li>

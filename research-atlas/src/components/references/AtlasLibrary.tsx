@@ -3,6 +3,8 @@ import { BookOpen, Search } from 'lucide-react';
 import { collectLibrary, filterLibrary } from '@/lib/atlas-library';
 import { paperOrderLabels } from '@/lib/ranking';
 import { OrderSelect, PaperOrderHelp, usePaperOrder } from '@/components/shared/publication/RankingControls';
+import { LibraryCollections } from './LibraryCollections';
+import { matchesCollection, type SavedCollection } from '@/lib/library-collections';
 import { ReferenceExchange } from './ReferenceExchange';
 import './atlas-library.css';
 import type { Props } from './atlas-library-props';
@@ -12,12 +14,15 @@ export function AtlasLibrary(props: Props) {
   const { projects, activeProjectId, ready, onChangeProjects, onCreateProject, onFindPapers } = props;
   const [query, setQuery] = useState('');
   const [projectFilter, setProjectFilter] = useState('');
-  const [readingFilter, setReadingFilter] = useState('');
+  const [readingFilter, setReadingFilter] = useState<SavedCollection['reading']>('');
+  const [kind, setKind] = useState<SavedCollection['kind']>('');
+  const [year, setYear] = useState('');
   const [page, setPage] = useState(0);
   const [importProjectId, setImportProjectId] = useState<string>();
   const [order, setOrder] = usePaperOrder();
   const entries = useMemo(() => collectLibrary(projects), [projects]);
-  const filtered = useMemo(() => filterLibrary(entries, query, projectFilter, readingFilter, order), [entries, query, projectFilter, readingFilter, order]);
+  const recent = useMemo(() => new Set(projects.flatMap(project => project.papers.slice(-10))), [projects]);
+  const filtered = useMemo(() => filterLibrary(entries, query, projectFilter, readingFilter, order).filter(entry => matchesCollection(entry, { project: projectFilter, reading: readingFilter, kind, year: year.length === 4 ? year : '' }, recent)), [entries, query, projectFilter, readingFilter, order, kind, year, recent]);
   const pageSize = 20;
   const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / pageSize) - 1));
   const shown = filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
@@ -39,8 +44,11 @@ export function AtlasLibrary(props: Props) {
       </div>
     </section>}
     {!empty && <section className="panel"><h2>All your project references</h2><p role="status">{entries.length} unique reference{entries.length === 1 ? '' : 's'} across {projects.length} project{projects.length === 1 ? '' : 's'}.</p>
-      <label className="field"><span><Search size={15} aria-hidden="true" />Search your Library</span><input value={query} maxLength={300} onChange={event => { setQuery(event.target.value); setPage(0); }} placeholder="Title, author, DOI, journal, or tag" /></label>
-      <div className="two-col"><label className="field"><span>Filter by project</span><select value={projectFilter} onChange={event => { setProjectFilter(event.target.value); setPage(0); }}><option value="">All projects</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}</option>)}</select></label><label className="field"><span>Filter by reading status</span><select value={readingFilter} onChange={event => { setReadingFilter(event.target.value); setPage(0); }}><option value="">Any reading status</option><option value="unread">Unread</option><option value="reading">Reading</option><option value="read">Read</option></select></label></div>
+      <label className="field"><span><Search size={15} aria-hidden="true" />Search your Library</span><input value={query} maxLength={300} onChange={event => { setQuery(event.target.value); setPage(0); }} data-tour="library-search" placeholder="Title, author, DOI, journal, or tag" /></label>
+      <div className="two-col"><label className="field"><span>Filter by project</span><select value={projectFilter} onChange={event => { setProjectFilter(event.target.value); setPage(0); }}><option value="">All projects</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}</option>)}</select></label><label className="field"><span>Filter by reading status</span><select value={readingFilter} onChange={event => { setReadingFilter(event.target.value as SavedCollection['reading']); setPage(0); }}><option value="">Any reading status</option><option value="unread">Unread</option><option value="reading">Reading</option><option value="read">Read</option></select></label></div>
+      <LibraryCollections filters={{ query, project: projectFilter, reading: readingFilter, kind, year }} onChange={filters => {
+        setQuery(filters.query); setProjectFilter(filters.project); setReadingFilter(filters.reading); setKind(filters.kind); setYear(filters.year); setPage(0);
+      }} />
       <OrderSelect label="Sort Library" labels={paperOrderLabels} order={order} onChange={value => { setOrder(value); setPage(0); }} /><PaperOrderHelp />
       <details><summary>How this Library works</summary><p>Atlas groups records with the same normalized DOI, or the same record identifier when a DOI is missing. One project copy supplies the displayed bibliography; the project records retain their original metadata. Near-matching titles are kept separate. The Library is a shared view of project references in this release; independent reference storage and automatic metadata reconciliation are future work.</p><p>Notes, evidence, and screening decisions belong to their projects. Removing a project can remove its final reference copy, so export a backup before deleting project records.</p></details>
     </section>}

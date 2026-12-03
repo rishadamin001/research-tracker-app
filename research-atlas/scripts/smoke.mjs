@@ -82,8 +82,10 @@ try {
   await page.goto(route('question'));
   await page.getByRole('button', { name: 'Question wording', exact: true }).click();
   await page.getByLabel('Your research question', { exact: true }).fill(draft);
-  await page.getByLabel('Guidance mode', { exact: true }).selectOption('expert');
-  await page.getByLabel('Guidance mode', { exact: true }).selectOption('guided');
+  await page.getByRole('button', { name: 'Guided Explorer', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Choose a workspace' }).getByRole('button', { name: 'Focus Studio', exact: true }).click();
+  await page.getByRole('button', { name: 'Focus Studio', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Choose a workspace' }).getByRole('button', { name: 'Guided Explorer', exact: true }).click();
   await page.getByText('Uncommitted question draft saved locally.', { exact: true }).waitFor();
   await page.reload();
   assert.equal(await page.getByLabel('Your research question', { exact: true }).inputValue(), draft);

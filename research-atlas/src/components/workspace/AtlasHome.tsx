@@ -18,7 +18,7 @@ export function AtlasHome({ project, ready, hasDraft, onJourney, onCreate, onSea
         <circle cx="212" cy="32" r="12" fill="#f1d2a1"/><circle cx="230" cy="122" r="15" fill="#9bd7cc"/>
       </svg>
     </section>
-    <section className="entry-grid intent-grid" aria-label="Choose a starting point">
+    <section className="entry-grid intent-grid" data-tour="home-paths" aria-label="Choose a starting point">
       <button className="entry-card" onClick={onJourney}><Compass aria-hidden="true" /><strong>I’m new to research</strong><span>Follow a guided path from interest to plan.</span><span className="intent-action">Start guided path <ArrowRight size={17} aria-hidden="true" /></span></button>
       <button className="entry-card" aria-haspopup="dialog" onClick={onCreate} disabled={!ready}><Plus aria-hidden="true" /><strong>I already have an idea</strong><span>Use your own question or start with a working title.</span><span className="intent-action">Start a project <ArrowRight size={17} aria-hidden="true" /></span></button>
       <button className="entry-card" onClick={onSearch}><Search aria-hidden="true" /><strong>Find academic papers</strong><span>Explore scholarly databases by topic or title.</span><span className="intent-action">Search for papers <ArrowRight size={17} aria-hidden="true" /></span></button>

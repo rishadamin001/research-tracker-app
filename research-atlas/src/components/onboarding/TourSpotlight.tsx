@@ -1,14 +1,16 @@
 import { useLayoutEffect, useRef } from 'react';
-import { ArrowLeft, ArrowRight, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, X, type LucideIcon } from 'lucide-react';
 import { tourSteps } from './tourSteps';
 
-type Props = { index: number; move: (step: number) => void; skip: () => void; dismiss: () => void; finish: (action?: 'project' | 'papers') => void };
+type Step = { target: string; title: string; text: string; icon: LucideIcon };
+type Props = { steps?: readonly Step[]; sectionTitle?: string; index: number; move: (step: number) => void; skip: () => void; dismiss: () => void; finish: (action?: 'project' | 'papers') => void };
 
-export function TourSpotlight({ index, move, skip, dismiss, finish }: Props) {
+export function TourSpotlight({ steps = tourSteps, sectionTitle, index, move, skip, dismiss, finish }: Props) {
   const ring = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const step = tourSteps[index];
+  const fallback = useRef<HTMLParagraphElement>(null);
+  const step: Step | undefined = steps[index];
   useLayoutEffect(() => {
     const box = card.current!;
     const frame = ring.current!;
@@ -32,6 +34,7 @@ export function TourSpotlight({ index, move, skip, dismiss, finish }: Props) {
         resize.observe(target);
         target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
       }
+      if (fallback.current && fallback.current.hidden !== Boolean(target)) fallback.current.hidden = Boolean(target);
       const b = target?.getBoundingClientRect();
       const visible = b && b.bottom > 0 && b.top < vh;
       if (frame.hidden !== !visible) frame.hidden = !visible;
@@ -60,12 +63,13 @@ export function TourSpotlight({ index, move, skip, dismiss, finish }: Props) {
   return <div className="atlas-tour">
     <div aria-hidden="true" ref={ring} className="tour-target-ring" hidden/>
     <section role="dialog" aria-modal="false" aria-labelledby="coach-heading" aria-describedby="coach-copy" className="tour-coach" ref={card}>
-      <header><span>{step ? 'Workspace tour · '+(index+1)+' of '+tourSteps.length : 'Workspace tour complete'}</span><button className="icon-button" aria-label="Close tour" onClick={dismiss}><X size={18}/></button></header>
+      <header><span>{step ? (sectionTitle ?? 'Workspace tour')+' · '+(index+1)+' of '+steps.length : 'Workspace tour complete'}</span><button className="icon-button" aria-label="Close tour" onClick={dismiss}><X size={18}/></button></header>
       {step && <step.icon className="coach-icon" size={22}/>}
       <h2 ref={heading} tabIndex={-1} id="coach-heading">{step?.title ?? 'Ready to begin?'}</h2>
       <p id="coach-copy">{step?.text ?? 'Choose a starting point. You can revisit the tour from Preferences.'}</p>
+      {sectionTitle && step && <p ref={fallback} hidden className="muted">This control appears when the relevant records or tool are available.</p>}
       {step ? <div className="button-row"><button className="button secondary" disabled={!index} onClick={()=>move(index-1)}><ArrowLeft size={15}/>Back</button><button className="button" onClick={()=>move(index+1)}>Next<ArrowRight size={15}/></button><button className="text-button" onClick={skip}>Skip tour</button></div>
-      : <div className="button-row"><button className="button" onClick={()=>finish('project')}>Start my first research project</button><button className="button secondary" onClick={()=>finish('papers')}>Explore some papers</button><button className="text-button" onClick={()=>finish()}>Finish tour</button></div>}
+      : sectionTitle ? <button className="button" onClick={()=>finish()}>Finish tour</button> : <div className="button-row"><button className="button" onClick={()=>finish('project')}>Start my first research project</button><button className="button secondary" onClick={()=>finish('papers')}>Explore some papers</button><button className="text-button" onClick={()=>finish()}>Finish tour</button></div>}
     </section>
   </div>;
 }

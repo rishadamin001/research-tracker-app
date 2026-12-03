@@ -29,7 +29,7 @@ export function LibraryRecord({ entry, projects, activeProjectId, onChangeProjec
     setMetadataTarget(null);
     metadataSummary.current?.focus();
   }
-  return <article className="panel library-record" aria-label={`Library reference: ${entry.paper.title}`}>
+  return <article data-tour="library-entry" className="panel library-record" aria-label={`Library reference: ${entry.paper.title}`}>
     <div className="library-record-heading"><div><span className="eyebrow">{entry.paper.publicationDate ?? entry.paper.year ?? 'DATE UNKNOWN'}</span><h2>{entry.paper.title}</h2><p>{entry.paper.authors || 'Authors unavailable'}</p></div><span className="tag">{linkedIds.size} project{linkedIds.size === 1 ? '' : 's'}</span></div>
     <PublicationIdentity title={entry.paper.journal} publisher={entry.paper.publisher} type={entry.paper.venueType} />
     <PaperImpact paper={entry.paper} />

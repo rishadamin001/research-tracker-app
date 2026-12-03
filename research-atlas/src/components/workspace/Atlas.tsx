@@ -3,8 +3,12 @@
 import { appliedResearch } from '@/lib/applied-research';
 import { AtlasHome } from './AtlasHome';
 
-import { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowRight, BookOpen, CalendarDays, Check, ClipboardCheck, Compass, FolderOpen, LibraryBig, Map, Menu, Plus, Search, Settings, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AtlasCommands, type AtlasCommand } from './AtlasCommands';
+import { WorkspaceModeDialog, workspaceModes } from './WorkspaceModeDialog';
+import { SectionWalkthrough } from '@/components/onboarding/SectionWalkthrough';
+import './workspace-modes.css';
+import { ArrowDownToLine, ArrowRight, BookOpen, CalendarDays, Check, ChevronDown, ClipboardCheck, Command, Compass, FolderOpen, LibraryBig, Map as MapIcon, Menu, Plus, Search, Settings, X } from 'lucide-react';
 import { createProject, matrixCsv, protocolMarkdown, addPaper, type Project, type Stage } from '@/lib/model';
 import { appVersion, backupLimitBytes, createBackup, parseBackupFile, type BackupManifest, type ImportedBackup } from '@/lib/backup';
 import { download, loadWorkspace, saveWorkspace, subscribeWorkspace, WorkspaceConflictError } from '@/lib/storage';
@@ -63,7 +67,7 @@ type View = 'overview' | 'primer' | 'explore' | 'guide' | 'conferences' | 'paper
 const mainNav = [
   { id: 'overview', title: 'Home', icon: Compass },
   { id: 'primer', title: 'Atlas Journey', icon: BookOpen },
-  { id: 'roadmap', title: 'My Research', icon: Map },
+  { id: 'roadmap', title: 'My Research', icon: MapIcon },
   { id: 'paper-search', title: 'Discover', icon: Search },
   { id: 'library', title: 'Library', icon: LibraryBig },
   { id: 'guide', title: 'Learn', icon: BookOpen },
@@ -106,6 +110,9 @@ export default function Atlas() {
   const [literatureLayout, setLiteratureLayout] = useState<'desk' | 'cards'>('desk');
   const [evidenceEditing, setEvidenceEditing] = useState(false);
   const evidenceEditingRef = useRef(false);
+  const [workspaceModeOpen, setWorkspaceModeOpen] = useState(false);
+  const [commandsOpen, setCommandsOpen] = useState(false);
+  const [zenWriting, setZenWriting] = useState(false);
   const currentRoute = useRef(window.location.hash);
   const routePosition = useRef<number>(window.history.state?.atlasPosition ?? 0);
   const journeyDeparture = useRef<(() => boolean) | null>(null);
@@ -182,6 +189,7 @@ export default function Atlas() {
       const destination = currentView();
       currentRoute.current = hash;
       if (destination !== 'primer') setImmersiveJourney(false);
+      if (destination !== 'writing') setZenWriting(false);
       if (destination === 'publish-hub') setPublishTool(publishToolFromHash(hash));
       setView(destination); setSearchTopic(currentTopic()); setReusedSearch(undefined); setSourceSelection(currentSourceSelection()); setMobile(false); window.scrollTo({ top: 0 }); main.current?.focus({ preventScroll: true });
     };
@@ -266,6 +274,20 @@ export default function Atlas() {
     if (!writePreferences(updated)) setNotice('Your display changes apply until you close this page. Browser storage is unavailable.');
   }
 
+  const inZen = view === 'writing' && Boolean(project) && zenWriting;
+  useEffect(() => {
+    function shortcuts(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.isComposing || document.querySelector('dialog[open], .tour-coach')) return;
+      if (inZen && event.key === 'Escape') { setZenWriting(false); return; }
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k' &&
+          !(event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))) {
+        event.preventDefault(); setCommandsOpen(true);
+      }
+    }
+    window.addEventListener('keydown', shortcuts);
+    return () => window.removeEventListener('keydown', shortcuts);
+  }, [inZen]);
+
   function go(destination: View, topic?: string, reuse?: Project['searches'][number]['run'], tool?: PublishTool) {
     if (evidenceEditingRef.current) { setNotice('Save or cancel your open edits before leaving this view.'); return; }
     const carriedSource = ['screen', 'extract'].includes(destination) && ['screen', 'extract'].includes(view) ? sourceSelection : undefined;
@@ -273,6 +295,7 @@ export default function Atlas() {
     function navigate() {
       if (window.location.hash !== hash) window.history.pushState({ atlasPosition: ++routePosition.current }, '', hash);
       if (destination !== 'primer') setImmersiveJourney(false);
+      if (destination !== 'writing') setZenWriting(false);
       if (destination === 'publish-hub') setPublishTool(tool ?? 'guide');
       setView(destination);
       setSearchTopic(topic);
@@ -472,11 +495,35 @@ export default function Atlas() {
     go(roadmap[roadmap.findIndex(task => task.id === current.id) + 1]?.id ?? 'roadmap');
   }
 
+  const requireProject = project ? undefined : 'Open or create a project first.';
+  const activePapers = project?.papers;
+  const pendingPaper = useMemo(() => {
+    const ids = new Map<string, number>();
+    for (const paper of activePapers ?? []) ids.set(paper.id, (ids.get(paper.id) ?? 0) + 1);
+    return activePapers?.find(paper => (paper.decision === 'unreviewed' || paper.decision === 'maybe') && paper.id && ids.get(paper.id) === 1);
+  }, [activePapers]);
+  const commandActions: AtlasCommand[] = [
+    { label: 'Open Home', run: () => go('overview') },
+    { label: 'Open Atlas Journey', run: () => go('primer') },
+    { label: 'Open active project', run: () => go('roadmap'), unavailable: requireProject },
+    { label: 'Switch project', run: () => go('projects') },
+    { label: 'Find academic papers', run: () => go('paper-search') },
+    { label: 'Open Library and reference exports', run: () => go('library') },
+    { label: 'Review unscreened papers', run: () => { if (pendingPaper) openSource('screen', pendingPaper.id); }, unavailable: pendingPaper ? undefined : requireProject ?? 'No unambiguous source is awaiting screening.' },
+    { label: 'Open Evidence Desk', run: () => go('extract'), unavailable: requireProject },
+    { label: 'Open Research Notebook', run: () => go('notebook'), unavailable: requireProject },
+    { label: 'Open Writing Studio and citations', run: () => go('writing'), unavailable: requireProject },
+    { label: 'Find conferences', run: () => go('publish-hub', undefined, undefined, 'conferences') },
+    { label: 'Open Journal Match', run: () => go('publish-hub', undefined, undefined, 'match') },
+    { label: 'Open Preferences', run: () => go('preferences') },
+    { label: 'Switch workspace mode', run: () => setWorkspaceModeOpen(true) },
+  ];
+
   return <div className="app-shell journey-shell" onClickCapture={event => {
     // Safari leaves pointer-activated buttons unfocused. Native dialogs restore the active opener.
     const opener = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[aria-haspopup="dialog"]') : null;
     if (opener && document.activeElement !== opener) opener.focus({ preventScroll: true });
-  }}  data-immersive={view === 'primer' && immersiveJourney} data-theme={preferences.theme} data-density={preferences.density} data-motion={preferences.motion}>
+  }}  data-immersive={view === 'primer' && immersiveJourney} data-zen={inZen} data-compact-results={preferences.compactResults ?? preferences.interfaceMode === 'expert'} data-theme={preferences.theme} data-density={preferences.density} data-motion={preferences.motion}>
     <a className="skip" href="#main" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to workspace</a>
     <aside inert={storageOperation} className={`sidebar journey-sidebar ${mobile ? 'open' : ''}`}>
       <a href="#overview" className="brand" onClick={event => { event.preventDefault(); go('overview'); }}>
@@ -509,15 +556,32 @@ export default function Atlas() {
             const copy={...item,id:crypto.randomUUID(),title:item.title.slice(0,19984)+' (online copy)'};
             markDirty();setProjects(items=>[copy,...items]);return copy;
           }}/>}
-        <label className="mode-select"><span>Workspace</span><select aria-label="Guidance mode" value={preferences.interfaceMode ?? 'guided'} onChange={event => changePreferences({ interfaceMode: event.target.value as 'guided' | 'expert' })}><option value="guided">Step-by-step guidance</option><option value="expert">Focus workspace</option></select></label>
+        <div className="workspace-header-actions">
+          <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setWorkspaceModeOpen(true)} data-tour="workspace-mode">
+            {workspaceModes.find(option => option.id === (preferences.interfaceMode ?? 'guided'))?.name}<ChevronDown size={14} aria-hidden="true" />
+          </button>
+          <button type="button" className="button secondary small" aria-label="Open Command Center" aria-haspopup="dialog" onClick={() => setCommandsOpen(true)}><Command size={16} aria-hidden="true" /></button>
+        </div>
         <button className="button small" data-tour="new-project" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus size={16} />New project</button>
       </header>
       <main id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
         {(storageConflict || recoveryRaw) && <section className="error" role="alert"><h2>{storageConflict ? 'Another tab saved changes' : 'Some stored records need recovery'}</h2><p>Saving is paused so this tab cannot overwrite stored work. Download the copy in this tab before loading the latest saved workspace.</p><div className="button-row"><button className="button secondary" onClick={backup}>Download this tab’s backup</button>{recoveryRaw && <button className="button secondary" onClick={() => download('research-atlas-recovery-raw.json', recoveryRaw, 'application/json')}>Download original stored data</button>}<button className="button secondary" disabled={storageOperation} aria-haspopup="dialog" onClick={() => setReviewReload(true)}>Reload latest saved workspace</button></div></section>}
         {ready && projects.length > 0 && (saveState === 'Local storage unavailable' || saveState.startsWith('Could not save')) && <section className="error" role="alert"><p>Changes are still available in this tab. Download a recovery copy before reloading.</p><button type="button" className="button secondary" onClick={backup}>Download recovery backup</button></section>}
-        {ready && preferences.interfaceMode !== 'expert' && <ContextualGuidance key={view} openLibrary={()=>go('library')}/>}
+        {workspaceModeOpen && !commandsOpen && <WorkspaceModeDialog mode={preferences.interfaceMode ?? 'guided'} onClose={() => setWorkspaceModeOpen(false)} onChoose={interfaceMode => {
+          changePreferences({ interfaceMode }); setWorkspaceModeOpen(false);
+        }} />}
+        {commandsOpen && <AtlasCommands commands={commandActions} onClose={() => setCommandsOpen(false)} />}
+        {ready && !inZen && <SectionWalkthrough key={'walkthrough:' + view} view={view} />}
+        {view === 'writing' && project && <div className="button-row zen-controls">
+          <button type="button" className="button secondary small" aria-pressed={inZen} onClick={() => setZenWriting(value => !value)}>{inZen ? 'Exit Zen Writing' : 'Zen Writing'}</button>
+          {inZen && <span className="muted">Esc to exit</span>}
+        </div>}
+        {['paper-search', 'library'].includes(view) && <button type="button" className="text-button" aria-pressed={preferences.compactResults ?? preferences.interfaceMode === 'expert'} onClick={() => changePreferences({
+          compactResults: !(preferences.compactResults ?? preferences.interfaceMode === 'expert'),
+        })}>Compact results</button>}
+        {ready && !inZen && preferences.contextHelp !== false && preferences.interfaceMode !== 'expert' && <ContextualGuidance key={'hints:' + view} openLibrary={()=>go('library')}/>}
         {notice && <div className="notice" role="status">{notice}<button className="icon-button" onClick={() => setNotice('')} aria-label="Dismiss notice"><X size={16} /></button></div>}
-        {ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={preferences.interfaceMode} view={view} guided={preferences.interfaceMode !== 'expert'} existing={projects.length > 0 || loadFailed.current} openMenu={setMobile} startProject={openNewProject} explore={()=>go('primer')} papers={()=>go('paper-search')} />}
+        {ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={preferences.interfaceMode} view={view} guided={preferences.interfaceMode !== 'expert'} automaticTours={preferences.autoTours !== false} existing={projects.length > 0 || loadFailed.current} openMenu={setMobile} startProject={openNewProject} explore={()=>go('primer')} papers={()=>go('paper-search')} />}
         {pendingJourneyExit && <AtlasDialog title="Leave this draft?" description="Atlas could not save your latest journey decisions in this browser." onClose={() => setPendingJourneyExit(undefined)}>
           <div className="button-row"><button className="button secondary" data-initial-focus onClick={() => setPendingJourneyExit(undefined)}>Keep this draft</button><button className="button danger" onClick={() => {
             setPendingJourneyExit(undefined); pendingJourneyExit.proceed();
@@ -605,8 +669,8 @@ export default function Atlas() {
           <details className="panel"><summary>My plan — timeline, budget & submission</summary><PlannerWorkbench project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} /></details>
           <ResearchReadiness project={project} onNavigate={go} />
           {project.question.trim() && <p className="project-current-question"><strong>Current question</strong> {project.question}</p>}
-          <NextAction project={project} onNavigate={go} />
-          <div className="roadmap-toolbar"><h2>Project tasks</h2><label className="preference-check"><input type="checkbox" checked={preferences.openTasksOnly} onChange={event => changePreferences({ openTasksOnly: event.target.checked })} /> Show unfinished tasks only</label></div>
+          <NextAction project={project} onNavigate={go} showNavigator={preferences.interfaceMode !== 'expert' && preferences.showNavigator !== false} />
+          <div className="roadmap-toolbar" data-tour="project-tasks"><h2>Project tasks</h2><label className="preference-check"><input type="checkbox" checked={preferences.openTasksOnly} onChange={event => changePreferences({ openTasksOnly: event.target.checked })} /> Show unfinished tasks only</label></div>
           {!visibleTasks.length && <p className="notice">All tasks have recorded progress. Turn off the filter to see them.</p>}
           <div className="roadmap-grid">{[...new Set(visibleTasks.map(task => task.group))].map(group => <section className="panel roadmap-group" key={group}>
             <h2>{group}</h2><ul>{visibleTasks.filter(task => task.group === group).map(task => <li key={task.id}><button className="task-link" onClick={() => go(task.id)}><span><strong>{task.title}</strong><small>{task.detail}</small></span><TaskStatusBadge status={taskStatus(project, task.id)} /></button></li>)}</ul>
@@ -621,7 +685,7 @@ export default function Atlas() {
         </>}
 
         {project && current && <>
-          <div className="page-heading"><div><span className="eyebrow">{current.group.toUpperCase()} · {project.title}</span><h1>{current.title}</h1><p>{current.detail}</p></div>{status && <TaskStatusBadge status={status} />}</div>
+          <div className="page-heading"><div><span className="eyebrow">{current.group.toUpperCase()} · {project.title}</span><h1 data-tour="project-task-heading">{current.title}</h1><p>{current.detail}</p></div>{status && <TaskStatusBadge status={status} />}</div>
           {status === 'Needs review' && <div className="review-banner" role="status"><p>Your question changed. Check this work against the revised question before proceeding.</p><button className="button secondary" onClick={() => update({ needsReview: project.needsReview.filter(id => id !== current.id) })}><Check size={16} />Mark reviewed</button></div>}
           {view !== 'discover' && <ContextGuide stage={current.id} expanded={preferences.interfaceMode !== 'expert' && !['question', 'methods', 'data', 'screen', 'extract', 'writing'].includes(current.id)} />}
           {view === 'screen' && <DuplicateReview project={project} update={update} disabled={evidenceEditing} />}
@@ -631,7 +695,7 @@ export default function Atlas() {
           {view === 'discover' || (view === 'screen' || view === 'extract') && literatureLayout === 'cards' ? <EvidenceWorkspace key={`${project.id}-${view}-${searchTopic ?? ''}`} project={project} mode={view} update={update} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} initialQuery={view === 'discover' ? searchTopic : undefined} /> : null}
           {view === 'discover' && <><ContextGuide stage="discover" expanded={false} /><ProjectShell project={project} view={view} onNavigate={go} /></>}
           {view === 'data' || view === 'writing' || view === 'publication' ? <ExecutionWorkspace key={`${project.id}-${view}-${view === 'writing' ? `${sourceSelection?.paperId ?? ''}-${sourceSelection?.claimId ?? ''}` : ''}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} initialSelection={view === 'writing' ? sourceSelection : undefined} onNote={openNote} update={update} /> : null}
-          <NextAction project={project} onNavigate={go} />
+          <NextAction project={project} onNavigate={go} showNavigator={preferences.interfaceMode !== 'expert' && preferences.showNavigator !== false} />
           <div className="journey-actions"><button className="button secondary" onClick={() => go('roadmap')}>Back to roadmap</button>{view !== 'profile' && view !== 'topic' && view !== 'question' && view !== 'methods' && <button className="button" onClick={advance}>{view === 'publication' ? 'Return to roadmap' : 'Continue to next task'}<ArrowRight size={17} /></button>}</div>
         </>}
 

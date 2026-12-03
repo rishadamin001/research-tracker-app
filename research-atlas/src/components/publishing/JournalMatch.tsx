@@ -1,3 +1,4 @@
+import { EditableExample } from '@/components/shared/EditableExample';
 import { useEffect, useRef, useState } from 'react';
 import type { Project } from '@/lib/model';
 import { fetchJournalIdentity, journalSuggestions, prepareJournalQuery, suggestionCandidate, type JournalIdentity, type JournalSuggestion } from '@/lib/journal-match';
@@ -55,6 +56,7 @@ export function JournalMatch({ project, update, onProjects }: { project?: Projec
       <label className="field"><span>Keywords (optional)</span><input value={draft.keywords} maxLength={500} onChange={event => edit({ keywords: event.target.value })} /></label>
       <button className="button secondary" onClick={() => edit({ query: prepareJournalQuery(draft.title, draft.abstract, draft.keywords) })}>Prepare search query</button>
       <label className="field"><span>Query to send to OpenAlex</span><input value={draft.query} maxLength={300} onChange={event => edit({ query: event.target.value })} /></label>
+      <EditableExample text="student housing university access" value={draft.query} apply={query => edit({ query })} disabled={busy} />
       <button className="button" disabled={busy || draft.query.trim().length < 3} onClick={() => void search()}>{busy ? 'Finding related articles…' : 'Find candidate journals'}</button>
     </div>
     {notice && <p className="notice" role="status">{notice}</p>}

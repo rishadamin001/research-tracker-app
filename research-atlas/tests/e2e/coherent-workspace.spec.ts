@@ -1,3 +1,4 @@
+import { activeMode, setWorkspaceMode } from './workspace-mode';
 import { expect, test } from '@playwright/test';
 import { createProject } from '../../src/lib/model';
 
@@ -27,11 +28,11 @@ test('seven destinations, project tabs, guided mode and returning home stay conn
   await expect(page.getByRole('region', { name: 'Your next action' })).toContainText('Find evidence');
   await projectNav.getByRole('button', { name: 'Study', exact: true }).click();
   await expect(page.getByText('Learn and check this step', { exact: true })).toBeVisible();
-  await page.getByRole('combobox', { name: 'Guidance mode', exact: true }).selectOption('expert');
+  await setWorkspaceMode(page, 'expert');
   await expect(page.getByRole('navigation', { name: 'Study planning steps', exact: true })).toHaveCount(0);
   await expect(page.getByLabel('Analysis and reproducibility')).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('combobox', { name: 'Guidance mode', exact: true })).toHaveValue('expert');
+  await expect(activeMode(page)).toHaveText('Focus Studio');
   await expect(projectNav.getByRole('button', { name: 'Study', exact: true })).toHaveAttribute('aria-current','page');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

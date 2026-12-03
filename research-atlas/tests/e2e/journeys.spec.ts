@@ -1,3 +1,4 @@
+import { setWorkspaceMode } from './workspace-mode';
 import { test, expect, type Page } from '@playwright/test';
 
 async function start(page: Page, title = 'Dhaka digital inclusion') {
@@ -5,7 +6,7 @@ async function start(page: Page, title = 'Dhaka digital inclusion') {
   await page.getByRole('button', { name: 'New project', exact: true }).click();
   await page.getByLabel('Working title').fill(title);
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await page.getByLabel('Guidance mode', { exact: true }).selectOption('expert');
+  await setWorkspaceMode(page, 'expert');
 }
 
 async function openStage(page: Page, title: string) {
@@ -20,7 +21,7 @@ test('beginner onboarding, research plan, backup and restore', async ({ page }) 
   await page.getByRole('button', { name: 'New project', exact: true }).click();
   await page.getByLabel('Working title').fill('Dhaka digital inclusion');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await page.getByLabel('Guidance mode', { exact: true }).selectOption('expert');
+  await setWorkspaceMode(page, 'expert');
   await page.getByLabel('Research experience').selectOption('Beginner');
   await page.getByLabel('Research goal').selectOption('Course project');
   await page.getByRole('button', { name: 'Explore topics', exact: true }).click();

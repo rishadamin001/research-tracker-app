@@ -1,5 +1,12 @@
 # Pages Google sign-in
 
+## 0.19.0 Guided Explorer and Focus Studio
+
+- Shared workspace selector retains the same route, active project, forms, search and account. Both modes can open short walkthroughs with the existing spotlight. Guided Explorer adds a collapsible Research Navigator and editable examples; example insertion requires an empty destination.
+- Focus Studio adds the Atlas Command Center, keyboard shortcuts, metadata-based and named Library collections, compact results, source stepping in the Evidence Desk and Zen Writing. Existing search, screening, evidence, citation, export and backup models are reused.
+- Deferred: isolated Playground, additional studio presets, configurable evidence columns, bulk screening, dedicated Quick Capture, favorites, Bangla glossary, and additional examples and first-encounter tour invitations. The publishing and account backlog below remains open.
+- Next: run the required PR and Pages checks, deploy the checked build and verify its public version, commit and representative flows.
+
 ## 0.18.2 navigation freedom and publishing guide
 
 - Shipped default Atlas Journey navigation, optional immersion, draft recovery, and confirmation when saving fails. Release verification caught a WebKit focus race. The follow-up commit moves focus during the step transition so it cannot steal focus from the next input.

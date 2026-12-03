@@ -13,8 +13,8 @@ export function WorkspacePreferences({ value, onChange }: {
     <div className="settings-grid">
       <section className="panel">
         <h2>Appearance</h2>
-        <label className="field"><span>Workspace mode</span><select value={value.interfaceMode ?? 'guided'} onChange={event => onChange({ interfaceMode: event.target.value as Preferences['interfaceMode'] })}><option value="guided">Step-by-step guidance</option><option value="expert">Focus workspace</option></select></label>
-        <p>Step-by-step guidance shows one small group of questions at a time with examples. Focus workspace shows grouped fields directly. Switching preserves the same project answers, sources and decisions.</p>
+        <label className="field"><span>Workspace mode</span><select value={value.interfaceMode ?? 'guided'} onChange={event => onChange({ interfaceMode: event.target.value as Preferences['interfaceMode'] })}><option value="guided">Guided Explorer</option><option value="expert">Focus Studio</option></select></label>
+        <p>Guided Explorer shows one small group of questions at a time with examples. Focus Studio shows grouped fields directly. Switching preserves the same project answers, sources and decisions.</p>
         <label className="field">
           <span>Color theme</span>
           <select value={value.theme} onChange={event => onChange({ theme: event.target.value as Preferences['theme'] })}>
@@ -36,6 +36,9 @@ export function WorkspacePreferences({ value, onChange }: {
       </section>
       <section className="panel">
         <h2>Project tracking</h2>
+        <label className="preference-check"><input type="checkbox" checked={value.autoTours !== false} onChange={event => onChange({ autoTours: event.target.checked })} /> Offer the welcome tour automatically</label>
+        <label className="preference-check"><input type="checkbox" checked={value.contextHelp !== false} onChange={event => onChange({ contextHelp: event.target.checked })} /> Show contextual guidance</label>
+        <label className="preference-check"><input type="checkbox" checked={value.showNavigator !== false} onChange={event => onChange({ showNavigator: event.target.checked })} /> Show Research Navigator in Guided Explorer</label>
         <label className="preference-check"><input type="checkbox" checked={value.openTasksOnly} onChange={event => onChange({ openTasksOnly: event.target.checked })} /> Hide completed tasks on the roadmap</label>
         <p>Open the roadmap to switch between all tasks and unfinished work at any time.</p>
         <button className="button secondary" onClick={() => onChange(defaultPreferences)}><RotateCcw size={16} />Restore display defaults</button>

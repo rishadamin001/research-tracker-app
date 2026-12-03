@@ -21,3 +21,15 @@ export function readTour(): TourState {
 export function writeTour(state: TourState) {
   try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* Current-session choices still apply. */ }
 }
+
+export function readSectionTour(section: string): TourState {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key + ':' + section) ?? 'null');
+    if (saved && states.includes(saved.status) && Number.isInteger(saved.step) && saved.step >= 0 && saved.step <= 10) return saved;
+  } catch { /* Manual walkthroughs are available without browser storage. */ }
+  return { status: 'new', step: 0 };
+}
+
+export function writeSectionTour(section: string, state: TourState) {
+  try { localStorage.setItem(key + ':' + section, JSON.stringify(state)); } catch { /* Current-session choices still apply. */ }
+}

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { EditableExample } from '@/components/shared/EditableExample';
 
 type TextFieldProps = {
   label: string;
@@ -6,9 +7,10 @@ type TextFieldProps = {
   onChange: (value: string) => void;
   hint?: string;
   multiline?: boolean;
+  example?: string;
 };
 
-export function PlanningTextField({ label, value, onChange, hint, multiline }: TextFieldProps) {
+export function PlanningTextField({ label, value, onChange, hint, multiline, example }: TextFieldProps) {
   const id = useId();
   const attributes = {
     id,
@@ -26,6 +28,7 @@ export function PlanningTextField({ label, value, onChange, hint, multiline }: T
       ) : (
         <input {...attributes} onChange={event => onChange(event.target.value)} />
       )}
+      {example && <EditableExample text={example} value={value} apply={onChange} />}
     </div>
   );
 }

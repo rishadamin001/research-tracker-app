@@ -1,3 +1,4 @@
+import { setWorkspaceMode } from './workspace-mode';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { createProject, paperSchema } from '../../src/lib/model';
@@ -45,7 +46,7 @@ test('source notes keep their context through writing, export and restoration on
   await page.getByLabel('Note type', { exact: true }).selectOption('question');
   await page.getByLabel('My note', { exact: true }).fill(note);
   await page.getByLabel('Next step (optional)', { exact: true }).fill('Look up timetables.');
-  await page.getByLabel('Guidance mode', { exact: true }).selectOption('expert');
+  await setWorkspaceMode(page, 'expert');
   await expect(page.getByLabel('My note', { exact: true })).toHaveValue(note);
   await page.getByRole('button', { name: 'Save my note', exact: true }).click();
   await expect(page.getByText(note, { exact: true })).toBeVisible();
