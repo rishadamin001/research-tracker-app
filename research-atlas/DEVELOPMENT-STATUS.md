@@ -1,5 +1,11 @@
 # Pages Google sign-in
 
+## 0.18.2 navigation freedom and publishing guide
+
+- Atlas Journey uses ordinary workspace navigation by default, with optional immersion and a visible exit. Draft decisions and pending custom input are saved on departure. Failed writes guard sidebar actions, browser history and page unload; confirmed reset still clears the draft.
+- Publish opens an interactive guide for journals, conferences, venue checks and submission. Existing tools use shareable tab routes; research records and search integrations were preserved.
+- Local typecheck, lint, 140 unit tests, production build and Pages policy checks passed. All 24 targeted browser cases passed after correcting a desktop-only test locator and rerunning the storage-failure scenario on both layouts. Four accessibility scans passed, and both views reflowed at 320, 390 and 1440 px. GitHub Pages still serves 0.18.1. For release, run the mandatory full Pages verification suite before publication.
+
 ## 0.18.1 permanent Home and applied Academy
 
 - Home keeps its three starting cards with or without an active project. Project activity belongs to My Research. Atlas Journey is in primary navigation, with resume, reset confirmation and return to the active project. Shared paper identity, quartiles, ranking source and previews are used in Discover and Journey. Academy progress comes from actual research work.

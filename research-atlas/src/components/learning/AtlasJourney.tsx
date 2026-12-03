@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Activity, ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, Check, CircleHelp, Compass, Cpu, GitCompareArrows, Hammer, Leaf, Network, Scale, Search, Sparkles, Users } from 'lucide-react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { Activity, ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, Check, CircleHelp, Compass, Cpu, GitCompareArrows, Hammer, Leaf, Maximize2, Minimize2, Network, Scale, Search, Sparkles, Users } from 'lucide-react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { answer, freshJourney, interest, journeyKey, journeyPaperKey, journeyQuestions, journeySeed, questionDirections, readJourney, reviseJourney, stages, type JourneyDraft } from '@/lib/atlas-journey';
 import type { Paper } from '@/lib/model';
@@ -10,10 +10,11 @@ const choiceIcons = { business: BriefcaseBusiness, compute: Cpu, leaf: Leaf, peo
 const stageIcons = [Compass, Sparkles, BookOpen, GitCompareArrows, Check];
 const tones = ['violet', 'blue', 'green', 'rose', 'amber'] as const;
 
-export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit, onReturnToProject }: {
+export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit, onReturnToProject, immersive, onToggleImmersive, departureCheck }: {
   ready: boolean; projects: { id: string; title: string }[];
   onTransfer: (draft: JourneyDraft, destination: string) => string | undefined;
-  onOpenSearch: (query: string) => void; onExit: () => void; onReturnToProject?: () => void;
+  onOpenSearch: (query: string) => void; onExit: () => void; onReturnToProject?: () => void; immersive: boolean; onToggleImmersive: () => void;
+  departureCheck: RefObject<(() => boolean) | null>;
 }) {
   const [draft, setDraft] = useState(readJourney);
   const [custom, setCustom] = useState('');
@@ -23,7 +24,7 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
   const [destination, setDestination] = useState('');
   const [transferError, setTransferError] = useState('');
   const [storageError, setStorageError] = useState(false);
-  const [pendingAction, setPendingAction] = useState<'reset' | 'home' | 'project'>();
+  const [confirmReset, setConfirmReset] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const questions = journeyQuestions(draft.answers);
   const index = Math.max(0, questions.findIndex(question => question.id === draft.step));
@@ -42,9 +43,41 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
     ...questions.filter(question => question.stage === 3).map(question =>
       [question.id === 'context' ? 'Setting' : question.id === 'resources' ? 'Resources' : question.title, answer(draft.answers, question.id), question.id]),
   ];
-  useEffect(() => {
-    try { localStorage.setItem(journeyKey, JSON.stringify(draft)); } catch { setStorageError(true); }
+  function withCustom(previous: JourneyDraft) {
+    const value = custom.trim();
+    if (!current.custom || !value) return previous;
+    const values = previous.answers[current.id] ?? [];
+    return reviseJourney(previous, current.id, current.multiple
+      ? [...new Set([...values.filter(item => item !== 'I’m not sure yet'), value])].slice(-12) : [value]);
+  }
+
+  useLayoutEffect(() => {
+    try { localStorage.setItem(journeyKey, JSON.stringify(draft)); setStorageError(false); }
+    catch { setStorageError(true); }
   }, [draft]);
+
+  useLayoutEffect(() => {
+    function saveBeforeDeparture() {
+      try {
+        localStorage.setItem(journeyKey, JSON.stringify(withCustom(draft)));
+        return true;
+      } catch {
+        setStorageError(true);
+        return false;
+      }
+    }
+    function beforeUnload(event: BeforeUnloadEvent) {
+      if (saveBeforeDeparture()) return;
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    departureCheck.current = saveBeforeDeparture;
+    window.addEventListener('beforeunload', beforeUnload);
+    return () => {
+      departureCheck.current = null;
+      window.removeEventListener('beforeunload', beforeUnload);
+    };
+  });
 
   function go(id: string) {
     setCustom(''); setShowHelp(false);
@@ -58,28 +91,17 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
       : multiple ? [...picked.filter(item => item !== 'I’m not sure yet'), value].slice(0, 12) : [value]));
   }
   function addCustom() {
-    const value = custom.trim();
-    if (!value) return;
-    setDraft(previous => reviseJourney(previous, current.id, current.multiple ? [...new Set([...picked.filter(item => item !== 'I’m not sure yet'), value])].slice(-12) : [value]));
+    if (!custom.trim()) return;
+    setDraft(withCustom);
     setCustom('');
   }
+
   function togglePaper(paper: Paper) {
     setDraft(previous => {
       const key = journeyPaperKey(paper);
       return { ...previous, papers: previous.papers.some(item => journeyPaperKey(item) === key)
         ? previous.papers.filter(item => journeyPaperKey(item) !== key) : [...previous.papers, paper].slice(0, 30) };
     });
-  }
-  function leave(destination: 'home' | 'project') {
-    const exit = destination === 'project' ? onReturnToProject ?? onExit : onExit;
-    if (!storageError) {
-      if (custom.trim()) {
-        addCustom();
-        requestAnimationFrame(exit);
-      } else exit();
-      return;
-    }
-    setPendingAction(destination);
   }
   function edit(field: string, value: string) {
     setDraft(previous => ({ ...previous, answers: { ...previous.answers, [field]: [value] } }));
@@ -88,7 +110,15 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
   return <div className="atlas-journey" data-tone={tones[current.stage]}>
     <header className="atlas-journey-header">
       <span><Compass size={21} aria-hidden="true" /><strong>Atlas Journey</strong></span>
-      <div className="button-row">{(answered > 0 || index > 0 || draft.papers.length > 0) && <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setPendingAction('reset')}>Start a fresh draft</button>}{onReturnToProject && <button type="button" className="text-button" onClick={() => leave('project')}>Return to My Research</button>}<button type="button" className="button secondary small" onClick={() => leave('home')}>{storageError ? 'Exit journey' : 'Save and exit'}</button></div>
+      <div className="button-row">
+        <button type="button" className="text-button" aria-pressed={immersive} onClick={onToggleImmersive}>
+          {immersive ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
+          {immersive ? 'Exit immersive mode' : 'Immersive mode'}
+        </button>
+        {(answered > 0 || index > 0 || draft.papers.length > 0 || custom.trim()) && <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setConfirmReset(true)}>Start a fresh draft</button>}
+        {onReturnToProject && <button type="button" className="text-button" onClick={onReturnToProject}>Return to My Research</button>}
+        <button type="button" className="button secondary small" onClick={onExit}>{storageError ? 'Exit journey' : 'Save and exit'}</button>
+      </div>
     </header>
     <nav aria-label="Journey stages"><ol className="atlas-journey-progress">
       {stages.map((stage, position) => {
@@ -170,8 +200,10 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
       <div className="button-row"><button className="button secondary" onClick={() => setConfirm(false)}>Keep editing</button><button className="button" onClick={() => { const error = onTransfer(draft, destination); if (error) setTransferError(error); else setConfirm(false); }}>{destination ? 'Add to selected project' : 'Create project'}</button></div>
       {transferError && <p className="notice" role="alert">{transferError}</p>}
     </AtlasDialog>}
-    {pendingAction && <AtlasDialog title={pendingAction === 'reset' ? 'Start a fresh draft?' : 'Leave this draft?'} onClose={() => setPendingAction(undefined)} description={pendingAction !== 'reset' ? 'Your latest journey decisions may be lost when you leave.' : 'This clears the current journey draft. Projects you already created stay in your workspace.'}>
-      <div className="button-row"><button data-initial-focus className="button secondary" onClick={() => setPendingAction(undefined)}>Keep this draft</button><button className="button danger" onClick={() => { if (pendingAction === 'home') onExit(); else if (pendingAction === 'project') onReturnToProject?.(); else { setDraft(freshJourney()); setCustom(''); setPendingAction(undefined); requestAnimationFrame(() => heading.current?.focus()); } }}>{pendingAction === 'reset' ? 'Start fresh' : 'Leave journey'}</button></div>
+    {confirmReset && <AtlasDialog title="Start a fresh draft?" onClose={() => setConfirmReset(false)} description="This clears the current journey draft. Projects you already created stay in your workspace.">
+      <div className="button-row"><button data-initial-focus className="button secondary" onClick={() => setConfirmReset(false)}>Keep this draft</button><button className="button danger" onClick={() => {
+        setDraft(freshJourney()); setCustom(''); setConfirmReset(false); requestAnimationFrame(() => heading.current?.focus());
+      }}>Start fresh</button></div>
     </AtlasDialog>}
   </div>;
 }
