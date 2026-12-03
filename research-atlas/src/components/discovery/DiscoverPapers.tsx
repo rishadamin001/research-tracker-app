@@ -300,7 +300,7 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
           {!project && openProjects && visible.length > 0 && <button type="button" className="text-button" onClick={openProjects}>Open My projects to save papers</button>}
         </section>
       )}
-      {results?.papers.length === 0 && !latestOnly && <p className="panel">Try a broader phrase or a different source. An empty result set cannot establish a gap in the literature.</p>}
+      {results?.papers.length === 0 && !latestOnly && <section className="panel"><h3>No papers matched this search</h3><p>Try a broader phrase or a different source. An empty result set cannot establish a gap in the literature.</p><a className="text-button" href="#guide?topic=search">Practice building a search</a></section>}
       {hideSaved && papersInView.length > 0 && !visible.length && <p className="panel">All of these results are in your library. Turn off Hide saved papers to see them.</p>}
       {visible.map((paper, index) => {
         const linkedPaper = findSavedPaper(paper);

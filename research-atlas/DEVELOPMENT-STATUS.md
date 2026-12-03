@@ -1,5 +1,11 @@
 # Pages Google sign-in
 
+## 0.17.0 Atlas Academy
+
+- Interactive Learn dashboard, nine modules and a single five-step lesson player. Existing examples, reference sections, project actions, and local progress records retained. Added private mastery milestones, due reviews, multiple selection, Focus shortcuts, and an optional question template that transfers edited wording as a project draft.
+- Local typecheck and lint passed. Targeted tests cover legacy progress, retries, project transfer, beginner navigation, and desktop/mobile accessibility. A separate 320 px check passed keyboard focus, reduced motion and reflow. The attachment contained a text brief; before/after screenshots were captured from the existing live build and this implementation.
+- Next: complete the Pages release gate and verify the deployed Academy. Independent device profile sync and secure account deletion remain open from earlier releases.
+
 ## 0.16.0 conference discovery
 
 - A: Shared red destructive buttons and native chevron disclosures, safer removal dialogs and a first-lesson shortcut. Changes in `src/app/polish.css` and the affected workspace and evidence components.

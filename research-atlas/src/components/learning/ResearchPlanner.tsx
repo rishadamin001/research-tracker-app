@@ -19,18 +19,19 @@ const sections = [
   { id: 'plan', label: 'My plan', icon: ListChecks },
 ] as const;
 
-export function ResearchPlanner({ onStart, onConferences, openSection, workbench, initialLesson }: {
+export function ResearchPlanner({ onStart, onConferences, openSection, workbench, initialLesson, guided = true }: {
   onStart: () => void;
   onConferences: () => void;
   openSection?: OpenSection;
   workbench?: ReactNode;
   initialLesson?: string;
+  guided?: boolean;
 }) {
   const [section, setSection] = useState<typeof sections[number]['id']>('practice');
   const [showIntroduction, setShowIntroduction] = useState(false);
   function chooseSection(id: typeof section) { setSection(id); setShowIntroduction(false); }
   return <div className="research-planner">
-    <div className="page-heading"><div><h1>Research planner</h1><p>Short examples and actions that lead back into your project.</p></div><button type="button" className="text-button" aria-expanded={showIntroduction} onClick={() => setShowIntroduction(!showIntroduction)}>{showIntroduction ? 'Hide introduction' : 'Show introduction'}</button></div>
+    <div className="page-heading"><div><h1>Atlas Academy</h1>{guided && <p>Build your research skills with short lessons and examples.</p>}</div><button type="button" className="text-button" aria-expanded={showIntroduction} onClick={() => setShowIntroduction(!showIntroduction)}>{showIntroduction ? 'Hide introduction' : 'Show introduction'}</button></div>
     {showIntroduction && <header className="planner-hero">
       <div>
         <h2>Plan and develop a research paper</h2>
@@ -51,7 +52,7 @@ export function ResearchPlanner({ onStart, onConferences, openSection, workbench
         <button key={id} type="button" aria-pressed={section === id} onClick={() => chooseSection(id)}><Icon size={17} aria-hidden="true" />{label}</button>
       )}
     </nav>
-    {section === 'practice' && <PracticeLessons openSection={openSection} initialLesson={initialLesson} />}
+    {section === 'practice' && <PracticeLessons openSection={openSection} initialLesson={initialLesson} guided={guided} />}
     {section === 'journey' && <ResearchPlannerJourney openSection={openSection} />}
     {section === 'data' && <ResearchPlannerDataGuide openSection={openSection} />}
     {section === 'toolkit' && <ResearchPlannerToolkit />}

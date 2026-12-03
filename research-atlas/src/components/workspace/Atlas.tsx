@@ -90,6 +90,12 @@ function currentSourceSelection() {
 export default function Atlas() {
   const account = useAtlasSession(supabaseAccounts);
   const [view, setView] = useState<View>(currentView);
+  const featureAccent = view === 'guide' || view === 'primer' ? 'learning'
+    : ['paper-search', 'discover', 'explore'].includes(view) ? 'discovery'
+    : ['screen', 'extract', 'library', 'notebook'].includes(view) ? 'evidence'
+    : view === 'writing' ? 'writing'
+    : ['publish-hub', 'publication', 'conferences'].includes(view) ? 'publishing'
+    : ['roadmap', 'topic', 'question', 'methods', 'data'].includes(view) ? 'planning' : undefined;
   const [searchTopic, setSearchTopic] = useState(currentTopic);
   const [reusedSearch, setReusedSearch] = useState<Project['searches'][number]['run']>();
   const [sourceSelection, setSourceSelection] = useState(currentSourceSelection);
@@ -447,7 +453,7 @@ export default function Atlas() {
         <label className="mode-select"><span>Workspace</span><select aria-label="Guidance mode" value={preferences.interfaceMode ?? 'guided'} onChange={event => changePreferences({ interfaceMode: event.target.value as 'guided' | 'expert' })}><option value="guided">Step-by-step guidance</option><option value="expert">Focus workspace</option></select></label>
         <button className="button small" data-tour="new-project" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus size={16} />New project</button>
       </header>
-      <main id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-layout={['guide', 'primer', 'terms', 'privacy', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
+      <main id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
         {(storageConflict || recoveryRaw) && <section className="error" role="alert"><h2>{storageConflict ? 'Another tab saved changes' : 'Some stored records need recovery'}</h2><p>Saving is paused so this tab cannot overwrite stored work. Download the copy in this tab before loading the latest saved workspace.</p><div className="button-row"><button className="button secondary" onClick={backup}>Download this tab’s backup</button>{recoveryRaw && <button className="button secondary" onClick={() => download('research-atlas-recovery-raw.json', recoveryRaw, 'application/json')}>Download original stored data</button>}<button className="button secondary" disabled={storageOperation} aria-haspopup="dialog" onClick={() => setReviewReload(true)}>Reload latest saved workspace</button></div></section>}
         {ready && projects.length > 0 && (saveState === 'Local storage unavailable' || saveState.startsWith('Could not save')) && <section className="error" role="alert"><p>Changes are still available in this tab. Download a recovery copy before reloading.</p><button type="button" className="button secondary" onClick={backup}>Download recovery backup</button></section>}
         {ready && preferences.interfaceMode !== 'expert' && <ContextualGuidance key={view} openLibrary={()=>go('library')}/>}
@@ -491,7 +497,7 @@ export default function Atlas() {
             : <p className="panel" role="status">Opening paper search…</p>}
         </>}
         {view === 'library' && <AtlasLibrary projects={projects} activeProjectId={active} ready={ready} onChangeProjects={items => { markDirty(); setProjects(current => items.map(item => { const previous = current.find(p => p.id === item.id); return previous && previous !== item ? updateProject(previous, item) : item; })); }} onOpenProject={screenSavedPaper} onCreateProject={openNewProjectDialog} onFindPapers={() => setDiscoverySection('search')} notify={setNotice} />}
-        {view === 'guide' && <ResearchPlanner key={searchTopic} initialLesson={searchTopic}
+        {view === 'guide' && <ResearchPlanner key={searchTopic} initialLesson={searchTopic} guided={preferences.interfaceMode !== 'expert'}
 
           onStart={() => go('primer')}
           onConferences={() => go('conferences')}
@@ -531,6 +537,7 @@ export default function Atlas() {
           {view === 'discover' && searchTopic
             ? <button className="button" onClick={() => searchDiscipline(searchTopic)} disabled={!ready}><Search size={17} />Search {searchTopic}</button>
             : <button className="button" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus size={17} />Start a project</button>}
+          {preferences.interfaceMode !== 'expert' && <button type="button" className="text-button" onClick={() => go('primer')}>Try the guided question builder</button>}
         </section>}
 
         {(view === 'roadmap' || view === 'history' || view === 'notebook' || current) && view !== 'discover' && project && <ProjectShell project={project} view={view} onNavigate={go} />}

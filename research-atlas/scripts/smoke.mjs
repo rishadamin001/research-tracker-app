@@ -60,12 +60,15 @@ try {
   }));
   if (expectedCommit) assert.equal(report.servedBuild.commit, expectedCommit, 'Published build must match the expected commit.');
   await page.getByRole('heading', { name: 'Practice research skills' }).waitFor();
-  assert.equal(await page.getByRole('list', { name: 'Practice lessons' }).getByRole('button').count(), 6);
+  assert.equal(await page.getByRole('list', { name: 'Practice lessons' }).getByRole('button').count(), 9);
+  await page.getByRole('button', { name: /Frame a research question/ }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('radio').first().check();
   await page.getByRole('button', { name: 'Check answer', exact: true }).click();
   await page.locator('.practice-feedback').waitFor();
   await page.screenshot({ path: `../atlas-${label}-learn.png` });
-  checked('Learn offers six practice lessons with feedback');
+  checked('Atlas Academy offers nine lessons with feedback');
 
   await page.getByRole('button', { name: 'New project', exact: true }).click();
   await page.getByLabel('Working title').fill('Release verification fixture');

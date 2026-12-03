@@ -35,6 +35,7 @@ export function AtlasLibrary(props: Props) {
           else onCreateProject(setImportProjectId);
         }}>Import references</button>
         <button type="button" className="button secondary" aria-haspopup="dialog" onClick={() => onCreateProject()}>Create project</button>
+        <a className="text-button" href="#guide?topic=evaluate">Practice evaluating a source</a>
       </div>
     </section>}
     {!empty && <section className="panel"><h2>All your project references</h2><p role="status">{entries.length} unique reference{entries.length === 1 ? '' : 's'} across {projects.length} project{projects.length === 1 ? '' : 's'}.</p>

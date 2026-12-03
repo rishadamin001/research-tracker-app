@@ -1,7 +1,7 @@
 import { ArrowRight, BookOpen, ClipboardCheck, FolderOpen, LibraryBig, Quote, Search } from 'lucide-react';
 import type { Project } from '@/lib/model';
 import { practiceLessons } from '@/lib/practice-lessons';
-import { readProgress } from '@/components/learning/practiceLessonProgress';
+import { lessonMastered, readProgress } from '@/components/learning/practiceLessonProgress';
 import { readRecentProjects } from './profileData';
 
 export function ResearchProfileActivity({ projects, ready, experience, interest, continueProject, openProjects, openLesson, search }: {
@@ -16,10 +16,10 @@ export function ResearchProfileActivity({ projects, ready, experience, interest,
 }) {
   const papers = projects.flatMap(project => project.papers);
   const progress = readProgress();
-  const complete = practiceLessons.filter(lesson => progress[lesson.id]?.checkedOption !== undefined);
+  const complete = practiceLessons.filter(lesson => lessonMastered(lesson, progress[lesson.id]));
   const priority = experience === 'Experienced' ? 'writing' : experience === 'Some experience' ? 'methods' : 'question';
   const sequence = [...practiceLessons].sort((a, b) => Number(b.id === priority) - Number(a.id === priority));
-  const lesson = sequence.find(item => progress[item.id]?.checkedOption === undefined) ?? sequence[0];
+  const lesson = sequence.find(item => !lessonMastered(item, progress[item.id])) ?? sequence[0];
   const recent = readRecentProjects().flatMap(id => projects.find(project => project.id === id) ?? []);
   const stats = [
     { label: 'Projects', value: projects.length, icon: FolderOpen },
@@ -40,7 +40,7 @@ export function ResearchProfileActivity({ projects, ready, experience, interest,
         </li>)}</ul> : <button className="text-button" onClick={openProjects}>Open My Projects <ArrowRight size={15} /></button>}
       </>}
       <h3>Learning progress</h3>
-      <label className="atlas-profile-progress"><span>{complete.length} of {practiceLessons.length} lessons practiced</span>
+      <label className="atlas-profile-progress"><span>{complete.length} of {practiceLessons.length} skills demonstrated on this device</span>
         <progress value={complete.length} max={practiceLessons.length} /></label>
     </section>
     <section className="panel">

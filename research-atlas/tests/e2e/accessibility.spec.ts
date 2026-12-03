@@ -9,7 +9,7 @@ const views = [
     ['conferences', 'Conference discovery'],
     ['preferences', 'Make Atlas yours'],
     ['paper-search', 'Paper search'],
-    ['guide', 'Research planner'],
+    ['guide', 'Atlas Academy'],
     ['privacy', 'Privacy & data'],
     ['terms', 'Terms & limitations'],
     ['support', 'Support & recovery'],
