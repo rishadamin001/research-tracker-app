@@ -1,5 +1,11 @@
 # Pages Google sign-in
 
+## 0.18.1 permanent Home and applied Academy
+
+- Restored Home as the permanent landing page and moved project activity into My Research. Added Atlas Journey to primary navigation and kept draft resume, reset confirmation, active-project return and project transfer independent.
+- Restored shared publication identity, quartiles, source details and previews in Journey literature. Academy uses applied activities and progress inferred from local research records.
+- Next: run the Pages release suite, check the deployed commit and record the before/after, My Research, Journey, ranked paper and Academy captures.
+
 ## 0.18.0 Atlas Journey
 
 - Shipped the browser-local conditional journey, early literature previews, an editable research canvas and confirmed project transfer. Existing project values and references are preserved. Learn uses worked examples and direct project-tool links. The shared editorial design supports both themes and reduced motion.

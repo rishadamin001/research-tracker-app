@@ -1,5 +1,8 @@
 'use client';
 
+import { appliedResearch } from '@/lib/applied-research';
+import { AtlasHome } from './AtlasHome';
+
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowRight, BookOpen, CalendarDays, Check, ClipboardCheck, Compass, FolderOpen, LibraryBig, Map, Menu, Plus, Search, Settings, X } from 'lucide-react';
 import { createProject, matrixCsv, protocolMarkdown, addPaper, type Project, type Stage } from '@/lib/model';
@@ -17,7 +20,6 @@ import { ExecutionWorkspace } from './ExecutionWorkspace';
 import { ResearchPlanner } from '@/components/learning/ResearchPlanner';
 import { PlannerWorkbench } from '@/components/planning/PlannerWorkbench';
 import { PrivacyData } from '@/components/settings/PrivacyData';
-import { BackupFileCheckStatus } from '@/components/settings/BackupFileCheckStatus';
 import { BackupStatus } from '@/components/settings/BackupStatus';
 import { backupDateKey, lastBackupDate } from '@/lib/backup-status-storage';
 import { NewProjectDialog } from './NewProjectDialog';
@@ -41,7 +43,7 @@ import { ContextualGuidance } from '@/components/onboarding/ContextualGuidance';
 import { showResearchHint } from '@/components/onboarding/researchHints';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { WorkspaceOrientation } from '@/components/onboarding/WorkspaceOrientation';
-import { hasJourneyDraft, journeySeed, mergeJourneyProject, type JourneyDraft } from '@/lib/atlas-journey';
+import { hasJourneyDraft, journeySeed, mergeJourneyProject, readJourney, type JourneyDraft } from '@/lib/atlas-journey';
 import { JournalMatch } from '@/components/publishing/JournalMatch';
 import { ResearchReadiness } from '@/components/planning/ResearchReadiness';
 import { ResearchNotebook } from '@/components/evidence/ResearchNotebook';
@@ -59,6 +61,7 @@ type View = 'overview' | 'primer' | 'explore' | 'guide' | 'conferences' | 'paper
 
 const mainNav = [
   { id: 'overview', title: 'Home', icon: Compass },
+  { id: 'primer', title: 'Atlas Journey', icon: BookOpen },
   { id: 'roadmap', title: 'My Research', icon: Map },
   { id: 'paper-search', title: 'Discover', icon: Search },
   { id: 'library', title: 'Library', icon: LibraryBig },
@@ -480,23 +483,9 @@ export default function Atlas() {
         </AtlasDialog>}
         <div className="stage-frame" key={view} inert={storageOperation}>
 
-        {view === 'overview' && project && <><div className="button-row"><button className="button secondary" onClick={() => go('primer')}>{hasJourneyDraft() ? 'Resume Atlas Journey' : 'Start Atlas Journey'}</button></div><ResearchDashboard project={project} onNavigate={go} onOpenSource={id => openSource('screen', id)} backupDate={backupDate} saveState={saveState} /></>}
-        {view === 'overview' && !project && <>
-          <section className="atlas-home">
-            <div><span className="eyebrow">Your research workspace</span><h1>Make a start on your research</h1><p>Explore an idea, find papers, or pick up your draft.</p></div>
-            <LibraryBig className="atlas-home-icon" strokeWidth={1.15} aria-hidden="true" />
-          </section>
-          <section className="entry-grid intent-grid" aria-label="Choose a starting point">
-            <button className="entry-card" onClick={() => go('primer')}><BookOpen /><strong>I’m new to research</strong><span>Explore an interest and meet your first real papers.</span><span className="intent-action">{hasJourneyDraft() ? 'Resume Atlas Journey' : 'Start guided path'} <ArrowRight size={17} /></span></button>
-            <button className="entry-card" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus /><strong>I already have an idea</strong><span>Build a project roadmap around what you want to understand.</span><span className="intent-action">Start a project <ArrowRight size={17} /></span></button>
-            <button className="entry-card" onClick={() => go('paper-search')}><Search /><strong>Find academic papers</strong><span>Search first. Create a project when you want to save evidence.</span><span className="intent-action">Search for papers <ArrowRight size={17} /></span></button>
-          </section>
-          <nav className="secondary-paths" aria-label="More ways to explore"><button className="text-button" onClick={() => go('explore')}>Explore disciplines</button><button className="text-button" onClick={() => go('conferences')}>Find a conference</button><button className="text-button" onClick={() => go('projects')}>Open saved projects</button><button className="text-button" onClick={() => go('guide')}>Research planner</button></nav>
-
-          <BackupFileCheckStatus showEmpty={false} />
-          <p className="muted">Your projects stay in this browser. Search sends only the terms you enter to the scholarly provider.</p>
-        </>}
-
+        {view === 'overview' && <AtlasHome project={project} ready={ready} hasDraft={hasJourneyDraft()} onJourney={() => go('primer')}
+          onCreate={openNewProject} onSearch={() => go('paper-search')} onResearch={() => go('roadmap')} onProjects={() => go('projects')}
+          onLibrary={() => go('library')} onExplore={() => go('explore')} onConferences={() => go('conferences')} onLearn={() => go('guide')} />}
         {view === 'paper-search' && <>
           <div className="page-heading"><div><span className="eyebrow">LITERATURE</span><h1>Paper search</h1><p>Search a topic or title across scholarly databases.</p></div></div>
           <nav className="discover-tools" aria-label="Discovery tools"><button className="button secondary" aria-pressed={discoverySection === 'search'} onClick={() => setDiscoverySection('search')}>Search</button><button className="button secondary" onClick={() => go('library')}>Explore connections</button><button className="button secondary" aria-pressed={discoverySection === 'notebook'} onClick={() => setDiscoverySection('notebook')}>Search history</button><button className="text-button" onClick={() => go('explore')}>Explore disciplines</button></nav>
@@ -507,7 +496,7 @@ export default function Atlas() {
             : <p className="panel" role="status">Opening paper search…</p>}
         </>}
         {view === 'library' && <AtlasLibrary projects={projects} activeProjectId={active} ready={ready} onChangeProjects={items => { markDirty(); setProjects(current => items.map(item => { const previous = current.find(p => p.id === item.id); return previous && previous !== item ? updateProject(previous, item) : item; })); }} onOpenProject={screenSavedPaper} onCreateProject={openNewProjectDialog} onFindPapers={() => setDiscoverySection('search')} notify={setNotice} />}
-        {view === 'guide' && <ResearchPlanner key={searchTopic} initialLesson={searchTopic} guided={preferences.interfaceMode !== 'expert'}
+        {view === 'guide' && <ResearchPlanner applied={appliedResearch(projects, readJourney())} key={searchTopic} initialLesson={searchTopic} guided={preferences.interfaceMode !== 'expert'}
 
           onStart={() => go('primer')}
           onConferences={() => go('conferences')}
@@ -529,7 +518,7 @@ export default function Atlas() {
         {view === 'privacy' && <PrivacyData backupDate={backupDate} onBackup={backup} />}
         {(view === 'terms' || view === 'support') && <PublicInformation page={view} />}
 
-        {view === 'primer' && <AtlasJourney ready={ready && !storageConflict && !recoveryRaw} projects={projects} onTransfer={transferJourney} onOpenSearch={query => go('paper-search', query)} onExit={() => go('overview')} />}
+        {view === 'primer' && <AtlasJourney ready={ready && !storageConflict && !recoveryRaw} projects={projects} onTransfer={transferJourney} onOpenSearch={query => go('paper-search', query)} onExit={() => go('overview')} onReturnToProject={project ? () => go('roadmap') : undefined} />}
 
         {view === 'explore' && <>
           <div className="page-heading"><div><span className="eyebrow">TOPIC EXPLORATION</span><h1>Explore disciplines</h1><p>Choose a field or a topic to search for papers right away.</p></div></div>
@@ -565,12 +554,14 @@ export default function Atlas() {
           <div className="button-row"><button className="button secondary" onClick={() => go('history')}>Project history</button><button className="button secondary" onClick={() => go('projects')}>Switch or back up projects</button></div>
           <details className="panel"><summary>My plan — timeline, budget & submission</summary><PlannerWorkbench project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} /></details>
           <ResearchReadiness project={project} onNavigate={go} />
-          {next && <section className="next-task"><div><span className="eyebrow">YOUR NEXT USEFUL STEP</span><h2>{next.title}</h2><p>{next.detail}</p><small>Work at your own pace. Recorded progress is a planning aid, not a research-quality score.</small></div><button className="button" onClick={() => go(next.id)}>Open next task <ArrowRight size={17} /></button></section>}
+          {project.question.trim() && <p className="project-current-question"><strong>Current question</strong> {project.question}</p>}
+          <NextAction project={project} onNavigate={go} />
           <div className="roadmap-toolbar"><h2>Project tasks</h2><label className="preference-check"><input type="checkbox" checked={preferences.openTasksOnly} onChange={event => changePreferences({ openTasksOnly: event.target.checked })} /> Show unfinished tasks only</label></div>
           {!visibleTasks.length && <p className="notice">All tasks have recorded progress. Turn off the filter to see them.</p>}
           <div className="roadmap-grid">{[...new Set(visibleTasks.map(task => task.group))].map(group => <section className="panel roadmap-group" key={group}>
             <h2>{group}</h2><ul>{visibleTasks.filter(task => task.group === group).map(task => <li key={task.id}><button className="task-link" onClick={() => go(task.id)}><span><strong>{task.title}</strong><small>{task.detail}</small></span><TaskStatusBadge status={taskStatus(project, task.id)} /></button></li>)}</ul>
           </section>)}</div>
+          <ResearchDashboard project={project} onNavigate={go} onOpenSource={id => openSource('screen', id)} backupDate={backupDate} />
           <section className="panel"><h2>Decision log</h2><p>Keep a record of changes and why you made them.</p>
             <form className="decision-form" onSubmit={event => { event.preventDefault(); if (!decision.trim()) return; update({ decisions: [...project.decisions.slice(-299), { at: new Date().toISOString(), note: decision.trim() }] }); setDecision(''); }}>
               <label className="field"><span>Decision and rationale</span><input value={decision} onChange={event => setDecision(event.target.value)} maxLength={20000} /></label><button className="button secondary" disabled={!decision.trim()}>Record decision</button>

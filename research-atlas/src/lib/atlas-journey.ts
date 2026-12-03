@@ -167,5 +167,6 @@ export function readJourney(): JourneyDraft {
 }
 
 export function hasJourneyDraft() {
-  try { return Boolean(localStorage.getItem(journeyKey)); } catch { return false; }
+  const draft = readJourney();
+  return draft.step !== 'interest' || Object.values(draft.answers).some(values => values.some(value => value.trim())) || draft.papers.length > 0;
 }

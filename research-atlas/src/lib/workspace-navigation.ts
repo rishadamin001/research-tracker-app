@@ -18,7 +18,6 @@ export function primaryDestination(view: string) {
   if (view === 'explore') return 'paper-search';
   if (view === 'discover') return 'paper-search';
   if (view === 'conferences') return 'publish-hub';
-  if (view === 'primer') return 'guide';
   return view;
 }
 export function nextUsefulAction(project: Project): { target: Stage; title: string; detail: string } {

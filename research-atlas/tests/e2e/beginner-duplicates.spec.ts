@@ -5,9 +5,16 @@ test('beginner explores actual records before confirming transfer of an uncommit
   let queries = 0;
   await page.route('https://api.openalex.org/works?**', async route => {
     queries++;
-    const record = { id: 'https://openalex.org/W123', display_name: 'Commuter study spaces', publication_year: 2024, doi: null, authorships: [], primary_location: null };
-    await route.fulfill({ json: { meta: { count: 2 }, results: [record, record] } });
+    const record = { id: 'https://openalex.org/W123', display_name: 'Commuter study spaces', publication_year: 2024, doi: null, authorships: [], primary_location: { source: { display_name: 'Journal of Environmental Psychology', type: 'journal', issn_l: '0272-4944', host_organization_name: 'Elsevier BV' } }, cited_by_count: 17 };
+    await route.fulfill({ json: { meta: { count: 2 }, results: [record, record, { ...record, id: 'https://openalex.org/W124', display_name: 'Unranked example', primary_location: null }] } });
   });
+  await page.goto('/#overview');
+  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  const projectDialog = page.getByRole('dialog', { name: 'Start a research project' });
+  await projectDialog.getByLabel('Working title').fill('Unrelated project');
+  await projectDialog.getByRole('button', { name: 'Create project', exact: true }).click();
+  await page.goto('/#roadmap');
+  await expect(page.getByRole('heading', { name: 'Unrelated project', exact: true })).toBeVisible();
   await page.goto('/#primer');
   const skip = page.getByRole('button', { name: 'Skip for now', exact: true });
   await skip.click();
@@ -17,10 +24,22 @@ test('beginner explores actual records before confirming transfer of an uncommit
   await skip.click();
   await page.getByRole('button', { name: 'Find papers', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Commuter study spaces' })).toHaveCount(1);
-  await page.getByRole('button', { name: 'Preview record' }).click();
-  await expect(page.getByRole('dialog').getByText('The provider supplied bibliographic metadata only.')).toBeVisible();
+  const ranked = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Commuter study spaces' }) });
+  const unranked = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Unranked example' }) });
+  await expect(ranked.getByText('POSI Q1 · 2026', { exact: true })).toBeVisible();
+  await expect(ranked.locator('img[src$="publisher-marks/elsevier.svg"]')).toBeVisible();
+  await expect(unranked.getByText('Quartile unavailable', { exact: true })).toBeVisible();
+  await expect(unranked.getByText('Publisher not supplied', { exact: true })).toBeVisible();
+  await page.locator('.atlas-journey-tools select').nth(2).selectOption('Q1');
+  await expect(unranked).toHaveCount(0);
+  await ranked.getByRole('button', { name: 'Preview record' }).click();
+  await expect(page.getByRole('dialog').getByText('This database did not supply an abstract.')).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Save to plan' }).click();
+  await ranked.getByRole('button', { name: 'Save to plan' }).click();
+  await page.getByRole('button', { name: 'Return to My Research' }).click();
+  await expect(page.getByRole('heading', { name: 'Unrelated project', exact: true })).toBeVisible();
+  await expect(page.getByText('Save a promising paper to start your evidence trail.')).toBeVisible();
+  await page.goto('/#primer');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   for (let index = 0; index < 3; index++) await skip.click();
   await page.getByRole('textbox', { name: 'Working title', exact: true }).fill('Commuter project');
@@ -42,8 +61,8 @@ test('beginner explores actual records before confirming transfer of an uncommit
   expect(queries).toBe(1);
   await page.goto('/#primer');
   await transfer.click();
-  await expect(page.getByRole('dialog').getByLabel('Destination').getByRole('option')).toHaveCount(1);
-  await expect(page.getByRole('dialog').getByLabel('Destination').getByRole('option')).toHaveText('Commuter project');
+  await expect(page.getByRole('dialog').getByLabel('Destination').getByRole('option')).toHaveCount(2);
+  await expect(page.getByRole('dialog').getByLabel('Destination').getByRole('option')).toHaveText(['Commuter project', 'Unrelated project']);
 });
 test('duplicate merge is auditable and reversible in a project after reload', async ({ page }) => {
   const project = createProject('Duplicate review fixture');

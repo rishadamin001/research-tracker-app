@@ -13,6 +13,6 @@ export function PublicationIdentity({ title, publisher, type }: { title: string;
     <span className="publication-mark" aria-hidden="true">
       {mark ? <img src={`${import.meta.env.BASE_URL}publisher-marks/${mark.asset}`} loading="lazy" alt="" /> : initial || '•'}
     </span>
-    <span><small>{venueLabel}</small><strong>{title}</strong>{publisher && <small>{publisher}</small>}</span>
+    <span><small>{venueLabel}</small><strong>{title || 'Venue not supplied'}</strong><small>{publisher || 'Publisher not supplied'}</small></span>
   </div>;
 }

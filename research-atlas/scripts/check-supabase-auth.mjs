@@ -53,6 +53,10 @@ try {
   await page.goto('http://127.0.0.1:4173/?code=fixture-code');
   await page.getByRole('button',{name:'Your account',exact:true}).waitFor();
   await page.reload();
+  await page.goto('http://127.0.0.1:4173/#overview');
+  const homeCards = page.getByRole('region',{name:'Choose a starting point'}).getByRole('button');
+  await homeCards.first().waitFor();
+  assert.equal(await homeCards.count(),3);
   await page.getByRole('button',{name:'Your account',exact:true}).click();
   await page.getByRole('button',{name:'My Profile',exact:true}).click();
   await page.getByText('fixture@example.test',{exact:false}).waitFor();
