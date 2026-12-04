@@ -1,5 +1,6 @@
 .mobile-wordmark, .mobile-help, .mobile-dock, .project-backup > summary, .project-recovery > summary, .mobile-journey-header, .mobile-recent, .mobile-chapters, .mobile-privacy-detail > summary { display: none; }
 .journey-topbar .save-indicator.is-failed { color: light-dark(#a32531, #ffb4bc); }
+.journey-shell :is(.project-backup, .mobile-privacy-detail)[open] > p { animation: none; }
 .is-pending .lucide-loader-circle { animation: mobile-saving 1s linear infinite; }
 @keyframes mobile-saving { to { transform: rotate(360deg); } }
 

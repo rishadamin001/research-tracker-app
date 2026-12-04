@@ -161,25 +161,28 @@ export async function loadLibraryPdf(key: string): Promise<File | undefined> {
   const record = await readRecord(`library-pdf:${key}`);
   if (record instanceof File) return record;
   if (record instanceof Blob) return new File([record], 'attachment.pdf', { type: 'application/pdf' });
-  if (record && typeof record === 'object' && 'name' in record && 'blob' in record &&
-      typeof record.name === 'string' && record.blob instanceof Blob) {
-    return new File([record.blob], record.name, { type: 'application/pdf' });
+  if (record && typeof record === 'object' && 'name' in record && 'bytes' in record &&
+      typeof record.name === 'string' && record.bytes instanceof ArrayBuffer) {
+    return new File([record.bytes], record.name, { type: 'application/pdf' });
   }
   return undefined;
 }
 
 export async function saveLibraryPdf(key: string, file?: File): Promise<void> {
+  let attachment: { name: string; bytes: ArrayBuffer } | undefined;
   if (file) {
     if (file.size > 25 * 1024 * 1024) throw Error('Choose a PDF up to 25 MB.');
-    if (await file.slice(0, 5).text() !== '%PDF-') throw Error('Choose a valid PDF file.');
+    const bytes = await file.arrayBuffer();
+    if (new TextDecoder().decode(new Uint8Array(bytes, 0, Math.min(5, bytes.byteLength))) !== '%PDF-') throw Error('Choose a valid PDF file.');
+    // WebKit can reject file-picker-backed Blobs in IndexedDB. Store their copied bytes.
+    attachment = { name: file.name, bytes };
   }
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction('workspace', 'readwrite');
     const store = tx.objectStore('workspace');
     const record = `library-pdf:${key}`;
-    // Store the filename separately because IndexedDB can restore a File as a plain Blob.
-    if (file) store.put({ name: file.name, blob: file.slice(0, file.size, 'application/pdf') }, record);
+    if (attachment) store.put(attachment, record);
     else store.delete(record);
     tx.oncomplete = () => { db.close(); resolve(); };
     tx.onabort = () => { db.close(); reject(tx.error ?? Error('Could not save the PDF on this device.')); };
