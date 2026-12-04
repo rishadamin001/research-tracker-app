@@ -14,6 +14,7 @@ test('a saved located claim becomes a cited section with portable references and
     evidenceClaims: [{ id: claimId, claimType: 'finding', claimText: 'Travel time constrained access to quiet study spaces.', evidenceLevel: 'full_text', locator: 'Results, page 4, Table 2',
       interpretation: 'Travel may narrow available study time.', uncertainty: 'Single-campus study; interpretation needs wider evidence.', reviewStatus: 'reviewed', reviewedAt: new Date().toISOString(), createdAt: new Date().toISOString(), gapRole: 'supports' }] })];
   await page.goto('/#projects');
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({ name: 'writing.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects: [project] })) });
   await page.getByRole('button', { name: 'Import as new copies', exact: true }).click();
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
@@ -73,3 +74,4 @@ test('a saved located claim becomes a cited section with portable references and
   expect(violations.map(item => ({ id: item.id, nodes: item.nodes.map(node => node.target) }))).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+import { showBackups } from '../mobile-controls';

@@ -8,7 +8,7 @@ test('Crossref page failure preserves records and exposes a working manual retry
     return route.fulfill({ json: { message: { 'total-results': 60, items: Array.from({ length: 20 }, (_, i) => ({ DOI: `10.1234/test${offset+i}`, title: [`Crossref record ${offset+i}`], type: 'journal-article' })) } } });
   });
   await page.goto('/#paper-search');
-  await page.getByLabel('Search source', { exact: true }).selectOption('Crossref');
+  await withSearchSettings(page, () => page.getByLabel('Search source', { exact: true }).selectOption('Crossref'));
   await page.getByRole('textbox', { name: 'Search literature' }).fill('Hypothyroidism');
   await page.getByRole('button', { name: 'Search papers', exact: true }).click();
   await expect(page.locator('article.paper')).toHaveCount(20);
@@ -45,7 +45,7 @@ test('medical search retains its notebook filters while native topic navigation 
     return route.fulfill({ json: { meta: { count: 0 }, results: [] } });
   });
   await page.goto('/#paper-search');
-  await page.getByLabel('Search source', { exact: true }).selectOption('Europe PMC');
+  await withSearchSettings(page, () => page.getByLabel('Search source', { exact: true }).selectOption('Europe PMC'));
   await page.getByRole('textbox', { name: 'Search literature' }).fill('Hypothyroidism');
   await page.getByRole('button',{name:/^Filters/}).click();
   await page.getByLabel('Published from', { exact: true }).fill('2020');
@@ -57,8 +57,8 @@ test('medical search retains its notebook filters while native topic navigation 
   const controls = page.getByRole('region', { name: 'Search result controls' });
   await expect(controls).toContainText('Europe PMC reported 60 matches');
   await expect(page.locator('article.paper')).toHaveCount(20);
-  await expect(page.getByLabel('Sort papers')).toHaveValue('original');
-  await page.getByLabel('Sort papers').selectOption('original');
+  await withSearchSettings(page, () => expect(page.getByLabel('Sort papers')).toHaveValue('original'));
+  await withSearchSettings(page, () => page.getByLabel('Sort papers').selectOption('original'));
   await expect(page.locator('article.paper h3').first()).toHaveText('Hypothyroidism study 1');
   await page.getByRole('navigation', { name: 'Result pagination' }).getByRole('button', { name: 'Load next page', exact: true }).click();
   await expect(controls).toContainText('20 of 40 results shown');
@@ -70,7 +70,7 @@ test('medical search retains its notebook filters while native topic navigation 
   await page.getByRole('button', { name: 'Search history', exact: true }).click();
   await page.getByText('Search activity (1)', { exact: true }).click();
   await page.getByRole('button', { name: 'Reuse search terms and filters', exact: true }).click();
-  await expect(page.getByLabel('Search source', { exact: true })).toHaveValue('Europe PMC');
+  await withSearchSettings(page, () => expect(page.getByLabel('Search source', { exact: true })).toHaveValue('Europe PMC'));
   await page.getByRole('button',{name:/^Filters/}).click();
   await expect(page.getByLabel('Published from', { exact: true })).toHaveValue('2020');
   await expect(page.getByRole('checkbox', { name: 'Open access only', exact: true })).toBeChecked();
@@ -82,7 +82,7 @@ test('medical search retains its notebook filters while native topic navigation 
   expect(requests[2].searchParams.get('query')).toContain('FIRST_PDATE:[2020-01-01');
   await page.evaluate(() => { window.location.hash = '#paper-search?topic=Climate+adaptation'; });
   await expect(page.getByRole('textbox', { name: 'Search literature' })).toHaveValue('Climate adaptation');
-  await expect(page.getByLabel('Search source', { exact: true })).toHaveValue('OpenAlex');
+  await withSearchSettings(page, () => expect(page.getByLabel('Search source', { exact: true })).toHaveValue('OpenAlex'));
   await page.getByRole('button',{name:/^Filters/}).click();
   await expect(page.getByLabel('Published from', { exact: true })).toHaveValue('');
   await expect(page.getByRole('checkbox', { name: 'Open access only', exact: true })).not.toBeChecked();
@@ -99,15 +99,15 @@ test('cross-provider DOI duplicates keep one saved source and preserve publisher
   await page.route('https://www.ebi.ac.uk/europepmc/webservices/rest/search?**', route => route.fulfill({ json: { hitCount: 1, resultList: { result: medical(1, 1) } } }));
   await page.route('https://api.crossref.org/works?**', route => route.fulfill({ json: { message: { 'total-results': 1, items: [{ DOI: '10.1234/HYPO1', title: ['Hypothyroidism Crossref record'], type: 'journal-article', publisher: 'Elsevier BV', ISSN: ['0272-4944'], 'container-title': ['Journal of Environmental Psychology'], author: [{ given: 'Example', family: 'Author' }], 'is-referenced-by-count': 0, published: { 'date-parts': [[2025, 2, 15]] } }] } } }));
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Medical search fixture');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.goto('/#paper-search');
-  await page.getByLabel('Search source', { exact: true }).selectOption('Europe PMC');
+  await withSearchSettings(page, () => page.getByLabel('Search source', { exact: true }).selectOption('Europe PMC'));
   await page.getByRole('textbox', { name: 'Search literature' }).fill('Hypothyroidism');
   await page.getByRole('button', { name: 'Search papers', exact: true }).click();
   await page.getByRole('button', { name: 'Save paper', exact: true }).click();
-  await page.getByLabel('Search source', { exact: true }).selectOption('Crossref');
+  await withSearchSettings(page, () => page.getByLabel('Search source', { exact: true }).selectOption('Crossref'));
   await page.getByRole('button',{name:/^Filters/}).click();
   await expect(page.getByRole('checkbox', { name: 'Open access only', exact: true })).toBeDisabled();
   await page.getByRole('button',{name:'Done',exact:true}).click();
@@ -132,3 +132,4 @@ test('external scholarly search links carry the entered query without importing 
     const url = new URL(href!); expect(url.hostname).toBe(host); expect(url.searchParams.get(key)).toBe('Hypothyroidism & pregnancy');
   }
 });
+import { openProjectDialog, withSearchSettings } from '../mobile-controls';

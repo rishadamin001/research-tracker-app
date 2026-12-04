@@ -12,6 +12,7 @@ test('a returning Focus user can activate Guided Explorer, skip invitations and 
 
   await go('projects');
   const project = createProject('Returning research project');
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({
     name: 'returning-project.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects: [project] })),
@@ -77,3 +78,4 @@ test('a returning Focus user can activate Guided Explorer, skip invitations and 
   await go('projects');
   await expect(page.getByRole('heading', { name: 'Returning research project (imported)', exact: true })).toBeVisible();
 });
+import { showBackups } from '../mobile-controls';

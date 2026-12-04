@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('question editing autosaves an uncommitted draft, records one revision and shows its reason in history', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Versioned question fixture');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.goto('/#question');
@@ -29,7 +29,7 @@ test('question editing autosaves an uncommitted draft, records one revision and 
 
 test('native hash navigation and browser back preserve drafts without committing versions', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Native navigation question fixture');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.goto('/#question');
@@ -56,3 +56,4 @@ test('native hash navigation and browser back preserve drafts without committing
   await expect(page.getByLabel('Your research question', { exact: true })).toHaveValue('What study spaces do commuter students use?');
   await expect(page.getByRole('button', { name: 'Save question revision', exact: true })).toBeDisabled();
 });
+import { openProjectDialog } from '../mobile-controls';

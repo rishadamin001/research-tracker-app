@@ -1,15 +1,16 @@
 import { activeMode, setWorkspaceMode } from './workspace-mode';
 import { expect, test } from '@playwright/test';
 import { createProject } from '../../src/lib/model';
+import { isMobileLayout, navigateWorkspace } from '../mobile-controls';
 
 test('seven destinations, project tabs, guided mode and returning home stay connected', async ({ page }) => {
   await page.goto('/');
-  const openNavigation = page.getByRole('button', { name: 'Open navigation', exact: true });
-  if (await openNavigation.isVisible()) await openNavigation.click();
-  const navigation = page.getByRole('navigation', { name: 'Main navigation', exact: true });
-  await expect(navigation.getByRole('button')).toHaveText(['Home','Atlas Journey','My Research','Discover','Library','Learn','Publish']);
-  if (await page.getByRole('button', { name: 'Close navigation', exact: true }).isVisible()) await page.getByRole('button', { name: 'Close navigation', exact: true }).click();
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  if (isMobileLayout(page)) {
+    await expect(page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('button')).toHaveText(['Home', 'Discover', 'New', 'Library', 'More']);
+  } else {
+    await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button')).toHaveText(['Home','Atlas Journey','My Research','Discover','Library','Learn','Publish']);
+  }
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Student study spaces');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   const projectNav = page.getByRole('navigation', { name: 'Project workspace', exact: true });
@@ -19,12 +20,10 @@ test('seven destinations, project tabs, guided mode and returning home stay conn
   await page.getByLabel('Your research question').fill('How do commuter students choose study spaces?');
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
   await page.getByRole('button', { name: 'Back to roadmap', exact: true }).click();
-  if (await openNavigation.isVisible()) await openNavigation.click();
-  await navigation.getByRole('button', { name: 'Home', exact: true }).click();
+  await navigateWorkspace(page, 'Home');
   await expect(page.getByRole('heading', { name: 'Make a start on your research', exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Your next action' })).toHaveCount(0);
-  if (await openNavigation.isVisible()) await openNavigation.click();
-  await navigation.getByRole('button', { name: 'My Research', exact: true }).click();
+  await navigateWorkspace(page, 'My Research');
   await expect(page.getByRole('region', { name: 'Your next action' })).toContainText('Find evidence');
   await projectNav.getByRole('button', { name: 'Study', exact: true }).click();
   await expect(page.getByText('Learn and check this step', { exact: true })).toBeVisible();
@@ -59,6 +58,7 @@ test('My Research summarizes the three most recently edited notes and opens the 
     { text: 'Compare commuting times by campus.', updatedAt: '2026-11-12T10:00:00.000Z' },
   ].map(note => ({ ...note, id: crypto.randomUUID(), createdAt, kind: 'interpretation', sources: [] }));
   await page.goto('/#projects');
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({
     name: 'notebook-notes.json',
     mimeType: 'application/json',
@@ -80,3 +80,4 @@ test('My Research summarizes the three most recently edited notes and opens the 
   await expect(page.getByText(longNote, { exact: true })).toBeVisible();
   await expect(page.getByText('First draft of data collection priorities.', { exact: true })).toBeVisible();
 });
+import { openProjectDialog, showBackups } from '../mobile-controls';

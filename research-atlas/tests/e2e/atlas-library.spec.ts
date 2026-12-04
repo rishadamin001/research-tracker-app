@@ -62,6 +62,7 @@ test('Library links a source across projects without copying project judgments a
   const a = createProject('Housing thesis'), b = createProject('Course project');
   a.papers = [paperSchema.parse({ id: 'https://openalex.org/W123', doi: '10.1234/housing', title: 'Urban housing evidence', authors: 'Test Author', year: 2024, journal: 'Fixture journal', publisher: 'Elsevier', venueType: 'journal', source: 'OpenAlex', url: 'https://example.org', oa: null, notes: 'Origin-only interpretation', decision: 'include', reason: 'Origin selection rule', journalQuartile: { quartile: 'Q1', source: 'POSI', year: 2026, category: 'Fixture category', url: 'https://example.org/rank' }, citedByCount: 17 })];
   await page.goto('/#projects');
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({ name: 'library.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects: [a, b] })) });
   await page.getByRole('button', { name: 'Import as new copies' }).click();
   await page.getByText('Saved on this device', { exact: true }).waitFor({ state: 'attached' });
@@ -93,6 +94,7 @@ test('a Library metadata correction reaches the existing Writing Studio citation
   project.papers = [paper];
   Object.assign(project, linkWritingEvidence(project, 'results', paper.id, undefined).patch);
   await page.goto('/#projects');
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({ name: 'correction-fixture.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects: [project] })) });
   await page.getByRole('button', { name: 'Import as new copies', exact: true }).click();
   await page.goto('/#library');
@@ -123,6 +125,7 @@ test('deleting the last project keeps the paper searchable and portable', async 
     decision: 'exclude', reason: 'Outside the project scope',
   })];
   await page.goto('/#projects');
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({
     name: 'original-project.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects: [project] })),
@@ -140,11 +143,13 @@ test('deleting the last project keeps the paper searchable and portable', async 
 
   await page.goto('/#projects');
   const download = page.waitForEvent('download');
+  await showBackups(page);
   await page.getByRole('button', { name: 'Download backup', exact: true }).click();
   const path = (await (await download).path())!;
   const restored = await browser.newPage({ baseURL });
   try {
     await restored.goto('/#projects');
+    await showBackups(restored);
     await restored.getByLabel('Import backup', { exact: true }).setInputFiles(path);
     await expect(restored.getByText('1 reference saved separately in the Library.')).toBeVisible();
     await restored.getByRole('button', { name: 'Import as new copies' }).click();
@@ -156,3 +161,4 @@ test('deleting the last project keeps the paper searchable and portable', async 
     await restored.close();
   }
 });
+import { showBackups } from '../mobile-controls';

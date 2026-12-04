@@ -6,7 +6,7 @@ const reference = (doi: string, year: number) => `TY  - JOUR\nTI  - ${title}\nAU
 
 test('reference import previews exact and possible duplicates and exports both formats', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Reference exchange project');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.goto('/#projects');
@@ -52,3 +52,4 @@ test('reference import previews exact and possible duplicates and exports both f
   expect(contents).toContain('10.1234/revision');
   expect(contents).not.toContain('10.1234/housing');
 });
+import { openProjectDialog } from '../mobile-controls';

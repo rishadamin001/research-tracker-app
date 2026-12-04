@@ -1,8 +1,8 @@
 import { ArrowRight, BookOpen, Compass, FolderOpen, LibraryBig, Plus, Search } from 'lucide-react';
 import type { Project } from '@/lib/model';
 
-export function AtlasHome({ project, ready, hasDraft, onJourney, onCreate, onSearch, onResearch, onProjects, onLibrary, onExplore, onConferences, onLearn }: {
-  project?: Project; ready: boolean; hasDraft: boolean;
+export function AtlasHome({ project, recent, openRecent, ready, hasDraft, onJourney, onCreate, onSearch, onResearch, onProjects, onLibrary, onExplore, onConferences, onLearn }: {
+  project?: Project; recent: Project[]; openRecent: (id: string) => void; ready: boolean; hasDraft: boolean;
   onJourney: () => void; onCreate: () => void; onSearch: () => void; onResearch: () => void; onProjects: () => void;
   onLibrary: () => void; onExplore: () => void; onConferences: () => void; onLearn: () => void;
 }) {
@@ -29,6 +29,10 @@ export function AtlasHome({ project, ready, hasDraft, onJourney, onCreate, onSea
       <button className="text-button" onClick={onProjects}><FolderOpen size={17} aria-hidden="true" />Open saved projects</button>
       <button className="text-button" onClick={onLibrary}><LibraryBig size={17} aria-hidden="true" />Saved literature</button>
     </nav>
+    {recent.length > 0 && <section className="mobile-recent" aria-label="Recent projects">
+      <h2>Recent projects</h2>
+      {recent.map(item => <button key={item.id} className="button secondary" onClick={() => openRecent(item.id)}><FolderOpen size={18} aria-hidden="true" />{item.title}</button>)}
+    </section>}
     <nav className="secondary-paths" aria-label="More ways to explore"><button className="text-button" onClick={onExplore}>Explore disciplines</button><button className="text-button" onClick={onConferences}>Find a conference</button><button className="text-button" onClick={onLearn}>Research planner</button></nav>
   </>;
 }

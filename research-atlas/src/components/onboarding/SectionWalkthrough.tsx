@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BookOpen, CircleHelp, Compass, FileText, Filter, LibraryBig, Map, Search, Send } from 'lucide-react';
 import { hasTutorialOffer, readSectionTour, rememberTutorialOffer, writeSectionTour } from './onboardingStorage';
 import { TourSpotlight } from './TourSpotlight';
+import { useMobileViewport } from '@/components/workspace/mobileViewport';
 
 const lessons = {
   overview: { title: 'Home', steps: [
@@ -43,9 +44,18 @@ const lessons = {
   ] },
 } as const;
 
+function sectionFor(view: string) {
+  return ['screen', 'extract'].includes(view) ? 'evidence' : view === 'discover' ? 'paper-search' : view === 'publication' ? 'publish-hub' : view;
+}
+
+export function hasSectionWalkthrough(view: string) {
+  return Object.hasOwn(lessons, sectionFor(view));
+}
+
 export function SectionWalkthrough({ view, automatic }: { view: string; automatic: boolean }) {
-  const section = ['screen', 'extract'].includes(view) ? 'evidence' : view === 'discover' ? 'paper-search' : view === 'publication' ? 'publish-hub' : view;
+  const section = sectionFor(view);
   const lesson = lessons[section as keyof typeof lessons];
+  const mobile = useMobileViewport();
   const [state, setState] = useState(() => readSectionTour(section));
   const [eligible, setEligible] = useState(() => !hasTutorialOffer(section));
   const invite = Boolean(lesson) && automatic && eligible && state.status === 'new';
@@ -80,13 +90,16 @@ export function SectionWalkthrough({ view, automatic }: { view: string; automati
         <strong>Get to know {lesson.title}</strong><p>Follow {lesson.steps.length} quick steps on this page.</p>
       </div></div>}
       <div className="button-row">
-        <button type="button" className={invite ? 'button small' : 'button secondary small'} aria-haspopup="dialog" ref={trigger} onClick={start}>
+        <button type="button" data-section-walkthrough className={invite ? 'button small' : 'button secondary small'} aria-haspopup="dialog" ref={trigger} onClick={start}>
           <CircleHelp size={17} aria-hidden="true"/>{state.status === 'completed' ? 'Replay section walkthrough' : 'Show me how on this page'}
         </button>
         {invite && <button className="button secondary small" type="button" onClick={() => { setEligible(false); close('skipped'); }}>Skip this walkthrough</button>}
       </div>
     </aside>
-    {open && <TourSpotlight steps={lesson.steps} sectionTitle={lesson.title} index={state.step} move={step => record('in-progress', step)}
+    {open && <TourSpotlight steps={mobile
+      ? lesson.steps.map(step => step.target === 'discover-filters' ? { ...step, target: 'discover-mobile-filters' }
+        : step.target === 'workspace-mode' ? { ...step, target: 'mobile-more' } : step)
+      : lesson.steps} sectionTitle={lesson.title} index={state.step} move={step => record('in-progress', step)}
       skip={() => close('skipped')} dismiss={() => close('in-progress')} finish={() => close('completed')} />}
   </>;
 }

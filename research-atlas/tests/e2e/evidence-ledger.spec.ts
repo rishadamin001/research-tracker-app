@@ -8,7 +8,7 @@ test('screening keeps dated reasons and linked evidence survives reload', async 
     doi: 'https://doi.org/10.1234/housing', authorships: [], primary_location: null, best_oa_location: null,
   }] } }));
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Commuter housing study');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.goto('/#question');
@@ -79,6 +79,7 @@ test('screening keeps dated reasons and linked evidence survives reload', async 
   await (await docxPending).saveAs(testInfo.outputPath('full-journey-manuscript.docx'));
   await page.goto('/#projects');
   const backupPending = page.waitForEvent('download');
+  await showBackups(page);
   await page.getByRole('button', { name: 'Download backup', exact: true }).click();
   const backup = await backupPending;
   const raw = await readFile((await backup.path())!);
@@ -87,6 +88,7 @@ test('screening keeps dated reasons and linked evidence survives reload', async 
   expect(saved.papers[0].screeningEvents).toHaveLength(2);
   expect(saved.papers[0].evidenceClaims[0].locator).toBe('Table 2, page 8');
   expect(saved.searches[0].run.provider).toBe('OpenAlex');
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({ name: 'roundtrip.json', mimeType: 'application/json', buffer: raw });
   await page.getByRole('button', { name: 'Import as new copies', exact: true }).click();
   const imported = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Commuter housing study (imported)', exact: true }) });
@@ -96,3 +98,4 @@ test('screening keeps dated reasons and linked evidence survives reload', async 
   await expect(page.getByLabel('Section draft', { exact: true })).toHaveValue(/university commuters.*\[1\].*Table 2, page 8/);
 
 });
+import { openProjectDialog, showBackups } from '../mobile-controls';

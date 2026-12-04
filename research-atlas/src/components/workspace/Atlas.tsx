@@ -6,9 +6,12 @@ import { AtlasHome } from './AtlasHome';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AtlasCommands, type AtlasCommand } from './AtlasCommands';
 import { WorkspaceModeDialog, workspaceModes } from './WorkspaceModeDialog';
+import { MobileNavigation, MobileToolbarHelp, MobileToolbarMore } from './MobileNavigation';
+import { useMobileViewport } from './mobileViewport';
+import { CircleAlert, LoaderCircle } from 'lucide-react';
 import { resetTutorialProgress } from '@/components/onboarding/onboardingStorage';
 import { FocusStudioGuide } from '@/components/onboarding/FocusStudioGuide';
-import { SectionWalkthrough } from '@/components/onboarding/SectionWalkthrough';
+import { hasSectionWalkthrough, SectionWalkthrough } from '@/components/onboarding/SectionWalkthrough';
 import './workspace-modes.css';
 import { ArrowDownToLine, ArrowRight, BookOpen, CalendarDays, Check, ChevronDown, ClipboardCheck, Command, Compass, FolderOpen, LibraryBig, Map as MapIcon, Menu, Plus, Search, Settings, X } from 'lucide-react';
 import { createProject, matrixCsv, protocolMarkdown, addPaper, type Project, type Stage } from '@/lib/model';
@@ -61,7 +64,7 @@ import { AccountAccess } from '@/components/auth/AccountAccess';
 import { SupabaseAccount } from '@/components/auth/SupabaseAccount';
 import { AccountProfile } from '@/components/auth/AccountProfile';
 import { useAtlasSession } from '@/components/auth/useAtlasSession';
-import { rememberRecentProject } from '@/components/auth/profileData';
+import { readRecentProjects, rememberRecentProject } from '@/components/auth/profileData';
 
 const supabaseAccounts = import.meta.env.VITE_SUPABASE_AUTH_ENABLED === 'true';
 const accountsAvailable = import.meta.env.VITE_ACCOUNT_FEATURES_ENABLED === 'true' || supabaseAccounts;
@@ -122,7 +125,7 @@ export default function Atlas() {
   const currentRoute = useRef(window.location.hash);
   const routePosition = useRef<number>(window.history.state?.atlasPosition ?? 0);
   const journeyDeparture = useRef<(() => boolean) | null>(null);
-  const [immersiveJourney, setImmersiveJourney] = useState(false);
+  const [immersiveJourney, setImmersiveJourney] = useState(() => window.history.state?.atlasImmersive === true);
   const [pendingJourneyExit, setPendingJourneyExit] = useState<{ proceed: () => void }>();
   const [preferences, setPreferences] = useState(readPreferences);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -140,6 +143,9 @@ export default function Atlas() {
   const [publishTool, setPublishTool] = useState(() => publishToolFromHash(window.location.hash));
   const [discoverySection, setDiscoverySection] = useState<'search' | 'notebook'>('search');
   const [mobile, setMobile] = useState(false);
+  const isPhone = useMobileViewport();
+  const [mobileSheet, setMobileSheet] = useState<'new' | 'more'>();
+  const [backupOpen, setBackupOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newDiscipline, setNewDiscipline] = useState('');
   const [newGoal, setNewGoal] = useState('');
@@ -153,6 +159,7 @@ export default function Atlas() {
   const projectTitle = useRef<HTMLInputElement>(null);
   const onProjectCreated = useRef<((id: string) => void) | undefined>(undefined);
   const main = useRef<HTMLElement>(null);
+  const routeScroll = useRef(new Map<number, number>());
   const saveQueue = useRef(Promise.resolve());
   const loadFailed = useRef(false);
   const saveRevision = useRef(0);
@@ -192,14 +199,17 @@ export default function Atlas() {
         }
         return;
       }
+      const scrollTop = typeof position === 'number' ? routeScroll.current.get(position) ?? 0 : 0;
       if (typeof position === 'number') routePosition.current = position;
       else window.history.replaceState({ ...window.history.state, atlasPosition: ++routePosition.current }, '');
       const destination = currentView();
       currentRoute.current = hash;
-      if (destination !== 'primer') setImmersiveJourney(false);
+      setImmersiveJourney(destination === 'primer' && window.history.state?.atlasImmersive === true);
       if (destination !== 'writing') setZenWriting(false);
       if (destination === 'publish-hub') setPublishTool(publishToolFromHash(hash));
-      setView(destination); setSearchTopic(currentTopic()); setReusedSearch(undefined); setSourceSelection(currentSourceSelection()); setMobile(false); window.scrollTo({ top: 0 }); main.current?.focus({ preventScroll: true });
+      setView(destination); setSearchTopic(currentTopic()); setReusedSearch(undefined); setSourceSelection(currentSourceSelection()); setMobile(false); setMobileSheet(undefined);
+      requestAnimationFrame(() => window.scrollTo({ top: scrollTop, behavior: 'instant' }));
+      main.current?.focus({ preventScroll: true });
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -300,12 +310,14 @@ export default function Atlas() {
   }, [inZen]);
 
   function go(destination: View, topic?: string, reuse?: Project['searches'][number]['run'], tool?: PublishTool) {
-    if (evidenceEditingRef.current) { setNotice('Save or cancel your open edits before leaving this view.'); return; }
+    if (evidenceEditingRef.current) { setMobileSheet(undefined); setNotice('Save or cancel your open edits before leaving this view.'); return; }
     const carriedSource = ['screen', 'extract'].includes(destination) && ['screen', 'extract'].includes(view) ? sourceSelection : undefined;
     const hash = destination === 'publish-hub' && tool && tool !== 'guide' ? '#publish-hub?tool=' + tool : topic ? `#${destination}?${new URLSearchParams({ topic })}` : carriedSource ? `#${destination}?${new URLSearchParams({ paper: carriedSource.paperId })}` : `#${destination}`;
     function navigate() {
-      if (window.location.hash !== hash) window.history.pushState({ atlasPosition: ++routePosition.current }, '', hash);
-      if (destination !== 'primer') setImmersiveJourney(false);
+      routeScroll.current.set(routePosition.current, window.scrollY);
+      const immersive = destination === 'primer' && (view === 'primer' ? immersiveJourney : isPhone);
+      if (window.location.hash !== hash) window.history.pushState({ atlasPosition: ++routePosition.current, atlasImmersive: immersive }, '', hash);
+      setImmersiveJourney(immersive);
       if (destination !== 'writing') setZenWriting(false);
       if (destination === 'publish-hub') setPublishTool(tool ?? 'guide');
       setView(destination);
@@ -314,6 +326,7 @@ export default function Atlas() {
       setSourceSelection(carriedSource);
       currentRoute.current = hash;
       setMobile(false);
+      setMobileSheet(undefined);
       window.scrollTo({ top: 0 });
       main.current?.focus({ preventScroll: true });
     }
@@ -551,6 +564,21 @@ export default function Atlas() {
     { label: 'Switch workspace mode', run: () => setWorkspaceModeOpen(true) },
   ];
 
+  const recovery = <StorageRecovery revision={diskRevision.current} disabled={saveRevision.current !== savedLocalRevision.current || saveState === 'Saving…' || loadFailed.current || storageConflict} onBusyChange={setStorageOperation} onRestored={workspace => {
+    diskRevision.current = workspace.revision;
+    loadFailed.current = false;
+    writeBlocked.current = false;
+    setStorageConflict(false);
+    setRecoveryRaw('');
+    savedLocalRevision.current = saveRevision.current;
+    retainDeskSourceFilters(new Set(workspace.projects.map(item => item.id)));
+    setProjects(workspace.projects);
+    setRetained(workspace.retained ?? []);
+    selectProject(workspace.projects[0]?.id ?? '');
+    setSaveState('Saved on this device');
+    requestAnimationFrame(() => main.current?.focus({ preventScroll: true }));
+  }} notify={setNotice} />;
+
   return <div className="app-shell journey-shell" onClickCapture={event => {
     // Safari leaves pointer-activated buttons unfocused. Native dialogs restore the active opener.
     const opener = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[aria-haspopup="dialog"]') : null;
@@ -574,12 +602,15 @@ export default function Atlas() {
     </aside>
     <div className="main-shell">
       <header inert={storageOperation} className="topbar journey-topbar">
+        <button type="button" className="mobile-wordmark text-button" onClick={() => go('overview')}><LibraryBig size={21} aria-hidden="true" />Research Atlas</button>
         <button type="button" className="mobile-toggle icon-button" onClick={() => setMobile(true)} aria-label="Open navigation" aria-expanded={mobile}><Menu /></button>
         <span className="topbar-spacer" aria-hidden="true" />
-        <span className={`saved save-indicator ${saveState === 'Saved on this device' ? 'is-saved' : 'is-pending'}`} role="status" title={saveState}>
-          {saveState === 'Saved on this device' ? <Check size={15} aria-hidden="true" /> : <span className="save-indicator-dot" aria-hidden="true" />}
+        <span className={`saved save-indicator ${saveState === 'Saved on this device' ? 'is-saved' : /^(Saving…|Opening)/.test(saveState) ? 'is-pending' : 'is-failed'}`} role="status" title={saveState}>
+          {saveState === 'Saved on this device' ? <Check size={15} aria-hidden="true" /> : /^(Saving…|Opening)/.test(saveState) ? <LoaderCircle size={15} aria-hidden="true" /> : <CircleAlert size={17} aria-hidden="true" />}
           <span className="visually-hidden">{saveState}</span>
         </span>
+        {isPhone && ready && hasSectionWalkthrough(view) && <MobileToolbarHelp onClick={() => main.current?.querySelector<HTMLButtonElement>('[data-section-walkthrough]')?.click()} />}
+        {isPhone && (evidenceEditing || view === 'writing') && <MobileToolbarMore onClick={() => setMobileSheet('more')} />}
         {supabaseAccounts && <SupabaseAccount {...account} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)} navigate={go}/>}
         {accountsAvailable && !supabaseAccounts && <AccountAccess projects={projects} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)}
           canRestore={ready && !storageOperation && !storageConflict && !recoveryRaw && projects.length<100}
@@ -594,9 +625,29 @@ export default function Atlas() {
           </button>
           <button type="button" className="button secondary small" aria-label="Open Command Center" aria-haspopup="dialog" onClick={() => setCommandsOpen(true)}><Command size={16} aria-hidden="true" /></button>
         </div>
-        <button className="button small" data-tour="new-project" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus size={16} />New project</button>
+        <button className="button small desktop-new-project" data-tour="new-project" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus size={16} />New project</button>
       </header>
+      {isPhone && view !== 'writing' && !evidenceEditing && !(view === 'primer' && immersiveJourney) &&
+        <MobileNavigation active={primaryDestination(view)} navigate={go} openNew={() => setMobileSheet('new')} openMore={() => setMobileSheet('more')} />}
       <main id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
+        {mobileSheet === 'new' && <AtlasDialog title="Start research" sheet onClose={() => setMobileSheet(undefined)}>
+          <div className="mobile-sheet-actions">
+            <button className="button" onClick={() => { setMobileSheet(undefined); requestAnimationFrame(() => openNewProject()); }} disabled={!ready}><Plus size={19} aria-hidden="true" />New project</button>
+            <button className="button secondary" onClick={() => go('primer')}><Compass size={19} aria-hidden="true" />Atlas Journey</button>
+          </div>
+        </AtlasDialog>}
+        {mobileSheet === 'more' && <AtlasDialog title="More" sheet onClose={() => setMobileSheet(undefined)}>
+          <nav className="mobile-sheet-actions" aria-label="More destinations">
+            {mainNav.filter(item => !['overview', 'paper-search', 'library'].includes(item.id)).map(item =>
+              <button key={item.id} className="button secondary" onClick={() => go(item.id)}><item.icon size={19} aria-hidden="true" />{item.title}</button>)}
+            <button className="button secondary" onClick={() => go('projects')}>My projects</button>
+            <button className="button secondary" onClick={() => go('preferences')}>Preferences</button>
+            <button className="button secondary" onClick={() => go('privacy')}>Privacy &amp; data</button>
+            <button className="button secondary" onClick={() => go('support')}>Support</button>
+            <button className="button secondary" data-tour="workspace-mode" onClick={() => { setMobileSheet(undefined); setWorkspaceModeOpen(true); }}>{workspaceModes.find(option => option.id === (preferences.interfaceMode ?? 'guided'))?.name}<ChevronDown size={15} aria-hidden="true" /></button>
+            <button className="button secondary" onClick={() => { setMobileSheet(undefined); setCommandsOpen(true); }}><Command size={19} aria-hidden="true" />Open Command Center</button>
+          </nav>
+        </AtlasDialog>}
         {(storageConflict || recoveryRaw) && <section className="error" role="alert"><h2>{storageConflict ? 'Another tab saved changes' : 'Some stored records need recovery'}</h2><p>Saving is paused so this tab cannot overwrite stored work. Download the copy in this tab before loading the latest saved workspace.</p><div className="button-row"><button className="button secondary" onClick={backup}>Download this tab’s backup</button>{recoveryRaw && <button className="button secondary" onClick={() => download('research-atlas-recovery-raw.json', recoveryRaw, 'application/json')}>Download original stored data</button>}<button className="button secondary" disabled={storageOperation} aria-haspopup="dialog" onClick={() => setReviewReload(true)}>Reload latest saved workspace</button></div></section>}
         {ready && (projects.length > 0 || retained.length > 0) && (saveState === 'Local storage unavailable' || saveState.startsWith('Could not save')) && <section className="error" role="alert"><p>Changes are still available in this tab. Download a recovery copy before reloading.</p><button type="button" className="button secondary" onClick={backup}>Download recovery backup</button></section>}
         {workspaceModeOpen && !commandsOpen && <WorkspaceModeDialog mode={preferences.interfaceMode ?? 'guided'} onClose={() => setWorkspaceModeOpen(false)} onChoose={interfaceMode => {
@@ -630,7 +681,8 @@ export default function Atlas() {
         </AtlasDialog>}
         <div className="stage-frame" key={view} inert={storageOperation}>
 
-        {view === 'overview' && <AtlasHome project={project} ready={ready} hasDraft={hasJourneyDraft()} onJourney={() => go('primer')}
+        {view === 'overview' && <AtlasHome project={project} recent={isPhone ? readRecentProjects().flatMap(id => projects.filter(item => item.id === id && id !== active)).slice(0, 3) : []}
+          openRecent={id => { selectProject(id); go('roadmap'); }} ready={ready} hasDraft={hasJourneyDraft()} onJourney={() => go('primer')}
           onCreate={openNewProject} onSearch={() => go('paper-search')} onResearch={() => go('roadmap')} onProjects={() => go('projects')}
           onLibrary={() => go('library')} onExplore={() => go('explore')} onConferences={() => go('conferences')} onLearn={() => go('guide')} />}
         {view === 'paper-search' && <>
@@ -673,7 +725,10 @@ export default function Atlas() {
         {view === 'privacy' && <PrivacyData backupDate={backupDate} onBackup={backup} />}
         {(view === 'terms' || view === 'support') && <PublicInformation page={view} />}
 
-        {view === 'primer' && <AtlasJourney departureCheck={journeyDeparture} immersive={immersiveJourney} onToggleImmersive={() => setImmersiveJourney(value => !value)} ready={ready && !storageConflict && !recoveryRaw} projects={projects} onTransfer={transferJourney} onOpenSearch={query => go('paper-search', query)} onExit={() => go('overview')} onReturnToProject={project ? () => go('roadmap') : undefined} />}
+        {view === 'primer' && <AtlasJourney departureCheck={journeyDeparture} immersive={immersiveJourney} onToggleImmersive={() => {
+          window.history.replaceState({ ...window.history.state, atlasImmersive: !immersiveJourney }, '');
+          setImmersiveJourney(!immersiveJourney);
+        }} ready={ready && !storageConflict && !recoveryRaw} projects={projects} onTransfer={transferJourney} onOpenSearch={query => go('paper-search', query)} onExit={() => go('overview')} onReturnToProject={project ? () => go('roadmap') : undefined} />}
 
         {view === 'explore' && <>
           <div className="page-heading"><div><span className="eyebrow">TOPIC EXPLORATION</span><h1>Explore disciplines</h1><p>Choose a field or a topic to search for papers right away.</p></div></div>
@@ -743,7 +798,8 @@ export default function Atlas() {
 
         {view === 'projects' && <>
           <div className="page-heading"><div><span className="eyebrow">TRACK YOUR WORK</span><h1>My projects</h1><p>Open a project, review progress, and download a backup.</p></div></div>
-          <section className="panel"><h2>Back up and restore</h2><p>Download a backup and keep a copy somewhere you can access if this device is lost. On another device, import the file and compare the project and source counts before relying on the restored copy.</p><BackupStatus date={backupDate} /><BackupFileCheckStatus />
+          <details className="panel project-backup" open={!isPhone || backupOpen} onToggle={event => { if (isPhone) setBackupOpen(event.currentTarget.open); }}>
+            <summary>Back up and restore</summary><h2 className="desktop-backup-title">Back up and restore</h2><p>Download a backup and keep a copy somewhere you can access if this device is lost. On another device, import the file and compare the project and source counts before relying on the restored copy.</p><BackupStatus date={backupDate} /><BackupFileCheckStatus />
             <div className="button-row"><button className="button" onClick={backup} disabled={!ready}><ArrowDownToLine size={17} />Download backup</button><label className="button secondary upload">Import backup<input type="file" disabled={!ready} accept=".json,application/json" onChange={async event => {
               const input = event.currentTarget;
               const file = input.files?.[0];
@@ -763,27 +819,14 @@ export default function Atlas() {
                 <p>{importManifest.paperCount} references · {importManifest.screeningEventCount} screening events · {importManifest.evidenceClaimCount} evidence claims · {importManifest.notebookNoteCount} notebook notes. {importManifest.integrity === 'verified' ? 'Integrity checksum verified.' : 'Older backup: no checksum was recorded.'}</p>
                 <p>Your existing projects and display preferences stay in place. {importManifest.preferencesIncluded && 'Display preferences are present in the backup for reference.'} New project copies receive new identifiers.</p></>}
               <div className="button-row"><button className="button" onClick={importBackup} disabled={!ready || (!imported.length && !importedReferences.length)}>Import as new copies</button><button className="button secondary" onClick={clearBackupPreview}>Cancel</button></div></AtlasDialog>}
-          </section>
+          </details>
           {project && <ReferenceExchange key={project.id} project={project} onImport={papers => update({ papers })} />}
           <div className="project-grid">{projects.map(item => <article key={item.id} className="panel journey-project"><h2>{item.title}</h2><p>{item.discipline} · {item.papers.length} saved references</p>
             <div className="button-row"><button className="button" onClick={() => { selectProject(item.id); go('roadmap'); }}>Open roadmap</button><button className="button secondary" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'export',project:item})}>Export project</button><button className="text-button danger" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'remove',project:item})}>Delete project</button></div>
           </article>)}</div>
         </>}
         </div>
-        {view === 'projects' && <StorageRecovery revision={diskRevision.current} disabled={saveRevision.current !== savedLocalRevision.current || saveState === 'Saving…' || loadFailed.current || storageConflict} onBusyChange={setStorageOperation} onRestored={workspace => {
-          diskRevision.current = workspace.revision;
-          loadFailed.current = false;
-          writeBlocked.current = false;
-          setStorageConflict(false);
-          setRecoveryRaw('');
-          savedLocalRevision.current = saveRevision.current;
-          retainDeskSourceFilters(new Set(workspace.projects.map(item => item.id)));
-          setProjects(workspace.projects);
-          setRetained(workspace.retained ?? []);
-          selectProject(workspace.projects[0]?.id ?? '');
-          setSaveState('Saved on this device');
-          requestAnimationFrame(() => main.current?.focus({ preventScroll: true }));
-        }} notify={setNotice} />}
+        {view === 'projects' && <details open={!isPhone || undefined} className="project-recovery"><summary>Local recovery snapshots</summary>{recovery}</details>}
         <footer inert={storageOperation} className="public-footer" aria-label="Research Atlas information"><a href="#privacy" onClick={event => { event.preventDefault(); go('privacy'); }}>Privacy & data</a><a href="#terms" onClick={event => { event.preventDefault(); go('terms'); }}>Terms</a><a href="#support" onClick={event => { event.preventDefault(); go('support'); }}>Support</a><span className="muted">Research Atlas {appVersion} beta · Free · Stored on your device</span></footer>
       </main>
     </div>

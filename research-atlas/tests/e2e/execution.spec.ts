@@ -23,7 +23,7 @@ test('data notes, source citations, and journal checks stay in the same project'
   } } }));
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Community library study');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
 
@@ -73,3 +73,4 @@ test('data notes, source citations, and journal checks stay in the same project'
   await page.goto('/#data');
   await expect(page.getByLabel('Analysis record')).toHaveValue('Coded five eligible public records.');
 });
+import { openProjectDialog } from '../mobile-controls';

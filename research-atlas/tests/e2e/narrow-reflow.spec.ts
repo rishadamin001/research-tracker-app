@@ -20,6 +20,7 @@ test('dark beginner, trust, and study-planning views reflow at 320 CSS pixels', 
   }
   const project = createProject('Reflow study planning');
   await page.goto('/#projects');
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({ name: 'reflow.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects: [project] })) });
   await page.getByRole('button', { name: 'Import as new copies' }).click();
@@ -35,3 +36,4 @@ test('dark beginner, trust, and study-planning views reflow at 320 CSS pixels', 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), '#data').toBe(true);
   await expect(page.getByRole('button', { name: 'Export data management plan', exact: true })).toBeVisible();
 });
+import { showBackups } from '../mobile-controls';

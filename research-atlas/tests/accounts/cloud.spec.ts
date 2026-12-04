@@ -17,7 +17,7 @@ test('explicit migration, revision conflict, restore, account export and account
     }),
   );
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill(name);
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   const source = await prepareResearch(page);
@@ -119,6 +119,7 @@ test('unavailable backend keeps guest project creation available', async ({ page
   await page.getByRole('button', { name: 'Manage account' }).click();
   await expect(page.getByRole('dialog')).toContainText('Online accounts are unavailable');
   await page.getByRole('button', { name: 'Continue without an account' }).click();
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await expect(page.getByLabel('Working title')).toBeVisible();
 });
+import { openProjectDialog } from '../mobile-controls';

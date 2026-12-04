@@ -5,6 +5,7 @@ import { createProject, paperSchema } from '../../src/lib/model';
 
 async function importProject(page: Page, filename: string, buffer: Buffer, expectedTitle: string) {
   await page.goto('/#projects');
+  await showBackups(page);
   const input = page.getByLabel('Import backup', { exact: true });
   await expect(input).toBeEnabled();
   await input.setInputFiles({ name: filename, mimeType: 'application/json', buffer });
@@ -78,6 +79,7 @@ test('source notes keep their context through writing, export and restoration on
 
   await page.goto('/#projects');
   const backupPending = page.waitForEvent('download');
+  await showBackups(page);
   await page.getByRole('button', { name: 'Download backup', exact: true }).click();
   const backup = await readFile((await (await backupPending).path())!);
   const restoreContext = await browser.newContext({ baseURL, viewport: page.viewportSize() ?? undefined });
@@ -94,3 +96,4 @@ test('source notes keep their context through writing, export and restoration on
     await restoreContext.close();
   }
 });
+import { showBackups } from '../mobile-controls';

@@ -10,6 +10,7 @@ async function loadProject(page: Page, count = 2, withDuplicate = false) {
   project.question = 'How do commuter students describe access to study spaces?';
   project.papers = Array.from({ length: count }, (_, index) => paperSchema.parse({ id: `source-${index}`, title: `Commuter evidence ${index + 1}`, authors: index ? '' : 'A. Scholar', year: 2025, journal: index ? '' : 'Fixture journal', publisher: index ? undefined : 'Elsevier', venueType: 'journal', doi: index && !withDuplicate ? null : '10.1234/commuter', url: index ? '' : 'https://example.org/source', oa: null, source: 'Imported fixture', abstract: index ? undefined : 'Interviews examined how travel time shaped access to study spaces.', journalQuartile: index ? undefined : { quartile: 'Q1', source: 'POSI', year: 2026, category: 'Fixture category', url: 'https://example.org/rank' }, citedByCount: index ? undefined : 17 }));
   await page.goto('/#projects');
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({ name: 'desk-project.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects: [project] })) });
   await page.getByRole('button', { name: 'Import as new copies', exact: true }).click();
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
@@ -150,3 +151,4 @@ test('an unfinished evidence claim blocks navigation until it is saved or cancel
   await page.goto('/#roadmap');
   await expect(page.getByRole('heading', { name: 'Traceable source journey (imported)', exact: true })).toBeVisible();
 });
+import { showBackups } from '../mobile-controls';

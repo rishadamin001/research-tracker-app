@@ -1,0 +1,115 @@
+.mobile-wordmark, .mobile-help, .mobile-dock, .project-backup > summary, .project-recovery > summary, .mobile-journey-header, .mobile-recent, .mobile-chapters, .mobile-privacy-detail > summary { display: none; }
+.journey-topbar .save-indicator.is-failed { color: light-dark(#a32531, #ffb4bc); }
+.is-pending .lucide-loader-circle { animation: mobile-saving 1s linear infinite; }
+@keyframes mobile-saving { to { transform: rotate(360deg); } }
+
+@media (max-width: 760px) {
+  .journey-shell { --mobile-gutter: 1rem; --mobile-dock-space: calc(3.75rem + env(safe-area-inset-bottom)); }
+  .journey-shell .main-shell { min-width: 0; }
+  .journey-shell .journey-topbar {
+    display: flex; flex-flow: row nowrap; align-items: center; gap: .25rem;
+    min-height: calc(56px + env(safe-area-inset-top)); height: auto;
+    padding: env(safe-area-inset-top) max(.65rem, env(safe-area-inset-right)) 0 max(.65rem, env(safe-area-inset-left));
+  }
+  .journey-shell .journey-topbar :is(.mobile-toggle, .workspace-header-actions, .desktop-new-project, .topbar-spacer) { display: none; }
+  .journey-shell .mobile-wordmark {
+    display: inline-flex; align-items: center; text-align: start; gap: .4rem; min-height: 44px;
+    min-width: 0; margin-inline-end: auto; padding-inline: .25rem; color: var(--ink); font-size: .92rem; line-height: 1.15;
+  }
+  .mobile-wordmark svg { flex: none; color: var(--green); }
+  .journey-shell .journey-topbar .save-indicator { flex: 0 0 28px; order: 0; display: grid; }
+  .journey-shell .mobile-help { display: grid; place-items: center; flex: 0 0 44px; min-height: 44px; }
+  .journey-shell .journey-topbar .button.small { min-height: 44px; padding-inline: .45rem; flex-shrink: 0; }
+  .journey-shell .journey-topbar .atlas-account-trigger { width: 44px; border-radius: 50%; padding: 0; justify-content: center; }
+  .journey-shell .atlas-account-trigger :is(img, .atlas-account-avatar) { width: 30px; height: 30px; border-radius: 50%; }
+  .journey-shell .atlas-account-trigger > :not(.atlas-account-avatar) { display: none; }
+  .journey-shell .atlas-account-dropdown { inset-inline-start: auto; inset-inline-end: 0; }
+
+  .mobile-dock {
+    display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); position: fixed; z-index: 25;
+    inset-inline: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line);
+    padding: .2rem env(safe-area-inset-right) calc(.2rem + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  }
+  .mobile-dock button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .16rem; min-height: 48px;
+    padding: .2rem; min-width: 0; text-align: center; overflow-wrap: anywhere; font: inherit; font-size: .75rem;
+    border: 0; border-radius: .65rem; color: var(--muted); background: transparent;
+  }
+  .mobile-dock button[aria-current="page"] { background: var(--accent-soft); color: var(--green); font-weight: 750; }
+  .mobile-dock .mobile-create svg { color: white; background: #24578f; border-radius: .55rem; box-sizing: content-box; padding: .18rem; }
+  .journey-shell:has(.mobile-dock) .main-shell { padding-bottom: var(--mobile-dock-space); }
+  .journey-shell:has(dialog[open], input:not([type=checkbox], [type=radio]):focus, textarea:focus, [contenteditable="true"]:focus) .mobile-dock { display: none; }
+  .mobile-sheet-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; margin-block: .7rem; }
+  .mobile-sheet-actions .button { min-height: 48px; justify-content: start; text-align: start; padding: .65rem; overflow-wrap: anywhere; }
+  .mobile-sheet-actions svg { flex: none; }
+  .journey-shell .atlas-sheet { width: 100%; max-width: 100%; max-height: 86dvh; margin: auto 0 0; border-radius: 1rem 1rem 0 0; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+
+  .journey-shell main, .journey-shell[data-immersive="true"] main {
+    min-width: 0; padding: .85rem max(var(--mobile-gutter), env(safe-area-inset-right)) 1rem max(var(--mobile-gutter), env(safe-area-inset-left));
+    font-size: .95rem; overflow-wrap: anywhere;
+  }
+  .journey-shell main :is(.panel, .entry-card, .atlas-journey-card) { padding: .85rem; min-width: 0; }
+  .journey-shell main :is(h1, .page-heading h1, .atlas-home h1, .atlas-journey h1) { font-size: 1.75rem; line-height: 1.13; }
+  .journey-shell main :is(.panel h2, .entry-card strong, .task-link strong) { font-size: 1.08rem; }
+  .journey-shell main :is(input:not([type=checkbox], [type=radio]), select, textarea) { font-size: 1rem; min-width: 0; max-width: 100%; }
+  .journey-shell main :is(.button, .filter-chip) { min-height: 44px; }
+  .journey-shell .page-heading { margin-block-end: .8rem; }
+  .journey-shell .atlas-home { padding: .85rem; gap: .4rem; margin-bottom: .7rem; }
+  .atlas-home .atlas-banner-action { display: none; }
+  .journey-shell .intent-grid .entry-card {
+    display: grid; grid-template-columns: 1.55rem minmax(0,1fr); grid-template-rows: auto auto;
+    padding: .65rem .75rem; align-items: center; gap: .14rem .6rem; border-block-start-width: 1px; border-inline-start: 3px solid var(--editorial-rule);
+  }
+  .intent-grid .entry-card > svg { grid-row: span 2; width: 21px; margin: 0; }
+  .intent-grid .entry-card > span:not(.intent-action) { font-size: .83rem; }
+  .intent-grid .entry-card .intent-action { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .mobile-recent { display: grid; gap: .4rem; margin-block: .9rem; }
+  .mobile-recent button { text-align: start; justify-content: start; }
+  .project-backup > summary, .project-recovery > summary, .mobile-chapters, .mobile-privacy-detail > summary { display: block; min-height: 44px; }
+  .project-recovery { padding: .45rem .8rem; border: 1px solid var(--line); border-radius: var(--panel-radius); background: var(--surface); }
+  .desktop-backup-title, .research-guide .guide-nav { display: none; }
+  .stage-frame:has(> .project-backup) { display: flex; flex-direction: column; }
+  .stage-frame > :is(.project-backup, .project-grid) { order: 0; }
+  .stage-frame:has(> .project-backup) > .project-grid { order: -1; margin-block-end: .65rem; }
+  .stage-frame:has(> .project-backup) > .page-heading { order: -2; }
+  .journey-shell .atlas-publish .publish-tools { margin-block: .5rem; gap: .4rem; }
+  .atlas-publish .publish-tools .button { padding: .45rem .6rem; }
+  .research-planner .planner-nav {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; gap: .4rem; padding: .25rem;
+  }
+  .research-planner .planner-nav button { flex: none; min-height: 44px; padding: .45rem .6rem; }
+  .journey-shell .atlas-publish .publish-choice { min-height: 54px; padding: .55rem .6rem; }
+  .journey-shell .task-link { min-height: 44px; padding-block: .45rem; }
+  .journey-shell .library-record { padding: .75rem; }
+  .journey-shell .settings-grid { gap: .65rem; }
+  .journey-shell .atlas-profile-hero .atlas-account-avatar { inline-size: 46px; block-size: 46px; }
+  .journey-shell .atlas-profile-hero { gap: .6rem; }
+  .settings-grid .field { margin-block: .5rem; }
+  .settings-grid .preference-check { min-height: 44px; align-items: center; }
+
+  .journey-shell .search-panel .atlas-sheet .search-settings { display: grid; grid-template-columns: minmax(0,1fr); }
+  .atlas-sheet .search-settings select { width: 100%; }
+  .atlas-journey-header { display: none; }
+  .mobile-journey-header { display: flex; align-items: center; gap: .3rem; min-height: 3rem; }
+  .mobile-journey-header strong { margin-inline-end: auto; }
+  .mobile-journey-header .icon-button { min-width: 44px; min-height: 44px; }
+  .atlas-journey .atlas-journey-progress { margin-block: .35rem .65rem; gap: .25rem; }
+  .atlas-journey .atlas-journey-progress button { padding: .35rem .12rem; min-height: 44px; line-height: 1.15; font-size: .72rem; }
+  .atlas-journey .atlas-choice { min-height: 54px; }
+  .atlas-journey .atlas-choice strong { font-size: .94rem; overflow-wrap: anywhere; }
+  .atlas-journey .atlas-journey-choices { grid-template-columns: minmax(0,1fr); }
+  .atlas-journey .atlas-journey-choices .atlas-choice { grid-template-columns: 1.75rem minmax(0,1fr) 1rem; padding: .4rem .6rem; }
+  .atlas-journey:not([data-decision-help="true"]) .atlas-journey-choices .atlas-choice small { display: none; }
+  .atlas-journey[data-decision-help="true"] .atlas-journey-choices .atlas-choice small { display: block; }
+  .atlas-journey .atlas-journey-symbol { display: none; }
+  .section-tour-invite :is(.section-tour-intro p, .section-tour-intro svg) { display: none; }
+  .section-tour-invite .button-row { gap: .35rem; }
+  .atlas-journey .atlas-journey-actions {
+    position: sticky; bottom: 0; z-index: 3; background: var(--surface); gap: .4rem;
+    padding: .55rem .1rem max(.5rem, env(safe-area-inset-bottom)); justify-content: space-between;
+  }
+  .journey-shell:has(.mobile-dock) .atlas-journey-actions { bottom: var(--mobile-dock-space); }
+  .journey-shell:has(.atlas-journey :is(input,textarea):focus) .atlas-journey-actions { position: static; }
+  .journey-shell[data-immersive="true"] :is(.atlas-section-help,.focus-studio-guide) { display: none; }
+  .atlas-journey .atlas-journey-canvas { order: 0; }
+}

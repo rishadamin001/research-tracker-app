@@ -6,7 +6,7 @@ test('a failed browser write leaves a downloadable recovery copy', async ({ page
     IDBObjectStore.prototype.put = () => { throw new DOMException('Test quota failure', 'QuotaExceededError'); };
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Recoverable project');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.getByRole('alert').getByText('Changes are still available in this tab.', { exact: false })).toBeVisible();
@@ -18,7 +18,7 @@ test('a failed browser write leaves a downloadable recovery copy', async ({ page
 
 test('a failed draft save is reported and its backup preserves the draft and committed wording', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Question recovery fixture');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.goto('/#question');
@@ -43,3 +43,4 @@ test('a failed draft save is reported and its backup preserves the draft and com
     questionVersions: [{ version: 1 }],
   });
 });
+import { openProjectDialog } from '../mobile-controls';

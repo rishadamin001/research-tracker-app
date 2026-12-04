@@ -26,6 +26,11 @@ export function ResearchGuide({ onStart, onConferences, embedded = false }: { on
       <div><span className="eyebrow">RESEARCH GUIDE</span><h1>Make sense of scholarly research</h1><p>Learn what you’re looking at, what to read first, and how to decide whether a paper or conference belongs in your plans.</p></div>
       <button type="button" className="button secondary" onClick={onStart}>Try the starter exercise <ArrowRight size={16} aria-hidden="true" /></button>
     </header>}
+    <label className="mobile-chapters field"><span>Research guide chapter</span>
+      <select value={chapter} onChange={event => setChapter(event.target.value as typeof chapter)}>
+        {chapters.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+      </select>
+    </label>
     <nav className="guide-nav" aria-label="Research guide chapters">
       {chapters.map(({ id, label, icon: Icon }) => <button key={id} type="button" aria-pressed={chapter === id} onClick={() => setChapter(id)}><Icon size={17} aria-hidden="true" />{label}</button>)}
     </nav>

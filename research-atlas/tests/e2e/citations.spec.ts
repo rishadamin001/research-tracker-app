@@ -22,7 +22,7 @@ test('saved OpenAlex references show directed connections after reload', async (
     return route.fulfill({ json: { results: [later, earlier] } });
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Citation project');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.evaluate(() => { window.location.hash = 'discover'; });
@@ -49,3 +49,4 @@ test('saved OpenAlex references show directed connections after reload', async (
   await expect(incoming.getByRole('button', { name: 'Later study' })).toBeVisible();
   expect(requests).toBe(1);
 });
+import { openProjectDialog } from '../mobile-controls';

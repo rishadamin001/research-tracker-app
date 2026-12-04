@@ -1,5 +1,13 @@
 # Pages Google sign-in
 
+## 0.19.2 Mobile workspace
+
+- Based on main at 3547edd, which includes the newer Library, project portability, and Word export changes.
+- Added a compact mobile toolbar and bottom navigation, More and New sheets, and mobile Discover filters. Atlas Journey starts immersive from mobile entry points and opens its research canvas in a sheet.
+- Reused the desktop routes and components, with compact mobile page spacing, recent projects, and secondary backup, recovery, and privacy panels.
+- ADB detected no connected device. Browser verification uses mobile emulation.
+- Next: complete browser regression checks, merge through the existing Pages workflow, and verify the public build with mobile screenshots.
+
 ## 0.19.1 Guided Explorer activation
 
 - Added a versioned Guided Explorer introduction for fresh and returning users and first-visit invitations for supported sections. Prior section completion and skip choices are respected. Both modes retain manual walkthroughs with real control highlights and directional arrows.

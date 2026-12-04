@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('project planner schedules, budgets and exports submission notes', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Housing study plan');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.getByRole('button', { name: 'Back to roadmap', exact: true }).click();
@@ -48,3 +48,4 @@ test('project planner schedules, budgets and exports submission notes', async ({
   await expect(page.getByLabel('Page, line or section')).toHaveValue('Page 4, lines 38–42');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+import { openProjectDialog } from '../mobile-controls';

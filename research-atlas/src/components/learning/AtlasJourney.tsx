@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { Activity, ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, Check, CircleHelp, Compass, Cpu, GitCompareArrows, Hammer, Leaf, Maximize2, Minimize2, Network, Scale, Search, Sparkles, Users } from 'lucide-react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
+import { useMobileViewport } from '@/components/workspace/mobileViewport';
+import { Ellipsis, X } from 'lucide-react';
 import { answer, freshJourney, interest, journeyKey, journeyPaperKey, journeyQuestions, journeySeed, questionDirections, readJourney, reviseJourney, stages, type JourneyDraft } from '@/lib/atlas-journey';
 import type { Paper } from '@/lib/model';
 import { JourneyLiterature } from './JourneyLiterature';
@@ -20,6 +22,8 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
   const [custom, setCustom] = useState('');
   const [showCanvas, setShowCanvas] = useState(() => window.matchMedia('(min-width: 761px)').matches);
   const [showHelp, setShowHelp] = useState(false);
+  const mobile = useMobileViewport();
+  const [journeyMenu, setJourneyMenu] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [destination, setDestination] = useState('');
   const [transferError, setTransferError] = useState('');
@@ -111,7 +115,22 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
     setDraft(previous => ({ ...previous, answers: { ...previous.answers, [field]: [value] } }));
   }
 
-  return <div className="atlas-journey" data-tone={tones[current.stage]}>
+  const canReset = answered > 0 || index > 0 || draft.papers.length > 0 || Boolean(custom.trim());
+  const canvas = <>
+    <p className="muted">{answered} {answered === 1 ? 'decision' : 'decisions'} recorded</p>
+    <dl>{planRows.filter(([, value, step]) => value || questions.findIndex(question => question.id === step) <= index).map(([label, value, step]) => <div key={step}><dt>{label}</dt><dd>{value || 'Open decision'} <button type="button" className="text-button" aria-label={'Edit ' + label} onClick={() => { if (mobile) setShowCanvas(false); go(step); }}>Edit</button></dd></div>)}</dl>
+    {seed.questionDraft && <p><strong>Draft question</strong><br />{seed.questionDraft}</p>}
+  </>;
+
+  return <div className="atlas-journey" data-tone={tones[current.stage]} data-decision-help={showHelp}>
+    <header className="mobile-journey-header">
+      <button className="icon-button" aria-label="Previous decision" disabled={!index} onClick={() => go(questions[index - 1].id)}><ArrowLeft size={21}/></button>
+      <strong>Atlas Journey</strong>
+      <button className="icon-button" aria-label="Decision help" aria-expanded={showHelp} onClick={() => setShowHelp(value => !value)}><CircleHelp size={21}/></button>
+      <button className="icon-button" aria-label="Research canvas" aria-haspopup="dialog" data-tour="journey-canvas" onClick={() => setShowCanvas(true)}><Network size={21}/></button>
+      <button className="icon-button" aria-label="Journey options" aria-haspopup="dialog" onClick={() => setJourneyMenu(true)}><Ellipsis size={22}/></button>
+      <button className="icon-button" aria-label={storageError ? 'Exit journey' : 'Save and exit'} onClick={onExit}><X size={21}/></button>
+    </header>
     <header className="atlas-journey-header">
       <span><Compass size={21} aria-hidden="true" /><strong>Atlas Journey</strong></span>
       <div className="button-row">
@@ -119,7 +138,7 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
           {immersive ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
           {immersive ? 'Exit immersive mode' : 'Immersive mode'}
         </button>
-        {(answered > 0 || index > 0 || draft.papers.length > 0 || custom.trim()) && <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setConfirmReset(true)}>Start a fresh draft</button>}
+        {canReset && <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setConfirmReset(true)}>Start a fresh draft</button>}
         {onReturnToProject && <button type="button" className="text-button" onClick={onReturnToProject}>Return to My Research</button>}
         <button type="button" className="button secondary small" onClick={onExit}>{storageError ? 'Exit journey' : 'Save and exit'}</button>
       </div>
@@ -139,7 +158,7 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
         <div className="atlas-journey-step" key={current.id}>
           <div className="atlas-journey-symbol"><Icon size={24} aria-hidden="true" /></div>
           <h1 id="journey-question" data-tour="journey-decisions" tabIndex={-1} ref={heading}>{current.title}</h1>
-          <p className="journey-intro">{current.detail}</p>
+          {(!mobile || showHelp) && <p className="journey-intro">{current.detail}</p>}
           {current.choices && <fieldset className="atlas-journey-choices">
             <legend className="visually-hidden">{current.multiple ? 'Choose any that fit' : 'Choose one'}</legend>
             {current.choices.map(({ value, detail, icon }, position) => {
@@ -155,7 +174,7 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
           </form>}
           {picked.filter(value => !current.choices?.some(choice => choice.value === value)).map(value => <button className="atlas-custom-tag" type="button" aria-label={'Remove custom answer ' + value} key={value} onClick={() => toggle(value)}>{value} <span aria-hidden="true">×</span></button>)}
           {(current.help || current.example) && <>
-            <button className="text-button" aria-expanded={showHelp} onClick={() => setShowHelp(!showHelp)}><CircleHelp size={16} aria-hidden="true" />{showHelp ? 'Hide example' : 'See an example'}</button>
+            {!mobile && <button className="text-button" aria-expanded={showHelp} onClick={() => setShowHelp(!showHelp)}><CircleHelp size={16} aria-hidden="true" />{showHelp ? 'Hide example' : 'See an example'}</button>}
             {showHelp && <p className="journey-example">{current.example || current.help}</p>}
           </>}
           {current.id === 'papers' && <JourneyLiterature initialQuery={interest(draft.answers) || ''} saved={draft.papers} togglePaper={togglePaper}
@@ -186,15 +205,16 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
           </>}
         </footer>
       </section>
-      <aside className="atlas-journey-canvas">
-        <button type="button" className="atlas-canvas-toggle" data-tour="journey-canvas" aria-expanded={showCanvas} onClick={() => setShowCanvas(!showCanvas)}><Network size={19} aria-hidden="true" /> Research canvas <span>{answered} recorded</span></button>
-        <div data-open={showCanvas} className="atlas-canvas-content">
-          <p className="muted">{answered} {answered === 1 ? 'decision' : 'decisions'} recorded</p>
-          <dl>{planRows.filter(([, value, step]) => value || questions.findIndex(question => question.id === step) <= index).map(([label, value, step]) => <div key={step}><dt>{label}</dt><dd>{value || 'Open decision'} <button type="button" className="text-button" aria-label={'Edit ' + label} onClick={() => go(step)}>Edit</button></dd></div>)}</dl>
-          {seed.questionDraft && <p><strong>Draft question</strong><br />{seed.questionDraft}</p>}
-        </div>
-      </aside>
+      {!mobile && <aside className="atlas-journey-canvas"><div className="atlas-canvas-content" data-tour="journey-canvas">{canvas}</div></aside>}
     </div>
+    {mobile && showCanvas && <AtlasDialog title="Research canvas" sheet onClose={() => setShowCanvas(false)}><div className="atlas-canvas-content">{canvas}</div></AtlasDialog>}
+    {mobile && journeyMenu && <AtlasDialog title="Journey options" sheet onClose={() => setJourneyMenu(false)}>
+      <div className="mobile-sheet-actions">
+        <button className="button secondary" onClick={() => { setJourneyMenu(false); onToggleImmersive(); }}>{immersive ? 'Exit immersive mode' : 'Immersive mode'}</button>
+        {canReset && <button className="button secondary" onClick={() => { setJourneyMenu(false); setConfirmReset(true); }}>Start a fresh draft</button>}
+        {onReturnToProject && <button className="button secondary" onClick={() => { setJourneyMenu(false); onReturnToProject(); }}>Return to My Research</button>}
+      </div>
+    </AtlasDialog>}
     {storageError && <p role="alert" className="notice">This browser could not save the draft. Keep this page open or transfer it to a project before leaving.</p>}
     {confirm && <AtlasDialog title="Transfer your research plan" onClose={() => setConfirm(false)} description="Choose a destination for your draft and saved references. Existing research fields and records keep their current values.">
       <label className="field"><span>Destination</span><select data-initial-focus value={destination} onChange={event => setDestination(event.target.value)}>

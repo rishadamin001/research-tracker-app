@@ -7,7 +7,9 @@ test('the visual guide leads into upcoming conferences', async ({ page }) => {
   await page.getByRole('button', { name: 'Read a paper', exact: true }).click();
   await page.getByRole('button', { name: 'Methods' }).click();
   await expect(page.getByRole('heading', { name: 'How did they do the work?' })).toBeVisible();
-  await page.getByRole('button', { name: 'Check a conference', exact: true }).click();
+  const chapter = page.getByLabel('Research guide chapter');
+  if (await chapter.isVisible()) await chapter.selectOption('conferences');
+  else await page.getByRole('button', { name: 'Check a conference', exact: true }).click();
   await page.getByLabel('I found the event on an official organizer or host website.').check();
   await expect(page.getByText('1 of 5 checks complete.')).toBeVisible();
   await page.getByRole('button', { name: 'Explore upcoming conferences' }).click();

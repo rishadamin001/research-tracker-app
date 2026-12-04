@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { isMobileLayout, openProjectDialog } from '../mobile-controls';
 
 test.use({storageState:{cookies:[],origins:[]}});
 test('each tour stop can be skipped and replayed without changing project data', async ({page})=>{
@@ -16,13 +17,13 @@ test('each tour stop can be skipped and replayed without changing project data',
 });
 test('project dialog preserves an unfinished draft and its opener',async({page})=>{
   await page.goto('/#projects');
-  const start=page.getByRole('button',{name:'New project',exact:true});
-  await start.click();
+  const start=page.getByRole('button',{name:isMobileLayout(page) ? 'New' : 'New project',exact:true});
+  await openProjectDialog(page);
   const title=page.getByRole('dialog').getByLabel('Working title');
   await title.fill('Synthetic sleep research');
   await page.keyboard.press('Escape');
   await expect(start).toBeFocused();
-  await start.click();
+  await openProjectDialog(page);
   await expect(title).toHaveValue('Synthetic sleep research');
   await page.getByRole('button',{name:'Close new project'}).click();
   await expect(page.getByRole('button',{name:'Delete project',exact:true})).toHaveCount(0);
@@ -45,14 +46,14 @@ test('existing users keep their lessons and can dismiss the new intro and replay
   const welcome = page.getByRole('dialog', { name: 'Welcome to Research Atlas' });
   await welcome.getByRole('button', { name: 'Explore Freely' }).click();
   await expect(page).toHaveURL(/#overview$|\/$/);
-  await expect(page.getByRole('button',{name:'New project',exact:true})).toBeEnabled();
+  await expect(page.getByRole('button',{name:isMobileLayout(page) ? 'New' : 'New project',exact:true})).toBeEnabled();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goto('/#preferences');
   await page.getByRole('button',{name:'Replay workspace tour'}).click();
   const coach=page.locator('.tour-coach');
   await expect(coach).toBeVisible();
   // Simulate a feature hidden from this version of the navigation.
-  await page.locator('[data-tour="new-project"]').evaluate(el=>el.removeAttribute('data-tour'));
+  await page.locator('[data-tour="new-project"]:visible').evaluate(el=>el.removeAttribute('data-tour'));
   await coach.getByRole('button',{name:'Next',exact:true}).click();
   await expect(coach.getByRole('heading',{name:'Start a project'})).toBeFocused();
   await expect(page.locator('.tour-target-ring')).toBeHidden();
