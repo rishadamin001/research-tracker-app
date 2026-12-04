@@ -5,7 +5,10 @@
 - Shared workspace selector retains the same route, active project, forms, search and account. Both modes can open short walkthroughs with the existing spotlight. Guided Explorer adds a collapsible Research Navigator and editable examples; example insertion requires an empty destination.
 - Focus Studio adds the Atlas Command Center, keyboard shortcuts, metadata-based and named Library collections, compact results, source stepping in the Evidence Desk and Zen Writing. Existing search, screening, evidence, citation, export and backup models are reused.
 - Deferred: isolated Playground, additional studio presets, configurable evidence columns, bulk screening, dedicated Quick Capture, favorites, Bangla glossary, and additional examples and first-encounter tour invitations. The publishing and account backlog below remains open.
-- Next: run the required PR and Pages checks, deploy the checked build and verify its public version, commit and representative flows.
+- Local typecheck, lint, 140 frontend tests and six targeted desktop/mobile cases passed. The backup compatibility fix kept automatic density represented by an absent setting in JSON.
+- PR #24 passed run 47231240847 and merged. Pages run 47233609978 published 4c9e2f6302693fd260205c21ab516f7be5a0da4a. All 428 browser cases, 140 frontend tests, 10 backend tests, four account browser tests, PKCE, backup recovery, and artifact checks passed.
+- Live desktop and mobile verified the exact build, mode switching, Discover spotlight, example insertion, command routing, compact Library collections, Zen draft and Research Navigator without page errors. Captures are in work/atlas-019-preview and use fictional project data.
+- Next: use the existing publishing backlog as the next publishing milestone. Verify second-device profile sync and protected account deletion separately.
 
 ## 0.18.2 navigation freedom and publishing guide
 
