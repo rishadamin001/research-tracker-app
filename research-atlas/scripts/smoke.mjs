@@ -51,6 +51,7 @@ try {
   }
   browser = await chromium.launch({ executablePath: process.env.ATLAS_BROWSER_EXECUTABLE });
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  await desktop.addInitScript(() => localStorage.setItem('atlas-tutorial-activation-v1', 'seen'));
   const page = await desktop.newPage();
   observe(page);
   assert.equal((await page.goto(route('guide')))?.status(), 200);

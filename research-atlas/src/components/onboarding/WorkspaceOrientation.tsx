@@ -1,22 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { Compass } from 'lucide-react';
-import { readTour, writeTour, type TourStatus } from './onboardingStorage';
+import { hasTutorialOffer, readTour, rememberTutorialOffer, writeTour, type TourStatus } from './onboardingStorage';
 import { tourSteps } from './tourSteps';
 import { TourSpotlight } from './TourSpotlight';
 import { WelcomeDialog } from './WelcomeDialog';
 
-type Props = { view: string; guided: boolean; automaticTours: boolean; existing: boolean; openMenu: (open: boolean) => void; startProject: () => void; explore: () => void; papers: () => void };
+type Props = { view: string; guided: boolean; automaticTours: boolean; activationRequested: boolean; openMenu: (open: boolean) => void; startProject: () => void; papers: () => void };
 
-export function WorkspaceOrientation({ view, guided, automaticTours, existing, openMenu, startProject, explore, papers }: Props) {
+export function WorkspaceOrientation({ view, guided, automaticTours, activationRequested, openMenu, startProject, papers }: Props) {
   const [state, setState] = useState(readTour);
   const [active, setActive] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const firstView = useRef(view);
-  const welcome = state.status === 'new' && !existing && automaticTours && firstView.current === 'overview' && view === 'overview' && guided;
+  const [activated, setActivated] = useState(hasTutorialOffer);
+  const welcome = !activated && !active && guided && automaticTours && (view === 'overview' || activationRequested);
   const visible = active;
-  useEffect(() => {
-    if (state.status==='new' && (existing || firstView.current!=='overview' || !guided)) writeTour({status:'dismissed',step:0});
-  }, [state.status,existing,guided]);
+  function acknowledge() {
+    rememberTutorialOffer();
+    setActivated(true);
+  }
   function remember(status: TourStatus, step: number) {
     const next = {status, step};
     writeTour(next); setState(next);
@@ -48,7 +49,11 @@ export function WorkspaceOrientation({ view, guided, automaticTours, existing, o
     window.addEventListener('popstate',back);
     return () => { watcher?.destroy(); document.removeEventListener('keydown',escape); window.removeEventListener('popstate',back); };
   });
-  if (welcome) return <WelcomeDialog start={()=>start(false)} skip={()=>close('skipped')} explore={()=>{close('dismissed',false); explore();}}/>;
+  if (welcome) return <WelcomeDialog
+    start={() => { acknowledge(); start(true); }}
+    skip={acknowledge}
+    explore={acknowledge}
+  />;
   if (visible) return <TourSpotlight index={state.step} move={step=>remember('in-progress',step)} skip={()=>close('skipped')} dismiss={()=>close('in-progress')} finish={action=>{
     close('completed',!action);
     if(action==='project') startProject();

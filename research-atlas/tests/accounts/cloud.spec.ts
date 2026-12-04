@@ -70,9 +70,10 @@ test('explicit migration, revision conflict, restore, account export and account
   });
   try {
     const recovered = await fresh.newPage();
-    await recovered.addInitScript(() =>
-      localStorage.setItem('atlas-onboarding-v2', '{"status":"skipped","step":0}'),
-    );
+    await recovered.addInitScript(() => {
+      localStorage.setItem('atlas-tutorial-activation-v1', 'seen');
+      localStorage.setItem('atlas-onboarding-v2', '{"status":"skipped","step":0}');
+    });
     await recovered.goto('/#preferences');
     await recovered.getByRole('button', { name: 'Manage account' }).click();
     const online = recovered

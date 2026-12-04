@@ -6,6 +6,8 @@ import { AtlasHome } from './AtlasHome';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AtlasCommands, type AtlasCommand } from './AtlasCommands';
 import { WorkspaceModeDialog, workspaceModes } from './WorkspaceModeDialog';
+import { resetTutorialProgress } from '@/components/onboarding/onboardingStorage';
+import { FocusStudioGuide } from '@/components/onboarding/FocusStudioGuide';
 import { SectionWalkthrough } from '@/components/onboarding/SectionWalkthrough';
 import './workspace-modes.css';
 import { ArrowDownToLine, ArrowRight, BookOpen, CalendarDays, Check, ChevronDown, ClipboardCheck, Command, Compass, FolderOpen, LibraryBig, Map as MapIcon, Menu, Plus, Search, Settings, X } from 'lucide-react';
@@ -111,6 +113,8 @@ export default function Atlas() {
   const [evidenceEditing, setEvidenceEditing] = useState(false);
   const evidenceEditingRef = useRef(false);
   const [workspaceModeOpen, setWorkspaceModeOpen] = useState(false);
+  const [tutorialEpoch, setTutorialEpoch] = useState(0);
+  const [guidedActivationRequested, requestGuidedActivation] = useState(false);
   const [commandsOpen, setCommandsOpen] = useState(false);
   const [zenWriting, setZenWriting] = useState(false);
   const currentRoute = useRef(window.location.hash);
@@ -269,6 +273,8 @@ export default function Atlas() {
     ? roadmap.filter(task => taskStatus(project, task.id) !== 'Complete') : roadmap;
 
   function changePreferences(patch: Partial<Preferences>) {
+    if (patch.interfaceMode) requestGuidedActivation(patch.interfaceMode === 'guided');
+
     const updated = { ...preferences, ...patch };
     setPreferences(updated);
     if (!writePreferences(updated)) setNotice('Your display changes apply until you close this page. Browser storage is unavailable.');
@@ -571,7 +577,9 @@ export default function Atlas() {
           changePreferences({ interfaceMode }); setWorkspaceModeOpen(false);
         }} />}
         {commandsOpen && <AtlasCommands commands={commandActions} onClose={() => setCommandsOpen(false)} />}
-        {ready && !inZen && <SectionWalkthrough key={'walkthrough:' + view} view={view} />}
+        {ready && !inZen && preferences.interfaceMode === 'expert' && <FocusStudioGuide openCommands={() => setCommandsOpen(true)}/>}
+        {ready && !inZen && <SectionWalkthrough key={'walkthrough:' + view + ':' + tutorialEpoch}
+          view={view} automatic={preferences.interfaceMode !== 'expert' && preferences.autoTours !== false} />}
         {view === 'writing' && project && <div className="button-row zen-controls">
           <button type="button" className="button secondary small" aria-pressed={inZen} onClick={() => setZenWriting(value => !value)}>{inZen ? 'Exit Zen Writing' : 'Zen Writing'}</button>
           {inZen && <span className="muted">Esc to exit</span>}
@@ -581,7 +589,7 @@ export default function Atlas() {
         })}>Compact results</button>}
         {ready && !inZen && preferences.contextHelp !== false && preferences.interfaceMode !== 'expert' && <ContextualGuidance key={'hints:' + view} openLibrary={()=>go('library')}/>}
         {notice && <div className="notice" role="status">{notice}<button className="icon-button" onClick={() => setNotice('')} aria-label="Dismiss notice"><X size={16} /></button></div>}
-        {ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={preferences.interfaceMode} view={view} guided={preferences.interfaceMode !== 'expert'} automaticTours={preferences.autoTours !== false} existing={projects.length > 0 || loadFailed.current} openMenu={setMobile} startProject={openNewProject} explore={()=>go('primer')} papers={()=>go('paper-search')} />}
+        {ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={'orientation:' + tutorialEpoch + ':' + preferences.interfaceMode} view={view} guided={preferences.interfaceMode !== 'expert'} automaticTours={preferences.autoTours !== false} activationRequested={guidedActivationRequested} openMenu={setMobile} startProject={openNewProject} papers={()=>go('paper-search')} />}
         {pendingJourneyExit && <AtlasDialog title="Leave this draft?" description="Atlas could not save your latest journey decisions in this browser." onClose={() => setPendingJourneyExit(undefined)}>
           <div className="button-row"><button className="button secondary" data-initial-focus onClick={() => setPendingJourneyExit(undefined)}>Keep this draft</button><button className="button danger" onClick={() => {
             setPendingJourneyExit(undefined); pendingJourneyExit.proceed();
@@ -625,7 +633,12 @@ export default function Atlas() {
           search={topic => go('paper-search', topic)} openPrivacy={() => go('privacy')} />
           : <section className="panel"><h1>My Profile</h1>{account.loading ? <p role="status">Checking your session…</p>
             : supabaseAccounts && <button className="button" aria-haspopup="dialog" onClick={() => setAccountOpen(true)}>Sign in to view profile</button>}</section>)}
-        {view === 'preferences' && <><WorkspacePreferences value={preferences} onChange={changePreferences} />
+        {view === 'preferences' && <><WorkspacePreferences value={preferences} onChange={changePreferences} onReplayTutorials={() => {
+          requestGuidedActivation(false);
+          const saved = resetTutorialProgress();
+          setTutorialEpoch(epoch => epoch + 1);
+          setNotice(saved ? 'Tutorial progress reset. Revisit a section in Guided Explorer for its invitation.' : 'Tutorials reset for this tab. Browser storage is unavailable.');
+        }} />
           {accountsAvailable && <section className="panel"><h2>Account</h2><button className="button secondary" aria-haspopup={account.user ? undefined : 'dialog'}
           onClick={() => account.user ? go('account-profile') : setAccountOpen(true)}>{account.user ? 'My Profile' : 'Manage account'}</button></section>}
           <InstallApp /></>}

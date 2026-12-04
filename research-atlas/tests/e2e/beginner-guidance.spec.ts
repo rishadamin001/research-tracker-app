@@ -40,7 +40,7 @@ test.describe('first visit and workspace orientation', () => {
   test.use({ storageState: {cookies:[],origins:[]} });
   test('the spotlight resumes, supports keyboard controls and remembers completion', async ({page})=>{
     await page.goto('/#overview');
-    await page.getByRole('button',{name:'Take a quick tour'}).press('Enter');
+    await page.getByRole('button',{name:'Start Tutorial'}).press('Enter');
     const coach=page.locator('.tour-coach');
     await expect(coach.getByRole('heading',{name:'Your starting point'})).toBeFocused();
     await coach.getByRole('button',{name:'Next',exact:true}).press('Enter');
@@ -73,7 +73,7 @@ test.describe('first visit and workspace orientation', () => {
   });
   test('focus workspace dismisses optional guidance and retains the preference on reload', async ({page})=>{
     await page.goto('/#overview');
-    await page.getByRole('button',{name:'Take a quick tour'}).click();
+    await page.getByRole('button',{name:'Start Tutorial'}).click();
     await setWorkspaceMode(page, 'expert');
     await expect(page.locator('.tour-coach')).toHaveCount(0);
     await page.reload();
