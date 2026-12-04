@@ -171,6 +171,9 @@ export default function Atlas() {
 
   useEffect(() => {
     window.history.replaceState({ ...window.history.state, atlasPosition: routePosition.current }, '');
+    const oldScrollRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    const recordScroll = () => { routeScroll.current.set(routePosition.current, window.scrollY); };
     let restoring: { position: number; proceed: () => void } | undefined;
     let approvedHash: string | undefined;
     const onHash = () => {
@@ -212,7 +215,12 @@ export default function Atlas() {
       main.current?.focus({ preventScroll: true });
     };
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    window.addEventListener('scroll', recordScroll, { passive: true });
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('scroll', recordScroll);
+      window.history.scrollRestoration = oldScrollRestoration;
+    };
   }, []);
 
   useEffect(() => {
@@ -564,6 +572,9 @@ export default function Atlas() {
     { label: 'Switch workspace mode', run: () => setWorkspaceModeOpen(true) },
   ];
 
+  const projectList = <div className="project-grid">{projects.map(item => <article key={item.id} className="panel journey-project"><h2>{item.title}</h2><p>{item.discipline} · {item.papers.length} saved references</p>
+    <div className="button-row"><button className="button" onClick={() => { selectProject(item.id); go('roadmap'); }}>Open roadmap</button><button className="button secondary" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'export',project:item})}>Export project</button><button className="text-button danger" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'remove',project:item})}>Delete project</button></div>
+  </article>)}</div>;
   const recovery = <StorageRecovery revision={diskRevision.current} disabled={saveRevision.current !== savedLocalRevision.current || saveState === 'Saving…' || loadFailed.current || storageConflict} onBusyChange={setStorageOperation} onRestored={workspace => {
     diskRevision.current = workspace.revision;
     loadFailed.current = false;
@@ -798,6 +809,7 @@ export default function Atlas() {
 
         {view === 'projects' && <>
           <div className="page-heading"><div><span className="eyebrow">TRACK YOUR WORK</span><h1>My projects</h1><p>Open a project, review progress, and download a backup.</p></div></div>
+          {isPhone && projectList}
           <details className="panel project-backup" open={!isPhone || backupOpen} onToggle={event => { if (isPhone) setBackupOpen(event.currentTarget.open); }}>
             <summary>Back up and restore</summary><h2 className="desktop-backup-title">Back up and restore</h2><p>Download a backup and keep a copy somewhere you can access if this device is lost. On another device, import the file and compare the project and source counts before relying on the restored copy.</p><BackupStatus date={backupDate} /><BackupFileCheckStatus />
             <div className="button-row"><button className="button" onClick={backup} disabled={!ready}><ArrowDownToLine size={17} />Download backup</button><label className="button secondary upload">Import backup<input type="file" disabled={!ready} accept=".json,application/json" onChange={async event => {
@@ -821,9 +833,7 @@ export default function Atlas() {
               <div className="button-row"><button className="button" onClick={importBackup} disabled={!ready || (!imported.length && !importedReferences.length)}>Import as new copies</button><button className="button secondary" onClick={clearBackupPreview}>Cancel</button></div></AtlasDialog>}
           </details>
           {project && <ReferenceExchange key={project.id} project={project} onImport={papers => update({ papers })} />}
-          <div className="project-grid">{projects.map(item => <article key={item.id} className="panel journey-project"><h2>{item.title}</h2><p>{item.discipline} · {item.papers.length} saved references</p>
-            <div className="button-row"><button className="button" onClick={() => { selectProject(item.id); go('roadmap'); }}>Open roadmap</button><button className="button secondary" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'export',project:item})}>Export project</button><button className="text-button danger" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'remove',project:item})}>Delete project</button></div>
-          </article>)}</div>
+          {!isPhone && projectList}
         </>}
         </div>
         {view === 'projects' && <details open={!isPhone || undefined} className="project-recovery"><summary>Local recovery snapshots</summary>{recovery}</details>}

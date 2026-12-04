@@ -38,7 +38,9 @@
   .mobile-dock button[aria-current="page"] { background: var(--accent-soft); color: var(--green); font-weight: 750; }
   .mobile-dock .mobile-create svg { color: white; background: #24578f; border-radius: .55rem; box-sizing: content-box; padding: .18rem; }
   .journey-shell:has(.mobile-dock) .main-shell { padding-bottom: var(--mobile-dock-space); }
-  .journey-shell:has(dialog[open], input:not([type=checkbox], [type=radio]):focus, textarea:focus, [contenteditable="true"]:focus) .mobile-dock { display: none; }
+  .journey-shell:has(dialog[open]) .mobile-dock { opacity: 0; pointer-events: none; }
+  .mobile-dock[data-keyboard-open="true"] { display: none; }
+  html:has(.mobile-dock) { scroll-padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); scroll-padding-top: calc(4rem + env(safe-area-inset-top)); }
   .mobile-sheet-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; margin-block: .7rem; }
   .mobile-sheet-actions .button { min-height: 48px; justify-content: start; text-align: start; padding: .65rem; overflow-wrap: anywhere; }
   .mobile-sheet-actions svg { flex: none; }
@@ -68,10 +70,7 @@
   .project-backup > summary, .project-recovery > summary, .mobile-chapters, .mobile-privacy-detail > summary { display: block; min-height: 44px; }
   .project-recovery { padding: .45rem .8rem; border: 1px solid var(--line); border-radius: var(--panel-radius); background: var(--surface); }
   .desktop-backup-title, .research-guide .guide-nav { display: none; }
-  .stage-frame:has(> .project-backup) { display: flex; flex-direction: column; }
-  .stage-frame > :is(.project-backup, .project-grid) { order: 0; }
-  .stage-frame:has(> .project-backup) > .project-grid { order: -1; margin-block-end: .65rem; }
-  .stage-frame:has(> .project-backup) > .page-heading { order: -2; }
+  .stage-frame:has(> .project-backup) > .project-grid { margin-block-end: .65rem; }
   .journey-shell .atlas-publish .publish-tools { margin-block: .5rem; gap: .4rem; }
   .atlas-publish .publish-tools .button { padding: .45rem .6rem; }
   .research-planner .planner-nav {

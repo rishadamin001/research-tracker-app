@@ -4,10 +4,11 @@ test('the visual guide leads into upcoming conferences', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-06T06:00:00Z'));
   await page.goto('/#guide');
   await page.getByRole('button', { name: 'Research basics', exact: true }).click();
-  await page.getByRole('button', { name: 'Read a paper', exact: true }).click();
+  const chapter = page.locator('.mobile-chapters select');
+  if (await chapter.isVisible()) await chapter.selectOption('read');
+  else await page.getByRole('button', { name: 'Read a paper', exact: true }).click();
   await page.getByRole('button', { name: 'Methods' }).click();
   await expect(page.getByRole('heading', { name: 'How did they do the work?' })).toBeVisible();
-  const chapter = page.getByLabel('Research guide chapter');
   if (await chapter.isVisible()) await chapter.selectOption('conferences');
   else await page.getByRole('button', { name: 'Check a conference', exact: true }).click();
   await page.getByLabel('I found the event on an official organizer or host website.').check();

@@ -28,7 +28,17 @@ test('mobile sheets, keyboard focus and immersive journey use the existing works
   await dock.getByRole('button', { name: 'Discover' }).click();
   const search = page.getByRole('textbox', { name: 'Search literature' });
   await search.focus();
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Object.defineProperty(viewport, 'height', { configurable: true, value: innerHeight - 290 });
+    viewport.dispatchEvent(new Event('resize'));
+  });
   await expect(dock).toBeHidden();
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Reflect.deleteProperty(viewport, 'height');
+    viewport.dispatchEvent(new Event('resize'));
+  });
   await search.blur();
   const filters = page.getByRole('button', { name: /^Filters/ });
   await filters.click();
@@ -38,7 +48,13 @@ test('mobile sheets, keyboard focus and immersive journey use the existing works
   await capture('mobile-discover-filters');
   await page.keyboard.press('Escape');
   await expect(filters).toBeFocused();
+  const priorScroll = await page.evaluate(() => { window.scrollTo(0, 160); return window.scrollY; });
+  expect(priorScroll).toBeGreaterThan(0);
   await dock.getByRole('button', { name: 'Library' }).click();
+  await page.goBack();
+  await expect(search).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(priorScroll);
+  await page.goForward();
   await dock.getByRole('button', { name: 'More' }).click();
   const more = page.getByRole('dialog', { name: 'More', exact: true });
   await expect(more.getByRole('button', { name: 'Open Command Center' })).toBeVisible();
