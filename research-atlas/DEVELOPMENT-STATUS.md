@@ -1,5 +1,12 @@
 # Pages Google sign-in
 
+## 0.19.1 Guided Explorer activation
+
+- Added a versioned Guided Explorer introduction for fresh and returning users and first-visit invitations for supported sections. Prior section completion and skip choices are respected. Both modes retain manual walkthroughs with real control highlights and directional arrows.
+- Preferences can replay all tutorials independently of projects and lesson work. Focus Studio has a compact, opt-in tools guide.
+- Local typecheck, lint and desktop/Pixel 7 returning-user visual checks passed.
+- Next: verify the pull request with the full release suite, merge through the Pages release workflow, then verify the served commit and capture the public desktop/mobile tutorial.
+
 ## 0.19.0 Guided Explorer and Focus Studio
 
 - Shared workspace selector retains the same route, active project, forms, search and account. Both modes can open short walkthroughs with the existing spotlight. Guided Explorer adds a collapsible Research Navigator and editable examples; example insertion requires an empty destination.

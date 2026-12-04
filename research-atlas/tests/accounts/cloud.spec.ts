@@ -71,6 +71,7 @@ test('explicit migration, revision conflict, restore, account export and account
   try {
     const recovered = await fresh.newPage();
     await recovered.addInitScript(() =>
+      localStorage.setItem('atlas-tutorial-activation-v1', 'seen'),
       localStorage.setItem('atlas-onboarding-v2', '{"status":"skipped","step":0}'),
     );
     await recovered.goto('/#preferences');

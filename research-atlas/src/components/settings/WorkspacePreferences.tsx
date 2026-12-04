@@ -1,8 +1,9 @@
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { defaultPreferences, type Preferences } from '@/lib/preferences';
 
-export function WorkspacePreferences({ value, onChange }: {
+export function WorkspacePreferences({ value, onChange, onReplayTutorials }: {
   value: Preferences;
+  onReplayTutorials: () => void;
   onChange: (patch: Partial<Preferences>) => void;
 }) {
   return <>
@@ -36,10 +37,11 @@ export function WorkspacePreferences({ value, onChange }: {
       </section>
       <section className="panel">
         <h2>Project tracking</h2>
-        <label className="preference-check"><input type="checkbox" checked={value.autoTours !== false} onChange={event => onChange({ autoTours: event.target.checked })} /> Offer the welcome tour automatically</label>
+        <label className="preference-check"><input type="checkbox" checked={value.autoTours !== false} onChange={event => onChange({ autoTours: event.target.checked })} /> Offer tutorials in Guided Explorer</label>
         <label className="preference-check"><input type="checkbox" checked={value.contextHelp !== false} onChange={event => onChange({ contextHelp: event.target.checked })} /> Show contextual guidance</label>
         <label className="preference-check"><input type="checkbox" checked={value.showNavigator !== false} onChange={event => onChange({ showNavigator: event.target.checked })} /> Show Research Navigator in Guided Explorer</label>
         <label className="preference-check"><input type="checkbox" checked={value.openTasksOnly} onChange={event => onChange({ openTasksOnly: event.target.checked })} /> Hide completed tasks on the roadmap</label>
+        <button className="button secondary" type="button" onClick={onReplayTutorials}><RotateCcw size={16} aria-hidden="true"/>Replay All Tutorials</button>
         <p>Open the roadmap to switch between all tasks and unfinished work at any time.</p>
         <button className="button secondary" onClick={() => onChange({ ...defaultPreferences, compactResults: undefined })}><RotateCcw size={16} />Restore display defaults</button>
       </section>

@@ -10,7 +10,7 @@ export default defineConfig({
     storageState: {
       cookies: [],
       origins: [
-        { origin, localStorage: [{ name: 'atlas-onboarding-v2', value: '{"status":"skipped","step":0}' }] },
+        { origin, localStorage: [{ name: 'atlas-tutorial-activation-v1', value: 'seen' }, { name: 'atlas-onboarding-v2', value: '{"status":"skipped","step":0}' }] },
       ],
     },
     launchOptions: { executablePath: process.env.ATLAS_CHROMIUM_PATH },

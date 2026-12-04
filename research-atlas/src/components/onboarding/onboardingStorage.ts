@@ -33,3 +33,30 @@ export function readSectionTour(section: string): TourState {
 export function writeSectionTour(section: string, state: TourState) {
   try { localStorage.setItem(key + ':' + section, JSON.stringify(state)); } catch { /* Current-session choices still apply. */ }
 }
+
+// A new activation version can offer an introduction without erasing past tours.
+const activationKey = 'atlas-tutorial-activation-v1';
+const encountered = new Set<string>();
+
+export function hasTutorialOffer(section?: string): boolean {
+  const name = section ? activationKey + ':' + section : activationKey;
+  if (encountered.has(name)) return true;
+  try { return localStorage.getItem(name) === 'seen'; } catch { return false; }
+}
+
+export function rememberTutorialOffer(section?: string) {
+  const name = section ? activationKey + ':' + section : activationKey;
+  encountered.add(name);
+  try { localStorage.setItem(name, 'seen'); } catch { /* Respect this choice in the current tab. */ }
+}
+
+export function resetTutorialProgress(): boolean {
+  encountered.clear();
+  try {
+    for (const name of Object.keys(localStorage)) {
+      if (name === key || name.startsWith(key + ':') || name === 'atlas-workspace-tour-v1'
+        || name === activationKey || name.startsWith(activationKey + ':')) localStorage.removeItem(name);
+    }
+    return true;
+  } catch { return false; }
+}

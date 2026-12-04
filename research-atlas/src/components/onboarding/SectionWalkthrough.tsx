@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, CircleHelp, Compass, FileText, Filter, LibraryBig, Map, Search, Send } from 'lucide-react';
-import { readSectionTour, writeSectionTour } from './onboardingStorage';
+import { hasTutorialOffer, readSectionTour, rememberTutorialOffer, writeSectionTour } from './onboardingStorage';
 import { TourSpotlight } from './TourSpotlight';
 
 const lessons = {
@@ -43,10 +43,15 @@ const lessons = {
   ] },
 } as const;
 
-export function SectionWalkthrough({ view }: { view: string }) {
+export function SectionWalkthrough({ view, automatic }: { view: string; automatic: boolean }) {
   const section = ['screen', 'extract'].includes(view) ? 'evidence' : view === 'discover' ? 'paper-search' : view === 'publication' ? 'publish-hub' : view;
   const lesson = lessons[section as keyof typeof lessons];
   const [state, setState] = useState(() => readSectionTour(section));
+  const [eligible, setEligible] = useState(() => !hasTutorialOffer(section));
+  const invite = Boolean(lesson) && automatic && eligible && state.status === 'new';
+  useEffect(() => {
+    if (invite) rememberTutorialOffer(section);
+  }, [invite, section]);
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   function record(status: typeof state.status, step = state.step) {
@@ -64,11 +69,23 @@ export function SectionWalkthrough({ view }: { view: string }) {
     return () => document.removeEventListener('keydown', dismiss);
   });
   if (!lesson) return null;
+  function start() {
+    setEligible(false);
+    record('in-progress', state.status === 'in-progress' && state.step < (lesson?.steps.length ?? 0) ? state.step : 0);
+    setOpen(true);
+  }
   return <>
-    <div className="atlas-section-help"><button type="button" className="text-button" aria-haspopup="dialog" ref={trigger} onClick={() => {
-      record('in-progress', state.status === 'in-progress' && state.step < lesson.steps.length ? state.step : 0);
-      setOpen(true);
-    }}><CircleHelp size={16} aria-hidden="true" />{state.status === 'completed' ? 'Replay section walkthrough' : 'Show me how on this page'}</button></div>
+    <aside className={'atlas-section-help' + (invite ? ' section-tour-invite' : '')} aria-label={lesson.title + ' walkthrough'}>
+      {invite && <div className="section-tour-intro"><Compass size={22} aria-hidden="true"/><div>
+        <strong>Get to know {lesson.title}</strong><p>Follow {lesson.steps.length} quick steps on this page.</p>
+      </div></div>}
+      <div className="button-row">
+        <button type="button" className={invite ? 'button small' : 'button secondary small'} aria-haspopup="dialog" ref={trigger} onClick={start}>
+          <CircleHelp size={17} aria-hidden="true"/>{state.status === 'completed' ? 'Replay section walkthrough' : 'Show me how on this page'}
+        </button>
+        {invite && <button className="button secondary small" type="button" onClick={() => { setEligible(false); close('skipped'); }}>Skip this walkthrough</button>}
+      </div>
+    </aside>
     {open && <TourSpotlight steps={lesson.steps} sectionTitle={lesson.title} index={state.step} move={step => record('in-progress', step)}
       skip={() => close('skipped')} dismiss={() => close('in-progress')} finish={() => close('completed')} />}
   </>;

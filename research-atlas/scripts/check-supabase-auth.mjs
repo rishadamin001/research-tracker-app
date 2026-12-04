@@ -44,6 +44,7 @@ try {
     } else if (url.pathname.endsWith('/logout')) await route.fulfill({status:204});
     else await route.fulfill({json:user});
   });
+  await page.addInitScript(() => localStorage.setItem('atlas-tutorial-activation-v1', 'seen'));
   await page.goto('http://127.0.0.1:4173/');
   await page.evaluate(() => localStorage.setItem('atlas-auth-research-sentinel','keep'));
   await page.getByRole('button',{name:'Sign in',exact:true}).click();

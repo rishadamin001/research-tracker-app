@@ -30,7 +30,7 @@ test('project dialog preserves an unfinished draft and its opener',async({page})
 test('a new visitor can skip, revisit, or explore without creating a project', async ({page})=>{
   await page.goto('/');
   const welcome=page.getByRole('dialog',{name:'Welcome to Research Atlas'});
-  await expect(welcome.getByRole('button',{name:'Take a quick tour'})).toBeFocused();
+  await expect(welcome.getByRole('button',{name:'Start Tutorial'})).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(welcome).toHaveCount(0);
   await page.reload();
@@ -39,9 +39,12 @@ test('a new visitor can skip, revisit, or explore without creating a project', a
   await page.goto('/#projects');
   await expect(page.getByRole('button',{name:'Delete project',exact:true})).toHaveCount(0);
 });
-test('existing users keep their lessons and can replay without a first-visit welcome',async({page})=>{
+test('existing users keep their lessons and can dismiss the new intro and replay the workspace tour',async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('atlas-workspace-tour-v1',JSON.stringify({status:'complete',step:8})));
   await page.goto('/');
+  const welcome = page.getByRole('dialog', { name: 'Welcome to Research Atlas' });
+  await welcome.getByRole('button', { name: 'Explore Freely' }).click();
+  await expect(page).toHaveURL(/#overview$|\/$/);
   await expect(page.getByRole('button',{name:'New project',exact:true})).toBeEnabled();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goto('/#preferences');
@@ -79,7 +82,7 @@ test('the filter drawer contains focus, keeps filters and restores its trigger',
 test('spotlight fits the viewport and respects reduced motion at every stop',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
-  await page.getByRole('button',{name:'Take a quick tour'}).click();
+  await page.getByRole('button',{name:'Start Tutorial'}).click();
   const coach=page.locator('.tour-coach');
   for(let i=0;i<7;i++){
     await expect(coach.getByRole('heading')).toBeFocused();
