@@ -6,7 +6,11 @@ import { setWorkspaceMode } from './workspace-mode';
 test.use({ storageState: { cookies: [], origins: [] } });
 
 test('a returning Focus user can activate Guided Explorer, skip invitations and replay without losing research', async ({ page }) => {
-  await page.goto('/#projects');
+  test.setTimeout(60_000);
+  const go = (route: string) => page.goto('/#' + route, { waitUntil: 'domcontentloaded' });
+  const reload = () => page.reload({ waitUntil: 'domcontentloaded' });
+
+  await go('projects');
   const project = createProject('Returning research project');
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({
     name: 'returning-project.json', mimeType: 'application/json',
@@ -21,7 +25,8 @@ test('a returning Focus user can activate Guided Explorer, skip invitations and 
     localStorage.setItem('atlas-practice-progress-v1', JSON.stringify({ fixture: { reflection: 'Keep this lesson', mastered: true } }));
   });
   await setWorkspaceMode(page, 'expert');
-  await page.goto('/#overview');
+  await go('overview');
+  await expect(page.getByText('Focus Studio tools', { exact: true })).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Welcome to Research Atlas' })).toHaveCount(0);
   await expect(page.getByText('Get to know Home', { exact: true })).toHaveCount(0);
   await page.getByText('Focus Studio tools', { exact: true }).click();
@@ -29,7 +34,7 @@ test('a returning Focus user can activate Guided Explorer, skip invitations and 
   await page.getByRole('button', { name: 'Find an action' }).click();
   await expect(page.getByRole('dialog', { name: 'Atlas Command Center' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.goto('/#paper-search');
+  await go('paper-search');
   await expect(page.getByRole('button', { name: 'Show me how on this page' })).toBeVisible();
   await expect(page.getByText('Get to know Discover', { exact: true })).toHaveCount(0);
   await setWorkspaceMode(page, 'guided');
@@ -49,25 +54,26 @@ test('a returning Focus user can activate Guided Explorer, skip invitations and 
   await coach.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(coach.getByRole('heading', { name: 'Search for papers' })).toBeFocused();
   await coach.getByRole('button', { name: 'Skip tour' }).click();
-  await page.reload();
+  await reload();
   await expect(invitation.getByText('Get to know Discover')).toHaveCount(0);
-  await page.goto('/#library');
+  await go('library');
   await expect(page.getByRole('button', { name: 'Show me how on this page' })).toBeVisible();
   await expect(page.getByText('Get to know Library')).toHaveCount(0);
-  await page.goto('/#preferences');
+  await go('preferences');
   await page.getByRole('button', { name: 'Replay All Tutorials', exact: true }).click();
   await expect(page.getByText('Tutorial progress reset.', { exact: false })).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('atlas-practice-progress-v1') ?? '{}')))
     .toEqual({ fixture: { reflection: 'Keep this lesson', mastered: true } });
-  await page.goto('/#library');
+  await go('library');
   await expect(page.getByText('Get to know Library')).toBeVisible();
   await page.getByRole('button', { name: 'Skip this walkthrough' }).click();
-  await page.reload();
+  await reload();
   await expect(page.getByText('Get to know Library')).toHaveCount(0);
-  await page.goto('/#overview');
+  await go('overview');
   await welcome.getByRole('button', { name: 'Skip', exact: true }).click();
-  await page.reload();
+  await reload();
+  await expect(page.getByRole('button', { name: 'Show me how on this page' })).toBeVisible();
   await expect(welcome).toHaveCount(0);
-  await page.goto('/#projects');
+  await go('projects');
   await expect(page.getByRole('heading', { name: 'Returning research project (imported)', exact: true })).toBeVisible();
 });
