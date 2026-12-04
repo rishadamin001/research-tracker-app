@@ -1,3 +1,4 @@
+import { setWorkspaceMode } from './workspace-mode';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
@@ -36,10 +37,10 @@ test('one source moves through screening and located evidence while workspace mo
   await page.getByLabel('Uncertainty or limitation', { exact: true }).fill('One campus and a small interview sample.');
   const sourceTwo = page.getByRole('complementary', { name: 'Source selection' }).getByRole('button', { name: /Commuter evidence 2/ });
   await expect(sourceTwo).toBeDisabled();
-  await page.getByLabel('Guidance mode', { exact: true }).selectOption('expert');
+  await setWorkspaceMode(page, 'expert');
   await expect(page.getByLabel('Evidence claim', { exact: true })).toHaveValue('Travel time constrained access to study spaces.');
   await expect(page.getByLabel('Decision reason', { exact: true })).toBeVisible();
-  await page.getByLabel('Guidance mode', { exact: true }).selectOption('guided');
+  await setWorkspaceMode(page, 'guided');
   await expect(page.getByLabel('Source locator', { exact: true })).toHaveValue('Results, Table 3, page 8');
   await page.getByRole('button', { name: 'Save evidence claim', exact: true }).click();
   await page.getByRole('button', { name: 'Mark claim reviewed', exact: true }).click();
@@ -76,7 +77,7 @@ test('the source list stays bounded and missing source metadata remains explicit
   await expect(page.getByText('No abstract was supplied with this record.', { exact: true })).toBeVisible();
   await expect(page.getByText('Author metadata unavailable', { exact: false })).toBeVisible();
   await expect(page.getByText('No source link was supplied.', { exact: false })).toBeVisible();
-  await page.getByLabel('Guidance mode', { exact: true }).selectOption('expert');
+  await setWorkspaceMode(page, 'expert');
   const { violations } = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) }))).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

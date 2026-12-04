@@ -1,0 +1,75 @@
+import { useEffect, useRef, useState } from 'react';
+import { BookOpen, CircleHelp, Compass, FileText, Filter, LibraryBig, Map, Search, Send } from 'lucide-react';
+import { readSectionTour, writeSectionTour } from './onboardingStorage';
+import { TourSpotlight } from './TourSpotlight';
+
+const lessons = {
+  overview: { title: 'Home', steps: [
+    { target: 'home-paths', title: 'Choose a starting point', icon: Compass, text: 'Start Atlas Journey, create a project from your idea, or search papers. All three paths remain available when you have an active project.' },
+    { target: 'workspace-mode', title: 'Choose your workspace', icon: Map, text: 'Guided Explorer offers walkthroughs and examples. Focus Studio makes research tools easier to reach. Both use the same project.' },
+  ] },
+  primer: { title: 'Atlas Journey', steps: [
+    { target: 'journey-decisions', title: 'Make one decision at a time', icon: Compass, text: 'Select a choice or use your own words. Choose Skip when you are still deciding.' },
+    { target: 'journey-canvas', title: 'Review your research canvas', icon: Map, text: 'Your choices and draft papers stay in this browser. You can edit the canvas, leave and resume, or transfer the plan to a project.' },
+  ] },
+  'paper-search': { title: 'Discover', steps: [
+    { target: 'discover-query', title: 'Search for papers', icon: Search, text: 'Try two specific concepts, such as commuter students and study spaces. Choose a database and check which parts of your topic it covers.' },
+    { target: 'discover-filters', title: 'Narrow the search', icon: Filter, text: 'Use a year or access filter when helpful. On the results, relevance measures how closely the record matches your words. Quartiles describe the venue.' },
+    { target: 'discover-paper', title: 'Inspect a paper before saving', icon: BookOpen, text: 'Open a preview, check the publisher and publication date, and follow available related-paper links. Save promising papers to your project for screening.' },
+  ] },
+  library: { title: 'Library', steps: [
+    { target: 'library-search', title: 'Find your saved reference', icon: Search, text: 'Search a title, author or DOI. Filter by project, reading status or collection when sources are available.' },
+    { target: 'library-entry', title: 'Open a reference in context', icon: LibraryBig, text: 'Expand the record to review its details. Screening decisions and evidence notes stay with the project that recorded them.' },
+  ] },
+  roadmap: { title: 'My Research', steps: [
+    { target: 'project-next', title: 'Find the next useful action', icon: Map, text: 'Use the project roadmap and Research Navigator to decide what to work on next. You can skip ahead or revisit work.' },
+    { target: 'project-tasks', title: 'Move between parts of your study', icon: Compass, text: 'Open Question, Study, Evidence, Notebook, Writing or Publishing from the project tabs. A recorded task is a progress signal for this project.' },
+  ] },
+  evidence: { title: 'Evidence', steps: [
+    { target: 'evidence-sources', title: 'Choose a source', icon: LibraryBig, text: 'Read the evidence before recording an inclusion or exclusion reason. Keep the reason tied to your study criteria.' },
+    { target: 'evidence-finding', title: 'Record a finding you can locate', icon: FileText, text: 'Record findings with a page, table or section. Keep your interpretation separate, and add any limitations that affect your claim.' },
+  ] },
+  methods: { title: 'Study planning', steps: [
+    { target: 'project-task-heading', title: 'Plan a feasible study', icon: Map, text: 'Start with your purpose and what evidence could answer the question. Consider data access, who or what you can study, and any ethics approvals.' },
+    { target: 'study-plan', title: 'Record how you would do it', icon: FileText, text: 'Describe sampling, measurement and analysis in enough detail for someone else to understand the plan.' },
+  ] },
+  writing: { title: 'Writing Studio', steps: [
+    { target: 'writing-draft', title: 'Draft one section', icon: FileText, text: 'Choose a manuscript section and compose a working draft. Use Zen Writing when you want more space.' },
+    { target: 'writing-citation', title: 'Bring in evidence and export', icon: BookOpen, text: 'Choose a saved reference and a located finding if available. Check the bibliography before you export a draft.' },
+  ] },
+  'publish-hub': { title: 'Publish', steps: [
+    { target: 'publish-tools', title: 'Choose a publishing tool', icon: Send, text: 'Use Conference Finder for deadlines or Journal Match for journals that published related work.' },
+    { target: 'publish-decisions', title: 'Check the opportunity', icon: Filter, text: 'Verify fees, scope and submission requirements on the venue’s official site. Keep candidates and preparation notes with your project.' },
+  ] },
+} as const;
+
+export function SectionWalkthrough({ view }: { view: string }) {
+  const section = ['screen', 'extract'].includes(view) ? 'evidence' : view === 'discover' ? 'paper-search' : view === 'publication' ? 'publish-hub' : view;
+  const lesson = lessons[section as keyof typeof lessons];
+  const [state, setState] = useState(() => readSectionTour(section));
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  function record(status: typeof state.status, step = state.step) {
+    const updated = { status, step };
+    setState(updated); writeSectionTour(section, updated);
+  }
+  function close(status: typeof state.status) {
+    record(status); setOpen(false);
+    requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+  }
+  useEffect(() => {
+    if (!open) return;
+    function dismiss(event: KeyboardEvent) { if (event.key === 'Escape') { event.preventDefault(); close('in-progress'); } }
+    document.addEventListener('keydown', dismiss);
+    return () => document.removeEventListener('keydown', dismiss);
+  });
+  if (!lesson) return null;
+  return <>
+    <div className="atlas-section-help"><button type="button" className="text-button" aria-haspopup="dialog" ref={trigger} onClick={() => {
+      record('in-progress', state.status === 'in-progress' && state.step < lesson.steps.length ? state.step : 0);
+      setOpen(true);
+    }}><CircleHelp size={16} aria-hidden="true" />{state.status === 'completed' ? 'Replay section walkthrough' : 'Show me how on this page'}</button></div>
+    {open && <TourSpotlight steps={lesson.steps} sectionTitle={lesson.title} index={state.step} move={step => record('in-progress', step)}
+      skip={() => close('skipped')} dismiss={() => close('in-progress')} finish={() => close('completed')} />}
+  </>;
+}

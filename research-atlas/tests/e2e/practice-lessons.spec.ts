@@ -1,10 +1,11 @@
+import { setWorkspaceMode } from './workspace-mode';
 import { expect, test } from '@playwright/test';
 
 test('worked examples replace grading and preserve legacy progress in Focus mode', async ({ page }) => {
   const legacy = JSON.stringify({ question: { reflection: 'Existing reflection', checkedOption: 1 } });
   await page.addInitScript(value => localStorage.setItem('atlas-practice-progress-v1', value), legacy);
   await page.goto('/#guide?topic=question');
-  await page.getByLabel('Guidance mode', { exact: true }).selectOption('expert');
+  await setWorkspaceMode(page, 'expert');
   const guides = page.getByRole('region', { name: 'Research guides' });
   await expect(guides.getByRole('article')).toHaveCount(9);
   const question = guides.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Frame a research question' }) });

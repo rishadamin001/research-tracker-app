@@ -54,12 +54,12 @@ export function PublishHub({ tool, onTool, project, update, onStart, onProjects,
         <path d="m130 26 5 5 9-10" stroke="#1c4963" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
       </svg>
     </header>
-    <nav className="publish-tools" aria-label="Publishing tools">
+    <nav className="publish-tools" aria-label="Publishing tools" data-tour="publish-tools">
       {tools.map(({ id, label, icon: Icon }) => <button type="button" className="button secondary" key={id} aria-pressed={tool === id} onClick={() => onTool(id)}>
         <Icon size={16} aria-hidden="true" />{label}</button>)}
     </nav>
     {tool === 'guide' && <>
-      <fieldset className="publish-decisions"><legend>What would you like to do next?</legend>
+      <fieldset className="publish-decisions" data-tour="publish-decisions"><legend>What would you like to do next?</legend>
         {intentions.map(({id, label, detail, icon: Icon, tone}) => <button className="atlas-choice publish-choice" type="button" key={id} data-tone={tone} aria-pressed={intent === id} onClick={() => setIntent(id)}>
           <span className="atlas-choice-icon"><Icon size={20} aria-hidden="true" /></span><span><strong>{label}</strong><small>{detail}</small></span>
         </button>)}

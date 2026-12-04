@@ -4,6 +4,10 @@ export type Preferences = {
   motion: 'system' | 'off';
   openTasksOnly: boolean;
   interfaceMode?: 'guided' | 'expert';
+  autoTours?: boolean;
+  contextHelp?: boolean;
+  showNavigator?: boolean;
+  compactResults?: boolean;
 };
 
 export const defaultPreferences: Preferences = {
@@ -12,6 +16,9 @@ export const defaultPreferences: Preferences = {
   motion: 'system',
   openTasksOnly: false,
   interfaceMode: 'guided',
+  autoTours: true,
+  contextHelp: true,
+  showNavigator: true,
 };
 
 const key = 'atlas-workspace-preferences';
@@ -25,6 +32,10 @@ export function readPreferences(): Preferences {
       motion: saved.motion === 'off' ? 'off' : 'system',
       openTasksOnly: saved.openTasksOnly === true,
       interfaceMode: saved.interfaceMode === 'expert' ? 'expert' : 'guided',
+      autoTours: saved.autoTours !== false,
+      contextHelp: saved.contextHelp !== false,
+      showNavigator: saved.showNavigator !== false,
+      ...(typeof saved.compactResults === 'boolean' ? { compactResults: saved.compactResults } : {}),
     };
   } catch {
     return defaultPreferences;

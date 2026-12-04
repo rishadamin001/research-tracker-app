@@ -18,7 +18,7 @@ export function ResearchMethodsForm({ project, update, next, interfaceMode = 'gu
     instruments: pathway?.proceduresPrompt ?? (project.data === 'existing' && project.purpose === 'explore' ? 'Describe source collection, preparation and interpretation. Participant recruitment is relevant only if your study actually involves it.' : purposePrompts.instruments),
     analysis: pathway?.analysisPrompt ?? purposePrompts.analysis,
   };
-  return <div className={`content-grid ${interfaceMode === 'expert' ? 'focus-workspace' : ''}`}>
+  return <div data-tour="study-plan" className={`content-grid ${interfaceMode === 'expert' ? 'focus-workspace' : ''}`}>
     <section className="panel">
       <h2>Plan the study and its ethics review</h2>
       <p>{interfaceMode === 'expert' ? 'Use the grouped context, design and review fields directly. Optional guidance remains available.' : 'First check evidence and feasibility, then document the design and the approvals it needs.'}</p>
@@ -32,8 +32,8 @@ export function ResearchMethodsForm({ project, update, next, interfaceMode = 'gu
           <MethodPlanner project={project} update={update} interfaceMode={interfaceMode} />
         </> },
         { id: 'design', title: 'Design and procedures', description: 'Write your own design justification. A suggested approach is only a starting point.', content: <>
-          <PlanningTextField label="Chosen design and justification" value={project.design} onChange={design => update({ design })} hint="Explain how the design answers your question and works within your constraints." multiline />
-          <PlanningTextField label="Sampling and selection" value={project.sampling} onChange={sampling => update({ sampling })} hint={prompts.sampling} multiline />
+          <PlanningTextField label="Chosen design and justification" value={project.design} onChange={design => update({ design })} hint="Explain how the design answers your question and works within your constraints." example="I will use [design] because [available evidence] can answer [specific question] within [constraints]." multiline />
+          <PlanningTextField label="Sampling and selection" value={project.sampling} onChange={sampling => update({ sampling })} hint={prompts.sampling} example={project.data === 'existing' ? 'Include records from [source] between [dates] that contain [required information].' : 'Recruit [eligible participants] through [route]. Record the inclusion criteria and practical recruitment limits.'} multiline />
           <PlanningTextField label="Instruments and procedures" value={project.instruments} onChange={instruments => update({ instruments })} hint={prompts.instruments} multiline />
           {interfaceMode !== 'expert' && <div className="task-example"><strong>What this step produces</strong><p>A traceable explanation of which evidence you selected, how you worked with it, and why those decisions can answer the question.</p></div>}
         </> },

@@ -138,7 +138,7 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
       <section className="atlas-journey-card" aria-labelledby="journey-question">
         <div className="atlas-journey-step" key={current.id}>
           <div className="atlas-journey-symbol"><Icon size={24} aria-hidden="true" /></div>
-          <h1 id="journey-question" tabIndex={-1} ref={heading}>{current.title}</h1>
+          <h1 id="journey-question" data-tour="journey-decisions" tabIndex={-1} ref={heading}>{current.title}</h1>
           <p className="journey-intro">{current.detail}</p>
           {current.choices && <fieldset className="atlas-journey-choices">
             <legend className="visually-hidden">{current.multiple ? 'Choose any that fit' : 'Choose one'}</legend>
@@ -187,7 +187,7 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
         </footer>
       </section>
       <aside className="atlas-journey-canvas">
-        <button type="button" className="atlas-canvas-toggle" aria-expanded={showCanvas} onClick={() => setShowCanvas(!showCanvas)}><Network size={19} aria-hidden="true" /> Research canvas <span>{answered} recorded</span></button>
+        <button type="button" className="atlas-canvas-toggle" data-tour="journey-canvas" aria-expanded={showCanvas} onClick={() => setShowCanvas(!showCanvas)}><Network size={19} aria-hidden="true" /> Research canvas <span>{answered} recorded</span></button>
         <div data-open={showCanvas} className="atlas-canvas-content">
           <p className="muted">{answered} {answered === 1 ? 'decision' : 'decisions'} recorded</p>
           <dl>{planRows.filter(([, value, step]) => value || questions.findIndex(question => question.id === step) <= index).map(([label, value, step]) => <div key={step}><dt>{label}</dt><dd>{value || 'Open decision'} <button type="button" className="text-button" aria-label={'Edit ' + label} onClick={() => go(step)}>Edit</button></dd></div>)}</dl>

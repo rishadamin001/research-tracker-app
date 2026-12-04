@@ -1,3 +1,4 @@
+import { EditableExample } from '@/components/shared/EditableExample';
 import { useRef, useState } from 'react';
 import { ArrowRight, Download, FileText, Link2 } from 'lucide-react';
 import type { Project } from '@/lib/model';
@@ -74,7 +75,8 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
     <div className="writing-workspace-grid">
       <div>
         <section className="panel writing-editor"><h3>{section.title}</h3><p>{section.hint}</p>
-          <label className="field"><span>Section draft</span><textarea ref={editor} aria-label="Section draft" rows={17} maxLength={20000} value={writingBody(project, sectionId)} onFocus={() => setTarget(sectionId)} onSelect={event => { cursor.current = { target: sectionId, start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }; }} onChange={event => save(changeWritingBody(project, sectionId, event.target.value))} /></label>
+          <label className="field"><span>Section draft</span><textarea ref={editor} aria-label="Section draft" data-tour="writing-draft" rows={17} maxLength={20000} value={writingBody(project, sectionId)} onFocus={() => setTarget(sectionId)} onSelect={event => { cursor.current = { target: sectionId, start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }; }} onChange={event => save(changeWritingBody(project, sectionId, event.target.value))} /></label>
+          <EditableExample text={'[Purpose of this section]\n[Evidence and source locators]\n[Limitations and remaining questions]'} value={writingBody(project, sectionId)} apply={body => save(changeWritingBody(project, sectionId, body))} />
           <p className="muted">{writingBody(project, sectionId).length.toLocaleString()} / 20,000 characters. Changing the research pathway adjusts section labels; your text stays in place.</p>
           {interfaceMode === 'guided' && <details><summary>A practical way to draft this section</summary><ol><li>Write the point you want the reader to understand.</li><li>Find the source or analysis that supports it.</li><li>Insert a citation or a located source summary using the panel beside this editor.</li><li>Explain your interpretation and acknowledge disagreements and limits.</li></ol><p>A linked note records where you looked. It does not prove that your interpretation is correct.</p></details>}
         </section>
@@ -89,7 +91,7 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
       </div>
 
       <aside className="writing-source-pane">
-        <section className="panel"><h3 id="writing-source" tabIndex={-1}>Connect a source</h3><p>Inserting into: <strong>{target === 'legacy' ? 'Earlier freeform manuscript' : sections.find(item => item.id === target)?.title}</strong>. Click in an editor to choose the insertion point.</p>
+        <section className="panel"><h3 id="writing-source" data-tour="writing-citation" tabIndex={-1}>Connect a source</h3><p>Inserting into: <strong>{target === 'legacy' ? 'Earlier freeform manuscript' : sections.find(item => item.id === target)?.title}</strong>. Click in an editor to choose the insertion point.</p>
           {!project.papers.length ? <p>Save or import a reference first. <a href="#discover">Find papers <ArrowRight size={15} /></a></p> : <>
             <label className="field"><span>Find a source to cite</span><input type="search" value={sourceQuery} onChange={event => setSourceQuery(event.target.value)} placeholder="Title, author, DOI or journal" /></label>
             <label className="field"><span>Reference from this project</span><select aria-label="Reference from this project" value={selectedPaper ? paperId : ''} onChange={event => { setPaperId(event.target.value); setClaimId(''); }}><option value="">Choose a saved source</option>{sourceOptions.map((paper, index) => { const ambiguous = !paper.id.trim() || project.papers.filter(item => item.id === paper.id).length !== 1; return <option key={`${paper.id}-${index}`} value={paper.id} disabled={ambiguous}>{paper.title} ({paper.year ?? 'date unknown'}){ambiguous ? ' · review record identifier' : ''}</option>; })}</select></label>

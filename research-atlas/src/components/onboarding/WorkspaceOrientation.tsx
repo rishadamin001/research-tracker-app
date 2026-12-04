@@ -5,14 +5,14 @@ import { tourSteps } from './tourSteps';
 import { TourSpotlight } from './TourSpotlight';
 import { WelcomeDialog } from './WelcomeDialog';
 
-type Props = { view: string; guided: boolean; existing: boolean; openMenu: (open: boolean) => void; startProject: () => void; explore: () => void; papers: () => void };
+type Props = { view: string; guided: boolean; automaticTours: boolean; existing: boolean; openMenu: (open: boolean) => void; startProject: () => void; explore: () => void; papers: () => void };
 
-export function WorkspaceOrientation({ view, guided, existing, openMenu, startProject, explore, papers }: Props) {
+export function WorkspaceOrientation({ view, guided, automaticTours, existing, openMenu, startProject, explore, papers }: Props) {
   const [state, setState] = useState(readTour);
   const [active, setActive] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const firstView = useRef(view);
-  const welcome = state.status === 'new' && !existing && firstView.current === 'overview' && view === 'overview' && guided;
+  const welcome = state.status === 'new' && !existing && automaticTours && firstView.current === 'overview' && view === 'overview' && guided;
   const visible = active;
   useEffect(() => {
     if (state.status==='new' && (existing || firstView.current!=='overview' || !guided)) writeTour({status:'dismissed',step:0});

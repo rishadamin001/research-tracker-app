@@ -1,0 +1,32 @@
+.workspace-mode-choices { display:grid; gap:.65rem; }
+.workspace-mode-choices .workspace-mode-card { min-height:5rem; padding:.8rem; grid-template-columns:auto minmax(0,1fr) auto; }
+.workspace-mode-card small { display:block; }
+.workspace-header-actions { display:flex; gap:.45rem; align-items:center; flex-wrap:wrap; }
+.atlas-command-list { padding:0; margin:0; list-style:none; max-height:45dvh; overflow:auto; }
+.atlas-command-list li { display:flex; align-items:center; justify-content:space-between; gap:.6rem; padding:.65rem; border-radius:.45rem; cursor:pointer; }
+.atlas-command-list li[aria-selected="true"], .atlas-command-list li:not([aria-disabled="true"]):hover { background:var(--surface-soft); }
+.atlas-command-list li[aria-disabled="true"] { color:var(--muted); cursor:default; }
+.atlas-command-list small { display:block; }
+.journey-shell[data-zen="true"] { display:block; }
+.journey-shell[data-zen="true"] :is(.journey-sidebar,.public-footer,.project-shell,.mode-select,.workspace-header-actions,.topbar-spacer,.journey-topbar > :not(.save-indicator),.journey-actions) { display:none; }
+.journey-shell[data-zen="true"] .main-shell { width:100%; margin:0; }
+.journey-shell[data-zen="true"] .journey-topbar { display:flex; justify-content:flex-end; height:auto; padding:.5rem 1rem; }
+.journey-shell[data-zen="true"] main { max-width:76rem; }
+.journey-shell[data-compact-results="true"] :is(.paper,.library-record) { padding:.7rem .85rem; margin-block:.55rem; }
+.journey-shell[data-compact-results="true"] .paper .abstract-preview { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.journey-shell[data-compact-results="true"] .paper :is(.publication-identity,.paper-rank-row) { margin-block:.35rem; }
+.research-navigator > summary { font-weight:700; cursor:pointer; }
+.research-navigator progress { accent-color:var(--green); width:min(100%,22rem); }
+.atlas-section-help { margin-block:.2rem .65rem; display:flex; justify-content:flex-end; }
+.atlas-editable-example { margin-block:.55rem; }
+.atlas-editable-example blockquote { border-inline-start:3px solid var(--line); padding-inline-start:.65rem; margin-inline:0; }
+@media (max-width:650px) { .workspace-header-actions .button { padding:.35rem .5rem; } }
+
+.journey-shell[data-zen="true"] .zen-controls { position:sticky; top:.4rem; z-index:4; padding:.35rem; width:max-content; background:var(--surface); border-radius:.5rem; }
+.journey-shell[data-zen="true"] .project-context { display:none; }
+.workspace-mode-choices .workspace-mode-card small { display:block; }
+
+.research-next-grid { display:grid; gap:.7rem; align-items:start; }
+.research-next-grid .next-task { margin-block:0; }
+.research-next-grid .research-navigator { margin:0; }
+@media (min-width:1120px) { .research-next-grid { grid-template-columns:minmax(0,1fr) minmax(13rem,.42fr); } }

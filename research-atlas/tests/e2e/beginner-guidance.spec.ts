@@ -1,3 +1,4 @@
+import { activeMode, setWorkspaceMode } from './workspace-mode';
 import { expect, test } from '@playwright/test';
 
 test('Atlas Journey branches, restores a draft and keeps independent choices when the goal changes', async ({ page }) => {
@@ -73,10 +74,10 @@ test.describe('first visit and workspace orientation', () => {
   test('focus workspace dismisses optional guidance and retains the preference on reload', async ({page})=>{
     await page.goto('/#overview');
     await page.getByRole('button',{name:'Take a quick tour'}).click();
-    await page.getByLabel('Guidance mode').selectOption('expert');
+    await setWorkspaceMode(page, 'expert');
     await expect(page.locator('.tour-coach')).toHaveCount(0);
     await page.reload();
-    await expect(page.getByLabel('Guidance mode')).toHaveValue('expert');
+    await expect(activeMode(page)).toHaveText('Focus Studio');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.goto('/#preferences');
     await expect(page.getByRole('button',{name:'Replay workspace tour'})).toBeVisible();
