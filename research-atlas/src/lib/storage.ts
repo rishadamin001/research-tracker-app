@@ -159,7 +159,13 @@ export function download(name: string, body: string, type = 'text/plain') { cons
 
 export async function loadLibraryPdf(key: string): Promise<File | undefined> {
   const record = await readRecord(`library-pdf:${key}`);
-  return record instanceof File ? record : undefined;
+  if (record instanceof File) return record;
+  if (record instanceof Blob) return new File([record], 'attachment.pdf', { type: 'application/pdf' });
+  if (record && typeof record === 'object' && 'name' in record && 'blob' in record &&
+      typeof record.name === 'string' && record.blob instanceof Blob) {
+    return new File([record.blob], record.name, { type: 'application/pdf' });
+  }
+  return undefined;
 }
 
 export async function saveLibraryPdf(key: string, file?: File): Promise<void> {
@@ -172,7 +178,8 @@ export async function saveLibraryPdf(key: string, file?: File): Promise<void> {
     const tx = db.transaction('workspace', 'readwrite');
     const store = tx.objectStore('workspace');
     const record = `library-pdf:${key}`;
-    if (file) store.put(new File([file], file.name, { type: 'application/pdf' }), record);
+    // Store the filename separately because IndexedDB can restore a File as a plain Blob.
+    if (file) store.put({ name: file.name, blob: file.slice(0, file.size, 'application/pdf') }, record);
     else store.delete(record);
     tx.oncomplete = () => { db.close(); resolve(); };
     tx.onabort = () => { db.close(); reject(tx.error ?? Error('Could not save the PDF on this device.')); };
