@@ -14,14 +14,15 @@ type Props = {
   onGoalChange: (value: string) => void;
   onExperienceChange: (value: string) => void;
   onSubmit: () => void;
+  onClose: () => void;
 };
 
 export function NewProjectDialog({ dialog, projectTitle, title, discipline, goal, experience,
-  onTitleChange, onDisciplineChange, onGoalChange, onExperienceChange, onSubmit }: Props) {
+  onTitleChange, onDisciplineChange, onGoalChange, onExperienceChange, onSubmit, onClose }: Props) {
   const closeDialog = useRef<HTMLButtonElement>(null);
   const submitProject = useRef<HTMLButtonElement>(null);
 
-  return <dialog ref={dialog} className="journey-dialog" aria-labelledby="project-dialog-title" onKeyDown={event => {
+  return <dialog ref={dialog} className="journey-dialog" aria-labelledby="project-dialog-title" onClose={onClose} onKeyDown={event => {
     if (event.key !== 'Tab') return;
     const boundary = event.shiftKey ? closeDialog.current : submitProject.current;
     if (event.target !== boundary) return;

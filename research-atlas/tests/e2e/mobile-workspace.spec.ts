@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('workspace chrome fits supported phone, tablet and desktop widths', async ({ page }) => {
-  await page.goto('/#overview');
+  await page.goto('/#overview', { waitUntil: 'domcontentloaded' });
   const header = page.locator('.journey-topbar');
   const dock = page.getByRole('navigation', { name: 'Mobile navigation' });
   for (const width of [320, 360, 375, 390, 412, 430, 768, 1440]) {
@@ -21,7 +21,7 @@ test('workspace chrome fits supported phone, tablet and desktop widths', async (
 test('mobile sheets, keyboard focus and immersive journey use the existing workspace', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#overview');
+  await page.goto('/#overview', { waitUntil: 'domcontentloaded' });
   const dock = page.getByRole('navigation', { name: 'Mobile navigation' });
   const capture = (name: string) => page.screenshot({ path: info.outputPath(name + '.png') });
   await capture('mobile-home');

@@ -157,6 +157,7 @@ export default function Atlas() {
   const [importManifest, setImportManifest] = useState<BackupManifest | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const projectTitle = useRef<HTMLInputElement>(null);
+  const mobileProjectOpener = useRef<HTMLButtonElement | null>(null);
   const onProjectCreated = useRef<((id: string) => void) | undefined>(undefined);
   const main = useRef<HTMLElement>(null);
   const routeScroll = useRef(new Map<number, number>());
@@ -211,6 +212,7 @@ export default function Atlas() {
       if (destination !== 'writing') setZenWriting(false);
       if (destination === 'publish-hub') setPublishTool(publishToolFromHash(hash));
       setView(destination); setSearchTopic(currentTopic()); setReusedSearch(undefined); setSourceSelection(currentSourceSelection()); setMobile(false); setMobileSheet(undefined);
+      setProjectAction(undefined);
       requestAnimationFrame(() => window.scrollTo({ top: scrollTop, behavior: 'instant' }));
       main.current?.focus({ preventScroll: true });
     };
@@ -335,6 +337,7 @@ export default function Atlas() {
       currentRoute.current = hash;
       setMobile(false);
       setMobileSheet(undefined);
+      setProjectAction(undefined);
       window.scrollTo({ top: 0 });
       main.current?.focus({ preventScroll: true });
     }
@@ -643,7 +646,13 @@ export default function Atlas() {
       <main id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
         {mobileSheet === 'new' && <AtlasDialog title="Start research" sheet onClose={() => setMobileSheet(undefined)}>
           <div className="mobile-sheet-actions">
-            <button className="button" onClick={() => { setMobileSheet(undefined); requestAnimationFrame(() => openNewProject()); }} disabled={!ready}><Plus size={19} aria-hidden="true" />New project</button>
+            <button className="button" onClick={() => {
+              setMobileSheet(undefined);
+              requestAnimationFrame(() => {
+                openNewProject();
+                if (dialog.current?.open) mobileProjectOpener.current = document.querySelector<HTMLButtonElement>('.mobile-create');
+              });
+            }} disabled={!ready}><Plus size={19} aria-hidden="true" />New project</button>
             <button className="button secondary" onClick={() => go('primer')}><Compass size={19} aria-hidden="true" />Atlas Journey</button>
           </div>
         </AtlasDialog>}
@@ -843,6 +852,10 @@ export default function Atlas() {
 
     <NewProjectDialog dialog={dialog} projectTitle={projectTitle} title={newTitle} discipline={newDiscipline}
       goal={newGoal} experience={newExperience} onTitleChange={setNewTitle} onDisciplineChange={setNewDiscipline}
-      onGoalChange={setNewGoal} onExperienceChange={setNewExperience} onSubmit={create} />
+      onGoalChange={setNewGoal} onExperienceChange={setNewExperience} onSubmit={create} onClose={() => {
+        const opener = mobileProjectOpener.current;
+        mobileProjectOpener.current = null;
+        if (opener?.isConnected) opener.focus({ preventScroll: true });
+      }} />
   </div>;
 }
