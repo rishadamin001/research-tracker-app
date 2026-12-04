@@ -5,7 +5,10 @@
 - Added a versioned Guided Explorer introduction for fresh and returning users and first-visit invitations for supported sections. Prior section completion and skip choices are respected. Both modes retain manual walkthroughs with real control highlights and directional arrows.
 - Preferences can replay all tutorials independently of projects and lesson work. Focus Studio has a compact, opt-in tools guide.
 - Local typecheck, lint and desktop/Pixel 7 returning-user visual checks passed.
-- Next: verify the pull request with the full release suite, merge through the Pages release workflow, then verify the served commit and capture the public desktop/mobile tutorial.
+- PR #25 passed checks (run 47258205588) and live provider diagnostics (run 47258205815), then merged as 20bbb2f5e629fafac95c7e353182914f16acfb57. The release checks passed 432 browser cases, 140 frontend tests, 10 backend tests, four account browser tests, PKCE, backup recovery, and Pages artifact validation.
+- Pages run 47260265782 passed verification and deployed 0.19.1. The public site at https://rishadamin001.github.io/research-tracker-app/#overview reported the exact merged SHA.
+- Live Chromium desktop and Pixel 7 emulation verified that a user with a sample project and previous tour completion receives the new introduction from Focus Studio, sees the first Discover invitation and spotlight arrow, keeps the project, and is not prompted again after skipping and reloading. Published captures are in work/atlas-0191-preview/published.
+- Next: no remaining 0.19.1 work. Resume the existing publishing or account backlog only when requested.
 
 ## 0.19.0 Guided Explorer and Focus Studio
 
