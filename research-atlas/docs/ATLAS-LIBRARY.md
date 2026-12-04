@@ -1,6 +1,6 @@
-# Atlas Library — 0.7 foundation
+# Atlas Library
 
-The Library presents one searchable view over all references saved in local projects. It groups exact normalized DOI identities; when a usable DOI is absent, it uses the record identifier. Similar titles alone never combine records. An empty identifier does not combine otherwise unidentifiable records.
+The Library presents one searchable view over project references and papers kept after project deletion. It groups exact normalized DOI identities; when a usable DOI is absent, it uses the record identifier. Similar titles alone never combine records. An empty identifier does not combine otherwise unidentifiable records.
 
 Each group shows its project relationships, available venue quartile with provenance, publisher mark, citations, date, reading access and author publication fee. Existing sorting rules apply to the displayed references. Search includes title, author, DOI, venue and tags; filters narrow by project or reading status. The UI mounts 20 groups per page.
 
@@ -12,6 +12,8 @@ Reading status and comma-separated tags explicitly apply across the currently li
 
 The existing related-discovery control provides explicit earlier-reference and later-citation lookup. It sends only the needed OpenAlex identifiers after user action, keeps the 20-record limit and marks results as discovery suggestions. It does not convert related records into screened evidence automatically.
 
-The Library is a shared view over compatible reference copies in projects. A final copy can disappear when its project is deleted; export a backup before deleting work. Independent Library records, automatic metadata reconciliation, attachments, cross-project note ownership and normalized ProjectReference storage remain later architectural work.
+When a deleted project held the last linked copy of a paper, the Library keeps its bibliographic details and reading status. Project notes, screening decisions and evidence stay with the project. You can search and organize a paper with no project links, link it to a new project, or remove it from the Library. Workspace backups and local recovery snapshots include these separate Library records. A single-project backup includes the chosen project and its own references.
+
+Automatic metadata reconciliation and PDF attachments remain later work.
 
 Unit fixtures cover normalized identities, title-only separation, link independence, collisions, limits, tag/status updates, filtering and rank ordering. The browser fixture covers link, reload, organization and project relationships. Actual completed verification is recorded in `TESTING.md`.

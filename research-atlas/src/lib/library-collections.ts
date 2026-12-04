@@ -26,11 +26,13 @@ export function storeCollections(collections: SavedCollection[]) {
 }
 
 export function matchesCollection(entry: LibraryEntry, filters: Pick<SavedCollection, 'project' | 'kind' | 'year' | 'reading'>, recent: ReadonlySet<Paper>) {
-  return entry.links.some(link => {
+  const links = entry.links.length ? entry.links : [{ paper: entry.paper, projectId: '' }];
+  return links.some(link => {
     const { paper } = link;
     if (filters.project && filters.project !== link.projectId) return false;
     if (filters.reading && filters.reading !== (paper.readingStatus ?? 'unread')) return false;
     if (filters.year && (paper.year === null || paper.year < Number(filters.year))) return false;
+    if (!link.projectId && ['awaiting', 'included', 'excluded', 'missingEvidence'].includes(filters.kind)) return false;
     switch (filters.kind) {
       case 'recent': return recent.has(paper);
       case 'awaiting': return paper.decision === 'unreviewed' || paper.decision === 'maybe';

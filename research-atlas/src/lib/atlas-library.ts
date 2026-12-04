@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { normalizeDoi, paperSchema, type Paper, type Project } from './model';
 import { orderPapers, type PaperOrder } from './ranking';
 import { refreshWritingCitationsForPaper } from './writing-studio';
@@ -11,7 +12,28 @@ export function libraryIdentity(paper: Pick<Paper, 'doi' | 'id'>) {
   return `id:${paper.id}`;
 }
 
-export function collectLibrary(projects: Project[]): LibraryEntry[] {
+function libraryPaper(paper: Paper): Paper {
+  return { ...paper, notes: '', researchProblem: '', dataset: '', finding: '', methods: '', limitations: '',
+    locator: '', decision: 'unreviewed', reason: '', screeningEvents: undefined, screeningDraft: undefined,
+    evidenceClaims: undefined, libraryLinkProvenance: undefined };
+}
+
+export const retainedReferencesSchema = z.array(z.object({ key: z.string().min(1), paper: paperSchema }))
+  .transform(records => records.map(({ key, paper }) => ({ key, paper: libraryPaper(paper) })));
+export type RetainedReference = z.infer<typeof retainedReferencesSchema>[number];
+
+export function mergeRetainedReferences(existing: RetainedReference[], incoming: RetainedReference[]) {
+  return [...new Map([...incoming, ...existing].map(record => [record.key, record])).values()];
+}
+
+export function retainDeletedProjectReferences(retained: RetainedReference[], deleted: Project, remaining: Project[]) {
+  const stillLinked = new Set(collectLibrary(remaining).map(entry => entry.key));
+  const records = collectLibrary([deleted]).filter(entry => !stillLinked.has(entry.key))
+    .map(({ key, paper }) => ({ key, paper: libraryPaper(paper) }));
+  return mergeRetainedReferences(records, retained);
+}
+
+export function collectLibrary(projects: Project[], retained: RetainedReference[] = []): LibraryEntry[] {
   const entries = new Map<string, LibraryEntry>();
   for (const project of projects) for (const [index, paper] of project.papers.entries()) {
     const identity = libraryIdentity(paper);
@@ -22,6 +44,9 @@ export function collectLibrary(projects: Project[]): LibraryEntry[] {
     entry.tags = [...new Set([...entry.tags, ...(paper.tags ?? [])])];
     if (!entry.sources.includes(paper.source)) entry.sources.push(paper.source);
   }
+  for (const { key, paper } of retained) {
+    if (!entries.has(key)) entries.set(key, { key, paper, links: [], tags: paper.tags ?? [], sources: [paper.source] });
+  }
   return [...entries.values()];
 }
 
@@ -29,8 +54,9 @@ export function filterLibrary(entries: LibraryEntry[], search: string, projectId
   const query = search.trim().toLocaleLowerCase();
   const selected = entries.filter(entry => {
     const links = projectId ? entry.links.filter(link => link.projectId === projectId) : entry.links;
-    return links.length > 0 && (!status || links.some(link => (link.paper.readingStatus ?? 'unread') === status))
-      && (!query || [...entry.links.flatMap(link => [link.paper.title, link.paper.authors, link.paper.doi ?? '', link.paper.journal]), ...entry.tags].join(' ').toLocaleLowerCase().includes(query));
+    const papers = entry.links.length === 0 && !projectId ? [entry.paper] : links.map(link => link.paper);
+    return papers.length > 0 && (!status || papers.some(paper => (paper.readingStatus ?? 'unread') === status))
+      && (!query || [...papers.flatMap(paper => [paper.title, paper.authors, paper.doi ?? '', paper.journal]), ...entry.tags].join(' ').toLocaleLowerCase().includes(query));
   });
   // Reuse the existing, tested quartile/date/cost ordering without conflating distinct records sharing an id.
   const byKey = new Map(selected.map(entry => [entry.key, entry]));
@@ -46,12 +72,10 @@ export function linkLibraryEntry(projects: Project[], entry: LibraryEntry, targe
   if (target.papers.length >= 2000) throw Error('This project has reached its 2,000-reference limit.');
   if (entry.tags.length > 20) throw Error('This source has more than 20 combined tags. Save a smaller tag list before linking it.');
   const origin = entry.links[0];
-  if (!origin || !projects.some(project => project.id === origin.projectId && project.papers.some(paper => paper.id === origin.paperId))) throw Error('This reference changed. Reopen the Library before linking it.');
-  const paper = paperSchema.parse({ ...entry.paper,
-    notes: '', researchProblem: '', dataset: '', finding: '', methods: '', limitations: '', locator: '', decision: 'unreviewed', reason: '',
-    screeningEvents: undefined, screeningDraft: undefined, evidenceClaims: undefined,
+  if (origin && !projects.some(project => project.id === origin.projectId && project.papers.some(paper => paper.id === origin.paperId))) throw Error('This reference changed. Reopen the Library before linking it.');
+  const paper = paperSchema.parse({ ...libraryPaper(entry.paper),
     readingStatus: entry.paper.readingStatus ?? 'unread', tags: entry.tags,
-    libraryLinkProvenance: { fromProjectId: origin.projectId, fromProjectTitle: origin.projectTitle, linkedAt: new Date().toISOString() },
+    libraryLinkProvenance: origin ? { fromProjectId: origin.projectId, fromProjectTitle: origin.projectTitle, linkedAt: new Date().toISOString() } : undefined,
   });
   return projects.map(project => project.id === targetProjectId ? { ...project, papers: [...project.papers, paper] } : project);
 }

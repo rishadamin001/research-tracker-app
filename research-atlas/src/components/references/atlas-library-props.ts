@@ -1,7 +1,10 @@
+import type { RetainedReference } from '@/lib/atlas-library';
 import type { Project } from '@/lib/model';
 
 export type Props = {
   projects: Project[];
+  retained: RetainedReference[];
+  onChangeRetained: (references: RetainedReference[]) => void;
   activeProjectId: string;
   ready: boolean;
   onChangeProjects: (projects: Project[]) => void;

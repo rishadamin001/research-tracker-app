@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { backupLimitBytes, parseBackupFile, type BackupManifest, type ImportedBackup } from '@/lib/backup';
 import { createEncryptedBackup, encryptedBackupExtension, encryptedBackupLimitBytes, encryptedBackupMimeType, hasEncryptedBackupMarker, openEncryptedBackup, readEncryptedBackupFile } from '@/lib/encrypted-backup';
+import type { RetainedReference } from '@/lib/atlas-library';
 import type { Project } from '@/lib/model';
 import type { Preferences } from '@/lib/preferences';
 import { showResearchHint } from '@/components/onboarding/researchHints';
@@ -8,6 +9,7 @@ import { recordBackupFileCheck } from '@/lib/backup-status-storage';
 
 type Props = {
   projects: Project[];
+  retained: RetainedReference[];
   preferences: Preferences;
   ready: boolean;
   onReadyToImport: (backup: ImportedBackup, revision: number) => boolean;
@@ -33,7 +35,7 @@ function downloadEncryptedBackup(bytes: Uint8Array<ArrayBuffer>) {
   }
 }
 
-export function EncryptedBackupTools({ projects, preferences, ready, onReadyToImport, onBackupStarted, onClearImport }: Props) {
+export function EncryptedBackupTools({ projects, retained, preferences, ready, onReadyToImport, onBackupStarted, onClearImport }: Props) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const passphrase = useRef<HTMLInputElement>(null);
@@ -158,7 +160,7 @@ export function EncryptedBackupTools({ projects, preferences, ready, onReadyToIm
     try {
       if (prompt.action === 'export') {
         const createdAt = new Date().toISOString();
-        const bytes = await createEncryptedBackup(projects, value, { preferences, createdAt, sourceOrigin: window.location.origin }, signal);
+        const bytes = await createEncryptedBackup(projects, value, { preferences, retained, createdAt, sourceOrigin: window.location.origin }, signal);
         signal.throwIfAborted();
         downloadEncryptedBackup(bytes);
         onBackupStarted(createdAt);
@@ -199,7 +201,7 @@ export function EncryptedBackupTools({ projects, preferences, ready, onReadyToIm
     {busy && !prompt && <div className="button-row"><p role="status">Checking backup file…</p><button type="button" className="text-button" onClick={cancelOperation}>Cancel backup check</button></div>}
     {feedback?.kind === 'checked' ? <div className="recommendation" role="status">
       <h3>Backup checked</h3>
-      <p>Backup v{feedback.manifest.backupVersion} · {feedback.manifest.projectCount} projects · {feedback.manifest.paperCount} references · {feedback.manifest.notebookNoteCount} notebook notes.</p>
+      <p>Backup v{feedback.manifest.backupVersion} · {feedback.manifest.projectCount} projects · {feedback.manifest.paperCount + (feedback.manifest.retainedReferenceCount ?? 0)} references · {feedback.manifest.notebookNoteCount} notebook notes.</p>
       <p>{feedback.encrypted ? 'The file unlocked and its checksum matched.' : feedback.manifest.integrity === 'verified' ? 'The file was readable and its checksum matched.' : 'The file was readable. This older format did not record a checksum.'} Your projects have not changed.</p>
     </div> : feedback && <p className={feedback.kind === 'error' ? 'error' : 'muted'} role={feedback.kind === 'error' ? 'alert' : 'status'}>{feedback.text}</p>}
     <dialog ref={dialog} className="journey-dialog" aria-labelledby={`${id}-title`} aria-describedby={`${id}-hint`} onCancel={event => { event.preventDefault(); cancelOperation(); }}>

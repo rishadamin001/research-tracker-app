@@ -1,3 +1,7 @@
+# Library references and backups
+
+Deleting the last project linked to a paper keeps its bibliographic details in the Library. Workspaces with these records use local envelope 5 and portable backup version 4. Both JSON and encrypted workspace backups include these records. Older workspace envelopes and backups still open in the current app. Use the current app when restoring a version 4 backup.
+
 # Version 0.10 migration
 
 Version 0.10 reads workspace envelopes 1 through 4 and writes envelope 4 on the next changed save. Backups export as version 3, with the same integrity checksum and origin metadata as version 2. The new version prevents older importers from silently dropping notebook entries. Existing version 1 and 2 backups still import. Project schema and IndexedDB stay at version 1. Reload older tabs and keep a downloaded backup somewhere you can reach from another device.

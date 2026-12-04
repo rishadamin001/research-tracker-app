@@ -3,7 +3,8 @@ import { createCipheriv, createDecipheriv, createHash, pbkdf2Sync } from 'node:c
 import test from 'node:test';
 import { backupLimitBytes, createBackup, parseBackupFile } from '../src/lib/backup';
 import { createEncryptedBackup, encryptedBackupLimitBytes, hasEncryptedBackupMarker, openEncryptedBackup, readEncryptedBackupFile } from '../src/lib/encrypted-backup';
-import { createProject } from '../src/lib/model';
+import { collectLibrary, linkLibraryEntry, retainDeletedProjectReferences } from '../src/lib/atlas-library';
+import { createProject, paperSchema } from '../src/lib/model';
 import { defaultPreferences } from '../src/lib/preferences';
 
 const fixturePassphrase = '  Cafe\u0301 \u{1f642} shelf  ';
@@ -183,4 +184,30 @@ test('cancellation discards and clears plaintext after Web Crypto has started', 
   assert.ok(new Uint8Array(finished).every(byte => byte === 0), 'The completed plaintext buffer was cleared.');
   await assert.rejects(createEncryptedBackup([], fixturePassphrase, {}, controller.signal), { name: 'AbortError' });
   await assert.rejects(readEncryptedBackupFile(new Blob([fixtureBytes()]), controller.signal), { name: 'AbortError' });
+});
+
+
+test('encrypted workspace backups restore a retained reference and its clean project link', async () => {
+  const origin = createProject('Deleted project');
+  origin.papers = [paperSchema.parse({
+    id: 'retained-paper', doi: '10.1234/retained', title: 'Retained paper', authors: 'Test Author',
+    year: 2024, journal: 'Fixture Journal', url: 'https://example.org', oa: null, source: 'RIS',
+    notes: 'Private note', finding: 'Private finding', decision: 'exclude', reason: 'Project-specific reason',
+  })];
+  const target = createProject('Remaining project');
+  const retained = retainDeletedProjectReferences([], origin, [target]);
+  const [backingRecord] = retained;
+  assert.equal(backingRecord.paper.notes, '');
+  assert.equal(backingRecord.paper.finding, '');
+  const linked = linkLibraryEntry([target], collectLibrary([], retained)[0], target.id);
+
+  const bytes = await createEncryptedBackup(linked, fixturePassphrase, { retained });
+  const restored = await openEncryptedBackup(bytes, fixturePassphrase);
+  assert.equal(restored.manifest.backupVersion, 4);
+  assert.deepEqual(restored.retained, retained);
+  const [entry] = collectLibrary(restored.projects, restored.retained);
+  assert.equal(entry.paper.title, 'Retained paper');
+  assert.equal(entry.links[0].projectTitle, target.title);
+  assert.equal(entry.links[0].paper.decision, 'unreviewed');
+  assert.equal(entry.links[0].paper.reason, '');
 });

@@ -113,3 +113,46 @@ test('a Library metadata correction reaches the existing Writing Studio citation
   await page.reload();
   await expect(page.locator('.writing-bibliography')).toContainText('Corrected housing title');
 });
+
+test('deleting the last project keeps the paper searchable and portable', async ({ page, browser, baseURL }) => {
+  const project = createProject('Temporary thesis');
+  project.papers = [paperSchema.parse({
+    id: 'portable-source', doi: '10.1234/library-portable', title: 'Portable housing source',
+    authors: 'Test Author', year: 2024, journal: 'Fixture Journal', source: 'RIS',
+    url: 'https://example.org/source', oa: null, notes: 'Private project notes',
+    decision: 'exclude', reason: 'Outside the project scope',
+  })];
+  await page.goto('/#projects');
+  await page.getByLabel('Import backup', { exact: true }).setInputFiles({
+    name: 'original-project.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects: [project] })),
+  });
+  await page.getByRole('button', { name: 'Import as new copies' }).click();
+  await page.getByRole('button', { name: 'Delete project', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Delete project?' }).getByRole('button', { name: 'Delete project', exact: true }).click();
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
+  await page.goto('/#library');
+  const record = page.getByRole('article', { name: 'Library reference: Portable housing source' });
+  await page.getByLabel('Search your Library').fill('portable housing');
+  await expect(record.getByText('0 projects', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(record).toBeVisible();
+
+  await page.goto('/#projects');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download backup', exact: true }).click();
+  const path = (await (await download).path())!;
+  const restored = await browser.newPage({ baseURL });
+  try {
+    await restored.goto('/#projects');
+    await restored.getByLabel('Import backup', { exact: true }).setInputFiles(path);
+    await expect(restored.getByText('1 reference saved separately in the Library.')).toBeVisible();
+    await restored.getByRole('button', { name: 'Import as new copies' }).click();
+    await restored.getByText('Saved on this device', { exact: true }).waitFor({ state: 'attached' });
+    await restored.goto('/#library');
+    const restoredRecord = restored.getByRole('article', { name: 'Library reference: Portable housing source' });
+    await expect(restoredRecord.getByText('0 projects', { exact: true })).toBeVisible();
+  } finally {
+    await restored.close();
+  }
+});

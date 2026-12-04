@@ -13,6 +13,7 @@ import './workspace-modes.css';
 import { ArrowDownToLine, ArrowRight, BookOpen, CalendarDays, Check, ChevronDown, ClipboardCheck, Command, Compass, FolderOpen, LibraryBig, Map as MapIcon, Menu, Plus, Search, Settings, X } from 'lucide-react';
 import { createProject, matrixCsv, protocolMarkdown, addPaper, type Project, type Stage } from '@/lib/model';
 import { appVersion, backupLimitBytes, createBackup, parseBackupFile, type BackupManifest, type ImportedBackup } from '@/lib/backup';
+import { mergeRetainedReferences, retainDeletedProjectReferences, type RetainedReference } from '@/lib/atlas-library';
 import { download, loadWorkspace, saveWorkspace, subscribeWorkspace, WorkspaceConflictError } from '@/lib/storage';
 import { disciplines } from '@/lib/content';
 import { nextTask, roadmap, taskStatus, updateProject } from '@/lib/workflow';
@@ -124,6 +125,7 @@ export default function Atlas() {
   const [pendingJourneyExit, setPendingJourneyExit] = useState<{ proceed: () => void }>();
   const [preferences, setPreferences] = useState(readPreferences);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [retained, setRetained] = useState<RetainedReference[]>([]);
   const [active, setActive] = useState('');
   const [ready, setReady] = useState(false);
   const [saveState, setSaveState] = useState('Opening local workspace…');
@@ -144,6 +146,7 @@ export default function Atlas() {
   const [decision, setDecision] = useState('');
   const [projectAction, setProjectAction] = useState<{ kind: 'remove' | 'export'; project: Project }>();
   const [imported, setImported] = useState<Project[] | null>(null);
+  const [importedReferences, setImportedReferences] = useState<RetainedReference[]>([]);
   const [importManifest, setImportManifest] = useState<BackupManifest | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const projectTitle = useRef<HTMLInputElement>(null);
@@ -209,6 +212,7 @@ export default function Atlas() {
       diskRevision.current = workspace.revision;
       if (workspace.recovery) { writeBlocked.current = true; setRecoveryRaw(workspace.recovery.rawJson); setNotice(workspace.recovery.message); }
       setProjects(records);
+      setRetained(workspace.retained ?? []);
       let remembered: string | null = null;
       try { remembered = sessionStorage.getItem('atlas-active'); } catch { /* Session selection is optional. */ }
       setActive(records.find(record => record.id === remembered)?.id ?? records[0]?.id ?? '');
@@ -229,7 +233,7 @@ export default function Atlas() {
     const revision = saveRevision.current;
     saveQueue.current = saveQueue.current.catch(() => {}).then(async () => {
       if (writeBlocked.current) return;
-      diskRevision.current = await saveWorkspace(projects, diskRevision.current);
+      diskRevision.current = await saveWorkspace(projects, diskRevision.current, retained);
       savedLocalRevision.current = revision;
     }).then(() => {
       if (writeBlocked.current) return;
@@ -238,7 +242,7 @@ export default function Atlas() {
       if (error instanceof WorkspaceConflictError) { writeBlocked.current = true; setStorageConflict(true); setSaveState('Another tab saved changes — saving paused'); return; }
       if (revision === saveRevision.current) setSaveState('Could not save. Download a backup.');
     });
-  }, [projects, ready]);
+  }, [projects, retained, ready]);
 
   useEffect(() => {
     if (!ready) return;
@@ -453,12 +457,14 @@ export default function Atlas() {
     const revision = ++importRevision.current;
     setImported(null);
     setImportManifest(null);
+    setImportedReferences([]);
     return revision;
   }
 
   function acceptBackupPreview(backupFile: ImportedBackup, revision: number) {
     if (revision !== importRevision.current) return false;
     setImported(backupFile.projects);
+    setImportedReferences(backupFile.retained ?? []);
     setImportManifest(backupFile.manifest);
     return true;
   }
@@ -466,7 +472,7 @@ export default function Atlas() {
   async function backup() {
     if (!ready) return;
     try {
-      const data = await createBackup(projects, { sourceOrigin: window.location.origin, preferences });
+      const data = await createBackup(projects, { sourceOrigin: window.location.origin, preferences, retained });
       download('research-atlas-backup.json', JSON.stringify(data, null, 2), 'application/json');
       recordBackupDownload(data.createdAt);
     } catch (error) { setNotice(error instanceof Error ? error.message : 'Could not prepare this backup. Your projects remain in this tab.'); }
@@ -486,10 +492,11 @@ export default function Atlas() {
     if (imported.length + projects.length > 100) { setNotice('This import would exceed the 100-project limit.'); return; }
     const copies = imported.map(item => ({ ...item, id: crypto.randomUUID(), title: `${item.title.slice(0, 19989)} (imported)` }));
     markDirty();
-    setProjects(items => [...copies, ...items]);
+    if (copies.length) setProjects(items => [...copies, ...items]);
+    if (importedReferences.length) setRetained(records => mergeRetainedReferences(records, importedReferences));
     if (copies[0]) selectProject(copies[0].id);
     clearBackupPreview();
-    setNotice(`${copies.length} project${copies.length === 1 ? '' : 's'} imported as new copies.`);
+    setNotice(`${copies.length} project${copies.length === 1 ? '' : 's'} imported as new copies.${importedReferences.length ? ' Library references restored.' : ''}`);
   }
 
   function removeProject(item: Project) {
@@ -501,6 +508,7 @@ export default function Atlas() {
     markDirty();
     saveDeskSourceFilters(item.id, defaultDeskSourceFilters);
     const remaining = projects.filter(record => record.id !== item.id);
+    setRetained(records => retainDeletedProjectReferences(records, item, remaining));
     setProjects(remaining);
     if (active === item.id) selectProject(remaining[0]?.id ?? '');
   }
@@ -581,7 +589,7 @@ export default function Atlas() {
       </header>
       <main id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
         {(storageConflict || recoveryRaw) && <section className="error" role="alert"><h2>{storageConflict ? 'Another tab saved changes' : 'Some stored records need recovery'}</h2><p>Saving is paused so this tab cannot overwrite stored work. Download the copy in this tab before loading the latest saved workspace.</p><div className="button-row"><button className="button secondary" onClick={backup}>Download this tab’s backup</button>{recoveryRaw && <button className="button secondary" onClick={() => download('research-atlas-recovery-raw.json', recoveryRaw, 'application/json')}>Download original stored data</button>}<button className="button secondary" disabled={storageOperation} aria-haspopup="dialog" onClick={() => setReviewReload(true)}>Reload latest saved workspace</button></div></section>}
-        {ready && projects.length > 0 && (saveState === 'Local storage unavailable' || saveState.startsWith('Could not save')) && <section className="error" role="alert"><p>Changes are still available in this tab. Download a recovery copy before reloading.</p><button type="button" className="button secondary" onClick={backup}>Download recovery backup</button></section>}
+        {ready && (projects.length > 0 || retained.length > 0) && (saveState === 'Local storage unavailable' || saveState.startsWith('Could not save')) && <section className="error" role="alert"><p>Changes are still available in this tab. Download a recovery copy before reloading.</p><button type="button" className="button secondary" onClick={backup}>Download recovery backup</button></section>}
         {workspaceModeOpen && !commandsOpen && <WorkspaceModeDialog mode={preferences.interfaceMode ?? 'guided'} onClose={() => setWorkspaceModeOpen(false)} onChoose={interfaceMode => {
           changePreferences({ interfaceMode }); setWorkspaceModeOpen(false);
         }} />}
@@ -609,7 +617,7 @@ export default function Atlas() {
           <div className="button-row"><button data-initial-focus className="button secondary" onClick={()=>setReviewReload(false)}>Keep this tab open</button><button className="button secondary" onClick={backup}>Download a backup</button><button className="button" onClick={()=>window.location.reload()}>Reload saved projects</button></div>
         </AtlasDialog>}
         {projectAction && <AtlasDialog title={projectAction.kind==='remove' ? 'Delete project?' : 'Export project'} onClose={()=>setProjectAction(undefined)}>
-          <h3>{projectAction.project.title}</h3>{projectAction.kind==='remove' ? <><p>This removes the project from your active workspace. Earlier recovery snapshots and downloaded backups may still contain copies.</p><div className="button-row"><button data-initial-focus className="button secondary" onClick={()=>setProjectAction(undefined)}>Keep project</button><button className="button danger" onClick={()=>removeProject(projectAction.project)}>Delete project</button></div></> : <><p>Download a restorable copy of this project, or export its planning document or evidence table.</p><div className="button-row"><button className="button" onClick={() => exportProjectBackup(projectAction.project)}>Download project backup</button><button className="button secondary" onClick={()=>download('research-protocol.md',protocolMarkdown(projectAction.project),'text/markdown')}>Export protocol</button><button className="button secondary" onClick={()=>download('evidence-matrix.csv',matrixCsv(projectAction.project),'text/csv')}>Export evidence</button></div></>}
+          <h3>{projectAction.project.title}</h3>{projectAction.kind==='remove' ? <><p>The project and its notes are removed from the active workspace. Its references stay searchable in the Library. Earlier snapshots and backups may still contain copies of the project.</p><div className="button-row"><button data-initial-focus className="button secondary" onClick={()=>setProjectAction(undefined)}>Keep project</button><button className="button danger" onClick={()=>removeProject(projectAction.project)}>Delete project</button></div></> : <><p>Download a restorable copy of this project, or export its planning document or evidence table.</p><div className="button-row"><button className="button" onClick={() => exportProjectBackup(projectAction.project)}>Download project backup</button><button className="button secondary" onClick={()=>download('research-protocol.md',protocolMarkdown(projectAction.project),'text/markdown')}>Export protocol</button><button className="button secondary" onClick={()=>download('evidence-matrix.csv',matrixCsv(projectAction.project),'text/csv')}>Export evidence</button></div></>}
         </AtlasDialog>}
         <div className="stage-frame" key={view} inert={storageOperation}>
 
@@ -625,7 +633,7 @@ export default function Atlas() {
             })} />
             : <p className="panel" role="status">Opening paper search…</p>}
         </>}
-        {view === 'library' && <AtlasLibrary projects={projects} activeProjectId={active} ready={ready} onChangeProjects={items => { markDirty(); setProjects(current => items.map(item => { const previous = current.find(p => p.id === item.id); return previous && previous !== item ? updateProject(previous, item) : item; })); }} onOpenProject={screenSavedPaper} onCreateProject={openNewProjectDialog} onFindPapers={() => setDiscoverySection('search')} notify={setNotice} />}
+        {view === 'library' && <AtlasLibrary retained={retained} onChangeRetained={records => { markDirty(); setRetained(records); }} projects={projects} activeProjectId={active} ready={ready} onChangeProjects={items => { markDirty(); setProjects(current => items.map(item => { const previous = current.find(p => p.id === item.id); return previous && previous !== item ? updateProject(previous, item) : item; })); }} onOpenProject={screenSavedPaper} onCreateProject={openNewProjectDialog} onFindPapers={() => setDiscoverySection('search')} notify={setNotice} />}
         {view === 'guide' && <ResearchPlanner applied={appliedResearch(projects, readJourney())} key={searchTopic} initialLesson={searchTopic} guided={preferences.interfaceMode !== 'expert'}
 
           onStart={() => go('primer')}
@@ -736,12 +744,13 @@ export default function Atlas() {
                 acceptBackupPreview(backupFile, revision);
               } catch (error) { if (revision === importRevision.current) setNotice(error instanceof Error ? error.message : 'Could not read this backup.'); }
             }} /></label></div>
-            <EncryptedBackupTools projects={projects} preferences={preferences} ready={ready} onReadyToImport={acceptBackupPreview} onBackupStarted={recordBackupDownload} onClearImport={clearBackupPreview} />
+            <EncryptedBackupTools projects={projects} retained={retained} preferences={preferences} ready={ready} onReadyToImport={acceptBackupPreview} onBackupStarted={recordBackupDownload} onClearImport={clearBackupPreview} />
             {imported && <AtlasDialog title="Review backup import" sheet onClose={clearBackupPreview}><h3>Import preview: {imported.length} projects</h3><p>{imported.map(item => item.title).join(', ') || 'This backup contains no projects.'}</p>
+              {importedReferences.length > 0 && <p>{importedReferences.length} {importedReferences.length === 1 ? 'reference' : 'references'} saved separately in the Library.</p>}
               {importManifest && <><p>Backup v{importManifest.backupVersion} · app {importManifest.appVersion} · created {new Date(importManifest.createdAt).toLocaleString()} · source: {importManifest.sourceOrigin}</p>
                 <p>{importManifest.paperCount} references · {importManifest.screeningEventCount} screening events · {importManifest.evidenceClaimCount} evidence claims · {importManifest.notebookNoteCount} notebook notes. {importManifest.integrity === 'verified' ? 'Integrity checksum verified.' : 'Older backup: no checksum was recorded.'}</p>
                 <p>Your existing projects and display preferences stay in place. {importManifest.preferencesIncluded && 'Display preferences are present in the backup for reference.'} New project copies receive new identifiers.</p></>}
-              <div className="button-row"><button className="button" onClick={importBackup} disabled={!ready || !imported.length}>Import as new copies</button><button className="button secondary" onClick={clearBackupPreview}>Cancel</button></div></AtlasDialog>}
+              <div className="button-row"><button className="button" onClick={importBackup} disabled={!ready || (!imported.length && !importedReferences.length)}>Import as new copies</button><button className="button secondary" onClick={clearBackupPreview}>Cancel</button></div></AtlasDialog>}
           </section>
           {project && <ReferenceExchange key={project.id} project={project} onImport={papers => update({ papers })} />}
           <div className="project-grid">{projects.map(item => <article key={item.id} className="panel journey-project"><h2>{item.title}</h2><p>{item.discipline} · {item.papers.length} saved references</p>
@@ -758,6 +767,7 @@ export default function Atlas() {
           savedLocalRevision.current = saveRevision.current;
           retainDeskSourceFilters(new Set(workspace.projects.map(item => item.id)));
           setProjects(workspace.projects);
+          setRetained(workspace.retained ?? []);
           selectProject(workspace.projects[0]?.id ?? '');
           setSaveState('Saved on this device');
           requestAnimationFrame(() => main.current?.focus({ preventScroll: true }));

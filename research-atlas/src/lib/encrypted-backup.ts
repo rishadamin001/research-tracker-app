@@ -133,7 +133,7 @@ export async function openEncryptedBackup(bytes: Uint8Array, passphrase: string,
     catch { throw Error('This encrypted backup does not contain valid UTF-8 JSON.'); }
     const backup = await parseBackupFile(json);
     signal?.throwIfAborted();
-    if (backup.manifest.backupVersion !== 3) throw Error('This encrypted backup does not contain a supported project backup.');
+    if (![3, 4].includes(backup.manifest.backupVersion)) throw Error('This encrypted backup does not contain a supported project backup.');
     return backup;
   } catch (error) {
     signal?.throwIfAborted();

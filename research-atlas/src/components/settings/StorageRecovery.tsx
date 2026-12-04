@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { captureWorkspaceSnapshot, clearWorkspaceSnapshots, download, listWorkspaceSnapshots, loadWorkspaceSnapshot, restoreWorkspaceSnapshot, type SnapshotSummary, type WorkspaceSnapshot } from '@/lib/storage';
+import { captureWorkspaceSnapshot, clearWorkspaceSnapshots, download, listWorkspaceSnapshots, loadWorkspaceSnapshot, restoreWorkspaceSnapshot, type SnapshotSummary, type WorkspaceSnapshot, type WorkspaceState } from '@/lib/storage';
 import { ConfirmRemoval } from '@/components/shared/ConfirmRemoval';
-import type { Project } from '@/lib/model';
-export function StorageRecovery({ revision, onRestored, notify, disabled = false, onBusyChange }: { revision: number; onRestored: (value: { projects: Project[]; revision: number }) => void; notify: (message: string) => void; disabled?: boolean; onBusyChange?: (busy: boolean) => void }) {
+export function StorageRecovery({ revision, onRestored, notify, disabled = false, onBusyChange }: { revision: number; onRestored: (value: WorkspaceState) => void; notify: (message: string) => void; disabled?: boolean; onBusyChange?: (busy: boolean) => void }) {
   const [snapshots, setSnapshots] = useState<SnapshotSummary[] | null>(null);
   const [preview, setPreview] = useState<WorkspaceSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
@@ -17,7 +16,7 @@ export function StorageRecovery({ revision, onRestored, notify, disabled = false
       onConfirm={() => { setConfirmClear(false); void action(async () => { await clearWorkspaceSnapshots(revision); setSnapshots([]); setPreview(null); notify('Local recovery snapshots deleted. Current projects were not changed.'); }); }}>
       <p>This deletes archived project copies and original recovery records in the local snapshots. Current projects and downloaded backups remain available.</p>
     </ConfirmRemoval>}
-    {preview && <div className="recommendation"><h3>Snapshot preview</h3><p>{preview.projects.length} projects: {preview.projects.map(item => item.title).join(', ') || 'Empty workspace'}</p><p>Restoring replaces the current saved workspace with this earlier copy. The current workspace must fit in a recovery snapshot before anything is replaced; otherwise restoration is refused. Download a portable backup before restoring. Browser-cleared data and evicted snapshots cannot be recovered here.</p>
+    {preview && <div className="recommendation"><h3>Snapshot preview</h3><p>{preview.projects.length} projects: {preview.projects.map(item => item.title).join(', ') || 'No projects'}</p>{Boolean(preview.retained?.length) && <p>{preview.retained?.length} Library references saved separately from projects.</p>}<p>Restoring replaces the current saved workspace with this earlier copy. The current workspace must fit in a recovery snapshot before anything is replaced; otherwise restoration is refused. Download a portable backup before restoring. Browser-cleared data and evicted snapshots cannot be recovered here.</p>
       {preview.rawRecovery && <button type="button" className="button secondary" onClick={() => download('research-atlas-original-recovery.json', preview.rawRecovery!, 'application/json')}>Download original recovery records</button>}
       <div className="button-row"><button type="button" className="button" disabled={busy || disabled} onClick={() => void action(async () => { const restored = await restoreWorkspaceSnapshot(preview.id, revision); onRestored(restored); setPreview(null); setSnapshots(await listWorkspaceSnapshots()); notify('Earlier workspace restored. Review its contents before continuing.'); })}>Restore this snapshot</button><button type="button" className="button secondary" disabled={busy} onClick={() => setPreview(null)}>Cancel preview</button></div>
     </div>}
