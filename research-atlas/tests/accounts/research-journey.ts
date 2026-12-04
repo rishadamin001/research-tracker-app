@@ -5,6 +5,7 @@ import type { Project } from '../../src/lib/model';
 export async function downloadLocalProjects(page: Page): Promise<Project[]> {
   await page.goto('/#projects');
   const downloading = page.waitForEvent('download');
+  await showBackups(page);
   await page.getByRole('button', { name: 'Download backup', exact: true }).click();
   const file = await downloading;
   return JSON.parse(await readFile((await file.path())!, 'utf8')).projects;
@@ -31,7 +32,7 @@ export async function prepareResearch(page: Page) {
   }
   await page.goto('/#discover');
   const search = page.getByRole('search', { name: 'Search for research papers' });
-  await search.getByLabel('Search source').selectOption(live ? 'Crossref' : 'OpenAlex');
+  await withSearchSettings(page, () => page.getByLabel('Search source').selectOption(live ? 'Crossref' : 'OpenAlex'));
   await search.getByLabel('Search literature').fill('student commuting time');
   await search.getByRole('button', { name: 'Search papers' }).click();
   const paper = page.locator('article.paper').first();
@@ -74,3 +75,4 @@ export async function prepareResearch(page: Page) {
   expect((await readFile((await (await encrypted).path())!)).subarray(0, 8).toString()).toBe('RAENC001');
   return source;
 }
+import { showBackups, withSearchSettings } from '../mobile-controls';

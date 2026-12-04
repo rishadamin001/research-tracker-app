@@ -59,6 +59,10 @@ try {
   await homeCards.first().waitFor();
   assert.equal(await homeCards.count(),3);
   await page.getByRole('button',{name:'Your account',exact:true}).click();
+  const menu = page.locator('.atlas-account-dropdown');
+  await menu.waitFor();
+  const menuBounds = await menu.boundingBox();
+  assert.ok(menuBounds && menuBounds.x >= 0 && menuBounds.x + menuBounds.width <= 390, 'Mobile account menu fits the viewport');
   await page.getByRole('button',{name:'My Profile',exact:true}).click();
   await page.getByText('fixture@example.test',{exact:false}).waitFor();
   await page.getByRole('button',{name:'Edit profile',exact:true}).click();

@@ -16,7 +16,7 @@ test('journal matching sends only the reviewed query and retains article-backed 
     return route.fulfill({ json: { meta: { count: 1 }, results: [exampleArticle] } });
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Journal fit project');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.goto('/#publish-hub?tool=match');
@@ -78,3 +78,4 @@ test('Journal Match reports empty successful runs and repeats the same effective
   expect(requests).toHaveLength(2);
   expect(requests[1].searchParams.toString()).toBe(requests[0].searchParams.toString());
 });
+import { openProjectDialog } from '../mobile-controls';

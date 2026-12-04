@@ -22,9 +22,9 @@ test('standalone paper search distinguishes price types and sorts by full date',
   const recent = page.locator('article.paper').filter({ has: page.getByRole('heading', { name: 'Recent closed paper' }) });
   const titles = page.locator('article.paper h3');
   const sort = page.getByLabel('Sort papers');
-  await expect(sort).toHaveValue('original');
+  await withSearchSettings(page, () => expect(sort).toHaveValue('original'));
   await expect(titles).toHaveText(['Recent closed paper', 'Older open paper', 'Undated paper']);
-  await sort.selectOption('quartile');
+  await withSearchSettings(page, () => sort.selectOption('quartile'));
   await expect(titles.first()).toHaveText('Older open paper');
   await expect(older.getByText('POSI Q1 · 2026', { exact: true })).toBeVisible();
   await expect(older.locator('.publication-mark img')).toHaveAttribute('src', /elsevier\.svg$/);
@@ -40,14 +40,15 @@ test('standalone paper search distinguishes price types and sorts by full date',
   await expect(searchDetails.getByText(/3 records returned/)).toBeVisible();
   await expect(searchDetails.getByText(/180 matches reported by the provider/)).toBeVisible();
 
-  await sort.selectOption('newest');
+  await withSearchSettings(page, () => sort.selectOption('newest'));
   await expect(titles).toHaveText(['Recent closed paper', 'Older open paper', 'Undated paper']);
-  await sort.selectOption('oldest');
+  await withSearchSettings(page, () => sort.selectOption('oldest'));
   await expect(titles).toHaveText(['Older open paper', 'Recent closed paper', 'Undated paper']);
-  await sort.selectOption('readingCost');
+  await withSearchSettings(page, () => sort.selectOption('readingCost'));
   await expect(titles.first()).toHaveText('Older open paper');
-  await sort.selectOption('journalFeeHigh');
+  await withSearchSettings(page, () => sort.selectOption('journalFeeHigh'));
   await expect(titles).toHaveText(['Recent closed paper', 'Older open paper', 'Undated paper']);
-  await sort.selectOption('journalFee');
+  await withSearchSettings(page, () => sort.selectOption('journalFee'));
   await expect(titles).toHaveText(['Older open paper', 'Recent closed paper', 'Undated paper']);
 });
+import { withSearchSettings } from '../mobile-controls';

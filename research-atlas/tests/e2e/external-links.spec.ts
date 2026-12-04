@@ -4,7 +4,7 @@ test('Foundations is removed; external references navigate without popup tabs', 
   await page.goto('/');
   await expect(page.getByText('Research foundations', { exact: false })).toHaveCount(0);
   await expect(page.getByText('Research is a skill.', { exact: false })).toHaveCount(0);
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Link navigation check');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.getByRole('button', { name: 'Back to roadmap' }).click();
@@ -25,10 +25,11 @@ test('Foundations is removed; external references navigate without popup tabs', 
 test('copy fallback reveals an address when clipboard access is unavailable', async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('Unavailable')) }, configurable: true }); });
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.getByRole('button', { name: 'Back to roadmap' }).click();
   await page.getByRole('button', { name: /^Frame your question/ }).click();
   await page.getByRole('button', { name: 'Copy link: Research perspectives', exact: true }).click();
   await expect(page.getByLabel('Copy this address')).toHaveValue('https://www.open.edu/openlearn/mod/oucontent/view.php?id=48638');
 });
+import { openProjectDialog } from '../mobile-controls';

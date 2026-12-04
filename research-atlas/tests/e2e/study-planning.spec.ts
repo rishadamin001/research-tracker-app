@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 test('design routing can abstain, gives conditional drafts, and exports a persistent structured DMP', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Public records study');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await setWorkspaceMode(page, 'expert');
@@ -37,3 +37,4 @@ test('design routing can abstain, gives conditional drafts, and exports a persis
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+import { openProjectDialog } from '../mobile-controls';

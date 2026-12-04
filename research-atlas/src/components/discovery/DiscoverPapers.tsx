@@ -22,6 +22,7 @@ import { RelatedDiscovery } from './RelatedDiscovery';
 import { DiscoverySourceLinks } from './DiscoverySourceLinks';
 import { HelpPopover } from '@/components/shared/HelpPopover';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
+import { useMobileViewport } from '@/components/workspace/mobileViewport';
 import { showResearchHint } from '@/components/onboarding/researchHints';
 import { SearchTools, searchToolNames, type SearchTool } from './SearchTools';
 import { SearchLog } from './SearchLog';
@@ -46,6 +47,7 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
   const [preview, setPreview] = useState<Paper>();
   const [query, setQuery] = useState(initialRun?.userQuery ?? initialQuery ?? (openProjects ? '' : project?.searches.at(-1)?.query ?? ''));
   const [provider, setProvider] = useState<SearchProvider>(initialRun?.provider ?? 'OpenAlex');
+  const mobile = useMobileViewport();
   const [year, setYear] = useState(searchYear(initialRun));
   const [openAccess, setOpenAccess] = useState(searchOpenAccess(initialRun));
   const [documentType, setDocumentType] = useState<SearchOptions['documentType']>(searchOptionsFromRun(initialRun).documentType);
@@ -203,6 +205,11 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
     void search(retryRun.userQuery, fromYear, onlyOpen, retryRun.provider, options);
   }
 
+  const searchSettings = <div className="search-settings">
+<label className="field"><span>Search source</span><select aria-label="Search source" data-tour="discover-filters" value={provider} disabled={busy} onChange={event => { const source = event.target.value as SearchProvider; setProvider(source); if (source === 'Crossref') setOpenAccess(false); setDocumentType(undefined); setSourceType(undefined); setFailedRun(undefined); setError(''); }}>{Object.entries(searchProviders).map(([source, value]) => <option key={source} value={source}>{value.label}</option>)}</select></label>
+<OrderSelect label="Sort papers" labels={{ ...paperOrderLabels, original: 'Relevance · provider order' }} order={order} onChange={setOrder} />
+  </div>;
+
   return (
     <>
       <section className="panel search-panel">
@@ -223,10 +230,7 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
             <button type="submit" className="button" disabled={busy}>{busy ? 'Searching…' : 'Search papers'}</button>
           </div>
           <EditableExample text="student housing insecurity" value={query} apply={setQuery} disabled={busy} />
-          <div className="search-settings">
-            <label className="field"><span>Search source</span><select aria-label="Search source" data-tour="discover-filters" value={provider} disabled={busy} onChange={event => { const source = event.target.value as SearchProvider; setProvider(source); if (source === 'Crossref') setOpenAccess(false); setDocumentType(undefined); setSourceType(undefined); setFailedRun(undefined); setError(''); }}>{Object.entries(searchProviders).map(([source, value]) => <option key={source} value={source}>{value.label}</option>)}</select></label>
-            <OrderSelect label="Sort papers" labels={{ ...paperOrderLabels, original: 'Relevance · provider order' }} order={order} onChange={setOrder} />
-          </div>
+          {!mobile && searchSettings}
           <div className="search-tool-anchor"><SearchTools count={[year,openAccess,documentType,sourceType].filter(Boolean).length} onOpen={key=>setTool(tool===key?undefined:key)}/>{tool==='tips' && <HelpPopover title="Search tips" onClose={closeTool}>
           <p className="muted">{searchProviders[provider].description}</p>
           <p>Pick two or three ideas from your question. Try a short keyword phrase such as “student housing insecurity” and record alternative terms in separate searches. Save promising sources and read the full text before relying on a finding.</p>
@@ -246,7 +250,7 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
         {!results && pageNotice && <p role="status">{pageNotice}</p>}
         <External href={searchWebsiteUrl(query)}>Search on Crossref</External>
         {tool && tool!=='tips' && <AtlasDialog title={searchToolNames[tool]} sheet onClose={()=>setTool(undefined)}>
-          {tool==='filters' && <><div className="filter-row">
+          {tool==='filters' && <>{mobile && searchSettings}<div className="filter-row">
             <label>
               Published from
               <input placeholder="Any year" value={year} onChange={event => setYear(event.target.value)} maxLength={4} inputMode="numeric" />

@@ -18,7 +18,7 @@ test('worked examples replace grading and preserve legacy progress in Focus mode
 
 test('each worked example leads directly to the relevant research tool', async ({ page }) => {
   await page.goto('/#guide');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Research guides fixture');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   const lessons = [
@@ -38,3 +38,4 @@ test('each worked example leads directly to the relevant research tool', async (
     await expect(page).toHaveURL(new RegExp('#' + target + '$'));
   }
 });
+import { openProjectDialog } from '../mobile-controls';

@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function createFixture(page: Page, title: string) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill(title);
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.getByLabel('Research pathway', { exact: true }).selectOption('literature');
@@ -99,3 +99,4 @@ test('DMP guidance groups prompts and focus preserves every entered value after 
   await page.screenshot({ path: `../atlas-guidance-data-${testInfo.project.name}.png` });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+import { openProjectDialog } from '../mobile-controls';

@@ -36,6 +36,7 @@ test('Focus Studio searches commands, saves collection criteria and preserves a 
     paperSchema.parse({ ...paper, id: 'closed', title: 'Restricted source', oa: null, decision: 'include' }),
   ];
   await page.goto('/#projects');
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({
     name: 'studio.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects: [project] })),
   });
@@ -60,6 +61,8 @@ test('Focus Studio searches commands, saves collection criteria and preserves a 
   await page.getByText('Save or open a collection', { exact: true }).click();
   await page.getByRole('button', { name: 'Open reading', exact: true }).click();
   await expect(page.getByLabel('Smart collection')).toHaveValue('open');
+  const more = page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('button', { name: 'More' });
+  if (await more.isVisible()) await more.click();
   await page.getByRole('button', { name: 'Open Command Center' }).click();
   await search.fill('writing studio');
   await search.press('ArrowDown');
@@ -74,3 +77,4 @@ test('Focus Studio searches commands, saves collection criteria and preserves a 
   await page.reload();
   await expect(draft).toHaveValue('My draft stays in this project.');
 });
+import { showBackups } from '../mobile-controls';

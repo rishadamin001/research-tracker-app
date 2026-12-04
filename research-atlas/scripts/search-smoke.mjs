@@ -72,13 +72,16 @@ async function checkProvider(browser, provider, mobile = false) {
     }
 
     outcome.stage = 'first page';
-    await page.getByLabel('Search source', { exact: true }).selectOption(provider);
+    const source = page.getByLabel('Search source', { exact: true });
+    if (mobile) await page.getByRole('button', { name: /^Filters/ }).click();
+    await source.selectOption(provider);
+    assert.equal(await page.getByLabel('Sort papers').inputValue(), 'original');
+    if (mobile) await page.getByRole('dialog', { name: 'Filters', exact: true }).getByRole('button', { name: 'Done', exact: true }).click();
     await page.getByRole('textbox', { name: 'Search literature' }).fill(report.query);
     await page.getByRole('button', { name: 'Search papers', exact: true }).click();
     await waitForResult(controls);
     outcome.firstPageCount = await articles.count();
     assert.ok(outcome.firstPageCount > 0, `${provider}: first page has records`);
-    assert.equal(await page.getByLabel('Sort papers').inputValue(), 'original');
 
     if (mobile) {
       outcome.stage = 'mobile layout';

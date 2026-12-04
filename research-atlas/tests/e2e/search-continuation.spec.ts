@@ -160,7 +160,7 @@ test('project Discover shares the paging state and drops earlier IDs and DOI ali
     await route.fulfill({ json: { meta: { count: 42 }, results } });
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title', { exact: true }).fill('Housing search fixture');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.goto('/#discover');
@@ -210,3 +210,4 @@ test('related discovery sends only citation IDs and identifies suggestions', asy
   await expect(page.getByText(/Results are discovery suggestions/)).toBeVisible();
   expect(filters).toEqual(['cites:W1']);
 });
+import { openProjectDialog } from '../mobile-controls';

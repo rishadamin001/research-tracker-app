@@ -5,12 +5,14 @@ import { journeyKey } from '@/lib/atlas-journey';
 import { beginnerSessionKey } from '@/lib/beginner-exploration';
 import { External } from '@/components/shared/External';
 import { BackupStatus } from './BackupStatus';
+import { useMobileViewport } from '@/components/workspace/mobileViewport';
 
 export function PrivacyData({ backupDate, onBackup }: { backupDate: string; onBackup: () => void }) {
   const [storage, setStorage] = useState('');
   const [busy, setBusy] = useState(false);
   const [clearJourney, setClearJourney] = useState(false);
   const [journeyNotice, setJourneyNotice] = useState('');
+  const mobile = useMobileViewport();
 
   async function checkStorage(protect: boolean) {
     setBusy(true);
@@ -31,6 +33,8 @@ export function PrivacyData({ backupDate, onBackup }: { backupDate: string; onBa
     <div className="page-heading"><div><span className="eyebrow">YOUR WORKSPACE</span><h1>Privacy &amp; data</h1><p>See what stays in your browser and what is shared when you use a scholarly lookup.</p></div></div>
     <section className="panel"><h2><LockKeyhole size={18} aria-hidden="true" /> Stored on this device</h2>
       <p>Projects, screening decisions, evidence notes, drafts, budgets, and preferences are stored in this browser. Atlas has no required sign-in or app analytics. Opening the published site contacts its host, GitHub Pages.</p>
+      <details className="mobile-privacy-detail" open={mobile ? undefined : true}>
+        <summary>Search, draft and recovery details</summary>
       <p>Named Library collections save filter criteria in this browser. Remove them from the collection controls. Paper search without a project keeps the last 50 search records in this browser, including entered terms, filters, and provider response details. Use Clear search history in Paper search to remove them. Project search logs stay with the project and its backup.</p>
       <p>Evidence Desk remembers each project's last source search and screening filter in this browser. Clear source filters or delete the project to remove those settings.</p>
       <p>My projects shows the time of the last successful backup file check in this browser. The date applies to the copy you selected.</p>
@@ -47,6 +51,7 @@ export function PrivacyData({ backupDate, onBackup }: { backupDate: string; onBa
         }}>Clear draft</button></div>
       </AtlasDialog>}
       <p>Question drafts, committed revisions, and bounded project history stay on this device. Atlas Library groups project references locally. Recovery snapshots retain up to eight earlier workspaces within a shared 10 MB limit; they can contain deleted projects and earlier private notes until rotated out or cleared. Review or clear snapshots under My projects. Clearing this site’s browser data also removes them. They are not off-device backups.</p>
+      </details>
       {import.meta.env.VITE_ACCOUNT_FEATURES_ENABLED==='true' && <><h3>Optional online storage</h3><p>Opening sign-in contacts Google. After sign-in the Atlas server keeps your account identity and a revocable session. Only projects you explicitly upload or save online are sent to private server storage. The server operator can technically read those files. Account deletion removes the active server records. Downloaded exports, device copies and independent backups have their own retention.</p></>}
       <h3>Sent when you use a lookup</h3>
       {import.meta.env.VITE_SUPABASE_AUTH_ENABLED === 'true' && <><h3>Google sign-in and private profile</h3><p>Google and Supabase process your account identity. Supabase saves your profile edits for use across devices. Export your profile or hide this browser’s activity from My Profile. Projects, recent project history and lessons stay on this device.</p></>}

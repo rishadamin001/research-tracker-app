@@ -9,7 +9,7 @@ test('beginner explores actual records before confirming transfer of an uncommit
     await route.fulfill({ json: { meta: { count: 2 }, results: [record, record, { ...record, id: 'https://openalex.org/W124', display_name: 'Unranked example', primary_location: null }] } });
   });
   await page.goto('/#overview');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   const projectDialog = page.getByRole('dialog', { name: 'Start a research project' });
   await projectDialog.getByLabel('Working title').fill('Unrelated project');
   await projectDialog.getByRole('button', { name: 'Create project', exact: true }).click();
@@ -36,6 +36,7 @@ test('beginner explores actual records before confirming transfer of an uncommit
   await expect(page.getByRole('dialog').getByText('This database did not supply an abstract.')).toBeVisible();
   await page.keyboard.press('Escape');
   await ranked.getByRole('button', { name: 'Save to plan' }).click();
+  await journeyOptions(page);
   await page.getByRole('button', { name: 'Return to My Research' }).click();
   await expect(page.getByRole('heading', { name: 'Unrelated project', exact: true })).toBeVisible();
   await expect(page.getByText('Save a promising paper to start your evidence trail.')).toBeVisible();
@@ -69,6 +70,7 @@ test('duplicate merge is auditable and reversible in a project after reload', as
   const source = { title: 'Student housing evidence review', authors: 'Test Author', year: 2024, doi: '10.1234/test', journal: 'Fixture Journal', url: 'https://example.org', oa: null, source: 'RIS import' };
   project.papers = [paperSchema.parse({ ...source, id: 'record-a', notes: 'First notes' }), paperSchema.parse({ ...source, id: 'record-b', notes: 'Second notes' })];
   await page.goto('/#projects');
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({ name: 'fixture.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects: [project] })) });
   await page.getByRole('button', { name: 'Import as new copies' }).click();
   await page.getByRole('button', { name: 'Open roadmap', exact: true }).click();
@@ -82,3 +84,4 @@ test('duplicate merge is auditable and reversible in a project after reload', as
   await page.getByRole('button', { name: 'Undo review' }).click();
   await expect(page.getByText('Exact DOI: Student housing evidence review')).toBeVisible();
 });
+import { journeyOptions, openProjectDialog, showBackups } from '../mobile-controls';

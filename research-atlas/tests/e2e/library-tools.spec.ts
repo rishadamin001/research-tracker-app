@@ -35,6 +35,7 @@ test('a local PDF opens at the evidence page and bulk screening can be undone', 
   });
   project.papers = [source, { ...source, id: 'second-paper', doi: '10.1234/second-paper', title: 'Other paper', evidenceClaims: [], decision: 'maybe', reason: 'Needs review' }];
   await page.goto('/#projects');
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({
     name: 'project.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects: [project] })),
@@ -63,3 +64,4 @@ test('a local PDF opens at the evidence page and bulk screening can be undone', 
   await expect(bulk.getByRole('checkbox', { name: 'PDF source · Unreviewed' })).toBeVisible();
   await expect(bulk.getByRole('checkbox', { name: 'Other paper · Maybe' })).toBeVisible();
 });
+import { showBackups } from '../mobile-controls';

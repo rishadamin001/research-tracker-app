@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 async function start(page: Page, title = 'Dhaka digital inclusion') {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill(title);
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await setWorkspaceMode(page, 'expert');
@@ -18,7 +18,7 @@ test('beginner onboarding, research plan, backup and restore', async ({ page }) 
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Dhaka digital inclusion');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await setWorkspaceMode(page, 'expert');
@@ -58,6 +58,7 @@ test('beginner onboarding, research plan, backup and restore', async ({ page }) 
   const projectFile = await backup;
   expect(projectFile.suggestedFilename()).toBe('research-atlas-project-backup.json');
   await page.goto('/#projects');
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles((await projectFile.path())!);
   await expect(page.getByText('Import preview: 1 projects')).toBeVisible();
   await page.getByRole('button', { name: 'Import as new copies' }).click();
@@ -104,10 +105,10 @@ test('saved evidence flows into screening and extraction and survives a revised 
 
 test('invalid backup leaves saved projects intact', async ({ page }) => {
   await start(page);
-  const menu = page.getByRole('button', { name: 'Open navigation', exact: true });
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole('button', { name: 'My projects', exact: true }).click();
+  await page.goto('/#projects');
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"schemaVersion":99}') });
   await expect(page.getByRole('status').filter({ hasText: 'not a valid Research Atlas' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Dhaka digital inclusion', exact: true })).toBeVisible();
 });
+import { openProjectDialog, showBackups } from '../mobile-controls';

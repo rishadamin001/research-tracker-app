@@ -25,6 +25,7 @@ test('canceling an in-flight export discards its result and leaves later downloa
   let downloads = 0;
   page.on('download', () => { downloads++; });
   await page.goto('/#projects');
+  await showBackups(page);
   const download = page.getByRole('button', { name: 'Download encrypted backup', exact: true });
   const dialog = page.getByRole('dialog', { name: 'Encrypt a backup' });
   async function submit() {
@@ -59,6 +60,7 @@ test('verifies legacy and encrypted files without writing, then restores an encr
   }];
   const legacy = { name: 'older-archive.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: now, projects: [source] })) };
   await page.goto('/#projects');
+  await showBackups(page);
   const verify = page.getByLabel('Verify backup', { exact: true });
   await expect(verify).toBeEnabled();
   await verify.setInputFiles(legacy);
@@ -66,9 +68,11 @@ test('verifies legacy and encrypted files without writing, then restores an encr
   await expect(page.getByRole('button', { name: 'Import as new copies', exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: source.title, exact: true })).toHaveCount(0);
 
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles(legacy);
   await page.getByRole('button', { name: 'Import as new copies', exact: true }).click();
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
+  await showBackups(page);
   await page.getByRole('button', { name: 'Download encrypted backup', exact: true }).click();
   const create = page.getByRole('dialog', { name: 'Encrypt a backup' });
   await expect(create.getByLabel('Passphrase', { exact: true })).toBeFocused();
@@ -92,11 +96,13 @@ test('verifies legacy and encrypted files without writing, then restores an encr
   const fresh = await browser.newContext({ baseURL });
   try {
     const restored = await fresh.newPage();
+    await restored.addInitScript(() => localStorage.setItem('atlas-tutorial-activation-v1', 'seen'));
     const lastCheck = restored.getByText('Last successful backup file check', { exact: false });
     await restored.goto('/#overview');
     await expect(restored.getByRole('heading', { name: /^Make a start on your research/ })).toBeVisible();
     await expect(lastCheck).toHaveCount(0);
     await restored.goto('/#projects');
+    await showBackups(restored);
     await restored.getByLabel('Verify backup', { exact: true }).setInputFiles(encrypted);
     const verifyDialog = restored.getByRole('dialog', { name: 'Verify an encrypted backup' });
     await verifyDialog.getByLabel('Passphrase', { exact: true }).fill('Incorrect passphrase');
@@ -113,9 +119,11 @@ test('verifies legacy and encrypted files without writing, then restores an encr
     await restored.goto('/#overview');
     await expect(lastCheck).toHaveCount(0);
     await restored.goto('/#projects');
+    await showBackups(restored);
     await expect(lastCheck.locator('time')).toHaveAttribute('datetime', verifiedAt!);
     await restored.goto('/#projects');
 
+    await showBackups(restored);
     await restored.getByLabel('Import encrypted backup', { exact: true }).setInputFiles(encrypted);
     let unlock = restored.getByRole('dialog', { name: 'Unlock a backup for import' });
     await unlock.getByRole('button', { name: 'Cancel', exact: true }).click();
@@ -130,6 +138,7 @@ test('verifies legacy and encrypted files without writing, then restores an encr
     await restored.reload();
     await expect(restored.getByRole('heading', { name: 'Encrypted backup fixture (imported) (imported)', exact: true })).toBeVisible();
     const restoredDownload = restored.waitForEvent('download');
+    await showBackups(restored);
     await restored.getByRole('button', { name: 'Download backup', exact: true }).click();
     const json = JSON.parse(await readFile((await (await restoredDownload).path())!, 'utf8'));
     expect(json.projects).toHaveLength(1);
@@ -153,6 +162,7 @@ test('My projects reports successful backup file checks separately from download
   const verify = page.getByLabel('Verify backup', { exact: true });
 
   await page.goto('/#projects');
+  await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles(fixture);
   await page.getByRole('button', { name: 'Import as new copies', exact: true }).click();
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
@@ -160,6 +170,7 @@ test('My projects reports successful backup file checks separately from download
   await expect(download).toHaveCount(0);
 
   const downloaded = page.waitForEvent('download');
+  await showBackups(page);
   await page.getByRole('button', { name: 'Download backup', exact: true }).click();
   await downloaded;
   await verify.setInputFiles({ ...fixture, buffer: Buffer.from('invalid JSON') });
@@ -177,3 +188,4 @@ test('My projects reports successful backup file checks separately from download
   await page.reload();
   await expect(check.locator('time')).toHaveAttribute('datetime', checkedAt!);
 });
+import { showBackups } from '../mobile-controls';

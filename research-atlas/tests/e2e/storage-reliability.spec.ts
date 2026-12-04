@@ -18,6 +18,7 @@ test('backup actions wait for initial storage loading and an imported project su
     };
   });
   await page.goto('/#projects');
+  await showBackups(page);
   const download = page.getByRole('button', { name: 'Download backup', exact: true });
   const upload = page.getByLabel('Import backup', { exact: true });
   await expect(download).toBeDisabled();
@@ -55,8 +56,9 @@ test('editing a version 1 workspace upgrades its envelope and preserves both man
     createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
   };
   await page.goto('/#projects');
-  await expect(page.getByRole('button', { name: 'New project', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'New project', exact: true })).toBeEnabled();
+  const create = page.getByRole('button', { name: isMobileLayout(page) ? 'New' : 'New project', exact: true });
+  await expect(create).toBeVisible();
+  await expect(create).toBeEnabled();
   await page.evaluate(project => new Promise<void>((resolve, reject) => {
     const open = indexedDB.open('research-atlas', 1);
     open.onerror = () => reject(open.error);
@@ -109,7 +111,7 @@ test('editing a version 1 workspace upgrades its envelope and preserves both man
 
 test('a second tab cannot overwrite a newer saved project and can keep a recovery copy', async ({ page, context }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Shared browser project');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
@@ -130,17 +132,19 @@ test('a second tab cannot overwrite a newer saved project and can keep a recover
 
 test('local snapshots preview and restore a prior workspace without losing the replaced version', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Snapshot research');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
   await page.goto('/#projects');
+  await showRecovery(page);
   await page.getByRole('button', { name: 'Save local snapshot now', exact: true }).click();
   await expect(page.getByText('Local recovery snapshot saved.', { exact: true })).toBeVisible();
   await page.goto('/#profile');
   await page.getByLabel('Project title', { exact: true }).fill('Changed after snapshot');
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
   await page.goto('/#projects');
+  await showRecovery(page);
   await page.getByRole('button', { name: 'Review local snapshots', exact: true }).click();
   await page.getByRole('button', { name: 'Preview snapshot', exact: true }).first().click();
   await expect(page.getByRole('heading', { name: 'Snapshot preview', exact: true })).toBeVisible();
@@ -150,6 +154,7 @@ test('local snapshots preview and restore a prior workspace without losing the r
   await expect(page.getByText(/before-restore/)).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Snapshot research', exact: true })).toBeVisible();
+  await showRecovery(page);
   await page.getByRole('button', { name: 'Review local snapshots', exact: true }).click();
   await page.getByRole('button', { name: 'Clear local snapshots', exact: true }).click();
   const confirmation = page.getByRole('dialog', { name: 'Clear local recovery snapshots?' });
@@ -158,6 +163,7 @@ test('local snapshots preview and restore a prior workspace without losing the r
   await expect(page.getByText('Local recovery snapshots deleted. Current projects were not changed.', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Snapshot research', exact: true })).toBeVisible();
   await page.reload();
+  await showRecovery(page);
   await page.getByRole('button', { name: 'Review local snapshots', exact: true }).click();
   await expect(page.getByText('No local recovery snapshot is available yet.', { exact: false })).toBeVisible();
 });
@@ -187,7 +193,7 @@ test('atomic competing saves allow one revision and preserve the winner', async 
 
 test('a corrupt project is isolated without automatically replacing the original records', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Valid alongside corrupt record');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
@@ -214,11 +220,12 @@ test('a corrupt project is isolated without automatically replacing the original
 
 test('snapshot restore pauses other workspace controls until its transaction finishes', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Restore concurrency fixture');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
   await page.goto('/#projects');
+  await showRecovery(page);
   await page.getByRole('button', { name: 'Save local snapshot now', exact: true }).click();
   await expect(page.getByText('Local recovery snapshot saved.', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Preview snapshot', exact: true }).first().click();
@@ -248,3 +255,4 @@ test('snapshot restore pauses other workspace controls until its transaction fin
   await expect(page.locator('.stage-frame')).not.toHaveAttribute('inert', '');
   await expect(page.locator('main')).toBeFocused();
 });
+import { isMobileLayout, openProjectDialog, showBackups, showRecovery } from '../mobile-controls';
