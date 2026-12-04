@@ -91,6 +91,10 @@
   .atlas-sheet .search-settings select { width: 100%; }
   .atlas-journey-header { display: none; }
   .mobile-journey-header { display: flex; align-items: center; gap: .3rem; min-height: 3rem; }
+  .journey-shell[data-immersive="true"] .mobile-journey-header {
+    position: sticky; top: 0; z-index: 4; background: var(--surface);
+    padding-top: env(safe-area-inset-top);
+  }
   .mobile-journey-header strong { margin-inline-end: auto; }
   .mobile-journey-header .icon-button { min-width: 44px; min-height: 44px; }
   .atlas-journey .atlas-journey-progress { margin-block: .35rem .65rem; gap: .25rem; }

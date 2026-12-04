@@ -96,6 +96,7 @@ test('verifies legacy and encrypted files without writing, then restores an encr
   const fresh = await browser.newContext({ baseURL });
   try {
     const restored = await fresh.newPage();
+    await restored.addInitScript(() => localStorage.setItem('atlas-tutorial-activation-v1', 'seen'));
     const lastCheck = restored.getByText('Last successful backup file check', { exact: false });
     await restored.goto('/#overview');
     await expect(restored.getByRole('heading', { name: /^Make a start on your research/ })).toBeVisible();
@@ -118,6 +119,7 @@ test('verifies legacy and encrypted files without writing, then restores an encr
     await restored.goto('/#overview');
     await expect(lastCheck).toHaveCount(0);
     await restored.goto('/#projects');
+    await showBackups(restored);
     await expect(lastCheck.locator('time')).toHaveAttribute('datetime', verifiedAt!);
     await restored.goto('/#projects');
 

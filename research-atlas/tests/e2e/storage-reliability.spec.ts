@@ -144,6 +144,7 @@ test('local snapshots preview and restore a prior workspace without losing the r
   await page.getByLabel('Project title', { exact: true }).fill('Changed after snapshot');
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
   await page.goto('/#projects');
+  await showRecovery(page);
   await page.getByRole('button', { name: 'Review local snapshots', exact: true }).click();
   await page.getByRole('button', { name: 'Preview snapshot', exact: true }).first().click();
   await expect(page.getByRole('heading', { name: 'Snapshot preview', exact: true })).toBeVisible();
@@ -153,6 +154,7 @@ test('local snapshots preview and restore a prior workspace without losing the r
   await expect(page.getByText(/before-restore/)).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Snapshot research', exact: true })).toBeVisible();
+  await showRecovery(page);
   await page.getByRole('button', { name: 'Review local snapshots', exact: true }).click();
   await page.getByRole('button', { name: 'Clear local snapshots', exact: true }).click();
   const confirmation = page.getByRole('dialog', { name: 'Clear local recovery snapshots?' });
@@ -161,6 +163,7 @@ test('local snapshots preview and restore a prior workspace without losing the r
   await expect(page.getByText('Local recovery snapshots deleted. Current projects were not changed.', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Snapshot research', exact: true })).toBeVisible();
   await page.reload();
+  await showRecovery(page);
   await page.getByRole('button', { name: 'Review local snapshots', exact: true }).click();
   await expect(page.getByText('No local recovery snapshot is available yet.', { exact: false })).toBeVisible();
 });
