@@ -4,6 +4,7 @@ import type { Project } from '@/lib/model';
 export type Props = {
   projects: Project[];
   retained: RetainedReference[];
+  onSaveLibraryPapers: (papers: Project['papers']) => void;
   onChangeRetained: (references: RetainedReference[]) => void;
   activeProjectId: string;
   ready: boolean;

@@ -11,7 +11,7 @@ import { ReferenceTransferGuides } from './ReferenceTransferGuides';
 
 type Preview = ReturnType<typeof parseReferenceFile> & { fileName: string };
 
-export function ReferenceExchange({ project, onImport, importOnlyOpen }: { project: Project; onImport: (papers: Paper[]) => void; importOnlyOpen?: boolean }) {
+export function ReferenceExchange({ project, onImport, importOnlyOpen, library = false }: { project: Pick<Project, 'title' | 'papers'>; onImport: (papers: Paper[]) => void; importOnlyOpen?: boolean; library?: boolean }) {
   const [open, setOpen] = useState(false);
   const importOpen = importOnlyOpen ?? open;
   const importInput = useRef<HTMLInputElement>(null);
@@ -30,7 +30,7 @@ export function ReferenceExchange({ project, onImport, importOnlyOpen }: { proje
   const reviewed = useMemo(() => preview && reviewReferenceImport(preview.papers, project.papers), [preview, project.papers]);
   const accepted = reviewed?.additions.filter(({ paper, similar }) => similar ? includeMatches.has(paper.id) : !excludeNew.has(paper.id)) ?? [];
   const possibleCount = reviewed?.additions.filter(item => item.similar).length ?? 0;
-  const available = projectReferenceLimit - project.papers.length;
+  const available = library ? Infinity : projectReferenceLimit - project.papers.length;
   const importPages = Math.ceil((reviewed?.additions.length ?? 0) / pageSize);
   const exactPages = Math.ceil((reviewed?.duplicates ?? 0) / pageSize);
   const visibleImportPage = Math.min(importPage, Math.max(0, importPages - 1));
@@ -172,7 +172,7 @@ export function ReferenceExchange({ project, onImport, importOnlyOpen }: { proje
         </details>}
         {accepted.length > available && <p className="error" role="alert">This project has room for {available} more references. Select fewer references or use another project.</p>}
         <div className="button-row">
-          <button type="button" className="button" disabled={!accepted.length || accepted.length > available} onClick={importAccepted}>Add references to project</button>
+          <button type="button" className="button" disabled={!accepted.length || accepted.length > available} onClick={importAccepted}>{library ? 'Add references to Library' : 'Add references to project'}</button>
           <button type="button" className="button secondary" onClick={clearPreview}>Cancel reference import</button>
         </div>
       </section>}

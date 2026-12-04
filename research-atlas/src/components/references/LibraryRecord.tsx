@@ -7,9 +7,11 @@ import { External } from '@/components/shared/External';
 import { RelatedDiscovery } from '@/components/discovery/RelatedDiscovery';
 import { PaperImpact, PublicationIdentity } from '@/components/shared/publication/RankingControls';
 import type { Props } from './atlas-library-props';
+import { saveLibraryPdf } from '@/lib/storage';
+import { LibraryPdf } from './LibraryPdf';
 import { ReferenceMetadataEditor } from './ReferenceMetadataEditor';
 
-export function LibraryRecord({ entry, projects, retained, onChangeRetained, activeProjectId, onChangeProjects, onOpenProject, notify }: Props & { entry: LibraryEntry }) {
+export function LibraryRecord({ entry, projects, retained, onChangeRetained, onSaveLibraryPapers, activeProjectId, onChangeProjects, onOpenProject, notify }: Props & { entry: LibraryEntry }) {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [target, setTarget] = useState(activeProjectId);
   const savedTags = entry.tags.join(', ');
@@ -47,6 +49,7 @@ export function LibraryRecord({ entry, projects, retained, onChangeRetained, act
     <PaperImpact paper={entry.paper} />
     <p className="muted">Source: {entry.sources.join(' · ')}{entry.paper.doi ? ` · DOI ${entry.paper.doi}` : ` · Record ${entry.paper.id}`}</p>
     <div className="button-row"><External href={entry.paper.url}>Open source</External>{entry.paper.oa && entry.paper.oa !== entry.paper.url && <External href={entry.paper.oa}>Read open copy</External>}</div>
+    <details><summary>PDF attachment</summary><LibraryPdf referenceKey={entry.key} manage onAttached={entry.key.startsWith('unidentified:') ? undefined : () => onSaveLibraryPapers([entry.paper])} /></details>
     {!standalone && <div className="library-project-links"><strong>Screen this source in</strong>{[...linkedIds].map(id => { const link = entry.links.find(item => item.projectId === id)!; return <button type="button" className="text-button" key={id} onClick={() => onOpenProject(id, link.paperId)}>Open {link.projectTitle}</button>; })}</div>}
     {!standalone && <details><summary ref={metadataSummary}>Edit reference details</summary>
       {metadataTarget ? <ReferenceMetadataEditor link={metadataTarget} projects={projects} onCancel={closeMetadataEditor} onSave={items => {
@@ -63,10 +66,12 @@ export function LibraryRecord({ entry, projects, retained, onChangeRetained, act
       {standalone ? <button type="button" className="text-button danger" aria-haspopup="dialog" onClick={() => setConfirmRemove(true)}>Remove from Library</button> : <><h3>Project-specific records</h3>{metadataVaries && <p>Some linked copies contain different bibliographic values. Atlas displays one project copy above and retains each project’s original metadata below; it does not silently reconcile them.</p>}<ul>{entry.links.map((link, index) => <li key={`${link.projectId}-${link.paperId}-${index}`}><strong>{link.projectTitle}</strong>: {link.paper.decision} · {link.paper.evidenceClaims?.length ?? 0} evidence claims{link.paper.libraryLinkProvenance && <> · linked from {link.paper.libraryLinkProvenance.fromProjectTitle} on {new Date(link.paper.libraryLinkProvenance.linkedAt).toLocaleDateString()}</>}{metadataVaries && <p className="muted">{link.paper.title} · {link.paper.authors} · {link.paper.year ?? 'Year unknown'} · {link.paper.journal}</p>}</li>)}</ul></>}
     </details>
     {confirmRemove && <ConfirmRemoval title="Remove this Library reference?" confirmLabel="Remove reference" onCancel={() => setConfirmRemove(false)} onConfirm={() => {
-      onChangeRetained(retained.filter(record => record.key !== entry.key));
-      setConfirmRemove(false);
-      notify('Reference removed from the Library.');
-    }}><p>{entry.paper.title}</p></ConfirmRemoval>}
+      void saveLibraryPdf(entry.key).then(() => {
+        onChangeRetained(retained.filter(record => record.key !== entry.key));
+        setConfirmRemove(false);
+        notify('Reference removed from the Library.');
+      }).catch(() => notify('Could not remove the reference and its PDF attachment.'));
+    }}><p>{entry.paper.title}</p><p>This removes the saved reference and its PDF attachment.</p></ConfirmRemoval>}
     <div className="library-connections"><p><strong>What came before? What came after?</strong> Explore earlier references and later citing papers from this source. These are suggestions to inspect.</p>{activeProject && <p className="muted">Related papers saved here go to the active project: <strong>{activeProject.title}</strong>.</p>}<RelatedDiscovery paper={entry.paper} project={activeProject} update={activeProject ? patch => onChangeProjects(projects.map(project => project.id === activeProject.id ? { ...project, ...patch } : project)) : undefined} notify={notify} /></div>
   </article>;
 }

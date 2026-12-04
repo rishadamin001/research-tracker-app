@@ -1,7 +1,7 @@
 import CSL from 'citeproc';
 import sourceData from '../assets/csl/sources.json';
 import { normalizeDoi, type Paper, type Project } from './model';
-import { citationReferenceTypes, citationSourceUrl, type WritingCitation } from './writing-studio';
+import { citationReferenceTypes, citationSourceUrl, currentWritingStudio, manuscriptMarkdown, type WritingCitation } from './writing-studio';
 
 export const cslBibliographyStyles = {
   apa: 'APA 7',
@@ -105,8 +105,7 @@ function citeprocItem(reference: CslReference, id: string): Record<string, unkno
   };
 }
 
-export function formatCslBibliography(style: CslBibliographyStyle, references: readonly CslReference[]): CslBibliographyEntry[] {
-  if (!references.length) return [];
+function citationEngine(style: CslBibliographyStyle, references: readonly CslReference[]) {
   if (new Set(references.map(reference => reference.id)).size !== references.length) {
     throw Error('Each bibliography reference needs a distinct identifier.');
   }
@@ -125,6 +124,12 @@ export function formatCslBibliography(style: CslBibliographyStyle, references: r
     },
   }, sourceData[style].join('\n'), 'en-US');
   engine.setOutputFormat('text');
+  return { engine, records };
+}
+
+export function formatCslBibliography(style: CslBibliographyStyle, references: readonly CslReference[]): CslBibliographyEntry[] {
+  if (!references.length) return [];
+  const { engine, records } = citationEngine(style, references);
   engine.updateItems([...records.keys()]);
   const result = engine.makeBibliography();
   if (!result || result[1].length !== references.length) throw Error('Could not format every bibliography reference.');
@@ -134,5 +139,47 @@ export function formatCslBibliography(style: CslBibliographyStyle, references: r
     const record = records.get(engineId);
     if (!record || extraIds.length) throw Error('Could not match a formatted entry to its source.');
     return { id: record.id, text: text.trim() };
+  });
+}
+
+
+export function styledManuscriptMarkdown(project: Project, style: CslBibliographyStyle) {
+  const citations = currentWritingStudio(project).citations.slice().sort((a, b) => a.number - b.number);
+  if (!citations.length) return manuscriptMarkdown(project);
+  const references = citations.map(citation => citationCslReference(project, citation));
+  const { engine, records } = citationEngine(style, references);
+  const ids = [...records.keys()];
+  const byNumber = new Map(citations.map((citation, index) => [citation.number, ids[index]]));
+  const clusters: Parameters<typeof engine.rebuildProcessorState>[0] = [];
+  const used = new Set<string>();
+  const marker = /(?<!\\)\[(\d+)\]/g;
+  // Read only the manuscript body, so numbers inside notes or bibliographies
+  // do not count as in-text citations.
+  manuscriptMarkdown(project, {
+    body: draft => {
+      for (const match of draft.matchAll(marker)) {
+        const id = byNumber.get(Number(match[1]));
+        if (!id) continue;
+        used.add(id);
+        clusters.push({ citationID: `citation-${clusters.length}`, citationItems: [{ id }], properties: { noteIndex: 0 } });
+      }
+      return draft;
+    },
+    bibliography: '',
+    citationLabel: number => `[${number}]`,
+  });
+  const rendered = engine.rebuildProcessorState(clusters, 'text', ids.filter(id => !used.has(id)));
+  const bibliography = engine.makeBibliography();
+  if (!bibliography || rendered.length !== clusters.length) throw Error('Could not format the manuscript citations.');
+  const firstLabels = new Map<string, string>();
+  rendered.forEach((entry, index) => {
+    const id = clusters[index].citationItems[0].id;
+    if (!firstLabels.has(id)) firstLabels.set(id, entry[2]);
+  });
+  let index = 0;
+  return manuscriptMarkdown(project, {
+    body: draft => draft.replace(marker, (value, number: string) => byNumber.has(Number(number)) ? rendered[index++][2] : value),
+    bibliography: bibliography[1].map(entry => entry.trim()).join('\n\n'),
+    citationLabel: number => firstLabels.get(byNumber.get(number) ?? '') ?? `(draft reference ${number})`,
   });
 }

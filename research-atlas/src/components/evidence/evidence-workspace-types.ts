@@ -18,6 +18,8 @@ export interface PaperSearchProps {
   initialQuery?: string;
   initialRun?: SearchRun;
   openProjects: () => void;
+  onSaveToLibrary?: (paper: Project['papers'][number]) => void;
+  isSavedToLibrary?: (paper: Project['papers'][number]) => boolean;
   onCreateForPaper?: (paper: Project['papers'][number]) => void;
   onNote?: (paperId: string) => void;
   onScreen?: (paperId: string) => void;

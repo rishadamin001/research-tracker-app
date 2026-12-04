@@ -4,6 +4,7 @@ import { ArrowRight, Download, FileText, Link2 } from 'lucide-react';
 import type { Project } from '@/lib/model';
 import { download } from '@/lib/storage';
 import { exportReferences } from '@/lib/reference-exchange';
+import { styledManuscriptMarkdown, type CslBibliographyStyle } from '@/lib/csl-bibliography';
 import { manuscriptDocx } from '@/lib/writing-docx';
 import { changeWritingBody, citationSourceUrl, currentWritingStudio, draftBibliography, linkWritingEvidence, manuscriptMarkdown, manuscriptReferencePapers, refreshWritingCitation, writingBody, writingEvidenceState, writingReviewPrompts, writingSections, type WritingSelection, type WritingSectionId, type WritingTarget } from '@/lib/writing-studio';
 import { External } from '@/components/shared/External';
@@ -14,6 +15,8 @@ type Props = { project: Project; update: (patch: Partial<Project>) => void; inte
 const evidenceLabels = { metadata: 'Metadata only', abstract: 'Abstract', full_text: 'Full text', user_observation: 'Author observation' } as const;
 
 export function WritingStudio({ project, update, interfaceMode = 'guided', initialSelection, onNote }: Props) {
+  const [docxStyle, setDocxStyle] = useState<CslBibliographyStyle | 'draft'>('draft');
+  const [docxError, setDocxError] = useState('');
   const [sectionId, setSectionId] = useState<WritingSectionId>('introduction');
   const [paperId, setPaperId] = useState(initialSelection?.paperId ?? '');
   const [claimId, setClaimId] = useState(initialSelection?.claimId ?? '');
@@ -59,10 +62,20 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
     } catch (error) { setNotice(error instanceof Error ? error.message : 'The insertion could not be completed.'); }
   }
   function exportDocx() {
-    const bytes = manuscriptDocx(project.title, manuscriptMarkdown(project));
-    const url = URL.createObjectURL(new Blob([bytes.slice().buffer], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
-    const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'manuscript-draft.docx'; anchor.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setDocxError('');
+    try {
+      const markdown = docxStyle === 'draft' ? manuscriptMarkdown(project)
+        : styledManuscriptMarkdown(project, docxStyle);
+      const bytes = manuscriptDocx(project.title, markdown);
+      const url = URL.createObjectURL(new Blob([bytes.slice().buffer], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'manuscript-draft.docx';
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setDocxError(error instanceof Error ? error.message : 'Could not export the Word draft.');
+    }
   }
   const hasDraft = Boolean(project.manuscript.trim() || filled);
   return <div className="writing-studio">
@@ -121,6 +134,10 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
       {studio.citations.length ? <ol className="writing-bibliography">{studio.citations.slice().sort((a, b) => a.number - b.number).map(citation => <li key={citation.id} value={citation.number}><p>{citation.sourceSnapshot.authors || 'Author not supplied'} ({citation.sourceSnapshot.year ?? 'n.d.'}). <strong>{citation.sourceSnapshot.title}</strong>. {citation.sourceSnapshot.journal || 'Venue not supplied'}.</p><p className="muted">Bibliography snapshot {new Date(citation.metadataRefreshedAt ?? citation.createdAt).toLocaleString()}.</p><div className="button-row">{citationSourceUrl(citation) && <External href={citationSourceUrl(citation)!}>Reference [{citation.number}] source</External>}<button type="button" className="text-button" onClick={() => { try { update(refreshWritingCitation(project, citation.id)); setNotice(`Bibliography snapshot [${citation.number}] refreshed from the saved reference. Evidence-note snapshots were preserved.`); } catch (error) { setNotice(error instanceof Error ? error.message : 'Could not refresh the bibliography snapshot.'); } }}>Refresh reference [{citation.number}] metadata</button></div></li>)}</ol> : <p>No bibliography record has been inserted yet.</p>}
       <details><summary>Plain-text bibliography preview</summary><pre className="writing-preview">{draftBibliography(project) || 'Insert a saved source to build the bibliography.'}</pre></details>
       {studio.citations.length > 0 && <FormattedBibliography project={project} citations={studio.citations} />}
+      <label className="field"><span>Word citation style</span><select value={docxStyle} onChange={event => setDocxStyle(event.target.value as typeof docxStyle)}>
+        <option value="draft">Numbered draft</option><option value="apa">APA 7</option><option value="ieee">IEEE</option><option value="vancouver">Vancouver</option>
+      </select></label>
+      {docxError && <p role="alert">{docxError}</p>}
       <div className="button-row"><button type="button" className="button" disabled={!hasDraft} onClick={() => download('manuscript-draft.md', manuscriptMarkdown(project), 'text/markdown')}><Download size={16} />Export manuscript draft</button><button type="button" className="button secondary" disabled={!hasDraft} onClick={exportDocx}>Export DOCX draft</button><button type="button" className="button secondary" disabled={!studio.citations.length} onClick={() => download('manuscript-references.ris', exportReferences(manuscriptReferencePapers(project), 'ris'), 'application/x-research-info-systems')}>Export cited RIS</button><button type="button" className="button secondary" disabled={!studio.citations.length} onClick={() => download('manuscript-references.bib', exportReferences(manuscriptReferencePapers(project), 'bibtex'), 'application/x-bibtex')}>Export cited BibTeX</button><button type="button" className="button secondary" disabled={!studio.evidenceLinks.length} onClick={() => download('manuscript-evidence-links.json', JSON.stringify({ format: 'research-atlas-writing-traceability', exportedAt: new Date().toISOString(), projectId: project.id, citations: studio.citations, evidenceLinks: studio.evidenceLinks }, null, 2), 'application/json')}>Export evidence links</button></div>
       <p className="muted">Markdown and DOCX include filled sections, any earlier freeform draft, bibliography and the evidence traceability appendix. The appendix can contain private interpretation notes. Review it before sharing. DOCX preserves text, headings and numbered references; review tables, equations, page limits and formatting in your document editor.</p>
     </section>

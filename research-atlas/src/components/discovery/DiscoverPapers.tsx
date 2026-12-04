@@ -40,7 +40,7 @@ function newSearchPapers(papers: Paper[], previouslySeen?: ReadonlySet<string>) 
   return { papers: newPapers, seen };
 }
 
-export function DiscoverPapers({ project, update, notify, initialQuery, initialRun, openProjects, onCreateForPaper, onNote, onScreen }: Omit<PaperSearchProps, 'openProjects'> & { openProjects?: PaperSearchProps['openProjects'] }) {
+export function DiscoverPapers({ project, update, notify, initialQuery, initialRun, openProjects, onCreateForPaper, onNote, onScreen, onSaveToLibrary, isSavedToLibrary }: Omit<PaperSearchProps, 'openProjects'> & { openProjects?: PaperSearchProps['openProjects'] }) {
   const [tool, setTool] = useState<SearchTool>();
   const closeTool=useCallback(()=>setTool(undefined),[]);
   const [preview, setPreview] = useState<Paper>();
@@ -330,6 +330,9 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
             <p>{paper.authors || 'Authors not supplied'}</p>
             {paper.abstract && <p className="abstract-preview">{paper.abstract}</p>}
             <button type="button" className="text-button" aria-haspopup="dialog" onClick={()=>setPreview(paper)}>Preview paper</button>
+            {onSaveToLibrary && <button type="button" className="button secondary small" disabled={isSavedToLibrary?.(paper)} onClick={() => onSaveToLibrary(paper)}>
+              {isSavedToLibrary?.(paper) ? 'Saved to Library' : 'Save to Library'}
+            </button>}
             {!project && onCreateForPaper && <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={()=>onCreateForPaper(paper)}><Plus size={15}/>Save paper to a new project</button>}
             {project && <div className="search-save-actions">
               {update && <button

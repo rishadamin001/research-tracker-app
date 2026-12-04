@@ -31,6 +31,9 @@ test('a saved located claim becomes a cited section with portable references and
   const markdownFile = await markdownDownload;
   const markdown = await readFile((await markdownFile.path())!, 'utf8');
   for (const text of ['[1]', 'Ada Example', 'Results, page 4, Table 2', 'Single-campus study', project.manuscript]) expect(markdown).toContain(text);
+  const sectionDraft = page.getByLabel('Section draft', { exact: true });
+  await sectionDraft.fill(`${await sectionDraft.inputValue()}\n\n| Group | Count |\n| --- | --- |\n| **Commuters** | 12 |`);
+  await page.getByLabel('Word citation style').selectOption('apa');
   const docxDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export DOCX draft', exact: true }).click();
   const docx = await docxDownload;
@@ -40,6 +43,8 @@ test('a saved located claim becomes a cited section with portable references and
   expect(docxBytes.readUInt32LE(0)).toBe(0x04034b50);
   expect(docxBytes.includes(Buffer.from('word/document.xml'))).toBe(true);
   expect(docxBytes.includes(Buffer.from('Results, page 4, Table 2'))).toBe(true);
+  expect(docxBytes.includes(Buffer.from('(Ada Example, 2025)'))).toBe(true);
+  expect(docxBytes.includes(Buffer.from('<w:tbl>'))).toBe(true);
   const referenceDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export cited RIS', exact: true }).click();
   const references = await readFile((await (await referenceDownload).path())!, 'utf8');

@@ -25,7 +25,7 @@ The bibliography preserves metadata captured at insertion. A deliberate **Refres
 ## Exports
 
 - Markdown includes filled sections, an earlier freeform draft when present, the numbered draft bibliography and a labelled evidence traceability appendix.
-- DOCX is a locally generated Office Open XML package containing text, headings, numbered references and the same appendix. It does not convert Markdown tables, equations or arbitrary rich formatting. Review formatting, page limits and publisher requirements in a document editor.
+- DOCX is generated locally. It preserves headings, Markdown tables, bold, italic and inline code, and includes the evidence appendix. Choose a numbered draft, APA 7, IEEE or Vancouver for the in-text citations and bibliography. The draft editor retains its numbered markers. Review equations, complex formatting and publisher requirements in a document editor.
 - **Format a bibliography** uses locally bundled CSL to preview and download APA 7, IEEE or Vancouver references. The output is plain text. When name parts are unavailable, it passes the recorded author names as literals. Draft manuscript sections retain their numbered citation markers. Use cited RIS or BibTeX in a reference manager for full-document citation styling. [Styles and attribution](CSL-SOURCES.md)
 - Cited RIS and BibTeX contain bibliographic metadata without private evidence interpretations.
 - Evidence-links JSON preserves citation and claim snapshots separately for inspection.

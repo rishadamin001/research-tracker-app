@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import sourceData from '../src/assets/csl/sources.json';
-import { citationCslReference, formatCslBibliography, type CslReference } from '../src/lib/csl-bibliography';
+import { citationCslReference, formatCslBibliography, styledManuscriptMarkdown, type CslReference } from '../src/lib/csl-bibliography';
 import { parseCrossrefResults, parseEuropePmcResults } from '../src/lib/additional-search';
 import { createBackup, parseBackupFile } from '../src/lib/backup';
-import { createProject } from '../src/lib/model';
+import { createProject, paperSchema } from '../src/lib/model';
 import { parseWorks } from '../src/lib/providers';
 import { currentWritingStudio, linkWritingEvidence } from '../src/lib/writing-studio';
 
@@ -122,4 +122,22 @@ test('the bundled data reproduces the pinned upstream XML bytes', () => {
   for (const name of Object.keys(sourceData) as (keyof typeof sourceData)[]) {
     assert.equal(createHash('sha256').update(sourceData[name].join('\n')).digest('hex'), hashes[name], name);
   }
+});
+
+
+test('Word export uses the selected citation style and the order of first mention', () => {
+  const project = createProject('Styled export');
+  project.papers = ['Karim', 'Halpern'].map((author, index) => paperSchema.parse({
+    id: author, title: `Source by ${author}`, authors: author, year: 2024 + index, journal: 'Fixture Journal',
+    source: 'RIS', doi: null, url: 'https://example.org', oa: null,
+  }));
+  Object.assign(project, linkWritingEvidence(project, 'introduction', 'Karim', undefined).patch);
+  Object.assign(project, linkWritingEvidence(project, 'introduction', 'Halpern', undefined).patch);
+  project.writingStudio!.sections[0].body = 'First [2], second [1], again [2], unknown [99].';
+  const apa = styledManuscriptMarkdown(project, 'apa');
+  assert.match(apa, /First \(Halpern, 2025\), second \(Karim, 2024\), again \(Halpern, 2025\), unknown \[99\]/);
+  const ieee = styledManuscriptMarkdown(project, 'ieee');
+  assert.match(ieee, /First \[1\], second \[2\], again \[1\]/);
+  assert.match(ieee, /\[1\].*Source by Halpern/);
+  assert.match(styledManuscriptMarkdown(project, 'vancouver'), /First \(1\), second \(2\), again \(1\)/);
 });

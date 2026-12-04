@@ -239,18 +239,23 @@ export function manuscriptReferencePapers(project: Project): Paper[] {
   }));
 }
 const evidenceLevels = { metadata: 'Metadata only', abstract: 'Abstract', full_text: 'Full text', user_observation: 'Author observation' } as const;
-export function manuscriptMarkdown(project: Project) {
+export function manuscriptMarkdown(project: Project, formatting?: {
+  body: (draft: string) => string;
+  bibliography: string;
+  citationLabel: (number: number) => string;
+}) {
   const studio = currentWritingStudio(project), sections = writingSections(project);
-  const body = sections.filter(section => writingBody(project, section.id).trim()).map(section => `## ${section.title}\n\n${writingBody(project, section.id)}`).join('\n\n');
+  const formatBody = formatting?.body ?? ((draft: string) => draft);
+  const body = sections.filter(section => writingBody(project, section.id).trim()).map(section => `## ${section.title}\n\n${formatBody(writingBody(project, section.id))}`).join('\n\n');
   const parts = [`# ${markdownText(project.title)}`, body];
-  if (project.manuscript.trim()) parts.push(body ? '## Earlier freeform draft (preserved)' : '', project.manuscript);
-  const references = draftBibliography(project);
+  if (project.manuscript.trim()) parts.push(body ? '## Earlier freeform draft (preserved)' : '', formatBody(project.manuscript));
+  const references = formatting?.bibliography ?? draftBibliography(project);
   if (references) parts.push('## Draft bibliography', references);
   if (studio.evidenceLinks.length) {
     parts.push('## Evidence traceability appendix — author review notes', 'This appendix records author-entered source links and retained snapshots. It does not independently verify the findings. Review its suitability before sharing or submitting.');
     for (const link of studio.evidenceLinks) {
       const state = writingEvidenceState(project, link), title = sections.find(section => section.id === link.sectionId)?.title ?? 'Earlier freeform draft';
-      parts.push(`### ${title} · Reference ${state.citation ? `[${state.citation.number}]` : '(missing)'}`,
+      parts.push(`### ${title} · Reference ${state.citation ? (formatting?.citationLabel(state.citation.number) ?? `[${state.citation.number}]`) : '(missing)'}`,
         `Recorded source summary: ${link.claimText}`, `Evidence location: ${evidenceLevels[link.evidenceLevel]} · ${link.locator}`,
         `Author interpretation: ${link.interpretation || 'Not recorded.'}`, `Uncertainty: ${link.uncertainty || 'Not recorded.'}`,
         `Linked ${link.linkedAt}. Source-note review state at insertion: ${link.reviewStatus}.`,

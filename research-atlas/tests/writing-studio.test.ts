@@ -182,3 +182,14 @@ test('reused source IDs do not silently replace bibliography identity and citati
   assert.equal(state.paper, undefined);
   assert.match(state.issues.join(' '), /no longer saved/);
 });
+
+
+test('Word export preserves a Markdown table and inline emphasis', () => {
+  const bytes = manuscriptDocx('Test', '# Test\n\n**Bold** and *italic*\n\n| Group | Count |\n| --- | ---: |\n| A | 12 |');
+  const content = new TextDecoder().decode(bytes);
+  assert.match(content, /<w:tbl>/);
+  assert.match(content, /<w:tblHeader\/>/);
+  assert.match(content, /<w:b\/>.*>Bold</);
+  assert.match(content, /<w:i\/>.*>italic</);
+  assert.match(content, /<w:tc>.*>12</);
+});

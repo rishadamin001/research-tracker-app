@@ -12,7 +12,7 @@ export function libraryIdentity(paper: Pick<Paper, 'doi' | 'id'>) {
   return `id:${paper.id}`;
 }
 
-function libraryPaper(paper: Paper): Paper {
+export function libraryPaper(paper: Paper): Paper {
   return { ...paper, notes: '', researchProblem: '', dataset: '', finding: '', methods: '', limitations: '',
     locator: '', decision: 'unreviewed', reason: '', screeningEvents: undefined, screeningDraft: undefined,
     evidenceClaims: undefined, libraryLinkProvenance: undefined };

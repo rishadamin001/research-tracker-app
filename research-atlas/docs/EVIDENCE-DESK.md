@@ -21,3 +21,5 @@ Markdown and JSON passport exports include question versions, actual search quer
 The passport can contain unpublished drafts and private notes. Review it before sharing. It is not a restore backup: use the existing portable project-backup export for recovery. History is local, bounded, editable through imports and not tamper-proof; missing earlier activity cannot be reconstructed. Old project schemas and portable backups continue to use additive fields and the existing migration behavior.
 
 Tests cover location-based readiness, metadata-only limitations, missing/duplicate identity, source-specific note updates, exported provenance and unsupported writing prompts. The release testing document records completed browser and live checks; test definitions alone are not verification.
+
+Open **Screen multiple papers** on the screening page to choose papers and record one decision, reason and review stage for the selection. **Undo last bulk decision** restores the earlier decisions and records the undo in each paper’s history. Undo is available in the current screening view and skips papers edited since the bulk decision.

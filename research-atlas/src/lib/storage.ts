@@ -156,3 +156,25 @@ export async function listWorkspaceSnapshots(): Promise<SnapshotSummary[]> {
 export async function loadWorkspaceSnapshot(id: string): Promise<WorkspaceSnapshot> { const snapshot = readSnapshots(await readRecord('snapshots')).find(item => item.id === id); if (!snapshot) throw Error('That snapshot is unavailable or could not be validated.'); return snapshot; }
 export async function restoreWorkspaceSnapshot(id: string, expectedRevision: number): Promise<WorkspaceState> { return writeWorkspace({ expectedRevision, restoreId: id }); }
 export function download(name: string, body: string, type = 'text/plain') { const url = URL.createObjectURL(new Blob([body], { type })); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+
+export async function loadLibraryPdf(key: string): Promise<File | undefined> {
+  const record = await readRecord(`library-pdf:${key}`);
+  return record instanceof File ? record : undefined;
+}
+
+export async function saveLibraryPdf(key: string, file?: File): Promise<void> {
+  if (file) {
+    if (file.size > 25 * 1024 * 1024) throw Error('Choose a PDF up to 25 MB.');
+    if (await file.slice(0, 5).text() !== '%PDF-') throw Error('Choose a valid PDF file.');
+  }
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('workspace', 'readwrite');
+    const store = tx.objectStore('workspace');
+    const record = `library-pdf:${key}`;
+    if (file) store.put(new File([file], file.name, { type: 'application/pdf' }), record);
+    else store.delete(record);
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onabort = () => { db.close(); reject(tx.error ?? Error('Could not save the PDF on this device.')); };
+  });
+}

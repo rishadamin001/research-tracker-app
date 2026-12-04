@@ -42,13 +42,57 @@ function storedZip(files: { name: string; text: string }[]) {
   return concatenate([...local, directory, end]);
 }
 
+function runs(text: string) {
+  const run = (value: string, style = '') => `<w:r>${style ? `<w:rPr>${style}</w:rPr>` : ''}<w:t xml:space="preserve">${xml(value.replace(/\\([\\`*_\[\]<>|])/g, '$1'))}</w:t></w:r>`;
+  const styles: Record<string, string> = {
+    '**': '<w:b/>', '__': '<w:b/>', '*': '<w:i/>', '_': '<w:i/>',
+    '`': '<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/>',
+  };
+  const pattern = /(?<!\\)(?:(\*\*|\*|`)([^\n]+?)\1|(?<![\p{L}\p{N}_])(__|_)([^\n]+?)\3(?![\p{L}\p{N}_]))/gu;
+  const parts: string[] = [];
+  let start = 0;
+  for (const match of text.matchAll(pattern)) {
+    parts.push(run(text.slice(start, match.index)), run(match[2] ?? match[4], styles[match[1] ?? match[3]]));
+    start = match.index + match[0].length;
+  }
+  return [...parts, run(text.slice(start))].join('');
+}
+
+function paragraph(text: string, style = 'Normal') {
+  return `<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr>${runs(text)}</w:p>`;
+}
+
+function cells(line: string) {
+  return line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map(cell => cell.trim());
+}
+
+function table(rows: string[][]) {
+  const columns = rows[0].length;
+  return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(side => `<w:${side} w:val="single" w:sz="4"/>`).join('')}</w:tblBorders></w:tblPr><w:tblGrid>${rows[0].map(() => `<w:gridCol w:w="${Math.floor(9360 / columns)}"/>`).join('')}</w:tblGrid>${rows.map((row, index) =>
+    `<w:tr>${index === 0 ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${row.map(cell => `<w:tc>${paragraph(cell)}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl>`;
+}
+
 export function manuscriptDocx(title: string, markdown: string): Uint8Array {
-  const paragraphs = markdown.split(/\r?\n/).map(line => {
+  const lines = markdown.split(/\r?\n/);
+  const blocks: string[] = [];
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index];
+    const header = cells(line);
+    const delimiter = cells(lines[index + 1] ?? '');
+    if (header.length > 1 && header.length === delimiter.length && delimiter.every(cell => /^:?-{3,}:?$/.test(cell))) {
+      const rows = [header];
+      index++;
+      while (lines[index + 1]?.includes('|') && cells(lines[index + 1]).length === header.length) {
+        rows.push(cells(lines[++index]));
+      }
+      blocks.push(table(rows));
+      continue;
+    }
     const heading = /^(#{1,3})\s+(.+)$/.exec(line);
-    const style = heading ? heading[1].length === 1 ? 'Title' : heading[1].length === 2 ? 'Heading1' : 'Heading2' : 'Normal';
-    const text = heading ? heading[2] : line;
-    return `<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr><w:r><w:t xml:space="preserve">${xml(text)}</w:t></w:r></w:p>`;
-  }).join('');
+    const style = heading ? ['Title', 'Heading1', 'Heading2'][heading[1].length - 1] : 'Normal';
+    blocks.push(paragraph(heading ? heading[2] : line.replace(/^\s*[-*+]\s+/, '• '), style));
+  }
+  const paragraphs = blocks.join('');
   const declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   return storedZip([
     { name: '[Content_Types].xml', text: `${declaration}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>` },

@@ -12,6 +12,7 @@ import { LibraryRecord } from './LibraryRecord';
 
 export function AtlasLibrary(props: Props) {
   const { projects, retained, activeProjectId, ready, onChangeProjects, onCreateProject, onFindPapers } = props;
+  const [libraryImportOpen, setLibraryImportOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [projectFilter, setProjectFilter] = useState('');
   const [readingFilter, setReadingFilter] = useState<SavedCollection['reading']>('');
@@ -30,6 +31,9 @@ export function AtlasLibrary(props: Props) {
   const empty = entries.length === 0;
   const importing = activeProject !== undefined && importProjectId === activeProject.id;
   return <div className="atlas-library"><div className="page-heading"><div><span className="eyebrow">YOUR SHARED SOURCE VIEW</span><h1>Atlas Library</h1><p>Find a saved source once and see every project that uses it.</p></div><BookOpen size={28} aria-hidden="true" /></div>
+    {ready && <button type="button" className="button secondary" aria-expanded={libraryImportOpen} onClick={() => setLibraryImportOpen(open => !open)}>Import into Library</button>}
+    {libraryImportOpen && <ReferenceExchange project={{ title: 'Atlas Library', papers: entries.map(entry => entry.paper) }} importOnlyOpen library
+      onImport={papers => props.onSaveLibraryPapers(papers.slice(entries.length))} />}
     {ready && empty && <section className="panel" aria-labelledby="library-start-title">
       <h2 id="library-start-title">Your Library starts with a source</h2>
       <p>{activeProject ? <>Find papers to save or import a RIS or BibTeX file into <strong>{activeProject.title}</strong>.</> : 'You can search for papers now. Create a project to save papers or import a RIS or BibTeX file.'}</p>
@@ -50,7 +54,7 @@ export function AtlasLibrary(props: Props) {
         setQuery(filters.query); setProjectFilter(filters.project); setReadingFilter(filters.reading); setKind(filters.kind); setYear(filters.year); setPage(0);
       }} />
       <OrderSelect label="Sort Library" labels={paperOrderLabels} order={order} onChange={value => { setOrder(value); setPage(0); }} /><PaperOrderHelp />
-      <details><summary>How this Library works</summary><p>Atlas groups records with the same normalized DOI, or the same record identifier when a DOI is missing. One project copy supplies the displayed bibliography; the project records retain their original metadata. Near-matching titles are kept separate. When a paper loses its last link because you delete a project, Atlas keeps its bibliographic details in the Library.</p><p>Notes, evidence, and screening decisions belong to their projects. Download a workspace backup to keep both project and Library records.</p></details>
+      <details><summary>How this Library works</summary><p>Atlas groups records with the same normalized DOI, or the same record identifier when a DOI is missing. One project copy supplies the displayed bibliography; the project records retain their original metadata. Near-matching titles are kept separate. Save papers directly from search or import a RIS or BibTeX file here. Atlas also keeps the bibliographic details of papers that lose their last project link when a project is deleted.</p><p>Notes, evidence, and screening decisions belong to their projects. Download a workspace backup to keep both project and Library records.</p></details>
     </section>}
     {activeProject && <ReferenceExchange key={activeProject.id} project={activeProject} importOnlyOpen={empty ? importing : undefined} onImport={papers => onChangeProjects(projects.map(project => project.id === activeProject.id ? { ...project, papers } : project))} />}
     {!empty && <>

@@ -7,6 +7,8 @@ declare module 'citeproc' {
   interface CiteprocEngine {
     setOutputFormat(format: 'text'): void;
     updateItems(ids: string[]): void;
+    rebuildProcessorState(citations: { citationID: string; citationItems: { id: string }[]; properties: { noteIndex: number } }[],
+      mode: 'text', uncitedItemIDs: string[]): [string, number, string][];
     makeBibliography(): [{ entry_ids: string[][] }, string[]] | false;
   }
 

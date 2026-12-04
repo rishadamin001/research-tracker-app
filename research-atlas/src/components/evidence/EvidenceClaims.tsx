@@ -1,3 +1,5 @@
+import { LibraryPdf } from '@/components/references/LibraryPdf';
+import { libraryIdentity } from '@/lib/atlas-library';
 import { useState } from 'react';
 import { claimReviewLabels, claimTypeLabels, evidenceClaimLimit, evidenceLevelLabels, gapRoles, type EvidenceClaim } from '@/lib/evidence-ledger';
 import { type Paper } from '@/lib/model';
@@ -20,6 +22,7 @@ export function EvidenceClaims({ paper, onChange, onEditingChange }: { paper: Pa
     {claims.length > 0 && <ul className="evidence-ledger-list">{claims.map(claim => <li key={claim.id}>
       <strong>{claim.claimText}</strong>
       <div><small>{claimTypeLabels[claim.claimType]} · {evidenceLevelLabels[claim.evidenceLevel]} · {claim.locator} · {claimReviewLabels[claim.reviewStatus]}</small></div>
+      {claim.evidenceLevel === 'full_text' && libraryIdentity(paper) !== 'id:' && <LibraryPdf referenceKey={libraryIdentity(paper)} locator={claim.locator} />}
       {claim.interpretation && <p><strong>Interpretation</strong> · {claim.interpretation}</p>}
       {claim.uncertainty && <p><strong>Uncertainty</strong> · {claim.uncertainty}</p>}
       {claim.reviewedAt && <small>Last reviewed <time dateTime={claim.reviewedAt}>{new Date(claim.reviewedAt).toLocaleDateString()}</time></small>}
