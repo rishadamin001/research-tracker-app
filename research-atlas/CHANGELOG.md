@@ -1,5 +1,7 @@
 # Changelog
 
+The [release history](DEVELOPMENT-STATUS.md) covers versions 0.14.1 through 0.19.1, including deployment and verification details.
+
 ## 0.14.0 development
 
 Optional Google identity, revocable sessions, explicit online project copies and revision-aware saves for a locally hosted account-enabled build. The existing public app retains its guest workflow. See [implementation and verification](docs/RELEASE-0140.md).

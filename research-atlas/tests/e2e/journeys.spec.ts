@@ -53,8 +53,12 @@ test('beginner onboarding, research plan, backup and restore', async ({ page }) 
   await page.getByRole('button', { name: 'Back to roadmap' }).click();
   await page.getByRole('button', { name: 'Export project' }).click();
   const backup = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download backup' }).click();
-  await page.getByLabel('Import backup', { exact: true }).setInputFiles((await (await backup).path())!);
+  const exportDialog = page.getByRole('dialog', { name: 'Export project' });
+  await exportDialog.getByRole('button', { name: 'Download project backup' }).click();
+  const projectFile = await backup;
+  expect(projectFile.suggestedFilename()).toBe('research-atlas-project-backup.json');
+  await page.goto('/#projects');
+  await page.getByLabel('Import backup', { exact: true }).setInputFiles((await projectFile.path())!);
   await expect(page.getByText('Import preview: 1 projects')).toBeVisible();
   await page.getByRole('button', { name: 'Import as new copies' }).click();
   await expect(page.getByRole('heading', { name: 'Dhaka digital inclusion (imported)', exact: true })).toBeVisible();

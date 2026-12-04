@@ -8,7 +8,7 @@ A free, browser-local academic research workspace for students and early-career 
 
 ## What you can do
 
-The 0.14 development branch adds a local account server, Google sign-in setup, and optional online copies of selected projects. [Run the full stack on Windows](research-atlas/docs/LOCAL-DEVELOPMENT.md) · [Account architecture](research-atlas/docs/BACKEND-ARCHITECTURE.md)
+Research Atlas 0.19.1 includes Guided Explorer and Focus Studio. The public app supports optional Google sign-in for a private profile. Research projects stay in the browser. The optional local full-stack build also supports private online project copies. [Run the full stack on Windows](research-atlas/docs/LOCAL-DEVELOPMENT.md) · [Account architecture](research-atlas/docs/BACKEND-ARCHITECTURE.md)
 
 | Workspace | What it helps you do |
 | --- | --- |
@@ -27,7 +27,7 @@ The 0.14 development branch adds a local account server, Google sign-in setup, a
 1. [Open the live app](https://rishadamin001.github.io/research-tracker-app/).
 2. Explore real paper examples from your interests, use **Discover** to search papers, or create a project in **My Research**.
 3. Use **Library** for sources across projects, **Learn** for interactive practice and the planner, and **Publish** for venues, conferences and submissions.
-4. Export project backups regularly. Browser data does not automatically sync between devices. Use the [migration guide](research-atlas/docs/BACKUP-MIGRATION.md) when changing browser or website address.
+4. Use **My projects → Export project → Download project backup** to move a single project, or **Download backup** to move the workspace. Use **Import backup** on the destination device. Use the [migration guide](research-atlas/docs/BACKUP-MIGRATION.md) when changing browser or website address.
 
 Navigation has six destinations: Home, My Research, Discover, Library, Learn and Publish. Returning Home shows the active question and actual pending work. Projects share Overview, Question, Literature, Study, Evidence, Notebook, Write and Publish tabs. [Privacy & data](https://rishadamin001.github.io/research-tracker-app/#privacy), [Terms](https://rishadamin001.github.io/research-tracker-app/#terms) and [Support](https://rishadamin001.github.io/research-tracker-app/#support) are public.
 
@@ -38,16 +38,15 @@ The published app requires no paid subscription, payment card, or personal API k
 Use **Node.js 24** and npm. The active app is in `research-atlas/`; run these commands from the repository root:
 
 ```sh
-cd research-atlas
-npm ci
-npm run dev
+npm ci --prefix research-atlas
+npm --prefix research-atlas run dev
 ```
 
 Open **http://127.0.0.1:5174**.
 
 ```sh
-npm run build
-npm run preview
+npm --prefix research-atlas run build
+npm --prefix research-atlas run preview
 ```
 
 The production preview opens at **http://127.0.0.1:4173**. Local previews and the published site use separate browser storage; move projects with backup export/import.

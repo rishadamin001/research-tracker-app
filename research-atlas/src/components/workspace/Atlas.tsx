@@ -472,6 +472,15 @@ export default function Atlas() {
     } catch (error) { setNotice(error instanceof Error ? error.message : 'Could not prepare this backup. Your projects remain in this tab.'); }
   }
 
+  async function exportProjectBackup(item: Project) {
+    try {
+      const data = await createBackup([item], { sourceOrigin: window.location.origin });
+      download('research-atlas-project-backup.json', JSON.stringify(data, null, 2), 'application/json');
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Could not prepare the project backup.');
+    }
+  }
+
   function importBackup() {
     if (!ready || !imported) return;
     if (imported.length + projects.length > 100) { setNotice('This import would exceed the 100-project limit.'); return; }
@@ -600,7 +609,7 @@ export default function Atlas() {
           <div className="button-row"><button data-initial-focus className="button secondary" onClick={()=>setReviewReload(false)}>Keep this tab open</button><button className="button secondary" onClick={backup}>Download a backup</button><button className="button" onClick={()=>window.location.reload()}>Reload saved projects</button></div>
         </AtlasDialog>}
         {projectAction && <AtlasDialog title={projectAction.kind==='remove' ? 'Delete project?' : 'Export project'} onClose={()=>setProjectAction(undefined)}>
-          <h3>{projectAction.project.title}</h3>{projectAction.kind==='remove' ? <><p>This removes the project from your active workspace. Earlier recovery snapshots and downloaded backups may still contain copies.</p><div className="button-row"><button data-initial-focus className="button secondary" onClick={()=>setProjectAction(undefined)}>Keep project</button><button className="button danger" onClick={()=>removeProject(projectAction.project)}>Delete project</button></div></> : <><p>Choose the planning document or source evidence table to download.</p><div className="button-row"><button className="button secondary" onClick={()=>download('research-protocol.md',protocolMarkdown(projectAction.project),'text/markdown')}>Export protocol</button><button className="button secondary" onClick={()=>download('evidence-matrix.csv',matrixCsv(projectAction.project),'text/csv')}>Export evidence</button></div></>}
+          <h3>{projectAction.project.title}</h3>{projectAction.kind==='remove' ? <><p>This removes the project from your active workspace. Earlier recovery snapshots and downloaded backups may still contain copies.</p><div className="button-row"><button data-initial-focus className="button secondary" onClick={()=>setProjectAction(undefined)}>Keep project</button><button className="button danger" onClick={()=>removeProject(projectAction.project)}>Delete project</button></div></> : <><p>Download a restorable copy of this project, or export its planning document or evidence table.</p><div className="button-row"><button className="button" onClick={() => exportProjectBackup(projectAction.project)}>Download project backup</button><button className="button secondary" onClick={()=>download('research-protocol.md',protocolMarkdown(projectAction.project),'text/markdown')}>Export protocol</button><button className="button secondary" onClick={()=>download('evidence-matrix.csv',matrixCsv(projectAction.project),'text/csv')}>Export evidence</button></div></>}
         </AtlasDialog>}
         <div className="stage-frame" key={view} inert={storageOperation}>
 
@@ -677,7 +686,7 @@ export default function Atlas() {
         />}
         {view === 'history' && project && <><div className="page-heading"><div><span className="eyebrow">RESEARCH TRAIL</span><h1>Project history</h1><p>Inspect how questions, sources and decisions shaped this project.</p></div></div><ProjectHistory project={project} /></>}
         {view === 'roadmap' && project && <>
-          <div className="page-heading"><div><span className="eyebrow">PROJECT ROADMAP</span><h1>{project.title}</h1><p>{project.discipline}{project.goal ? ` · ${project.goal}` : ''}</p></div><button className="button secondary" onClick={() => go('projects')}><ArrowDownToLine size={16} />Export project</button></div>
+          <div className="page-heading"><div><span className="eyebrow">PROJECT ROADMAP</span><h1>{project.title}</h1><p>{project.discipline}{project.goal ? ` · ${project.goal}` : ''}</p></div><button className="button secondary" onClick={() => setProjectAction({ kind: 'export', project })}><ArrowDownToLine size={16} />Export project</button></div>
           <div className="button-row"><button className="button secondary" onClick={() => go('history')}>Project history</button><button className="button secondary" onClick={() => go('projects')}>Switch or back up projects</button></div>
           <details className="panel"><summary>My plan — timeline, budget & submission</summary><PlannerWorkbench project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} /></details>
           <ResearchReadiness project={project} onNavigate={go} />
