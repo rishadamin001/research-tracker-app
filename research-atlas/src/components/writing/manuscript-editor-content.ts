@@ -1,7 +1,10 @@
 import { Extension, Node, type JSONContent } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
+import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
 import type { Token } from 'marked';
 import { manuscriptEmphasis, manuscriptInline } from '@/lib/manuscript-inline';
+import { draftCitationPattern, readDraftCitation } from '@/lib/citation-markers';
+import { formatManuscriptTable, manuscriptTableAt, type TableAlignment } from '@/lib/manuscript-table';
 
 const citationNode = Node.create({
   name: 'atlasCitation',
@@ -9,13 +12,13 @@ const citationNode = Node.create({
   group: 'inline',
   atom: true,
   marks: '',
-  addAttributes() { return { number: { default: null } }; },
+  addAttributes() { return { marker: { default: '', rendered: false } }; },
   renderHTML({ node }) {
-    const n = Number(node.attrs.number);
+    const marker = String(node.attrs.marker);
     return ['button', { type: 'button', contenteditable: 'false', class: 'manuscript-citation',
-      'data-citation-number': n, 'aria-haspopup': 'dialog', 'aria-label': 'Open citation [' + n + ']' }, '[' + n + ']'];
+      'data-citation-marker': marker, 'aria-haspopup': 'dialog', 'aria-label': 'Open citation ' + marker }, marker];
   },
-  renderText({ node }) { return '[' + node.attrs.number + ']'; },
+  renderText({ node }) { return String(node.attrs.marker); },
 });
 
 const sourceBullet = Extension.create({
@@ -24,6 +27,10 @@ const sourceBullet = Extension.create({
     return [
       { types: ['bulletList'], attributes: { atlasBullet: { default: '-', rendered: false } } },
       { types: ['bold', 'italic'], attributes: { atlasDelimiter: { default: null, rendered: false } } },
+      { types: ['table'], attributes: { atlasTableSource: { default: null, rendered: false } } },
+      { types: ['tableHeader', 'tableCell'], attributes: {
+        atlasAlignment: { default: null, renderHTML: attrs => attrs.atlasAlignment ? { 'data-cell-align': attrs.atlasAlignment } : {} },
+      } },
     ];
   },
 });
@@ -31,7 +38,11 @@ const sourceBullet = Extension.create({
 export const manuscriptExtensions = [
   StarterKit.configure({ code: false, codeBlock: false, horizontalRule: false, gapcursor: false,
     link: false, strike: false, underline: false, trailingNode: false, dropcursor: false }),
-  citationNode, sourceBullet,
+  Table.extend({
+    // Atlas styles tables through its stylesheet so the Pages content policy stays strict.
+    renderHTML() { return ['div', { class: 'tableWrapper' }, ['table', ['tbody', 0]]]; },
+  }).configure({ View: null }), TableRow, TableCell.extend({ content: 'paragraph' }),
+  TableHeader.extend({ content: 'paragraph' }), citationNode, sourceBullet,
 ];
 
 type FormatMark = NonNullable<JSONContent['marks']>[number];
@@ -41,12 +52,15 @@ function text(value: string, marks: FormatMark[] = []): JSONContent[] {
 
 function citationText(value: string, citations: ReadonlySet<number>, marks: FormatMark[] = []): JSONContent[] {
   if (!citations.size) return text(value, marks);
-  const parts = value.split(/(?<!\\)(\[\d{1,3}\])/g);
-  return parts.flatMap((piece, i) => {
-    const number = Number(piece.slice(1, -1));
-    return i % 2 && citations.has(number) && piece === '[' + number + ']'
-      ? [{ type: 'atlasCitation', attrs: { number }, marks }] : text(piece, marks);
-  });
+  const nodes: JSONContent[] = [];
+  let offset = 0;
+  for (const match of value.matchAll(draftCitationPattern())) {
+    const marker = match[0];
+    if (!readDraftCitation(marker).every(part => citations.has(part.number))) continue;
+    nodes.push(...text(value.slice(offset, match.index), marks), { type: 'atlasCitation', attrs: { marker }, marks });
+    offset = match.index + marker.length;
+  }
+  return [...nodes, ...text(value.slice(offset), marks)];
 }
 
 function inlineTokens(tokens: Token[], citations: ReadonlySet<number>, marks: FormatMark[] = []): JSONContent[] {
@@ -68,10 +82,23 @@ function inline(value: string, citations: ReadonlySet<number>): JSONContent[] {
 export function manuscriptContent(source: string, citations: ReadonlySet<number>, plain = false): JSONContent {
   const content: JSONContent[] = [];
   let fence = '';
-  for (const line of source.split('\n')) {
+  const lines = source.split('\n');
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index];
     const marker = /^\s*(```+|~~~+)/.exec(line)?.[1];
     const literal = plain || Boolean(fence || marker);
     if (marker && !plain) fence = fence ? (marker[0] === fence[0] && marker.length >= fence.length ? '' : fence) : marker;
+    const table = !literal && manuscriptTableAt(lines, index);
+    if (table && table.rows.length <= 40 && table.rows[0].length <= 12) {
+      content.push({ type: 'table', attrs: { atlasTableSource: { raw: table.raw, canonical: formatManuscriptTable(table.rows, table.alignment) } },
+        content: table.rows.map((row, i) => ({ type: 'tableRow', content: row.map((cell, col) => ({
+          type: i === 0 ? 'tableHeader' : 'tableCell', attrs: { atlasAlignment: table.alignment[col] },
+          content: [{ type: 'paragraph', content: inline(cell, citations) }],
+        })) })),
+      });
+      index = table.end - 1;
+      continue;
+    }
     const block = literal ? null : /^(#{1,6}|>|[-+*]|\d{1,9}\.) ([\s\S]*)$/.exec(line);
     const prefix = block?.[1] ?? '';
     const value = block?.[2] ?? line;
@@ -109,7 +136,7 @@ function inlineSource(nodes: JSONContent[]) {
     source += current.slice(shared).reverse().join('');
     source += marks.slice(shared).join('');
     current = marks;
-    if (node.type === 'atlasCitation') source += '[' + node.attrs?.number + ']';
+    if (node.type === 'atlasCitation') source += node.attrs?.marker ?? '';
     else if (node.type === 'hardBreak') source += '\n';
     else source += node.text ?? '';
   }
@@ -121,6 +148,13 @@ export function manuscriptSource(node: JSONContent): string {
   switch (node.type) {
     case 'heading': return '#'.repeat(node.attrs?.level ?? 3) + ' ' + inlineSource(blocks);
     case 'paragraph': return inlineSource(blocks);
+    case 'table': {
+      const rows = blocks.map(row => (row.content ?? []).map(cell => manuscriptSource(cell).trim().replace(/(?<!\\)\|/g, '\\|')));
+      const alignment = blocks[0]?.content?.map(cell => cell.attrs?.atlasAlignment as TableAlignment) ?? [];
+      const canonical = formatManuscriptTable(rows, alignment);
+      const original = node.attrs?.atlasTableSource;
+      return original?.canonical === canonical ? original.raw : canonical;
+    }
     case 'blockquote': return blocks.flatMap(block => manuscriptSource(block).split('\n')).map(line => '> ' + line).join('\n');
     case 'orderedList':
     case 'bulletList': return blocks.map((item, i) => {

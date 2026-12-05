@@ -2,6 +2,7 @@ import CSL from 'citeproc';
 import sourceData from '../assets/csl/sources.json';
 import { normalizeDoi, type Paper, type Project } from './model';
 import { citationReferenceTypes, citationSourceUrl, currentWritingStudio, manuscriptMarkdown, type WritingCitation } from './writing-studio';
+import { draftCitationPattern, readDraftCitation } from './citation-markers';
 
 export const cslBibliographyStyles = {
   apa: 'APA 7',
@@ -152,16 +153,20 @@ export function styledManuscriptMarkdown(project: Project, style: CslBibliograph
   const byNumber = new Map(citations.map((citation, index) => [citation.number, ids[index]]));
   const clusters: Parameters<typeof engine.rebuildProcessorState>[0] = [];
   const used = new Set<string>();
-  const marker = /(?<!\\)\[(\d+)\]/g;
+  function itemsFor(value: string) {
+    const parts = readDraftCitation(value);
+    if (!parts.length || parts.some(part => !byNumber.has(part.number))) return [];
+    return parts.map(({ number, label, locator }) => ({ id: byNumber.get(number)!, label, locator }));
+  }
   // Read only the manuscript body, so numbers inside notes or bibliographies
   // do not count as in-text citations.
   manuscriptMarkdown(project, {
     body: draft => {
-      for (const match of draft.matchAll(marker)) {
-        const id = byNumber.get(Number(match[1]));
-        if (!id) continue;
-        used.add(id);
-        clusters.push({ citationID: `citation-${clusters.length}`, citationItems: [{ id }], properties: { noteIndex: 0 } });
+      for (const match of draft.matchAll(draftCitationPattern())) {
+        const citationItems = itemsFor(match[0]);
+        if (!citationItems.length) continue;
+        citationItems.forEach(item => used.add(item.id));
+        clusters.push({ citationID: `citation-${clusters.length}`, citationItems, properties: { noteIndex: 0 } });
       }
       return draft;
     },
@@ -173,12 +178,14 @@ export function styledManuscriptMarkdown(project: Project, style: CslBibliograph
   if (!bibliography || rendered.length !== clusters.length) throw Error('Could not format the manuscript citations.');
   const firstLabels = new Map<string, string>();
   rendered.forEach((entry, index) => {
-    const id = clusters[index].citationItems[0].id;
+    const { citationItems } = clusters[index];
+    if (citationItems.length !== 1 || citationItems[0].locator) return;
+    const id = citationItems[0].id;
     if (!firstLabels.has(id)) firstLabels.set(id, entry[2]);
   });
   let index = 0;
   return manuscriptMarkdown(project, {
-    body: draft => draft.replace(marker, (value, number: string) => byNumber.has(Number(number)) ? rendered[index++][2] : value),
+    body: draft => draft.replace(draftCitationPattern(), value => itemsFor(value).length ? rendered[index++][2] : value),
     bibliography: bibliography[1].map(entry => entry.trim()).join('\n\n'),
     citationLabel: number => firstLabels.get(byNumber.get(number) ?? '') ?? `(draft reference ${number})`,
   });

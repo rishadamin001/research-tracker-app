@@ -3,9 +3,12 @@ import assert from 'node:assert/strict';
 import { createProject, paperSchema, projectSchema } from '../src/lib/model';
 import { createBackup, parseBackupFile } from '../src/lib/backup';
 import { exportReferences } from '../src/lib/reference-exchange';
-import { changeWritingBody, currentCitationPaper, currentWritingStudio, draftBibliography, linkWritingEvidence, manuscriptMarkdown, manuscriptReferencePapers, refreshWritingCitation, writingEvidenceState, writingReviewPrompts, writingSections, writingStudioSchema } from '../src/lib/writing-studio';
+import { changeWritingBody, currentCitationPaper, currentWritingStudio, draftBibliography, linkWritingEvidence, manuscriptMarkdown, manuscriptReferencePapers, prepareWritingCitationGroup, refreshWritingCitation, writingEvidenceState, writingReviewPrompts, writingSections, writingStudioSchema } from '../src/lib/writing-studio';
 import { getSchema } from '@tiptap/core';
 import { manuscriptContent, manuscriptExtensions, manuscriptSource } from '../src/components/writing/manuscript-editor-content';
+import { readDraftCitation } from '../src/lib/citation-markers';
+import { styledManuscriptMarkdown } from '../src/lib/csl-bibliography';
+import { proposeManuscriptOutline } from '../src/lib/manuscript-journey';
 
 test('the visual editor round-trips existing manuscript source and only recognizes known citation markers', () => {
   const source = [
@@ -17,12 +20,43 @@ test('the visual editor round-trips existing manuscript source and only recogniz
   const doc = getSchema(manuscriptExtensions).nodeFromJSON(manuscriptContent(source, new Set([1])));
   assert.equal(manuscriptSource(doc.toJSON()), source);
   const markerNumbers: number[] = [];
-  doc.descendants(node => { if (node.type.name === 'atlasCitation') markerNumbers.push(node.attrs.number); });
+  doc.descendants(node => { if (node.type.name === 'atlasCitation') markerNumbers.push(...readDraftCitation(node.attrs.marker).map(part => part.number)); });
   assert.deepEqual(markerNumbers, [1]);
 });
 import { manuscriptDocx } from '../src/lib/writing-docx';
 
 const at = '2026-11-08T03:00:00.000Z';
+
+test('conditioned outlines adapt to the objective while keeping previously named sections and identifiers', () => {
+  const project = fixture();
+  const setup = { kind: 'Technical research', title: '', author: '', context: '', readiness: '', output: '', guidance: 'guided', objective: 'Evaluate an algorithm' } as const;
+  const first = proposeManuscriptOutline(project, setup);
+  assert.ok(first.some(section => section.title === 'Benchmarks and evaluation metrics'));
+  project.writingStudio = { ...currentWritingStudio(project), setup, outline: first };
+  const revised = proposeManuscriptOutline(project, { ...setup, objective: 'Compare architectures' });
+  assert.deepEqual(revised.slice(0, first.length), first);
+  assert.ok(revised.some(section => section.title === 'Architecture trade-offs'));
+});
+
+test('grouped source locators, compatible table markup and linked references survive backup and APA export', async () => {
+  const project = fixture();
+  project.papers.push(paperSchema.parse({ ...project.papers[0], id: 'paper-b', title: 'Another campus study', doi: '10.1234/campus-b',
+    authors: 'Li Chen', year: 2024, evidenceClaims: [] }));
+  const sources = [{ paperId: 'paper-a', locator: '4', label: 'page' }, { paperId: 'paper-b', label: 'section', locator: 'Methods' }] as const;
+  const group = prepareWritingCitationGroup(project, sources);
+  assert.equal(group.marker, '[1, p. 4; 2, § Methods]');
+  const source = ['Table 1. Counts', '| Campus | Visits |', '| :--- | ---: |', '| East | 17 |', 'Earlier studies ' + group.marker].join('\n');
+  project.writingStudio = group.writingStudio;
+  const changed = { ...project, ...changeWritingBody(project, 'results', source) };
+  const restored = (await parseBackupFile(JSON.stringify(await createBackup([changed])))).projects[0];
+  assert.deepEqual(restored.writingStudio, changed.writingStudio);
+  assert.equal(manuscriptSource(getSchema(manuscriptExtensions).nodeFromJSON(manuscriptContent(source, group.numbers)).toJSON()), source);
+  const styled = styledManuscriptMarkdown(restored, 'apa');
+  assert.match(styled, /Example, 2025, p\. 4/);
+  assert.match(styled, /Chen, 2024, Section Methods/);
+  assert.ok(Buffer.from(manuscriptDocx('Counts', styled)).includes(Buffer.from('<w:jc w:val="right"/>')));
+  assert.throws(() => prepareWritingCitationGroup(project, [sources[0], sources[0]]), /already includes/);
+});
 
 test('an edited outline with a custom section, style and located citation survives backup', async () => {
   let project = fixture();

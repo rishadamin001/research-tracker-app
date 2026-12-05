@@ -14,7 +14,7 @@ test('a personalized manuscript keeps its outline, text and sources through prev
     meta: { count: 1 }, results: [{ id: 'https://openalex.org/W482', display_name: 'Campus libraries and access', doi: null,
       publication_year: 2025, cited_by_count: 4, authorships: [{ author: { display_name: 'Ada Example' } }] }],
   } }));
-  await page.goto('/#projects', { waitUntil: 'domcontentloaded' });
+  await page.goto('./#projects', { waitUntil: 'domcontentloaded' });
   await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({
     name: 'manuscript-studio.json', mimeType: 'application/json',
@@ -22,14 +22,32 @@ test('a personalized manuscript keeps its outline, text and sources through prev
   });
   await page.getByRole('button', { name: 'Import as new copies' }).click();
   await page.getByRole('heading', { name: 'Campus study spaces (imported)' }).waitFor();
-  await page.goto('/#writing', { waitUntil: 'domcontentloaded' });
+  await page.goto('./#writing', { waitUntil: 'domcontentloaded' });
+  const tour = page.getByRole('complementary', { name: 'Manuscript Studio walkthrough' });
+  await tour.getByRole('button', { name: 'Show me how on this page' }).click();
+  await expect(page.locator('.tour-target-ring')).toBeVisible();
+  await capture('walkthrough');
+  await page.getByRole('button', { name: 'Skip tour', exact: true }).click();
   await page.getByRole('button', { name: 'Build a personalized manuscript' }).click();
   const setup = page.getByRole('dialog', { name: 'Personalize your manuscript' });
+  await capture('journey-approach');
+  await setup.getByRole('button', { name: 'Research proposal', exact: true }).click();
+  await setup.getByRole('button', { name: 'Continue', exact: true }).click();
+  await setup.getByRole('button', { name: 'Design a study', exact: true }).click();
+  await setup.getByRole('button', { name: 'Save and exit' }).click();
+  await page.getByRole('status', { name: 'Saved on this device' }).waitFor({ state: 'attached' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Resume Writing Journey' }).click();
+  await expect(setup.getByRole('button', { name: 'Design a study', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await setup.getByRole('button', { name: 'Continue', exact: true }).click();
+  await setup.getByRole('button', { name: 'Planning', exact: true }).click();
+  await setup.getByRole('button', { name: 'Continue', exact: true }).click();
+  await setup.getByRole('button', { name: 'Conference paper', exact: true }).click();
+  await setup.getByRole('button', { name: 'Continue', exact: true }).click();
   await setup.getByLabel('Manuscript title').fill('Mapping campus study spaces');
   await setup.getByLabel('Author information').fill('Ada Example');
   await setup.getByText('Review imported project context', { exact: true }).click();
   await expect(setup.getByLabel('Planning context for this manuscript')).toHaveValue(/How do students use campus study spaces/);
-  await setup.getByRole('button', { name: 'Research proposal', exact: true }).click();
   await capture('setup');
   await setup.getByRole('button', { name: 'Preview outline' }).click();
   await expect(setup.getByLabel('Section 2 title')).toHaveValue('Background and research question');

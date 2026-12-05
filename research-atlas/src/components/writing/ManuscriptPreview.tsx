@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { manuscriptEmphasis, manuscriptInline, manuscriptUnescape } from '@/lib/manuscript-inline';
 import type { Token } from 'marked';
+import { manuscriptTableAt } from '@/lib/manuscript-table';
 
 function renderInline(tokens: Token[]): React.ReactNode {
   return tokens.map((token, index) => {
@@ -13,23 +14,22 @@ function renderInline(tokens: Token[]): React.ReactNode {
 }
 
 function inline(text: string) { return renderInline(manuscriptInline(text)); }
-function cells(line: string) {
-  return line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map(cell => cell.trim());
-}
-
 function renderBlock(block: string) {
   const lines = block.split('\n');
-  const headers = cells(lines[0]);
-  const delimiter = lines[1] ? cells(lines[1]) : [];
-  if (headers.length > 1 && headers.length === delimiter.length && delimiter.every(cell => /^:?-{3,}:?$/.test(cell))) {
-    return <div className="table-scroll"><table><thead><tr>{headers.map((cell, i) => <th key={i} scope="col">{inline(cell)}</th>)}</tr></thead>
-      <tbody>{lines.slice(2).map((row, i) => <tr key={i}>{cells(row).map((cell, j) => <td key={j}>{inline(cell)}</td>)}</tr>)}</tbody></table></div>;
-  }
   const rendered: React.ReactNode[] = [];
   const numbered = /^\d+\. /, bulleted = /^[-*+] /;
   const headings = ['h2', 'h3', 'h4', 'h5', 'h6', 'h6'] as const;
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
+    const table = manuscriptTableAt(lines, index);
+    if (table) {
+      rendered.push(<div className="table-scroll" key={index}><table><thead><tr>{table.rows[0].map((cell, i) =>
+        <th key={i} scope="col" data-cell-align={table.alignment[i] ?? undefined}>{inline(cell)}</th>)}</tr></thead>
+        <tbody>{table.rows.slice(1).map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}
+          data-cell-align={table.alignment[j] ?? undefined}>{inline(cell)}</td>)}</tr>)}</tbody></table></div>);
+      index = table.end - 1;
+      continue;
+    }
     const heading = /^(#{1,6}) (.*)$/.exec(line);
     const list = numbered.test(line) ? numbered : bulleted.test(line) ? bulleted : undefined;
     if (list) {

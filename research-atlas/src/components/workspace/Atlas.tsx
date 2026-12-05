@@ -38,6 +38,7 @@ import { NewProjectDialog } from './NewProjectDialog';
 import { EncryptedBackupTools } from '@/components/settings/EncryptedBackupTools';
 import { ConferencePlanner } from '@/components/conferences/ConferencePlanner';
 import { ContextGuide } from '@/components/planning/ContextGuide';
+import { ManuscriptEntry } from '@/components/writing/ManuscriptEntry';
 import { ReferenceExchange } from '@/components/references/ReferenceExchange';
 import { WorkspacePreferences } from '@/components/settings/WorkspacePreferences';
 import { InstallApp } from './InstallApp';
@@ -147,6 +148,7 @@ export default function Atlas() {
   const [mobileSheet, setMobileSheet] = useState<'new' | 'more'>();
   const [backupOpen, setBackupOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
+  const [manuscriptEntry, setManuscriptEntry] = useState(false);
   const [newDiscipline, setNewDiscipline] = useState('');
   const [newGoal, setNewGoal] = useState('');
   const [newExperience, setNewExperience] = useState('');
@@ -407,6 +409,11 @@ export default function Atlas() {
     openNewProjectDialog();
   }
 
+  function openWriting() {
+    if (project) go('writing');
+    else if (ready) setManuscriptEntry(true);
+  }
+
   function openNewProjectDialog(onCreated?: (id: string) => void) {
     if (evidenceEditingRef.current) { setNotice('Save or cancel your open edits before starting another project.'); return; }
     if (!ready) return;
@@ -569,7 +576,7 @@ export default function Atlas() {
     { label: 'Review unscreened papers', run: () => { if (pendingPaper) openSource('screen', pendingPaper.id); }, unavailable: pendingPaper ? undefined : requireProject ?? 'No unambiguous source is awaiting screening.' },
     { label: 'Open Evidence Desk', run: () => go('extract'), unavailable: requireProject },
     { label: 'Open Research Notebook', run: () => go('notebook'), unavailable: requireProject },
-    { label: 'Open Atlas Manuscript Studio and citations', run: () => go('writing'), unavailable: requireProject },
+    { label: 'Open Atlas Manuscript Studio and citations', run: openWriting },
     { label: 'Find conferences', run: () => go('publish-hub', undefined, undefined, 'conferences') },
     { label: 'Open Journal Match', run: () => go('publish-hub', undefined, undefined, 'match') },
     { label: 'Open Preferences', run: () => go('preferences') },
@@ -645,6 +652,9 @@ export default function Atlas() {
       {isPhone && view !== 'writing' && !evidenceEditing && !(view === 'primer' && immersiveJourney) &&
         <MobileNavigation active={primaryDestination(view)} navigate={go} openNew={() => setMobileSheet('new')} openMore={() => setMobileSheet('more')} />}
       <main id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
+        {manuscriptEntry && <ManuscriptEntry projects={projects} close={() => setManuscriptEntry(false)}
+          create={() => { setManuscriptEntry(false); requestAnimationFrame(() => openNewProjectDialog(() => go('writing'))); }}
+          select={id => { setManuscriptEntry(false); selectProject(id); go('writing'); }} />}
         {mobileSheet === 'new' && <AtlasDialog title="Start research" sheet onClose={() => setMobileSheet(undefined)}>
           <div className="mobile-sheet-actions">
             <button className="button" onClick={() => {
@@ -701,7 +711,7 @@ export default function Atlas() {
         {view === 'overview' && <AtlasHome project={project} recent={isPhone ? readRecentProjects().flatMap(id => projects.filter(item => item.id === id && id !== active)).slice(0, 3) : []}
           openRecent={id => { selectProject(id); go('roadmap'); }} ready={ready} hasDraft={hasJourneyDraft()} onJourney={() => go('primer')}
           onCreate={openNewProject} onSearch={() => go('paper-search')} onResearch={() => go('roadmap')} onProjects={() => go('projects')}
-          onLibrary={() => go('library')} onExplore={() => go('explore')} onConferences={() => go('conferences')} onLearn={() => go('guide')} />}
+          onLibrary={() => go('library')} onExplore={() => go('explore')} onConferences={() => go('conferences')} onLearn={() => go('guide')} onWriting={openWriting} />}
         {view === 'paper-search' && <>
           <div className="page-heading"><div><span className="eyebrow">LITERATURE</span><h1>Paper search</h1><p>Search a topic or title across scholarly databases.</p></div></div>
           <nav className="discover-tools" aria-label="Discovery tools"><button className="button secondary" aria-pressed={discoverySection === 'search'} onClick={() => setDiscoverySection('search')}>Search</button><button className="button secondary" onClick={() => go('library')}>Explore connections</button><button className="button secondary" aria-pressed={discoverySection === 'notebook'} onClick={() => setDiscoverySection('notebook')}>Search history</button><button className="text-button" onClick={() => go('explore')}>Explore disciplines</button></nav>
@@ -718,7 +728,7 @@ export default function Atlas() {
 
           onStart={() => go('primer')}
           onConferences={() => go('conferences')}
-          openSection={target => go(target === 'analysis' ? 'data' : target === 'draft' ? 'writing' : target === 'publish' ? 'publication' : target)}
+          openSection={target => { if (target === 'draft') openWriting(); else go(target === 'analysis' ? 'data' : target === 'publish' ? 'publication' : target); }}
           workbench={<section className="panel"><h2>Plan beside your project</h2><p>Your timeline, budget, submission pack and reviewer replies live in your project Overview.</p><button className="button" aria-haspopup={project ? undefined : 'dialog'} onClick={project ? () => go('roadmap') : openNewProject}>{project ? 'Open project plan' : 'Start a project'}</button></section>}
         />}
         {view === 'publish-hub' && <PublishHub tool={publishTool} onTool={tool => go('publish-hub', undefined, undefined, tool)}
@@ -758,7 +768,11 @@ export default function Atlas() {
           <button className="button" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus size={16} />Start a project</button>
         </>}
 
-        {(view === 'roadmap' || view === 'notebook' || current) && !project && <section className="panel empty-state">
+        {view === 'writing' && !project && <section className="panel empty-state">
+          <h1>Atlas Manuscript Studio</h1><p>Open a project or explore a private practice draft.</p>
+          <button type="button" className="button" aria-haspopup="dialog" onClick={openWriting} disabled={!ready}>Open Manuscript Studio</button>
+        </section>}
+        {view !== 'writing' && (view === 'roadmap' || view === 'notebook' || current) && !project && <section className="panel empty-state">
           <FolderOpen size={28} /><h1>Create your research project</h1><p>Set a direction and keep your questions, evidence, and plans together.</p>
           {view === 'discover' && searchTopic
             ? <button className="button" onClick={() => searchDiscipline(searchTopic)} disabled={!ready}><Search size={17} />Search {searchTopic}</button>
@@ -778,7 +792,7 @@ export default function Atlas() {
         {view === 'history' && project && <><div className="page-heading"><div><span className="eyebrow">RESEARCH TRAIL</span><h1>Project history</h1><p>Inspect how questions, sources and decisions shaped this project.</p></div></div><ProjectHistory project={project} /></>}
         {view === 'roadmap' && project && <>
           <div className="page-heading"><div><span className="eyebrow">PROJECT ROADMAP</span><h1>{project.title}</h1><p>{project.discipline}{project.goal ? ` · ${project.goal}` : ''}</p></div><button className="button secondary" onClick={() => setProjectAction({ kind: 'export', project })}><ArrowDownToLine size={16} />Export project</button></div>
-          <div className="button-row"><button className="button secondary" onClick={() => go('history')}>Project history</button><button className="button secondary" onClick={() => go('projects')}>Switch or back up projects</button></div>
+          <div className="button-row"><button className="button secondary" onClick={openWriting}>Open Manuscript Studio</button><button className="button secondary" onClick={() => go('history')}>Project history</button><button className="button secondary" onClick={() => go('projects')}>Switch or back up projects</button></div>
           <details className="panel"><summary>My plan — timeline, budget & submission</summary><PlannerWorkbench project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} /></details>
           <ResearchReadiness project={project} onNavigate={go} />
           {project.question.trim() && <p className="project-current-question"><strong>Current question</strong> {project.question}</p>}

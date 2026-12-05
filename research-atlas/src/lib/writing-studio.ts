@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import type { Paper, Project } from './model';
 import { bibliographyMetadata as normalizeBibliographyMetadata, bibliographyMetadataSchema } from './bibliography-metadata';
+import { draftCitationNumbers, formatDraftCitation } from './citation-markers';
+import type { CitationPart } from './citation-markers';
 
 export const writingSectionIds = ['abstract', 'introduction', 'methods', 'results', 'discussion', 'conclusion'] as const;
 const customSectionId = z.templateLiteral(['custom-', z.uuid()]);
@@ -10,13 +12,14 @@ export type WritingTarget = WritingSectionId | 'legacy';
 const targetSchema = z.union([sectionIdSchema, z.literal('legacy')]);
 const sectionSchema = z.object({ id: sectionIdSchema, body: z.string().max(20000) });
 const outlineEntry = z.object({ id: sectionIdSchema, title: z.string().trim().min(1).max(120) });
-export const manuscriptKinds = ['Quantitative research', 'Qualitative research', 'Mixed-methods research', 'Literature review', 'Systematic review', 'Conceptual paper', 'Research proposal', 'Case study', 'Technical research', 'Custom or undecided'] as const;
+export const manuscriptKinds = ['Quantitative research', 'Qualitative research', 'Mixed-methods research', 'Literature review', 'Systematic review', 'Conceptual paper', 'Research proposal', 'Case study', 'Technical research', 'Thesis', 'Custom or undecided'] as const;
 export const manuscriptStyles = ['draft', 'apa', 'ieee', 'vancouver'] as const;
 const manuscriptSetup = z.object({
   kind: z.enum(manuscriptKinds), title: z.string().trim().max(200), author: z.string().trim().max(200),
   readiness: z.string().trim().max(120), output: z.string().trim().max(120),
   guidance: z.enum(['guided', 'concise', 'independent']),
   context: z.string().max(4000),
+  objective: z.string().trim().max(200).optional(),
 });
 const sourceSnapshotSchema = z.object({
   id: z.string().max(500), title: z.string().max(20000), authors: z.string().max(20000), year: z.number().nullable(),
@@ -41,22 +44,27 @@ export const writingStudioSchema = z.object({
   citations: z.array(writingCitationSchema).max(300), evidenceLinks: z.array(evidenceLinkSchema).max(400),
   outline: z.array(outlineEntry).min(writingSectionIds.length).max(30).optional(),
   setup: manuscriptSetup.optional(),
+  journeyDraft: z.object({ setup: manuscriptSetup, step: z.number().int().min(0).max(5),
+    outline: z.array(z.object({ id: sectionIdSchema, title: z.string().max(120) })).min(6).max(30).optional() }).optional(),
   setupDismissed: z.boolean().optional(),
   citationStyle: z.enum(manuscriptStyles).optional(),
+  revisedSections: z.array(sectionIdSchema).max(30).optional(),
 }).superRefine((value, context) => {
   for (const [field, keys] of [
     ['sections', value.sections.map(item => item.id)], ['citations', value.citations.map(item => item.id)],
     ['citation numbers', value.citations.map(item => String(item.number))], ['evidenceLinks', value.evidenceLinks.map(item => item.id)],
+    ['revised sections', value.revisedSections ?? []],
   ] as const) if (new Set(keys).size !== keys.length) context.addIssue({ code: 'custom', message: `Repeated ${field} identifiers are not supported.` });
   const outline = new Set(value.outline?.map(item => item.id));
   if ((value.outline && (outline.size !== value.outline.length || writingSectionIds.some(id => !outline.has(id)))) ||
-    [...value.sections.map(item => item.id), ...value.evidenceLinks.map(item => item.sectionId)]
+    [...value.sections.map(item => item.id), ...value.evidenceLinks.map(item => item.sectionId), ...(value.revisedSections ?? [])]
       .some(id => id.startsWith('custom-') && !outline.has(id as WritingSectionId))) {
     context.addIssue({ code: 'custom', message: 'The manuscript outline must keep all standard and referenced custom sections.' });
   }
 });
 export type WritingStudio = z.infer<typeof writingStudioSchema>;
 export type ManuscriptSetup = z.infer<typeof manuscriptSetup>;
+export type ManuscriptJourneyDraft = NonNullable<WritingStudio['journeyDraft']>;
 export type ManuscriptOutline = z.infer<typeof outlineEntry>[];
 export type WritingCitation = z.infer<typeof writingCitationSchema>;
 export type WritingEvidenceLink = z.infer<typeof evidenceLinkSchema>;
@@ -97,7 +105,9 @@ export function changeWritingBody(project: Project, sectionId: WritingTarget, bo
   const sections = studio.sections.some(item => item.id === sectionId)
     ? studio.sections.map(item => item.id === sectionId ? { ...item, body } : item)
     : [...studio.sections, { id: sectionId, body }];
-  return { writingStudio: { ...studio, sections } };
+  return { writingStudio: { ...studio, sections,
+    ...(studio.revisedSections ? { revisedSections: studio.revisedSections.filter(id => id !== sectionId) } : {}),
+  } };
 }
 
 function sourceSnapshot(paper: WritingCitation['sourceSnapshot']): WritingCitation['sourceSnapshot'] {
@@ -156,22 +166,48 @@ export function refreshWritingCitationsForPaper(project: Project, original: Pape
     ? { ...citation, sourceSnapshot: snapshot, metadataRefreshedAt: at }
     : citation) };
 }
-export function linkWritingEvidence(project: Project, target: WritingTarget, paperId: string, claimId: string | undefined, start?: number, end?: number, at = new Date().toISOString(), compose?: (text: string, citation: WritingCitation) => string) {
+function writingSource(project: Project, paperId: string) {
   const sources = project.papers.filter(item => item.id === paperId);
   if (sources.length > 1) throw Error('More than one saved source uses that record identifier. Review the source records before inserting a traceable citation.');
   const paper = sources[0];
   if (!paper || !paperId.trim()) throw Error('Choose a saved source with a usable record identifier.');
+  return paper;
+}
+
+function referenceFor(citations: WritingCitation[], paper: Paper, at: string): WritingCitation {
+  const existing = citations.find(item => publicationIdentity(item.sourceSnapshot) === publicationIdentity(paper));
+  if (existing) return existing;
+  if (citations.length >= 300) throw Error('This draft has reached its 300-reference limit. Export it before continuing in a new project.');
+  const nextNumber = Math.max(0, ...citations.map(item => item.number)) + 1;
+  if (nextNumber > 300) throw Error('This draft has reached its citation-number limit. Export it before continuing in a new project.');
+  return { id: crypto.randomUUID(), number: nextNumber, paperId: paper.id, sourceSnapshot: sourceSnapshot(paper), createdAt: at };
+}
+
+export function prepareWritingCitationGroup(project: Project, sources: readonly (Omit<CitationPart, 'number'> & { paperId: string })[]) {
+  if (!sources.length || sources.length > 12) throw Error('Choose between one and twelve sources.');
+  const studio = currentWritingStudio(project);
+  const citations = [...studio.citations];
+  const seen = new Set<number>();
+  const at = new Date().toISOString();
+  const parts = sources.map(({ paperId, locator, label }) => {
+    const citation = referenceFor(citations, writingSource(project, paperId), at);
+    if (seen.has(citation.number)) throw Error('This citation already includes that publication.');
+    seen.add(citation.number);
+    if (!citations.some(item => item.id === citation.id)) citations.push(citation);
+    return { number: citation.number, locator, label };
+  });
+  return { marker: formatDraftCitation(parts), numbers: seen, writingStudio: { ...studio, citations } };
+}
+
+export function linkWritingEvidence(project: Project, target: WritingTarget, paperId: string, claimId: string | undefined, start?: number, end?: number, at = new Date().toISOString(), compose?: (text: string, citation: WritingCitation) => string) {
+  const paper = writingSource(project, paperId);
   const claims = claimId ? paper.evidenceClaims?.filter(item => item.id === claimId) ?? [] : [];
   if (claims.length > 1) throw Error('More than one evidence note uses that identifier. Review the source notes before inserting located evidence.');
   const claim = claims[0];
   if (claimId && !claim) throw Error('That evidence note is no longer available. Review the source before inserting it.');
   const studio = currentWritingStudio(project);
-  let citation = studio.citations.find(item => publicationIdentity(item.sourceSnapshot) === publicationIdentity(paper));
-  if (!citation && studio.citations.length >= 300) throw Error('This draft has reached its 300-reference limit. Export it before continuing in a new project.');
-  const nextNumber = Math.max(0, ...studio.citations.map(item => item.number)) + 1;
-  if (!citation && nextNumber > 300) throw Error('This draft has reached its citation-number limit. Export it before continuing in a new project.');
   if (claim && studio.evidenceLinks.length >= 400) throw Error('This draft has reached its 400-evidence-link limit. Export its traceability record before continuing.');
-  citation ??= { id: crypto.randomUUID(), number: nextNumber, paperId: paper.id, sourceSnapshot: sourceSnapshot(paper), createdAt: at };
+  const citation = referenceFor(studio.citations, paper, at);
   const body = writingBody(project, target);
   const from = Math.max(0, Math.min(start ?? body.length, body.length)), to = Math.max(from, Math.min(end ?? from, body.length));
   const text = claim ? `${claim.claimText} [${citation.number}] (${claim.locator})` : `[${citation.number}]`;
@@ -217,7 +253,8 @@ export function writingEvidenceState(project: Project, link: WritingEvidenceLink
 export function writingReviewPrompts(project: Project): WritingReviewPrompt[] {
   const studio = currentWritingStudio(project), prompts: WritingReviewPrompt[] = [];
   const targets: WritingTarget[] = [...writingSections(project).map(section => section.id), ...(project.manuscript.trim() ? ['legacy' as const] : [])];
-  const allBody = targets.map(id => writingBody(project, id)).join('\n');
+  const numbers = new Map(targets.map(id => [id, draftCitationNumbers(writingBody(project, id))]));
+  const used = new Set([...numbers.values()].flatMap(section => [...section]));
   for (const sectionId of targets) {
     const body = writingBody(project, sectionId);
     if (!body.trim()) continue;
@@ -225,24 +262,24 @@ export function writingReviewPrompts(project: Project): WritingReviewPrompt[] {
       prompts.push({ id: `placeholder-${sectionId}`, sectionId, detail: 'A writing prompt is still in this draft. Replace it with your own text or remove it.' });
     }
     if (!['abstract', 'conclusion'].includes(sectionId) && !studio.evidenceLinks.some(link => link.sectionId === sectionId)) prompts.push({ id: `support-${sectionId}`, sectionId, detail: 'No located source evidence is linked to this section. Review which assertions need support, or document why sources are not applicable.' });
-    const unknown = [...body.matchAll(/\[(\d{1,3})\]/g)].map(match => Number(match[1])).filter(number => !studio.citations.some(item => item.number === number));
+    const unknown = [...(numbers.get(sectionId) ?? [])].filter(number => !studio.citations.some(item => item.number === number));
     if (unknown.length) prompts.push({ id: `unknown-citation-${sectionId}`, sectionId, detail: `Numbered marker${new Set(unknown).size > 1 ? 's' : ''} ${[...new Set(unknown)].map(number => `[${number}]`).join(', ')} have no recorded source. Check citations or confirm that these brackets mean something else.` });
   }
   for (const link of studio.evidenceLinks) {
     const state = writingEvidenceState(project, link);
     for (const [index, detail] of state.issues.entries()) prompts.push({ id: `${link.id}-${index}`, sectionId: link.sectionId, detail });
-    if (state.citation && !writingBody(project, link.sectionId).includes(`[${state.citation.number}]`)) prompts.push({ id: `${link.id}-marker`, sectionId: link.sectionId, detail: 'The evidence link remains recorded, but its numbered citation marker is absent from this section.' });
+    if (state.citation && !numbers.get(link.sectionId)?.has(state.citation.number)) prompts.push({ id: `${link.id}-marker`, sectionId: link.sectionId, detail: 'The evidence link remains recorded, but its numbered citation marker is absent from this section.' });
   }
   for (const citation of studio.citations) {
     const sectionId = studio.evidenceLinks.find(link => link.citationId === citation.id)?.sectionId
-      ?? targets.find(target => writingBody(project, target).includes(`[${citation.number}]`)) ?? 'introduction';
+      ?? targets.find(target => numbers.get(target)?.has(citation.number)) ?? 'introduction';
     const paper = currentCitationPaper(project, citation);
     const hasEvidenceLink = studio.evidenceLinks.some(link => link.citationId === citation.id);
     if (!paper && !studio.evidenceLinks.some(link => link.citationId === citation.id)) prompts.push({ id: `${citation.id}-source`, sectionId, detail: `Source [${citation.number}] is no longer saved. Its bibliography snapshot remains in exports.` });
     if (paper && !hasEvidenceLink && paper.decision === 'exclude') prompts.push({ id: `${citation.id}-excluded`, sectionId, detail: `Reference [${citation.number}] is currently excluded from the project selection.` });
     if (paper && !hasEvidenceLink && paper.isRetracted) prompts.push({ id: `${citation.id}-retracted`, sectionId, detail: `The scholarly provider marks reference [${citation.number}] as retracted. Investigate before using it.` });
     if (paper && citationMetadataChanged(paper, citation.sourceSnapshot)) prompts.push({ id: `${citation.id}-metadata-changed`, sectionId, detail: `Bibliographic metadata for reference [${citation.number}] changed after insertion. Compare the original source, then refresh its bibliography snapshot if appropriate.` });
-    if (!allBody.includes(`[${citation.number}]`)) prompts.push({ id: `${citation.id}-unused`, sectionId, detail: `Reference [${citation.number}] is recorded but its marker is absent from the draft. Review the bibliography before submission.` });
+    if (!used.has(citation.number)) prompts.push({ id: `${citation.id}-unused`, sectionId, detail: `Reference [${citation.number}] is recorded but its marker is absent from the draft. Review the bibliography before submission.` });
     if (!citation.sourceSnapshot.authors.trim() || citation.sourceSnapshot.year == null || !citation.sourceSnapshot.journal.trim()) prompts.push({ id: `${citation.id}-metadata`, sectionId, detail: `Reference [${citation.number}] has incomplete author, year or venue metadata. Check the original source.` });
   }
   return prompts;

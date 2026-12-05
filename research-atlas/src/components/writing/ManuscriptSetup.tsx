@@ -1,92 +1,141 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, FileText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BarChart3, BookOpen, Check, ClipboardList, Code2, Compass, FileText, Flag, FlaskConical, GraduationCap, Layers3, LibraryBig, ListTree, MessagesSquare, Pencil, Plus, Search, type LucideIcon } from 'lucide-react';
 import type { Project } from '@/lib/model';
-import { currentWritingStudio, manuscriptKinds, writingSections, type ManuscriptOutline, type ManuscriptSetup } from '@/lib/writing-studio';
+import { manuscriptKinds, type ManuscriptJourneyDraft, type ManuscriptSetup } from '@/lib/writing-studio';
+import { manuscriptObjectives, proposeManuscriptOutline } from '@/lib/manuscript-journey';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 
-type Kind = ManuscriptSetup['kind'];
 const defaultKind = { quantitative: 'Quantitative research', qualitative: 'Qualitative research', mixed: 'Mixed-methods research', literature: 'Literature review' } as const;
-const additionalSections: Partial<Record<Kind, string[]>> = {
-  'Quantitative research': ['Literature review', 'Declarations'],
-  'Qualitative research': ['Research context', 'Reflexivity'],
-  'Mixed-methods research': ['Literature review', 'Integration of findings'],
-  'Literature review': ['Research gaps and disagreements'],
-  'Systematic review': ['Eligibility criteria', 'Study selection', 'Data extraction', 'Synthesis'],
-  'Conceptual paper': ['Theoretical background'],
-  'Research proposal': ['Objectives', 'Feasibility and ethics', 'Timeline'],
-  'Case study': ['Case context'],
-  'Technical research': ['System design', 'Evaluation plan'],
+const steps = [
+  { title: 'What are you writing?', icon: BookOpen },
+  { title: 'What do you want to find out?', icon: Compass },
+  { title: 'How far along are you?', icon: FlaskConical },
+  { title: 'Where will this manuscript go?', icon: Flag },
+  { title: 'Make it yours', icon: Pencil },
+  { title: 'Review your outline', icon: ListTree },
+];
+const readiness = ['Exploring', 'Reviewing literature', 'Planning', 'Collecting data', 'Analyzing', 'Writing', 'Revising'];
+const outputs = ['Undergraduate assignment', 'Thesis', 'Conference paper', 'Journal article', 'Research proposal', 'Research report'];
+const approachCards: Record<ManuscriptSetup['kind'], { icon: LucideIcon; hint: string }> = {
+  'Quantitative research': { icon: BarChart3, hint: 'Measure outcomes, compare groups, or examine relationships using numbers.' },
+  'Qualitative research': { icon: MessagesSquare, hint: 'Explore experiences, processes or meanings in interviews, observations or documents.' },
+  'Mixed-methods research': { icon: Layers3, hint: 'Connect numerical findings with interviews, observations or other qualitative evidence.' },
+  'Literature review': { icon: LibraryBig, hint: 'Organize and compare what published studies report on a specific question.' },
+  'Systematic review': { icon: Search, hint: 'Choose this structure if you plan to document eligibility rules, searches and study selection.' },
+  'Conceptual paper': { icon: Compass, hint: 'Develop or compare ideas, definitions and frameworks.' },
+  'Research proposal': { icon: ClipboardList, hint: 'Explain a question and the study you plan to carry out.' },
+  'Case study': { icon: FlaskConical, hint: 'Study one case or a small number of cases within clear boundaries.' },
+  'Technical research': { icon: Code2, hint: 'Design, compare or evaluate an algorithm, system or prototype.' },
+  Thesis: { icon: GraduationCap, hint: 'Build a longer academic argument with chapters and supporting material.' },
+  'Custom or undecided': { icon: Pencil, hint: 'Begin with a flexible outline and choose an approach later.' },
 };
 
-function propose(project: Project, kind: Kind): ManuscriptOutline {
-  const studio = currentWritingStudio(project);
-  if (studio.outline) {
-    if (studio.setup?.kind === kind) return studio.outline;
-    const newTitles = (additionalSections[kind] ?? []).filter(title => !studio.outline?.some(item => item.title.toLocaleLowerCase() === title.toLocaleLowerCase()));
-    return [...studio.outline, ...newTitles.slice(0, 30 - studio.outline.length).map(title => ({ id: `custom-${crypto.randomUUID()}` as const, title }))];
-  }
-  const outline = writingSections(project).map(({ id, title }) => ({ id, title }));
-  const labels: Partial<Record<string, string>> = kind === 'Research proposal'
-    ? { introduction: 'Background and research question', methods: 'Proposed methodology', results: 'Planned analysis', discussion: 'Anticipated constraints' }
-    : kind === 'Qualitative research' ? { methods: 'Qualitative methods', results: 'Findings and themes' }
-    : kind === 'Literature review' ? { methods: 'Review approach', results: 'Thematic synthesis' }
-    : kind === 'Systematic review' ? { methods: 'Search methods', results: 'Review results' }
-    : {};
-  const customized = outline.map(item => ({ ...item, title: labels[item.id] ?? item.title }));
-  const extras = (additionalSections[kind] ?? []).map(title => ({ id: `custom-${crypto.randomUUID()}` as const, title }));
-  customized.splice(kind === 'Systematic review' ? 3 : 2, 0, ...extras);
-  return customized;
-}
-
-export function ManuscriptSetupDialog({ project, close, apply }: {
+export function ManuscriptSetupDialog({ project, close, saveDraft, independent, apply }: {
   project: Project;
   close: () => void;
-  apply: (setup: ManuscriptSetup, outline: ManuscriptOutline) => void;
+  saveDraft: (draft: ManuscriptJourneyDraft) => void;
+  independent: (draft: ManuscriptJourneyDraft) => void;
+  apply: (setup: ManuscriptSetup, outline: NonNullable<ManuscriptJourneyDraft['outline']>) => void;
 }) {
-  const [setup, setSetup] = useState<ManuscriptSetup>(() => project.writingStudio?.setup ?? {
-    kind: project.studyType ? defaultKind[project.studyType] : 'Custom or undecided',
-    title: project.title.slice(0, 200), author: '', readiness: '', output: '', guidance: 'guided',
-    context: [project.topic, project.question || project.questionDraft, project.objectives, project.design, project.setting].filter(Boolean).join('\n').slice(0, 4000),
+  const [draft, setDraft] = useState<ManuscriptJourneyDraft>(() => project.writingStudio?.journeyDraft ?? {
+    step: 0,
+    setup: project.writingStudio?.setup ?? {
+      kind: project.studyType ? defaultKind[project.studyType] : 'Custom or undecided',
+      title: project.title.slice(0, 200), author: '', readiness: '', output: '', guidance: 'guided',
+      context: [project.topic, project.question || project.questionDraft, project.objectives, project.design, project.setting].filter(Boolean).join('\n').slice(0, 4000),
+    },
   });
-  const [outline, setOutline] = useState<ManuscriptOutline>();
+  const { setup, outline, step } = draft;
+  const ActiveIcon = steps[step].icon;
   function set<K extends keyof ManuscriptSetup>(key: K, value: ManuscriptSetup[K]) {
-    setSetup(current => ({ ...current, [key]: value }));
+    const changesOutline = (key === 'kind' || key === 'objective' || key === 'output') && value !== setup[key];
+    if (changesOutline && outline && !window.confirm('Update this decision and rebuild the proposed outline? Your saved manuscript stays as it is.')) return;
+    setDraft(current => ({ ...current, setup: { ...current.setup, [key]: value,
+      ...(key === 'kind' && value !== current.setup.kind ? { objective: '' } : {}),
+    }, ...(changesOutline && current.outline ? { outline: undefined } : {}) }));
   }
-  function move(index: number, offset: number) {
-    if (!outline) return;
-    const ordered = [...outline];
-    [ordered[index], ordered[index + offset]] = [ordered[index + offset], ordered[index]];
-    setOutline(ordered);
+  function next() {
+    setDraft(current => current.step === 4
+      ? { ...current, step: 5, outline: current.outline ?? proposeManuscriptOutline(project, current.setup) }
+      : { ...current, step: current.step + 1 });
+    requestAnimationFrame(() => document.getElementById('writing-journey-step')?.focus({ preventScroll: true }));
   }
-  return <AtlasDialog title="Personalize your manuscript" sheet onClose={close}>
-    {!outline ? <>
-      <p className="muted">{project.discipline} · {project.papers.length} sources · {(project.notebookNotes ?? []).length} notes</p>
-      <label className="field"><span>Manuscript title</span><input value={setup.title} maxLength={200} onChange={event => set('title', event.target.value)} /></label>
-      <label className="field"><span>Author information</span><input value={setup.author} maxLength={200} onChange={event => set('author', event.target.value)} /></label>
-      <details><summary>Review imported project context</summary><label className="field"><span>Planning context for this manuscript</span><textarea rows={4} value={setup.context} maxLength={4000} onChange={event => set('context', event.target.value)} /></label></details>
-      <fieldset><legend>Manuscript type</legend><div className="manuscript-kind-grid">
-        {manuscriptKinds.map(kind => <button type="button" key={kind} className="atlas-choice" aria-pressed={setup.kind === kind} onClick={() => set('kind', kind)}><FileText size={17} aria-hidden="true" /><strong>{kind}</strong></button>)}
-      </div></fieldset>
-      {setup.kind === 'Systematic review' && <p className="muted">A systematic review needs predefined eligibility criteria, reproducible searches and documented study selection. Use this outline if that matches your planned work.</p>}
-      <label className="field"><span>Research readiness</span><select value={setup.readiness} onChange={event => set('readiness', event.target.value)}><option value="">Skip this choice</option>{['Exploring', 'Reviewing literature', 'Planning', 'Collecting data', 'Analyzing', 'Writing', 'Revising'].map(item => <option key={item}>{item}</option>)}</select></label>
-      <label className="field"><span>Intended output</span><select value={setup.output} onChange={event => set('output', event.target.value)}><option value="">Skip this choice</option>{['Undergraduate assignment', 'Thesis', 'Conference paper', 'Journal article', 'Research proposal', 'Research report'].map(item => <option key={item}>{item}</option>)}</select></label>
-      <label className="field"><span>Writing assistance</span><select value={setup.guidance} onChange={event => set('guidance', event.target.value as ManuscriptSetup['guidance'])}><option value="guided">Step-by-step guidance</option><option value="concise">Concise guidance</option><option value="independent">Independent writing</option></select></label>
-      <button type="button" className="button" onClick={() => setOutline(propose(project, setup.kind))}>Preview outline <ArrowRight size={16} aria-hidden="true" /></button>
-    </> : <>
-      <p>Edit the proposed headings. Existing draft text and source links stay in their sections.</p>
-      <ol className="manuscript-setup-outline">{outline.map((item, index) => <li key={item.id}>
-        <input aria-label={`Section ${index + 1} title`} maxLength={120} value={item.title} onChange={event => setOutline(outline.map(row => row.id === item.id ? { ...row, title: event.target.value } : row))} />
-        <div className="button-row">
-          <button type="button" className="text-button" aria-label={`Move ${item.title} up`} disabled={index === 0} onClick={() => move(index, -1)}>Up</button>
-          <button type="button" className="text-button" aria-label={`Move ${item.title} down`} disabled={index === outline.length - 1} onClick={() => move(index, 1)}>Down</button>
-          {!project.writingStudio?.outline?.some(row => row.id === item.id) && item.id.startsWith('custom-') &&
-            <button type="button" className="text-button" aria-label={`Omit ${item.title}`} onClick={() => setOutline(outline.filter(row => row.id !== item.id))}>Omit</button>}
+  function exit() { saveDraft(draft); close(); }
+  function choiceList<T extends string>(items: readonly T[], value: string, onSelect: (item: T) => void, label: string, iconFor?: (item: T) => LucideIcon) {
+    return <div className="manuscript-kind-grid" role="group" aria-label={label}>
+      {items.map(item => {
+        const Icon = item === value ? Check : iconFor?.(item) ?? FileText;
+        return <button type="button" key={item} className="atlas-choice" aria-pressed={item === value} onClick={() => onSelect(item)}>
+          <Icon size={17} aria-hidden="true" /><strong>{item}</strong>
+        </button>;
+      })}
+    </div>;
+  }
+  return <AtlasDialog title="Personalize your manuscript" sheet onClose={exit}>
+    <div className="writing-journey">
+      <header className="writing-journey-hero" data-tone="violet">
+        <span className="writing-journey-icon"><ActiveIcon size={25} aria-hidden="true" /></span>
+        <div><p className="eyebrow">Writing Journey · {step + 1} of {steps.length}</p>
+          <h3 id="writing-journey-step" tabIndex={-1}>{steps[step].title}</h3>
+          <progress aria-label="Writing Journey progress" value={step + 1} max={steps.length} />
         </div>
-      </li>)}</ol>
-      <div className="button-row">
-        <button type="button" className="button secondary" onClick={() => setOutline(undefined)}><ArrowLeft size={16} aria-hidden="true" /> Back</button>
-        <button type="button" className="button" disabled={outline.some(item => !item.title.trim())} onClick={() => apply(setup, outline.map(item => ({ ...item, title: item.title.trim() })))}>Use this outline</button>
+      </header>
+      {step === 0 && <>
+        {(project.question || project.topic) && <p className="writing-journey-context"><LibraryBig size={17} aria-hidden="true" />{project.question || project.topic}</p>}
+        {choiceList(manuscriptKinds, setup.kind, kind => set('kind', kind), 'Research approach', kind => approachCards[kind].icon)}
+        <p className="muted" aria-live="polite">{approachCards[setup.kind].hint}</p>
+      </>}
+      {step === 1 && <>
+        {choiceList(manuscriptObjectives[setup.kind] ?? ['Explore a question', 'Compare evidence', 'Develop a study plan'], setup.objective ?? '', value => set('objective', value), 'Research objective')}
+        <label className="field"><span>Your objective</span><input maxLength={200} value={setup.objective ?? ''} onChange={event => set('objective', event.target.value)} /></label>
+      </>}
+      {step === 2 && <>
+        {choiceList(readiness, setup.readiness, value => set('readiness', value), 'Research readiness')}
+        <label className="field"><span>Describe your stage</span><input maxLength={120} value={setup.readiness} onChange={event => set('readiness', event.target.value)} /></label>
+      </>}
+      {step === 3 && <>
+        {choiceList(outputs, setup.output, value => set('output', value), 'Intended output')}
+        <label className="field"><span>Describe your intended output</span><input maxLength={120} value={setup.output} onChange={event => set('output', event.target.value)} /></label>
+      </>}
+      {step === 4 && <>
+        <label className="field"><span>Manuscript title</span><input value={setup.title} maxLength={200} onChange={event => set('title', event.target.value)} /></label>
+        <label className="field"><span>Author information</span><input value={setup.author} maxLength={200} onChange={event => set('author', event.target.value)} /></label>
+        <details><summary>Review imported project context</summary><label className="field"><span>Planning context for this manuscript</span><textarea rows={4} value={setup.context} maxLength={4000} onChange={event => set('context', event.target.value)} /></label></details>
+        <div className="button-row" role="group" aria-label="Guidance preference">
+          {(['guided', 'concise', 'independent'] as const).map(option => <button className="button secondary small" type="button" key={option} aria-pressed={setup.guidance === option} onClick={() => set('guidance', option)}>
+            {option === 'guided' ? 'Step-by-step' : option === 'concise' ? 'Brief prompts' : 'Independent'}
+          </button>)}
+        </div>
+      </>}
+      {step === 5 && outline && <>
+        <p>Edit the headings before applying. Existing draft text and source links stay in their sections.</p>
+        <ol className="manuscript-setup-outline">{outline.map((item, index) => <li key={item.id}>
+          <input aria-label={'Section ' + (index + 1) + ' title'} maxLength={120} value={item.title} onChange={event =>
+            setDraft({ ...draft, outline: outline.map(row => row.id === item.id ? { ...row, title: event.target.value } : row) })} />
+          <div className="button-row">
+            {([-1, 1] as const).map(offset => <button key={offset} type="button" className="text-button" aria-label={'Move ' + item.title + (offset < 0 ? ' up' : ' down')} disabled={!outline[index + offset]} onClick={() => {
+              const ordered = [...outline];
+              [ordered[index], ordered[index + offset]] = [ordered[index + offset], ordered[index]];
+              setDraft({ ...draft, outline: ordered });
+            }}>{offset < 0 ? 'Up' : 'Down'}</button>)}
+            {item.id.startsWith('custom-') && !project.writingStudio?.outline?.some(row => row.id === item.id) &&
+              <button type="button" className="text-button" aria-label={'Omit ' + item.title} onClick={() => setDraft({ ...draft, outline: outline.filter(row => row.id !== item.id) })}>Omit</button>}
+          </div>
+        </li>)}</ol>
+        <button className="button secondary small" type="button" disabled={outline.length >= 30} onClick={() =>
+          setDraft({ ...draft, outline: [...outline, { id: 'custom-' + crypto.randomUUID() as typeof outline[number]['id'], title: 'New section' }] })}><Plus size={16} aria-hidden="true" />Add section</button>
+      </>}
+      <footer className="writing-journey-actions button-row">
+        {step > 0 && <button type="button" className="button secondary" onClick={() => setDraft({ ...draft, step: step - 1 })}><ArrowLeft size={16} aria-hidden="true" />Back</button>}
+        {step < 5 && <><button className="text-button" type="button" onClick={next}>Skip</button>
+          <button className="button" type="button" onClick={next}>{step === 4 ? 'Preview outline' : 'Continue'}<ArrowRight size={16} aria-hidden="true" /></button></>}
+        {step === 5 && outline && <button type="button" className="button" disabled={outline.some(item => !item.title.trim())}
+          onClick={() => apply(setup, outline.map(item => ({ ...item, title: item.title.trim() })))}>Use this outline</button>}
+      </footer>
+      <div className="writing-journey-secondary button-row">
+        <button type="button" className="text-button" onClick={exit}>Save and exit</button>
+        <button type="button" className="text-button" onClick={() => independent(draft)}>Start writing independently</button>
       </div>
-    </>}
+    </div>
   </AtlasDialog>;
 }

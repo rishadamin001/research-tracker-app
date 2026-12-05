@@ -1,10 +1,11 @@
-import { ArrowRight, BookOpen, Compass, FolderOpen, LibraryBig, Plus, Search } from 'lucide-react';
+import { ArrowRight, BookOpen, Compass, FilePenLine, FolderOpen, LibraryBig, Plus, Search } from 'lucide-react';
 import type { Project } from '@/lib/model';
 
-export function AtlasHome({ project, recent, openRecent, ready, hasDraft, onJourney, onCreate, onSearch, onResearch, onProjects, onLibrary, onExplore, onConferences, onLearn }: {
+export function AtlasHome({ project, recent, openRecent, ready, hasDraft, onJourney, onCreate, onSearch, onResearch, onProjects, onLibrary, onExplore, onConferences, onLearn, onWriting }: {
   project?: Project; recent: Project[]; openRecent: (id: string) => void; ready: boolean; hasDraft: boolean;
   onJourney: () => void; onCreate: () => void; onSearch: () => void; onResearch: () => void; onProjects: () => void;
   onLibrary: () => void; onExplore: () => void; onConferences: () => void; onLearn: () => void;
+  onWriting: () => void;
 }) {
   return <>
     <section className="atlas-home atlas-navy">
@@ -17,6 +18,11 @@ export function AtlasHome({ project, recent, openRecent, ready, hasDraft, onJour
         <circle cx="143" cy="77" r="26" fill="#e7f5ec"/><path d="M134 70h7l2 2 2-2h7v14h-7l-2 2-2-2h-7z" stroke="#235c53" strokeWidth="1.5" strokeLinejoin="round"/>
         <circle cx="212" cy="32" r="12" fill="#f1d2a1"/><circle cx="230" cy="122" r="15" fill="#9bd7cc"/>
       </svg>
+    </section>
+    <section className="manuscript-home-entry" aria-labelledby="manuscript-home-title">
+      <span className="manuscript-home-mark"><FilePenLine size={25} aria-hidden="true" /></span>
+      <div><h2 id="manuscript-home-title">Atlas Manuscript Studio</h2><p>Write and cite with your sources, notes and evidence beside the draft.</p></div>
+      <button type="button" className="button" data-tour="home-manuscript" aria-haspopup={project ? undefined : 'dialog'} onClick={onWriting} disabled={!ready}>Open Manuscript Studio<ArrowRight size={17} aria-hidden="true" /></button>
     </section>
     <section className="entry-grid intent-grid" data-tour="home-paths" aria-label="Choose a starting point">
       <button className="entry-card" onClick={onJourney}><Compass aria-hidden="true" /><strong>I’m new to research</strong><span>Follow a guided path from interest to plan.</span><span className="intent-action">Start guided path <ArrowRight size={17} aria-hidden="true" /></span></button>
