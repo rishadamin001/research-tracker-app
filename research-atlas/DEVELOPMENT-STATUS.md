@@ -5,8 +5,9 @@
 - Based on main at 3547edd, which includes the newer Library, project portability, and Word export changes.
 - Added a compact mobile toolbar and bottom navigation, More and New sheets, and mobile Discover filters. Atlas Journey starts immersive from mobile entry points and opens its research canvas in a sheet.
 - Reused the desktop routes and components, with compact mobile page spacing, recent projects, and secondary backup, recovery, and privacy panels.
-- ADB detected no connected device. Browser verification uses mobile emulation.
-- Next: complete browser regression checks, merge through the existing Pages workflow, and verify the public build with mobile screenshots.
+- PR #27 passed 452 browser tests, 143 frontend tests, 10 backend tests, and four account tests. GitHub Pages run 47421781885 published commit 9b485d0735e2d7bd181c6d43f2822cce0bf41899.
+- Verified the live build at 390 CSS pixels through Home, Discover filters, immersive Atlas Journey, and the Google sign-in redirect. Before and after screenshots are in the workspace outputs directory.
+- Physical-device, Android wrapper, and native keyboard testing remain pending. Mobile browser verification used emulation, and account automation used isolated test credentials.
 
 ## 0.19.1 Guided Explorer activation
 
