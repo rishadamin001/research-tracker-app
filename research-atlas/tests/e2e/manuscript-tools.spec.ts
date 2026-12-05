@@ -55,6 +55,10 @@ test('Home opens an isolated practice or a project, then tables and grouped cita
   await expect(table.locator('th').nth(1)).toHaveAttribute('data-cell-align', 'right');
   await capture('visual-table');
   await page.getByRole('button', { name: 'Table caption', exact: true }).click();
+  await expect.poll(() => draft.evaluate(() => {
+    const anchor = window.getSelection()?.anchorNode;
+    return (anchor instanceof Element ? anchor : anchor?.parentElement)?.closest('p')?.textContent?.trim();
+  })).toBe('Table 1.');
   await page.keyboard.insertText('Visits recorded');
   await expect(draft).toContainText('Table 1. Visits recorded');
   await table.locator('td').first().click();

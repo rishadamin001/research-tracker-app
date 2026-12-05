@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import { Slice } from '@tiptap/pm/model';
-import { Plugin, Selection, TextSelection } from '@tiptap/pm/state';
+import { Plugin, Selection, TextSelection, type Transaction } from '@tiptap/pm/state';
 import { closeHistory } from '@tiptap/pm/history';
 import { Extension, type Editor } from '@tiptap/core';
 import { Bold, BookOpen, Heading3, Italic, List, ListOrdered, Quote, Redo2, Table2, Terminal, Undo2 } from 'lucide-react';
@@ -173,7 +173,12 @@ export function ManuscriptEditor({ ref, ...props }: Props) {
       if (index === column) tr.setNodeMarkup(position + rowOffset + cellOffset + 2, undefined, { ...cell.attrs, atlasAlignment: alignment });
     }));
     editor!.view.dispatch(closeHistory(tr));
-    editor!.commands.focus();
+    editor!.view.focus();
+  }
+  function moveTableCursor(transaction: Transaction, position: number) {
+    const { view } = editor!;
+    view.dispatch(closeHistory(transaction.setSelection(TextSelection.create(transaction.doc, position)).scrollIntoView()));
+    view.focus();
   }
   function addCaption() {
     const selected = tableSelection(editor!);
@@ -185,12 +190,11 @@ export function ManuscriptEditor({ ref, ...props }: Props) {
     const prefix = 'Table ' + number + '. ';
     const previous = doc.resolve(position).nodeBefore;
     if (previous && /^Table \d+\./.test(previous.textContent)) {
-      editor!.commands.setTextSelection(position - 1);
+      moveTableCursor(tr, position - 1);
     } else {
       tr.insert(position, schema.nodes.paragraph.create(null, schema.text(prefix)));
-      editor!.view.dispatch(closeHistory(tr.setSelection(TextSelection.create(tr.doc, position + prefix.length + 1))));
+      moveTableCursor(tr, position + prefix.length + 1);
     }
-    editor!.commands.focus();
   }
   function writeAfterTable() {
     const selected = tableSelection(editor!);
@@ -199,8 +203,7 @@ export function ManuscriptEditor({ ref, ...props }: Props) {
     const end = selected.position + selected.table.nodeSize;
     const following = tr.doc.nodeAt(end);
     if (!following?.type.isTextblock) tr.insert(end, schema.nodes.paragraph.create());
-    editor!.view.dispatch(closeHistory(tr.setSelection(TextSelection.create(tr.doc, end + 1))));
-    editor!.commands.focus();
+    moveTableCursor(tr, end + 1);
   }
   const researchCommands = [
     ['cite', 'Cite saved sources'], ['paper', 'Find papers'], ['evidence', 'Browse evidence'],
@@ -232,7 +235,8 @@ export function ManuscriptEditor({ ref, ...props }: Props) {
       <button type="button" className="icon-button" title="Writing commands" aria-label="Writing commands" data-tour="writing-commands" aria-haspopup="dialog" onClick={openCommands}><Terminal size={18} aria-hidden="true" /></button>
       {props.openGuide && <button type="button" className="text-button manuscript-guide-trigger" onClick={props.openGuide}><BookOpen size={15} aria-hidden="true" />Writing guide</button>}
     </div>
-    {state?.table && <div role="group" aria-label="Table editing" className="manuscript-table-actions button-row">
+    {state?.table && <div role="group" aria-label="Table editing" className="manuscript-table-actions button-row"
+      onMouseDown={event => { if (event.target instanceof Element && event.target.closest('button')) event.preventDefault(); }}>
       <button type="button" className="text-button" onClick={() => editor.chain().focus().addRowAfter().run()}>Add row</button>
       <button type="button" className="text-button" onClick={() => editor.chain().focus().addColumnAfter().run()}>Add column</button>
       <button type="button" className="text-button" onClick={addCaption}>Table caption</button>
