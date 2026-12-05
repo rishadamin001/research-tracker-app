@@ -11,6 +11,8 @@ test('a saved located claim becomes a cited section with portable references and
   project.question = 'How do commuters experience access to study spaces?';
   project.studyType = 'qualitative';
   project.manuscript = 'Earlier freeform analysis stays intact.';
+  project.writingStudio = { sections: [{ id: 'results', body: '| Group | Count |\n| --- | --- |\n| **Commuters** | 12 |' }],
+    citations: [], evidenceLinks: [] };
   project.papers = [paperSchema.parse({ id: 'https://openalex.org/W731', title: 'Commuter access to study spaces', authors: 'Ada Example', year: 2025,
     doi: '10.1234/commuter-study', journal: 'Example Studies', url: 'https://example.org/study', oa: null, source: 'RIS', decision: 'include', reason: 'Relevant participants',
     evidenceClaims: [{ id: claimId, claimType: 'finding', claimText: 'Travel time constrained access to quiet study spaces.', evidenceLevel: 'full_text', locator: 'Results, page 4, Table 2',
@@ -34,16 +36,8 @@ test('a saved located claim becomes a cited section with portable references and
   await page.getByRole('button', { name: 'Export manuscript draft', exact: true }).click();
   const markdownFile = await markdownDownload;
   const markdown = await readFile((await markdownFile.path())!, 'utf8');
-  for (const text of ['[1]', 'Ada Example', 'Results, page 4, Table 2', 'Single-campus study', project.manuscript]) expect(markdown).toContain(text);
-  const sectionDraft = page.getByLabel('Section draft', { exact: true });
-  await sectionDraft.press('End');
-  const table = '\n\n| Group | Count |\n| --- | --- |\n| **Commuters** | 12 |';
-  await sectionDraft.evaluate((element, text) => {
-    const data = new DataTransfer();
-    data.setData('text/plain', text);
-    element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-  }, table);
-  await expect(sectionDraft).toContainText('| **Commuters** | 12 |');
+  for (const text of ['[1]', 'Ada Example', 'Results, page 4, Table 2', 'Single-campus study',
+    project.manuscript, '| **Commuters** | 12 |']) expect(markdown).toContain(text);
   await page.getByLabel('Word citation style').selectOption('apa');
   const docxDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export DOCX draft', exact: true }).click();

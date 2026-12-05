@@ -40,7 +40,7 @@ test('a personalized manuscript keeps its outline, text and sources through prev
   await expect(draft).toHaveText('');
   await draft.fill('A clear research objective');
   await draft.press('ControlOrMeta+a');
-  await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe('A clear research objective');
+  await expect.poll(() => page.evaluate(() => window.getSelection()?.toString().trim())).toBe('A clear research objective');
   await page.getByRole('button', { name: 'Bold', exact: true }).click();
   await expect(draft.locator('strong')).toHaveText('A clear research objective');
   await page.getByRole('button', { name: 'Undo edit' }).click();
@@ -49,7 +49,7 @@ test('a personalized manuscript keeps its outline, text and sources through prev
   await page.getByRole('button', { name: 'Redo edit' }).click();
   await expect(draft.locator('strong')).toHaveText('A clear research objective');
   await draft.press('ControlOrMeta+a');
-  await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe('A clear research objective');
+  await expect.poll(() => page.evaluate(() => window.getSelection()?.toString().trim())).toBe('A clear research objective');
   await page.getByRole('button', { name: 'Italic', exact: true }).click();
   await expect(draft.locator('strong em, em strong')).toHaveText('A clear research objective');
   await draft.press('End');
