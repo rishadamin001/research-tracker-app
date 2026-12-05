@@ -58,8 +58,8 @@ function runs(text: string) {
   return [...parts, run(text.slice(start))].join('');
 }
 
-function paragraph(text: string, style = 'Normal') {
-  return `<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr>${runs(text)}</w:p>`;
+function paragraph(text: string, style = 'Normal', quote = false) {
+  return `<w:p><w:pPr><w:pStyle w:val="${style}"/>${quote ? '<w:ind w:left="360"/>' : ''}</w:pPr>${runs(text)}</w:p>`;
 }
 
 function cells(line: string) {
@@ -90,7 +90,8 @@ export function manuscriptDocx(title: string, markdown: string): Uint8Array {
     }
     const heading = /^(#{1,3})\s+(.+)$/.exec(line);
     const style = heading ? ['Title', 'Heading1', 'Heading2'][heading[1].length - 1] : 'Normal';
-    blocks.push(paragraph(heading ? heading[2] : line.replace(/^\s*[-*+]\s+/, '• '), style));
+    const quote = line.startsWith('> ');
+    blocks.push(paragraph(heading ? heading[2] : quote ? line.slice(2) : line.replace(/^\s*[-*+]\s+/, '• '), style, quote));
   }
   const paragraphs = blocks.join('');
   const declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';

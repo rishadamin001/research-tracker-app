@@ -1,5 +1,13 @@
 # Pages Google sign-in
 
+## 0.20.0 Atlas Manuscript Studio
+
+- Integrated the outline, existing section editor, project papers, Discover search, Evidence Desk records, Research Notebook, writing guides and consistency review in the writing route.
+- Added optional manuscript setup and editable scaffolds, with additive outline and citation-style fields in the existing project schema. Legacy freeform text, section content and citation/evidence identifiers remain restorable. Added a custom-section backup round-trip test.
+- Preview and Markdown/DOCX exports share the selected citation style and existing CSL processor. The editor uses text with supported Markdown formatting. Rich-text migration, grouped/locatored citation editing, paragraph-level anchors, and advanced formatting remain pending.
+- Future milestones: Atlas Reader, Atlas Literature Map, Atlas Data Lab, advanced reporting preparation and optional intelligent writing assistance. The earlier product backlog below remains available.
+- Next: complete full CI for the release revision, merge and verify the public Manuscript Studio flow.
+
 ## 0.19.2 Mobile workspace
 
 - Based on main at 3547edd, which includes the newer Library, project portability, and Word export changes.

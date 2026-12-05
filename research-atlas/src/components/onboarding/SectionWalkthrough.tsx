@@ -34,9 +34,12 @@ const lessons = {
     { target: 'project-task-heading', title: 'Plan a feasible study', icon: Map, text: 'Start with your purpose and what evidence could answer the question. Consider data access, who or what you can study, and any ethics approvals.' },
     { target: 'study-plan', title: 'Record how you would do it', icon: FileText, text: 'Describe sampling, measurement and analysis in enough detail for someone else to understand the plan.' },
   ] },
-  writing: { title: 'Writing Studio', steps: [
-    { target: 'writing-draft', title: 'Draft one section', icon: FileText, text: 'Choose a manuscript section and compose a working draft. Use Zen Writing when you want more space.' },
-    { target: 'writing-citation', title: 'Bring in evidence and export', icon: BookOpen, text: 'Choose a saved reference and a located finding if available. Check the bibliography before you export a draft.' },
+  writing: { title: 'Manuscript Studio', steps: [
+    { target: 'writing-outline', title: 'Organize the manuscript', icon: FileText, text: 'Open the outline to jump between sections, rename a heading or change the order.' },
+    { target: 'writing-format', title: 'Format and cite as you write', icon: FileText, text: 'Select text to format it. Use Cite to open the saved-source panel at your current insertion point.' },
+    { target: 'writing-draft', title: 'Draft one section', icon: FileText, text: 'Write a working draft here. The writing guide offers optional prompts for this section.' },
+    { target: 'writing-desk', title: 'Work with your research', icon: BookOpen, text: 'Find a paper, insert located evidence, or open your notebook without leaving the draft.' },
+    { target: 'writing-preview', title: 'Review before sharing', icon: FileText, text: 'Preview the section order, citations and bibliography, then choose an export.' },
   ] },
   'publish-hub': { title: 'Publish', steps: [
     { target: 'publish-tools', title: 'Choose a publishing tool', icon: Send, text: 'Use Conference Finder for deadlines or Journal Match for journals that published related work.' },
@@ -55,18 +58,19 @@ export function hasSectionWalkthrough(view: string) {
 export function SectionWalkthrough({ view, automatic }: { view: string; automatic: boolean }) {
   const section = sectionFor(view);
   const lesson = lessons[section as keyof typeof lessons];
+  const progressKey = section === 'writing' ? 'writing-020' : section;
   const mobile = useMobileViewport();
-  const [state, setState] = useState(() => readSectionTour(section));
-  const [eligible, setEligible] = useState(() => !hasTutorialOffer(section));
+  const [state, setState] = useState(() => readSectionTour(progressKey));
+  const [eligible, setEligible] = useState(() => !hasTutorialOffer(progressKey));
   const invite = Boolean(lesson) && automatic && eligible && state.status === 'new';
   useEffect(() => {
-    if (invite) rememberTutorialOffer(section);
-  }, [invite, section]);
+    if (invite) rememberTutorialOffer(progressKey);
+  }, [invite, progressKey]);
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   function record(status: typeof state.status, step = state.step) {
     const updated = { status, step };
-    setState(updated); writeSectionTour(section, updated);
+    setState(updated); writeSectionTour(progressKey, updated);
   }
   function close(status: typeof state.status) {
     record(status); setOpen(false);

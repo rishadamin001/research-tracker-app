@@ -85,7 +85,7 @@ test('editing a version 1 workspace upgrades its envelope and preserves both man
   expect((await readStored()).schemaVersion).toBe(1);
   await page.goto('/#writing');
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Writing Studio', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Atlas Manuscript Studio', exact: true })).toBeVisible();
   await expect(page.getByLabel('Manuscript draft', { exact: true })).toHaveValue(legacyManuscript);
   await expect(page.getByLabel('Section draft', { exact: true })).toHaveValue('');
   await page.getByLabel('Section draft', { exact: true }).fill(structuredBody);

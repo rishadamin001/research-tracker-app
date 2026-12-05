@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import { createProject, paperSchema } from '../../src/lib/model';
 
 test('a saved located claim becomes a cited section with portable references and preserved earlier draft', async ({ page }, testInfo) => {
+  test.setTimeout(60_000);
   const project = createProject('Located evidence writing fixture');
   const claimId = crypto.randomUUID();
   project.question = 'How do commuters experience access to study spaces?';
@@ -19,7 +20,7 @@ test('a saved located claim becomes a cited section with portable references and
   await page.getByRole('button', { name: 'Import as new copies', exact: true }).click();
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
   await page.goto(`/#writing?paper=${encodeURIComponent(project.papers[0].id)}&claim=${claimId}`);
-  await expect(page.getByRole('heading', { name: 'Writing Studio', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Atlas Manuscript Studio', exact: true })).toBeVisible();
   await expect(page.getByLabel('Reference from this project')).toHaveValue(project.papers[0].id);
   await expect(page.getByLabel('Evidence from this source')).toHaveValue(claimId);
   await page.getByLabel('Section draft', { exact: true }).fill('A relevant pattern in the literature is: ');

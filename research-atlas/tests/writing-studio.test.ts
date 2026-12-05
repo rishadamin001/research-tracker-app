@@ -7,6 +7,23 @@ import { changeWritingBody, currentCitationPaper, currentWritingStudio, draftBib
 import { manuscriptDocx } from '../src/lib/writing-docx';
 
 const at = '2026-11-08T03:00:00.000Z';
+
+test('an edited outline with a custom section, style and located citation survives backup', async () => {
+  let project = fixture();
+  const sectionId = `custom-${crypto.randomUUID()}` as const;
+  project.writingStudio = {
+    ...currentWritingStudio(project),
+    outline: [{ id: sectionId, title: 'Evidence & limitations' }, ...writingSections(project).map(({ id, title }) => ({ id, title }))],
+    citationStyle: 'apa',
+    setup: { kind: 'Qualitative research', title: 'Campus access', author: 'Ada Example', context: '', readiness: 'Revising', output: 'Thesis', guidance: 'concise' },
+  };
+  project = { ...project, ...changeWritingBody(project, sectionId, '**Draft** ') };
+  project = { ...project, ...linkWritingEvidence(project, sectionId, 'paper-a', project.papers[0].evidenceClaims![0].id, undefined, undefined, at).patch };
+  const restored = (await parseBackupFile(JSON.stringify(await createBackup([project])))).projects[0];
+  assert.deepEqual(restored.writingStudio, project.writingStudio);
+  assert.equal(restored.manuscript, project.manuscript);
+  assert.match(manuscriptMarkdown(restored), /^# Campus access\n\nAda Example\n\n## Evidence & limitations\n\n\*\*Draft\*\*/);
+});
 function fixture() {
   const project = createProject('Commuter study');
   project.studyType = 'qualitative';

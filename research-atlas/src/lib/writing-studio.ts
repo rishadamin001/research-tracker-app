@@ -3,10 +3,21 @@ import type { Paper, Project } from './model';
 import { bibliographyMetadata as normalizeBibliographyMetadata, bibliographyMetadataSchema } from './bibliography-metadata';
 
 export const writingSectionIds = ['abstract', 'introduction', 'methods', 'results', 'discussion', 'conclusion'] as const;
-export type WritingSectionId = typeof writingSectionIds[number];
+const customSectionId = z.templateLiteral(['custom-', z.uuid()]);
+const sectionIdSchema = z.union([z.enum(writingSectionIds), customSectionId]);
+export type WritingSectionId = z.infer<typeof sectionIdSchema>;
 export type WritingTarget = WritingSectionId | 'legacy';
-const targetSchema = z.enum([...writingSectionIds, 'legacy']);
-const sectionSchema = z.object({ id: z.enum(writingSectionIds), body: z.string().max(20000) });
+const targetSchema = z.union([sectionIdSchema, z.literal('legacy')]);
+const sectionSchema = z.object({ id: sectionIdSchema, body: z.string().max(20000) });
+const outlineEntry = z.object({ id: sectionIdSchema, title: z.string().trim().min(1).max(120) });
+export const manuscriptKinds = ['Quantitative research', 'Qualitative research', 'Mixed-methods research', 'Literature review', 'Systematic review', 'Conceptual paper', 'Research proposal', 'Case study', 'Technical research', 'Custom or undecided'] as const;
+export const manuscriptStyles = ['draft', 'apa', 'ieee', 'vancouver'] as const;
+const manuscriptSetup = z.object({
+  kind: z.enum(manuscriptKinds), title: z.string().trim().max(200), author: z.string().trim().max(200),
+  readiness: z.string().trim().max(120), output: z.string().trim().max(120),
+  guidance: z.enum(['guided', 'concise', 'independent']),
+  context: z.string().max(4000),
+});
 const sourceSnapshotSchema = z.object({
   id: z.string().max(500), title: z.string().max(20000), authors: z.string().max(20000), year: z.number().nullable(),
   doi: z.string().nullable(), journal: z.string().max(20000), url: z.string(), source: z.string(),
@@ -26,15 +37,27 @@ const evidenceLinkSchema = z.object({
   reviewStatus: z.enum(['draft', 'reviewed', 'needs_review']), claimCreatedAt: z.iso.datetime(), linkedAt: z.iso.datetime(),
 });
 export const writingStudioSchema = z.object({
-  sections: z.array(sectionSchema).max(writingSectionIds.length),
+  sections: z.array(sectionSchema).max(30),
   citations: z.array(writingCitationSchema).max(300), evidenceLinks: z.array(evidenceLinkSchema).max(400),
+  outline: z.array(outlineEntry).min(writingSectionIds.length).max(30).optional(),
+  setup: manuscriptSetup.optional(),
+  setupDismissed: z.boolean().optional(),
+  citationStyle: z.enum(manuscriptStyles).optional(),
 }).superRefine((value, context) => {
   for (const [field, keys] of [
     ['sections', value.sections.map(item => item.id)], ['citations', value.citations.map(item => item.id)],
     ['citation numbers', value.citations.map(item => String(item.number))], ['evidenceLinks', value.evidenceLinks.map(item => item.id)],
   ] as const) if (new Set(keys).size !== keys.length) context.addIssue({ code: 'custom', message: `Repeated ${field} identifiers are not supported.` });
+  const outline = new Set(value.outline?.map(item => item.id));
+  if ((value.outline && (outline.size !== value.outline.length || writingSectionIds.some(id => !outline.has(id)))) ||
+    [...value.sections.map(item => item.id), ...value.evidenceLinks.map(item => item.sectionId)]
+      .some(id => id.startsWith('custom-') && !outline.has(id as WritingSectionId))) {
+    context.addIssue({ code: 'custom', message: 'The manuscript outline must keep all standard and referenced custom sections.' });
+  }
 });
 export type WritingStudio = z.infer<typeof writingStudioSchema>;
+export type ManuscriptSetup = z.infer<typeof manuscriptSetup>;
+export type ManuscriptOutline = z.infer<typeof outlineEntry>[];
 export type WritingCitation = z.infer<typeof writingCitationSchema>;
 export type WritingEvidenceLink = z.infer<typeof evidenceLinkSchema>;
 export type WritingSelection = { paperId: string; claimId?: string };
@@ -50,11 +73,11 @@ export function hasStructuredDraft(project: Pick<Project, 'writingStudio'>) {
   return Boolean(project.writingStudio?.sections.some(section => section.body.split('\n').some(line => line.trim() && !/^#{1,6}\s/.test(line.trim()))));
 }
 
-export function writingSections(project: Pick<Project, 'studyType' | 'purpose' | 'discipline'>) {
+export function writingSections(project: Pick<Project, 'studyType' | 'purpose' | 'discipline' | 'writingStudio'>) {
   const literature = project.studyType === 'literature' || (!project.studyType && project.purpose === 'synthesize');
   const qualitative = project.studyType === 'qualitative' || (!project.studyType && project.purpose === 'interpret');
   const mixed = project.studyType === 'mixed';
-  return [
+  const standard = [
     { id: 'abstract', title: 'Abstract', hint: 'Summarize the question, approach, main finding and limits after drafting the report.' },
     { id: 'introduction', title: literature ? 'Background and review question' : 'Introduction and research question', hint: 'Explain the problem, what the literature establishes, the unresolved question and your purpose.' },
     { id: 'methods', title: literature ? 'Search and selection methods' : qualitative ? 'Approach, sources and analysis' : 'Methods and ethics', hint: literature ? 'Describe actual databases, queries, selection rules and synthesis approach. A literature review is not automatically a systematic review.' : qualitative ? 'Explain the setting, recruitment or source selection, analytic approach, researcher perspective and relevant ethics.' : 'Describe the design, evidence, procedures, analysis and relevant ethics so the work can be inspected.' },
@@ -62,6 +85,9 @@ export function writingSections(project: Pick<Project, 'studyType' | 'purpose' |
     { id: 'discussion', title: 'Discussion and limitations', hint: 'Interpret the findings alongside earlier evidence. Address alternative explanations, disagreements and limits.' },
     { id: 'conclusion', title: 'Conclusion', hint: 'Answer the scoped question without claiming more than the evidence supports.' },
   ] satisfies { id: WritingSectionId; title: string; hint: string }[];
+  return project.writingStudio?.outline?.map(item => ({
+    ...item, hint: standard.find(section => section.id === item.id)?.hint ?? 'Explain the purpose of this section and connect it to the research question.',
+  })) ?? standard;
 }
 
 export function changeWritingBody(project: Project, sectionId: WritingTarget, body: string): Partial<Project> {
@@ -190,11 +216,14 @@ export function writingEvidenceState(project: Project, link: WritingEvidenceLink
 
 export function writingReviewPrompts(project: Project): WritingReviewPrompt[] {
   const studio = currentWritingStudio(project), prompts: WritingReviewPrompt[] = [];
-  const targets: WritingTarget[] = [...writingSectionIds, ...(project.manuscript.trim() ? ['legacy' as const] : [])];
+  const targets: WritingTarget[] = [...writingSections(project).map(section => section.id), ...(project.manuscript.trim() ? ['legacy' as const] : [])];
   const allBody = targets.map(id => writingBody(project, id)).join('\n');
   for (const sectionId of targets) {
     const body = writingBody(project, sectionId);
     if (!body.trim()) continue;
+    if (/\[(?:Write |Add |Describe |Compare |Explain |State |Summarize |Report )[^\]\n]+\]/i.test(body)) {
+      prompts.push({ id: `placeholder-${sectionId}`, sectionId, detail: 'A writing prompt is still in this draft. Replace it with your own text or remove it.' });
+    }
     if (!['abstract', 'conclusion'].includes(sectionId) && !studio.evidenceLinks.some(link => link.sectionId === sectionId)) prompts.push({ id: `support-${sectionId}`, sectionId, detail: 'No located source evidence is linked to this section. Review which assertions need support, or document why sources are not applicable.' });
     const unknown = [...body.matchAll(/\[(\d{1,3})\]/g)].map(match => Number(match[1])).filter(number => !studio.citations.some(item => item.number === number));
     if (unknown.length) prompts.push({ id: `unknown-citation-${sectionId}`, sectionId, detail: `Numbered marker${new Set(unknown).size > 1 ? 's' : ''} ${[...new Set(unknown)].map(number => `[${number}]`).join(', ')} have no recorded source. Check citations or confirm that these brackets mean something else.` });
@@ -246,8 +275,8 @@ export function manuscriptMarkdown(project: Project, formatting?: {
 }) {
   const studio = currentWritingStudio(project), sections = writingSections(project);
   const formatBody = formatting?.body ?? ((draft: string) => draft);
-  const body = sections.filter(section => writingBody(project, section.id).trim()).map(section => `## ${section.title}\n\n${formatBody(writingBody(project, section.id))}`).join('\n\n');
-  const parts = [`# ${markdownText(project.title)}`, body];
+  const body = sections.filter(section => writingBody(project, section.id).trim()).map(section => `## ${markdownText(section.title)}\n\n${formatBody(writingBody(project, section.id))}`).join('\n\n');
+  const parts = [`# ${markdownText(studio.setup?.title || project.title)}`, studio.setup?.author ? markdownText(studio.setup.author) : '', body];
   if (project.manuscript.trim()) parts.push(body ? '## Earlier freeform draft (preserved)' : '', formatBody(project.manuscript));
   const references = formatting?.bibliography ?? draftBibliography(project);
   if (references) parts.push('## Draft bibliography', references);

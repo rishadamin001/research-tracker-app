@@ -8,6 +8,8 @@ export type Props = {
   interfaceMode?: 'guided' | 'expert';
   initialSelection?: WritingSelection;
   onNote?: (paperId?: string) => void;
+  saveState?: string;
+  onEditingChange?: (editing: boolean) => void;
 };
 
 export type WorkspaceProps = Omit<Props, 'mode'>;
