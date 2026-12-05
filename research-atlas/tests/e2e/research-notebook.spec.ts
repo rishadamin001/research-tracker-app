@@ -72,6 +72,7 @@ test('source notes keep their context through writing, export and restoration on
 
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
   await page.goto(`/#writing?paper=${paperId}`);
+  await showResearchDesk(page);
   await page.getByRole('button', { name: 'Add my note', exact: true }).click();
   await expect(page).toHaveURL(/#notebook\?paper=commuter-source$/);
   await expect(page.getByText(note, { exact: true })).toBeVisible();
@@ -96,4 +97,4 @@ test('source notes keep their context through writing, export and restoration on
     await restoreContext.close();
   }
 });
-import { showBackups } from '../mobile-controls';
+import { showBackups, showResearchDesk } from '../mobile-controls';

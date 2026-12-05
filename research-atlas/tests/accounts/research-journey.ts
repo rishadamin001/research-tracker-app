@@ -53,8 +53,9 @@ export async function prepareResearch(page: Page) {
   await page.getByRole('button', { name: 'Mark claim reviewed' }).click();
   await page.getByRole('button', { name: 'Use finding: ' + note }).click();
   await page.getByLabel('Section draft', { exact: true }).fill('Working draft. ');
+  await showResearchDesk(page);
   await page.getByRole('button', { name: 'Insert located evidence' }).click();
-  await expect(page.getByLabel('Section draft', { exact: true })).toHaveValue(/cross-device verification/);
+  await expect(page.getByLabel('Section draft', { exact: true })).toHaveText(/cross-device verification/);
   const docx = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export DOCX draft' }).click();
   expect((await readFile((await (await docx).path())!)).readUInt32LE()).toBe(0x04034b50);
@@ -75,4 +76,4 @@ export async function prepareResearch(page: Page) {
   expect((await readFile((await (await encrypted).path())!)).subarray(0, 8).toString()).toBe('RAENC001');
   return source;
 }
-import { showBackups, withSearchSettings } from '../mobile-controls';
+import { showBackups, showResearchDesk, withSearchSettings } from '../mobile-controls';

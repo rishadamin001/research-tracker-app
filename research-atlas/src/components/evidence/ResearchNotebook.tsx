@@ -15,6 +15,7 @@ type Props = {
   initialPaperId?: string;
   onOpenEvidence: (paperId: string) => void;
   onEditingChange?: (editing: boolean) => void;
+  onInsertNote?: (text: string) => void;
 };
 
 type Draft = {
@@ -38,7 +39,7 @@ function newDraft(source?: Paper): Draft {
 
 const pageSize = 20;
 
-export function ResearchNotebook({ project, onSaveNotes, initialPaperId, onOpenEvidence, onEditingChange }: Props) {
+export function ResearchNotebook({ project, onSaveNotes, initialPaperId, onOpenEvidence, onEditingChange, onInsertNote }: Props) {
   const papers = useMemo(() => {
     const counts = new Map<string, number>();
     project.papers.forEach(paper => counts.set(paper.id, (counts.get(paper.id) ?? 0) + 1));
@@ -273,6 +274,7 @@ export function ResearchNotebook({ project, onSaveNotes, initialPaperId, onOpenE
           {notebookEntryDetails(entry).map(detail => <p key={detail} className="notebook-source-detail">{detail}</p>)}
           {entry.noteId && <button type="button" className="text-button" disabled={editing}
             onClick={() => editNote(entry.noteId!)}>Edit note</button>}
+          {entry.noteId && onInsertNote && <button type="button" className="text-button" disabled={editing} aria-haspopup="dialog" onClick={() => onInsertNote(entry.text)}>Insert my note</button>}
         </li>)}
       </ul>
       {pages > 1 && <nav className="button-row" aria-label="Notebook pages">

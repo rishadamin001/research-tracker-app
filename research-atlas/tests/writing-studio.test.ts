@@ -4,9 +4,42 @@ import { createProject, paperSchema, projectSchema } from '../src/lib/model';
 import { createBackup, parseBackupFile } from '../src/lib/backup';
 import { exportReferences } from '../src/lib/reference-exchange';
 import { changeWritingBody, currentCitationPaper, currentWritingStudio, draftBibliography, linkWritingEvidence, manuscriptMarkdown, manuscriptReferencePapers, refreshWritingCitation, writingEvidenceState, writingReviewPrompts, writingSections, writingStudioSchema } from '../src/lib/writing-studio';
+import { getSchema } from '@tiptap/core';
+import { manuscriptContent, manuscriptExtensions, manuscriptSource } from '../src/components/writing/manuscript-editor-content';
+
+test('the visual editor round-trips existing manuscript source and only recognizes known citation markers', () => {
+  const source = [
+    '  Leading space and **strong with *italic* inside** [1], plus [87].  ',
+    '### Heading', '> A quoted statement', '* Bulleted item', '* Second item', '3. Numbered item', '4. Another item',
+    '', '| Measure | Result |', '| --- | --- |', '| **Frequency** | 42 |',
+    '', 'Escaped \\[1], _author emphasis_ and <original markup>.', 'Older text with tabs\tand trailing space ', '',
+  ].join('\n');
+  const doc = getSchema(manuscriptExtensions).nodeFromJSON(manuscriptContent(source, new Set([1])));
+  assert.equal(manuscriptSource(doc.toJSON()), source);
+  const markerNumbers: number[] = [];
+  doc.descendants(node => { if (node.type.name === 'atlasCitation') markerNumbers.push(node.attrs.number); });
+  assert.deepEqual(markerNumbers, [1]);
+});
 import { manuscriptDocx } from '../src/lib/writing-docx';
 
 const at = '2026-11-08T03:00:00.000Z';
+
+test('an edited outline with a custom section, style and located citation survives backup', async () => {
+  let project = fixture();
+  const sectionId = `custom-${crypto.randomUUID()}` as const;
+  project.writingStudio = {
+    ...currentWritingStudio(project),
+    outline: [{ id: sectionId, title: 'Evidence & limitations' }, ...writingSections(project).map(({ id, title }) => ({ id, title }))],
+    citationStyle: 'apa',
+    setup: { kind: 'Qualitative research', title: 'Campus access', author: 'Ada Example', context: '', readiness: 'Revising', output: 'Thesis', guidance: 'concise' },
+  };
+  project = { ...project, ...changeWritingBody(project, sectionId, '**Draft** ') };
+  project = { ...project, ...linkWritingEvidence(project, sectionId, 'paper-a', project.papers[0].evidenceClaims![0].id, undefined, undefined, at).patch };
+  const restored = (await parseBackupFile(JSON.stringify(await createBackup([project])))).projects[0];
+  assert.deepEqual(restored.writingStudio, project.writingStudio);
+  assert.equal(restored.manuscript, project.manuscript);
+  assert.match(manuscriptMarkdown(restored), /^# Campus access\n\nAda Example\n\n## Evidence & limitations\n\n\*\*Draft\*\*/);
+});
 function fixture() {
   const project = createProject('Commuter study');
   project.studyType = 'qualitative';

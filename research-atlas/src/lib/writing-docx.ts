@@ -1,5 +1,8 @@
 // Minimal Office Open XML package. It stores UTF-8 text locally; no document or
 // research records are uploaded to a conversion service.
+import type { Token, Tokens } from 'marked';
+import { manuscriptEmphasis, manuscriptInline, manuscriptUnescape } from './manuscript-inline';
+
 const encoder = new TextEncoder();
 function xml(value: string) {
   return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
@@ -43,23 +46,30 @@ function storedZip(files: { name: string; text: string }[]) {
 }
 
 function runs(text: string) {
-  const run = (value: string, style = '') => `<w:r>${style ? `<w:rPr>${style}</w:rPr>` : ''}<w:t xml:space="preserve">${xml(value.replace(/\\([\\`*_\[\]<>|])/g, '$1'))}</w:t></w:r>`;
-  const styles: Record<string, string> = {
-    '**': '<w:b/>', '__': '<w:b/>', '*': '<w:i/>', '_': '<w:i/>',
-    '`': '<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/>',
-  };
-  const pattern = /(?<!\\)(?:(\*\*|\*|`)([^\n]+?)\1|(?<![\p{L}\p{N}_])(__|_)([^\n]+?)\3(?![\p{L}\p{N}_]))/gu;
-  const parts: string[] = [];
-  let start = 0;
-  for (const match of text.matchAll(pattern)) {
-    parts.push(run(text.slice(start, match.index)), run(match[2] ?? match[4], styles[match[1] ?? match[3]]));
-    start = match.index + match[0].length;
+  const parts: { value: string; style: string }[] = [];
+  function collect(tokens: Token[], bold = false, italic = false) {
+    for (const token of tokens) {
+      const emphasis = manuscriptEmphasis(token);
+      if (emphasis) {
+        collect(emphasis.tokens, bold || emphasis.type === 'strong', italic || emphasis.type === 'em');
+        continue;
+      }
+      const code = token.type === 'codespan';
+      const value = code ? (token as Tokens.Codespan).text : manuscriptUnescape(token.raw);
+      const style = (code ? '<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/>' : '') +
+        (bold ? '<w:b/>' : '') + (italic ? '<w:i/>' : '');
+      const previous = parts.at(-1);
+      if (previous?.style === style) previous.value += value;
+      else parts.push({ value, style });
+    }
   }
-  return [...parts, run(text.slice(start))].join('');
+  collect(manuscriptInline(text));
+  return parts.map(({ value, style }) =>
+    '<w:r>' + (style ? '<w:rPr>' + style + '</w:rPr>' : '') + '<w:t xml:space="preserve">' + xml(value) + '</w:t></w:r>').join('');
 }
 
-function paragraph(text: string, style = 'Normal') {
-  return `<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr>${runs(text)}</w:p>`;
+function paragraph(text: string, style = 'Normal', quote = false) {
+  return `<w:p><w:pPr><w:pStyle w:val="${style}"/>${quote ? '<w:ind w:left="360"/>' : ''}</w:pPr>${runs(text)}</w:p>`;
 }
 
 function cells(line: string) {
@@ -88,9 +98,10 @@ export function manuscriptDocx(title: string, markdown: string): Uint8Array {
       blocks.push(table(rows));
       continue;
     }
-    const heading = /^(#{1,3})\s+(.+)$/.exec(line);
-    const style = heading ? ['Title', 'Heading1', 'Heading2'][heading[1].length - 1] : 'Normal';
-    blocks.push(paragraph(heading ? heading[2] : line.replace(/^\s*[-*+]\s+/, '• '), style));
+    const heading = /^(#{1,6})\s+(.+)$/.exec(line);
+    const style = heading ? ['Title', 'Heading1', 'Heading2'][Math.min(heading[1].length, 3) - 1] : 'Normal';
+    const quote = line.startsWith('> ');
+    blocks.push(paragraph(heading ? heading[2] : quote ? line.slice(2) : line.replace(/^\s*[-*+]\s+/, '• '), style, quote));
   }
   const paragraphs = blocks.join('');
   const declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';

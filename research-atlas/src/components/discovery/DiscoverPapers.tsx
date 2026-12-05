@@ -41,11 +41,11 @@ function newSearchPapers(papers: Paper[], previouslySeen?: ReadonlySet<string>) 
   return { papers: newPapers, seen };
 }
 
-export function DiscoverPapers({ project, update, notify, initialQuery, initialRun, openProjects, onCreateForPaper, onNote, onScreen, onSaveToLibrary, isSavedToLibrary }: Omit<PaperSearchProps, 'openProjects'> & { openProjects?: PaperSearchProps['openProjects'] }) {
+export function DiscoverPapers({ project, update, notify, initialQuery, initialRun, openProjects, onCreateForPaper, onNote, onScreen, onSaveToLibrary, isSavedToLibrary, embedded = false, proposedKeywords }: Omit<PaperSearchProps, 'openProjects'> & { openProjects?: PaperSearchProps['openProjects']; embedded?: boolean; proposedKeywords?: { text: string } }) {
   const [tool, setTool] = useState<SearchTool>();
   const closeTool=useCallback(()=>setTool(undefined),[]);
   const [preview, setPreview] = useState<Paper>();
-  const [query, setQuery] = useState(initialRun?.userQuery ?? initialQuery ?? (openProjects ? '' : project?.searches.at(-1)?.query ?? ''));
+  const [query, setQuery] = useState(initialRun?.userQuery ?? initialQuery ?? (embedded || openProjects ? '' : project?.searches.at(-1)?.query ?? ''));
   const [provider, setProvider] = useState<SearchProvider>(initialRun?.provider ?? 'OpenAlex');
   const mobile = useMobileViewport();
   const [year, setYear] = useState(searchYear(initialRun));
@@ -178,9 +178,13 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
   }
 
   const startTopicSearch = useEffectEvent((topic: string) => { void search(topic, initialRun ? searchYear(initialRun) : year, initialRun ? searchOpenAccess(initialRun) : openAccess, initialRun?.provider ?? provider, initialRun ? searchOptionsFromRun(initialRun) : { documentType, sourceType }); });
+  const applyProposedKeywords = useEffectEvent((text: string) => setQuery(text));
   useEffect(() => {
     if (initialQuery) startTopicSearch(initialQuery);
   }, [initialQuery, initialRun]);
+  useEffect(() => {
+    if (proposedKeywords) applyProposedKeywords(proposedKeywords.text);
+  }, [proposedKeywords]);
 
   const savedPapers = project?.papers ?? [];
   const savedPapersById = new Map(savedPapers.map(paper => [paper.id, paper]));
@@ -230,6 +234,7 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
             <button type="submit" className="button" disabled={busy}>{busy ? 'Searching…' : 'Search papers'}</button>
           </div>
           <EditableExample text="student housing insecurity" value={query} apply={setQuery} disabled={busy} />
+          {embedded && project?.topic.trim() && <button type="button" className="text-button" disabled={busy} onClick={() => setQuery(project.topic.slice(0, 300))}>Use project topic as keywords</button>}
           {!mobile && searchSettings}
           <div className="search-tool-anchor"><SearchTools count={[year,openAccess,documentType,sourceType].filter(Boolean).length} onOpen={key=>setTool(tool===key?undefined:key)}/>{tool==='tips' && <HelpPopover title="Search tips" onClose={closeTool}>
           <p className="muted">{searchProviders[provider].description}</p>
@@ -354,7 +359,7 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
               >
                 <Plus size={15} aria-hidden="true" /> {saved ? 'Saved' : 'Save paper'}
               </button>}
-              {linkedPaper && onScreen && <button type="button" className="text-button" onClick={() => onScreen(linkedPaper.id)}>Screen saved paper</button>}
+            {linkedPaper && onScreen && <button type="button" className="text-button" onClick={() => onScreen(linkedPaper.id)}>{embedded ? 'Use saved source' : 'Screen saved paper'}</button>}
             </div>}
             <PaperImpact paper={paper} />
             {paper.doi && <p className="muted">DOI {paper.doi}</p>}

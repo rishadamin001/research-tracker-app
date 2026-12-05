@@ -1,3 +1,4 @@
+import { showResearchDesk } from "../mobile-controls";
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
@@ -68,12 +69,13 @@ test('screening keeps dated reasons and linked evidence survives reload', async 
   await page.getByText('Decision history (2)', { exact: true }).click();
   await expect(page.getByText('Table 2 identifies university commuters.', { exact: true })).toBeVisible();
   await page.goto('/#writing');
+  await showResearchDesk(page);
   await page.getByLabel('Reference from this project').selectOption('https://openalex.org/W987');
   const claims = page.getByLabel('Evidence from this source');
   const claimValue = await claims.locator('option').last().getAttribute('value');
   await claims.selectOption(claimValue!);
   await page.getByRole('button', { name: 'Insert located evidence', exact: true }).click();
-  await expect(page.getByLabel('Section draft', { exact: true })).toHaveValue(/university commuters.*\[1\].*Table 2, page 8/);
+  await expect(page.getByLabel('Section draft', { exact: true })).toHaveText(/university commuters.*\[1\].*Table 2, page 8/);
   const docxPending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export DOCX draft', exact: true }).click();
   await (await docxPending).saveAs(testInfo.outputPath('full-journey-manuscript.docx'));
@@ -95,7 +97,7 @@ test('screening keeps dated reasons and linked evidence survives reload', async 
   await imported.getByRole('button', { name: 'Open roadmap', exact: true }).click();
   await page.goto('/#writing');
   await page.reload();
-  await expect(page.getByLabel('Section draft', { exact: true })).toHaveValue(/university commuters.*\[1\].*Table 2, page 8/);
+  await expect(page.getByLabel('Section draft', { exact: true })).toHaveText(/university commuters.*\[1\].*Table 2, page 8/);
 
 });
 import { openProjectDialog, showBackups } from '../mobile-controls';

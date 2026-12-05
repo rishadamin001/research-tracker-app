@@ -1,5 +1,6 @@
 import { type Project } from '@/lib/model';
 import type { WritingSelection } from '@/lib/writing-studio';
+import type { ReactNode } from 'react';
 
 export type Props = {
   project: Project;
@@ -8,6 +9,9 @@ export type Props = {
   interfaceMode?: 'guided' | 'expert';
   initialSelection?: WritingSelection;
   onNote?: (paperId?: string) => void;
+  saveState?: string;
+  onEditingChange?: (editing: boolean) => void;
+  headerTools?: ReactNode;
 };
 
 export type WorkspaceProps = Omit<Props, 'mode'>;

@@ -1,4 +1,14 @@
-# Pages Google sign-in
+# Research Atlas development status
+
+## 0.20.0 Atlas Manuscript Studio
+
+- The compact Manuscript Studio combines a visual Tiptap editor, collapsible outline and navigation, and a Research Desk. On phones the outline and Research Desk open as sheets while the editor retains its selection.
+- Added optional manuscript setup and editable scaffolds, with additive outline and citation-style fields in the existing project schema. Legacy freeform text, section content and citation/evidence identifiers remain restorable. Added a custom-section backup round-trip test.
+- Headings, bold, italic, lists, quotes and interactive numbered citations render while editing. The editor preserves existing section text and numbered IDs using the same stored source, without rewriting drafts when opened. Formatted preview and Markdown/DOCX exports share the existing CSL processor. The browser tests exercise editing, citation details, mobile sheets, reload and existing export behavior.
+- Guided Explorer offers project-informed setup, section examples and editable search suggestions. Suggestions populate the search field only when chosen. Focus Studio leaves guidance available on demand.
+- Grouped citation editing, paragraph-level anchors, visual table editing and advanced formatting remain pending. Existing Markdown tables are preserved and can be rendered in Word exports and previews.
+- Future milestones: Atlas Reader, Atlas Literature Map, Atlas Data Lab, advanced reporting preparation and optional intelligent writing assistance. The earlier product backlog below remains available.
+- Verification: earlier implementation c35c57a (PR #28) was held for the editor correction. The corrected build passed 14 targeted unit checks and local desktop and phone-size tests, including legacy backup upgrades, inline citation placement, and Word export with the production content policy. The signed-in and notebook fixtures now open the mobile Research Desk. CI run 47511511657 passed 454 of 456 browser cases. The remaining fixtures now tolerate WebKit's trailing selection newline and import a saved table instead of dispatching a synthetic Firefox paste. Next: pass the full PR gate, merge, publish, and verify the exact live revision.
 
 ## 0.19.2 Mobile workspace
 

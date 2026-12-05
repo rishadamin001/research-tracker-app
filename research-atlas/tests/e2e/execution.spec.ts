@@ -1,3 +1,4 @@
+import { showResearchDesk } from "../mobile-controls";
 import { expect, test } from '@playwright/test';
 
 test('data notes, source citations, and journal checks stay in the same project', async ({ page }) => {
@@ -44,9 +45,10 @@ test('data notes, source citations, and journal checks stay in the same project'
   await page.goto('/#writing');
   await page.getByLabel('Section draft', { exact: true }).fill('Readership varied by location. ');
   await page.getByLabel('Section draft', { exact: true }).press('End');
+  await showResearchDesk(page);
   await page.getByLabel('Reference from this project').selectOption({ label: 'Evidence in community libraries (2025)' });
   await page.getByRole('button', { name: 'Insert citation' }).click();
-  await expect(page.getByLabel('Section draft', { exact: true })).toHaveValue(/\[1\]/);
+  await expect(page.getByLabel('Section draft', { exact: true })).toHaveText(/\[1\]/);
   await expect(page.locator('.writing-bibliography')).toBeVisible();
   await expect(page.locator('.writing-bibliography')).toContainText(/Ada Example \(2025\)/);
 
@@ -69,7 +71,7 @@ test('data notes, source citations, and journal checks stay in the same project'
   await expect(page.getByLabel('Verification sources and notes')).toHaveValue('Publisher policy checked today.');
   await expect(feeCheck).toBeChecked();
   await page.goto('/#writing');
-  await expect(page.getByLabel('Section draft', { exact: true })).toHaveValue(/Readership varied by location\. \[1\]/);
+  await expect(page.getByLabel('Section draft', { exact: true })).toHaveText(/Readership varied by location\. \[1\]/);
   await page.goto('/#data');
   await expect(page.getByLabel('Analysis record')).toHaveValue('Coded five eligible public records.');
 });
