@@ -8,7 +8,7 @@
 - Guided Explorer offers project-informed setup, section examples and editable search suggestions. Suggestions populate the search field only when chosen. Focus Studio leaves guidance available on demand.
 - Grouped citation editing, paragraph-level anchors, visual table editing and advanced formatting remain pending. Existing Markdown tables are preserved and can be rendered in Word exports and previews.
 - Future milestones: Atlas Reader, Atlas Literature Map, Atlas Data Lab, advanced reporting preparation and optional intelligent writing assistance. The earlier product backlog below remains available.
-- Verification: earlier implementation c35c57a (PR #28) was held before publishing for the requested editor correction. Targeted unit suite passed 14 checks. Next: finish local browser checks on the corrected revision, run full CI, merge, publish, and verify the editor and exports against the live build.
+- Verification: earlier implementation c35c57a (PR #28) was held for the editor correction. The corrected build passed 14 targeted unit checks and local desktop and phone-size tests, including legacy backup upgrades, inline citation placement, and Word export with the production content policy. The first PR gate found an account fixture that still expected the old always-visible mobile panel. Account and notebook fixtures now open the mobile Research Desk. Next: complete the PR gate, merge, publish, and verify the exact live revision.
 
 ## 0.19.2 Mobile workspace
 
