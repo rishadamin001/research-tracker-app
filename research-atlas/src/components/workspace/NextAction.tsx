@@ -12,7 +12,7 @@ export function NextAction({ project, onNavigate, showNavigator = true }: { proj
       <label>Project steps recorded as complete <progress value={completed} max={roadmap.length} /> {completed} of {roadmap.length}</label>
       <p>{action.detail}</p>
       {project.needsReview.length > 0 && <p>{project.needsReview.length} project steps need review after a question change.</p>}
-      <div className="button-row"><button className="text-button" onClick={() => onNavigate('question')}>Review your question</button><button className="text-button" onClick={() => onNavigate('screen')}>Review saved literature</button></div>
+      <div className="button-row"><button className="text-button" onClick={() => onNavigate('question')}>Review your question</button><button className="text-button" onClick={() => onNavigate('screen')}>Review saved literature</button><button className="text-button" onClick={() => onNavigate('writing')}>Open Manuscript Studio</button></div>
     </details>}
   </div>;
 }

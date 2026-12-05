@@ -209,6 +209,17 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
     void search(retryRun.userQuery, fromYear, onlyOpen, retryRun.provider, options);
   }
 
+  function searchAlternative(source: SearchProvider) {
+    const terms = (retryRun?.userQuery ?? query).trim();
+    const fromYear = retryRun ? searchYear(retryRun) : year;
+    const onlyOpen = source !== 'Crossref' && (retryRun ? searchOpenAccess(retryRun) : openAccess);
+    setQuery(terms); setProvider(source); setYear(fromYear); setOpenAccess(onlyOpen);
+    setDocumentType(undefined); setSourceType(undefined);
+    void search(terms, fromYear, onlyOpen, source, {});
+  }
+  const failedProvider = retryRun?.provider ?? provider;
+  const canSwitchProvider = (retryRun?.userQuery ?? query).trim().length >= 3;
+
   const searchSettings = <div className="search-settings">
 <label className="field"><span>Search source</span><select aria-label="Search source" data-tour="discover-filters" value={provider} disabled={busy} onChange={event => { const source = event.target.value as SearchProvider; setProvider(source); if (source === 'Crossref') setOpenAccess(false); setDocumentType(undefined); setSourceType(undefined); setFailedRun(undefined); setError(''); }}>{Object.entries(searchProviders).map(([source, value]) => <option key={source} value={source}>{value.label}</option>)}</select></label>
 <OrderSelect label="Sort papers" labels={{ ...paperOrderLabels, original: 'Relevance · provider order' }} order={order} onChange={setOrder} />
@@ -285,7 +296,18 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
       }} />
       {!project && localSearches.length > 0 && <button type="button" className="text-button" title="Recent search terms stay in this browser until cleared" onClick={() => { try { localStorage.removeItem(searchHistoryKey); setLocalSearches([]); } catch { notify('Could not clear search history. Your browser may have blocked storage access.'); } }}>Clear search history</button>}
 
-      {error && <section className="panel" aria-label="Search error"><p className="error" role="alert">{error}</p>{canRetryPage && <p>{results!.papers.length} earlier records are still available. This attempt did not add a page.</p>}<div className="button-row">{retryRun && <button type="button" className="button secondary" disabled={busy} onClick={retryFailedSearch}>{canRetryPage ? 'Retry this page' : 'Retry this search'}</button>}<External href={officialPublicationSearchUrl(retryRun?.provider ?? provider, retryRun?.userQuery ?? query)}>Open keywords on {retryRun?.provider ?? provider}</External></div><p className="muted">The official website may offer different filters. You can also choose another database above. Atlas keeps your selected provider during a search.</p>{retryRun && <SearchRunDetails run={retryRun} />}</section>}
+      {error && <section className="panel" aria-label="Search error">
+        <p className="error" role="alert">{error}</p>
+        {canRetryPage && <p>{results!.papers.length} earlier records are still available. This attempt did not add a page.</p>}
+        <div className="button-row">
+          {retryRun && <button type="button" className="button secondary" disabled={busy} onClick={retryFailedSearch}>{canRetryPage ? 'Retry this page' : 'Retry this search'}</button>}
+          {canSwitchProvider && (['Crossref', 'Europe PMC'] as const).filter(source => source !== failedProvider).map(source =>
+            <button key={source} type="button" className="button secondary" disabled={busy} onClick={() => searchAlternative(source)}>Search {source} instead</button>)}
+          <External href={officialPublicationSearchUrl(failedProvider, retryRun?.userQuery ?? query)}>Open keywords on {failedProvider}</External>
+        </div>
+        {canSwitchProvider && <p className="muted">Switching starts a new search with these keywords. Provider-specific filters may change.</p>}
+        {retryRun && <SearchRunDetails run={retryRun} />}
+      </section>}
       {libraryFull && <p className="info-bar">Your project has reached its 2,000-source limit. You can still review and export the saved library.</p>}
       {results && (
         <section className="panel" aria-label="Search result controls">

@@ -2,6 +2,7 @@
 // research records are uploaded to a conversion service.
 import type { Token, Tokens } from 'marked';
 import { manuscriptEmphasis, manuscriptInline, manuscriptUnescape } from './manuscript-inline';
+import { manuscriptTableAt, type TableAlignment } from './manuscript-table';
 
 const encoder = new TextEncoder();
 function xml(value: string) {
@@ -68,18 +69,16 @@ function runs(text: string) {
     '<w:r>' + (style ? '<w:rPr>' + style + '</w:rPr>' : '') + '<w:t xml:space="preserve">' + xml(value) + '</w:t></w:r>').join('');
 }
 
-function paragraph(text: string, style = 'Normal', quote = false) {
-  return `<w:p><w:pPr><w:pStyle w:val="${style}"/>${quote ? '<w:ind w:left="360"/>' : ''}</w:pPr>${runs(text)}</w:p>`;
+function paragraph(text: string, style = 'Normal', quote = false, alignment?: TableAlignment) {
+  const align = alignment ? '<w:jc w:val="' + alignment + '"/>' : '';
+  return '<w:p><w:pPr><w:pStyle w:val="' + style + '"/>' + (quote ? '<w:ind w:left="360"/>' : '') +
+    align + '</w:pPr>' + runs(text) + '</w:p>';
 }
 
-function cells(line: string) {
-  return line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map(cell => cell.trim());
-}
-
-function table(rows: string[][]) {
+function table(rows: string[][], alignment: TableAlignment[]) {
   const columns = rows[0].length;
   return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(side => `<w:${side} w:val="single" w:sz="4"/>`).join('')}</w:tblBorders></w:tblPr><w:tblGrid>${rows[0].map(() => `<w:gridCol w:w="${Math.floor(9360 / columns)}"/>`).join('')}</w:tblGrid>${rows.map((row, index) =>
-    `<w:tr>${index === 0 ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${row.map(cell => `<w:tc>${paragraph(cell)}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl>`;
+    `<w:tr>${index === 0 ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${row.map((cell, column) => `<w:tc>${paragraph(cell, undefined, false, alignment[column])}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl>`;
 }
 
 export function manuscriptDocx(title: string, markdown: string): Uint8Array {
@@ -87,15 +86,10 @@ export function manuscriptDocx(title: string, markdown: string): Uint8Array {
   const blocks: string[] = [];
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
-    const header = cells(line);
-    const delimiter = cells(lines[index + 1] ?? '');
-    if (header.length > 1 && header.length === delimiter.length && delimiter.every(cell => /^:?-{3,}:?$/.test(cell))) {
-      const rows = [header];
-      index++;
-      while (lines[index + 1]?.includes('|') && cells(lines[index + 1]).length === header.length) {
-        rows.push(cells(lines[++index]));
-      }
-      blocks.push(table(rows));
+    const grid = manuscriptTableAt(lines, index);
+    if (grid) {
+      blocks.push(table(grid.rows, grid.alignment));
+      index = grid.end - 1;
       continue;
     }
     const heading = /^(#{1,6})\s+(.+)$/.exec(line);

@@ -39,6 +39,7 @@ const lessons = {
     { target: 'writing-format', title: 'Format and cite as you write', icon: FileText, text: 'Select text to format it. Use Cite to open the saved-source panel at your current insertion point.' },
     { target: 'writing-draft', title: 'Draft one section', icon: FileText, text: 'Write a working draft here. The writing guide offers optional prompts for this section.' },
     { target: 'writing-desk', title: 'Work with your research', icon: BookOpen, text: 'Find a paper, insert located evidence, or open your notebook without leaving the draft.' },
+    { target: 'writing-commands', title: 'Open tools while drafting', icon: FileText, text: 'Open Writing commands or type / on a blank line to find tables, citations and research tools.' },
     { target: 'writing-preview', title: 'Review before sharing', icon: FileText, text: 'Preview the section order, citations and bibliography, then choose an export.' },
   ] },
   'publish-hub': { title: 'Publish', steps: [
@@ -58,7 +59,7 @@ export function hasSectionWalkthrough(view: string) {
 export function SectionWalkthrough({ view, automatic }: { view: string; automatic: boolean }) {
   const section = sectionFor(view);
   const lesson = lessons[section as keyof typeof lessons];
-  const progressKey = section === 'writing' ? 'writing-020' : section;
+  const progressKey = section === 'writing' ? 'writing-021' : section;
   const mobile = useMobileViewport();
   const [state, setState] = useState(() => readSectionTour(progressKey));
   const [eligible, setEligible] = useState(() => !hasTutorialOffer(progressKey));

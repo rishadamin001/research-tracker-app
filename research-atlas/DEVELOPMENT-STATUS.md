@@ -1,5 +1,22 @@
 # Research Atlas development status
 
+## 0.21.0 Manuscript Studio 2.0
+
+- Milestone 1 uses the existing writing route, Tiptap editor, research tools, citeproc, and local workspace. Home, My Research, Academy and Command Center open the studio. The no-project chooser can create or open an existing project, or run an in-memory practice draft.
+- The Writing Journey saves and resumes conditional decisions, imports recorded context, and proposes an editable outline without moving draft text or evidence. The Writing Mentor uses section, approach, saved records and explicit editable search terms. Progress uses draft, source, review and recorded-analysis activity.
+- The editor supports slash commands, visual tables with rows, columns, captions and alignment, and editable grouped citations with per-source locators. Existing storage and export paths remain authoritative. Table and citation syntax round-trips through existing source fields, with optional validated Journey and revision-state fields. The only added dependency is the MIT-licensed Tiptap table extension at the existing editor version.
+- Scholar search retains bounded existing cache and cancellation and offers explicit Crossref and Europe PMC recovery options. Public published passages, PDFs and persistent annotations are still outside this milestone.
+- Six targeted Firefox/WebKit cases, four desktop/mobile production-preview cases, 16 writing unit checks, type checking, lint, build and the production policy check passed. These cover the Home entry, journey resume, grouped citations, table edits, older drafts and actual Word package contents. Next: complete required release CI, merge, then publish and verify the exact build on Pages.
+
+### Remaining Manuscript Studio 2.0 roadmap
+
+1. Atlas Reader. Start with a local, size-bounded PDF import and versioned attachment storage. Add PDF reading, zoom and search, local highlights and notes with page anchors, evidence capture, citation navigation, and permitted published examples with provenance and rights labels.
+2. Literature Intelligence. Reuse Citation Neighborhood for interactive maps and related-paper discovery. Add source comparison, synthesis matrix, argument and candidate-gap canvases, and stable manuscript links.
+3. Atlas Data Lab. Build private CSV inspection, descriptive statistics, charts, reproducible result records and manuscript traceability. Validate selected inferential tests against reference results before enabling them. Add manual qualitative coding and support for reporting limits and data stewardship.
+4. Research Productivity. Add named and bounded recovery versions, difference view and restore as copy. Add Quick Capture, smart collections, presets, project planning and goals, a local questionnaire designer, and deterministic language tools. Improve full-document editing, figures, equations, structured captions, task and evidence anchors, and advanced formatting where exports can preserve them.
+5. Review and Publishing. Extend structural integrity checks, scope-specific reporting guidance, existing journal and conference preparation, reviewer responses linked to versions, and validated exports.
+6. Optional intelligent assistance, collaboration, and cloud sync. Require separate review of feasibility, consent, data boundaries, security and cost before activation.
+
 ## 0.20.0 Atlas Manuscript Studio
 
 - The compact Manuscript Studio combines a visual Tiptap editor, collapsible outline and navigation, and a Research Desk. On phones the outline and Research Desk open as sheets while the editor retains its selection.
