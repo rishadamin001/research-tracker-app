@@ -41,7 +41,7 @@ function newSearchPapers(papers: Paper[], previouslySeen?: ReadonlySet<string>) 
   return { papers: newPapers, seen };
 }
 
-export function DiscoverPapers({ project, update, notify, initialQuery, initialRun, openProjects, onCreateForPaper, onNote, onScreen, onSaveToLibrary, isSavedToLibrary, embedded = false }: Omit<PaperSearchProps, 'openProjects'> & { openProjects?: PaperSearchProps['openProjects']; embedded?: boolean }) {
+export function DiscoverPapers({ project, update, notify, initialQuery, initialRun, openProjects, onCreateForPaper, onNote, onScreen, onSaveToLibrary, isSavedToLibrary, embedded = false, proposedKeywords }: Omit<PaperSearchProps, 'openProjects'> & { openProjects?: PaperSearchProps['openProjects']; embedded?: boolean; proposedKeywords?: { text: string } }) {
   const [tool, setTool] = useState<SearchTool>();
   const closeTool=useCallback(()=>setTool(undefined),[]);
   const [preview, setPreview] = useState<Paper>();
@@ -178,9 +178,13 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
   }
 
   const startTopicSearch = useEffectEvent((topic: string) => { void search(topic, initialRun ? searchYear(initialRun) : year, initialRun ? searchOpenAccess(initialRun) : openAccess, initialRun?.provider ?? provider, initialRun ? searchOptionsFromRun(initialRun) : { documentType, sourceType }); });
+  const applyProposedKeywords = useEffectEvent((text: string) => setQuery(text));
   useEffect(() => {
     if (initialQuery) startTopicSearch(initialQuery);
   }, [initialQuery, initialRun]);
+  useEffect(() => {
+    if (proposedKeywords) applyProposedKeywords(proposedKeywords.text);
+  }, [proposedKeywords]);
 
   const savedPapers = project?.papers ?? [];
   const savedPapersById = new Map(savedPapers.map(paper => [paper.id, paper]));

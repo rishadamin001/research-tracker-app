@@ -1,3 +1,4 @@
+import { showResearchDesk } from "../mobile-controls";
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
@@ -21,20 +22,28 @@ test('a saved located claim becomes a cited section with portable references and
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
   await page.goto(`/#writing?paper=${encodeURIComponent(project.papers[0].id)}&claim=${claimId}`);
   await expect(page.getByRole('heading', { name: 'Atlas Manuscript Studio', exact: true })).toBeVisible();
+  await page.getByLabel('Section draft', { exact: true }).fill('A relevant pattern in the literature is: ');
+  await showResearchDesk(page);
   await expect(page.getByLabel('Reference from this project')).toHaveValue(project.papers[0].id);
   await expect(page.getByLabel('Evidence from this source')).toHaveValue(claimId);
-  await page.getByLabel('Section draft', { exact: true }).fill('A relevant pattern in the literature is: ');
   await page.getByRole('button', { name: 'Insert located evidence', exact: true }).click();
-  await expect(page.getByLabel('Section draft', { exact: true })).toHaveValue(/Travel time constrained access.*\[1\].*Results, page 4, Table 2/);
+  await expect(page.getByLabel('Section draft', { exact: true })).toHaveText(/Travel time constrained access.*\[1\].*Results, page 4, Table 2/);
   await expect(page.getByRole('region', { name: 'Evidence linked to this section' })).toContainText('Single-campus study');
-  await expect(page.getByLabel('Manuscript draft', { exact: true })).toHaveValue(project.manuscript);
+  await expect(page.getByLabel('Manuscript draft', { exact: true })).toHaveText(project.manuscript);
   const markdownDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export manuscript draft', exact: true }).click();
   const markdownFile = await markdownDownload;
   const markdown = await readFile((await markdownFile.path())!, 'utf8');
   for (const text of ['[1]', 'Ada Example', 'Results, page 4, Table 2', 'Single-campus study', project.manuscript]) expect(markdown).toContain(text);
   const sectionDraft = page.getByLabel('Section draft', { exact: true });
-  await sectionDraft.fill(`${await sectionDraft.inputValue()}\n\n| Group | Count |\n| --- | --- |\n| **Commuters** | 12 |`);
+  await sectionDraft.press('End');
+  const table = '\n\n| Group | Count |\n| --- | --- |\n| **Commuters** | 12 |';
+  await sectionDraft.evaluate((element, text) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', text);
+    element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  }, table);
+  await expect(sectionDraft).toContainText('| **Commuters** | 12 |');
   await page.getByLabel('Word citation style').selectOption('apa');
   const docxDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export DOCX draft', exact: true }).click();
@@ -54,8 +63,8 @@ test('a saved located claim becomes a cited section with portable references and
   expect(references).not.toContain('Single-campus study');
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
   await page.reload();
-  await expect(page.getByLabel('Section draft', { exact: true })).toHaveValue(/Travel time constrained access.*\[1\]/);
-  await expect(page.getByLabel('Manuscript draft', { exact: true })).toHaveValue(project.manuscript);
+  await expect(page.getByLabel('Section draft', { exact: true })).toHaveText(/Travel time constrained access.*\[1\]/);
+  await expect(page.getByLabel('Manuscript draft', { exact: true })).toHaveText(project.manuscript);
   await page.getByText('Format a bibliography', { exact: true }).click();
   const style = page.getByRole('combobox', { name: 'Bibliography style', exact: true });
   const formatted = page.getByLabel('Formatted bibliography', { exact: true });
@@ -70,7 +79,7 @@ test('a saved located claim becomes a cited section with portable references and
   const bibliography = await formattedDownload;
   expect(bibliography.suggestedFilename()).toBe('bibliography-vancouver.txt');
   expect(await readFile((await bibliography.path())!, 'utf8')).toContain('Commuter access to study spaces');
-  await expect(page.getByLabel('Section draft', { exact: true })).toHaveValue(/Travel time constrained access.*\[1\]/);
+  await expect(page.getByLabel('Section draft', { exact: true })).toHaveText(/Travel time constrained access.*\[1\]/);
   const { violations } = await new AxeBuilder({ page }).include('.writing-studio').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations.map(item => ({ id: item.id, nodes: item.nodes.map(node => node.target) }))).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

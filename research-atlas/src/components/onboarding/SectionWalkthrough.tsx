@@ -89,7 +89,7 @@ export function SectionWalkthrough({ view, automatic }: { view: string; automati
     setOpen(true);
   }
   return <>
-    <aside className={'atlas-section-help' + (invite ? ' section-tour-invite' : '')} aria-label={lesson.title + ' walkthrough'}>
+    <aside className={'atlas-section-help' + (invite ? ' section-tour-invite' : '')} data-section={section} aria-label={lesson.title + ' walkthrough'}>
       {invite && <div className="section-tour-intro"><Compass size={22} aria-hidden="true"/><div>
         <strong>Get to know {lesson.title}</strong><p>Follow {lesson.steps.length} quick steps on this page.</p>
       </div></div>}

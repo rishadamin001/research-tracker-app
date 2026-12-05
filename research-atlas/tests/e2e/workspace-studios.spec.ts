@@ -75,6 +75,6 @@ test('Focus Studio searches commands, saves collection criteria and preserves a 
   await page.getByRole('button', { name: 'Exit Zen Writing' }).press('Escape');
   await expect(page.getByRole('button', { name: 'Zen Writing', exact: true })).toBeVisible();
   await page.reload();
-  await expect(draft).toHaveValue('My draft stays in this project.');
+  await expect(draft).toHaveText('My draft stays in this project.');
 });
 import { showBackups } from '../mobile-controls';

@@ -1,3 +1,4 @@
+import { showResearchDesk } from "../mobile-controls";
 import { expect, test } from '@playwright/test';
 import { createProject } from '../../src/lib/model';
 
@@ -86,13 +87,14 @@ test('editing a version 1 workspace upgrades its envelope and preserves both man
   await page.goto('/#writing');
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Atlas Manuscript Studio', exact: true })).toBeVisible();
-  await expect(page.getByLabel('Manuscript draft', { exact: true })).toHaveValue(legacyManuscript);
-  await expect(page.getByLabel('Section draft', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Manuscript draft', { exact: true })).toHaveText(legacyManuscript, { useInnerText: true });
+  await expect(page.getByLabel('Section draft', { exact: true })).toHaveText('');
   await page.getByLabel('Section draft', { exact: true }).fill(structuredBody);
   await page.getByLabel('Section draft', { exact: true }).press('End');
+  await showResearchDesk(page);
   await page.getByLabel('Reference from this project', { exact: true }).selectOption('legacy-paper');
   await page.getByRole('button', { name: 'Insert citation', exact: true }).click();
-  await expect(page.getByLabel('Section draft', { exact: true })).toHaveValue(`${structuredBody}[1]`);
+  await expect(page.getByLabel('Section draft', { exact: true })).toHaveText(`${structuredBody}[1]`);
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
   const saved = await readStored();
   expect(saved.schemaVersion).toBe(4);
@@ -103,8 +105,8 @@ test('editing a version 1 workspace upgrades its envelope and preserves both man
   expect(saved.projects[0].writingStudio?.sections).toContainEqual({ id: 'introduction', body: `${structuredBody}[1]` });
   expect(saved.projects[0].writingStudio?.citations).toEqual([expect.objectContaining({ number: 1, paperId: 'legacy-paper', sourceSnapshot: expect.objectContaining({ title: legacyProject.papers[0].title }) })]);
   await page.reload();
-  await expect(page.getByLabel('Section draft', { exact: true })).toHaveValue(`${structuredBody}[1]`);
-  await expect(page.getByLabel('Manuscript draft', { exact: true })).toHaveValue(legacyManuscript);
+  await expect(page.getByLabel('Section draft', { exact: true })).toHaveText(`${structuredBody}[1]`);
+  await expect(page.getByLabel('Manuscript draft', { exact: true })).toHaveText(legacyManuscript, { useInnerText: true });
   await expect(page.locator('.writing-bibliography')).toContainText(legacyProject.papers[0].title);
   expect(await readStored()).toEqual(saved);
 });

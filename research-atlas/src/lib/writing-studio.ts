@@ -156,7 +156,7 @@ export function refreshWritingCitationsForPaper(project: Project, original: Pape
     ? { ...citation, sourceSnapshot: snapshot, metadataRefreshedAt: at }
     : citation) };
 }
-export function linkWritingEvidence(project: Project, target: WritingTarget, paperId: string, claimId: string | undefined, start?: number, end?: number, at = new Date().toISOString()) {
+export function linkWritingEvidence(project: Project, target: WritingTarget, paperId: string, claimId: string | undefined, start?: number, end?: number, at = new Date().toISOString(), compose?: (text: string, citation: WritingCitation) => string) {
   const sources = project.papers.filter(item => item.id === paperId);
   if (sources.length > 1) throw Error('More than one saved source uses that record identifier. Review the source records before inserting a traceable citation.');
   const paper = sources[0];
@@ -175,7 +175,7 @@ export function linkWritingEvidence(project: Project, target: WritingTarget, pap
   const body = writingBody(project, target);
   const from = Math.max(0, Math.min(start ?? body.length, body.length)), to = Math.max(from, Math.min(end ?? from, body.length));
   const text = claim ? `${claim.claimText} [${citation.number}] (${claim.locator})` : `[${citation.number}]`;
-  const nextBody = body.slice(0, from) + text + body.slice(to);
+  const nextBody = compose ? compose(text, citation) : body.slice(0, from) + text + body.slice(to);
   if (nextBody.length > 20000) throw Error('This section is too long for another insertion. Shorten it or export a copy first.');
   const changed = changeWritingBody(project, target, nextBody);
   const nextStudio = changed.writingStudio ?? studio;

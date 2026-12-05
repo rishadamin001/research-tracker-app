@@ -63,11 +63,11 @@ const lessons: Partial<Record<Stage, { concept: string; example: string; task: s
   },
 };
 
-export function ContextGuide({ stage, expanded = false }: { stage: Stage; expanded?: boolean }) {
+export function ContextGuide({ stage, expanded = false, label = 'Learn and check this step' }: { stage: Stage; expanded?: boolean; label?: string }) {
   const lesson = lessons[stage];
   if (!lesson) return null;
   return <details className="panel" open={expanded}>
-    <summary>Learn and check this step</summary>
+    <summary>{label}</summary>
     <p><strong>Understand.</strong> {lesson.concept}</p>
     <p><strong>See.</strong> {lesson.example}</p>
     <p><strong>Do.</strong> {lesson.task}</p>

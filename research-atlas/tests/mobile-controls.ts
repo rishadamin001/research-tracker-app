@@ -25,6 +25,12 @@ export async function showBackups(page: Page) {
   if (await panel.count() && await panel.getAttribute('open') === null) await panel.locator('summary').click();
 }
 
+export async function showResearchDesk(page: Page) {
+  const toggle = page.getByRole('button', { name: 'Research Desk', exact: true });
+  await toggle.waitFor();
+  if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
+}
+
 export async function showRecovery(page: Page) {
   if (!isMobileLayout(page)) return;
   const panel = page.locator('details.project-recovery');

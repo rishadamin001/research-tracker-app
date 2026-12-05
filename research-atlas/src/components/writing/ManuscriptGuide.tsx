@@ -1,7 +1,8 @@
 import { BookOpen, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import type { Project } from '@/lib/model';
+import type { Paper, Project } from '@/lib/model';
 import type { ManuscriptSetup, WritingSectionId } from '@/lib/writing-studio';
+import { ContextGuide } from '@/components/planning/ContextGuide';
 
 const prompts: Record<string, [string, string][]> = {
   abstract: [['Purpose', 'Summarize the question and why it matters.'], ['Approach', 'Describe what you actually did.'], ['Outcome', 'Report the main result and limit after drafting the manuscript.']],
@@ -12,14 +13,18 @@ const prompts: Record<string, [string, string][]> = {
   conclusion: [['Answer', 'Return to the question and summarize the supported answer.'], ['Next work', 'Name a plausible next step that follows from the limitations.']],
 };
 
-export function ManuscriptGuide({ id, title, hint, project, setup, insert, research }: {
+export function ManuscriptGuide({ id, title, hint, project, setup, insert, research, keywords, applyKeywords, close, tutorial, recommend, writeIndependently }: {
   id: WritingSectionId; title: string; hint: string; project: Project; setup?: ManuscriptSetup;
   insert: (text: string) => void; research: (tool: 'sources' | 'evidence' | 'search') => void;
+  keywords: string[]; applyKeywords: (text: string) => void; close: () => void; tutorial: () => void;
+  recommend: (paper: Paper) => void;
+  writeIndependently?: () => void;
 }) {
   const blocks = prompts[id] ?? [['Purpose', 'Explain how this section contributes to the research question.']];
   const [selected, setSelected] = useState(0);
   const [example, setExample] = useState<string>();
   const [label, question] = blocks[selected] ?? blocks[0];
+  const examplePaper = project.papers.find(paper => paper.decision === 'include' && !paper.isRetracted && (paper.doi || paper.url));
   const sample = id === 'introduction'
     ? '[Describe your research setting]. [Compare two recorded sources]. [State what remains uncertain and your objective].'
     : id === 'methods' && (setup?.kind === 'Research proposal' || setup?.readiness === 'Planning')
@@ -41,6 +46,19 @@ export function ManuscriptGuide({ id, title, hint, project, setup, insert, resea
     <div className="button-row">
       <button type="button" className="text-button" onClick={() => research(id === 'introduction' ? 'search' : 'evidence')}>{id === 'introduction' ? 'Find background papers' : 'Review recorded evidence'}</button>
       <button type="button" className="text-button" onClick={() => research('sources')}>Open saved sources</button>
+    </div>
+    {keywords.length > 0 && <div className="manuscript-guide-keywords">
+      <h4>Suggested search terms</h4>
+      {keywords.map(keyword => <button type="button" className="button secondary small" key={keyword} onClick={() => applyKeywords(keyword)}>{keyword}</button>)}
+    </div>}
+    {examplePaper && <div className="manuscript-guide-keywords"><h4>Read an example from your sources</h4>
+      <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => recommend(examplePaper)}>{examplePaper.title}</button>
+    </div>}
+    <ContextGuide stage="writing" label="Before sharing your manuscript" />
+    <div className="button-row">
+      <button type="button" className="button secondary small" onClick={tutorial}>Show writing walkthrough</button>
+      <button type="button" className="text-button" onClick={close}>Skip guidance and write</button>
+      {writeIndependently && <button type="button" className="text-button" onClick={writeIndependently}>Write independently</button>}
     </div>
   </section>;
 }
