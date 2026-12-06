@@ -38,9 +38,12 @@ body:has(dialog[open]){overflow:hidden}
 .welcome-path{background:var(--surface-soft);border-radius:.5rem;padding:1rem;margin:1rem 0;font-size:.85rem;font-weight:650;color:var(--brand)}
 .welcome-path i{width:1rem;border-top:1px solid currentColor}
 .orientation-invite button{margin-left:auto}
+.atlas-tour{display:contents}
 .tour-target-ring{position:fixed;z-index:110;box-shadow:0 0 0 3px #85bcff,0 0 0 200vmax rgb(12 25 41 / .63);border-radius:8px;pointer-events:none;transition:top var(--orient),left var(--orient),width var(--orient),height var(--orient)}
+.atlas-tour[data-motion="off"] .tour-target-ring{transition:none}
 .tour-coach{position:fixed;z-index:111;width:min(20rem,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:1rem}
 .tour-coach header{color:var(--muted);font-size:.8rem;font-weight:650}
+.tour-coach .button-row{position:sticky;bottom:0;background:var(--surface);padding-block:.25rem}
 .coach-icon{color:var(--action);margin:.3rem 0}
 .tour-coach h2:focus{outline:0}
 .search-tools{margin-block:var(--space);gap:.5rem}

@@ -1,5 +1,11 @@
 # Research Atlas development status
 
+## 0.21.1 Manuscript Studio corrective patch
+
+- Reproduced the misaligned outline spotlight on public 0.21.0. The stage animation retained a transform after its transition, changing the fixed-position containing block. The shared tour now renders at viewport level and follows the visible control, including scroll, resize, sticky header clipping and fullscreen changes.
+- Manuscript steps retain the existing targets and use Finish on the final step. Geometry tests check all six steps, arrows, coach bounds, replay, and overlay cleanup. Footer, backups and build metadata read the package version. Online app-shell navigation requests revalidation and retains the existing offline fallback.
+- Next: pass the required pull request and Pages release checks, then verify the exact public build and capture the six desktop and mobile steps. Atlas Reader remains the next milestone after this patch.
+
 ## 0.21.0 Manuscript Studio 2.0
 
 - Milestone 1 uses the existing writing route, Tiptap editor, research tools, citeproc, and local workspace. Home, My Research, Academy and Command Center open the studio. The no-project chooser can create or open an existing project, or run an in-memory practice draft.

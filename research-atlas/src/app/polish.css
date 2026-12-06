@@ -122,6 +122,7 @@ main[data-feature="publishing"] { --section-accent: light-dark(#226247, #a3ebc6)
   to { transform: translateY(0); }
 }
 .journey-shell[data-motion="off"] .stage-frame { animation: none; }
+.stage-frame:fullscreen { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .stage-frame { animation: none; }
   .journey-shell *, .journey-shell *::before, .journey-shell *::after { scroll-behavior: auto; transition-duration: 0s !important; }
