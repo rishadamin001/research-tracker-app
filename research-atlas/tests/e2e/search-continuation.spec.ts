@@ -210,7 +210,7 @@ test('related discovery sends only citation IDs and identifies suggestions', asy
   await expect(page.getByText(/Results are discovery suggestions/)).toBeVisible();
   expect(filters).toEqual(['cites:W1']);
 });
-import { openProjectDialog } from '../mobile-controls';
+import { openProjectDialog, withSearchSettings } from '../mobile-controls';
 
 test('Crossref retries transient transport failures and keeps the same page available for manual recovery', async ({ page }) => {
   const offsets: number[] = [];
@@ -225,11 +225,7 @@ test('Crossref retries transient transport failures and keeps the same page avai
     } } });
   });
   await page.goto('/#paper-search');
-  const filters = page.getByRole('button', { name: /^Filters/ });
-  if (await filters.isVisible()) await filters.click();
-  await page.getByLabel('Search source').selectOption('Crossref');
-  const done = page.getByRole('dialog', { name: 'Filters' }).getByRole('button', { name: 'Done', exact: true });
-  if (await done.isVisible()) await done.click();
+  await withSearchSettings(page, () => page.getByLabel('Search source').selectOption('Crossref'));
   await page.getByRole('textbox', { name: 'Search literature' }).fill('campus housing');
   await page.getByRole('button', { name: 'Search papers', exact: true }).click();
   const controls = page.getByRole('region', { name: 'Search result controls' });
