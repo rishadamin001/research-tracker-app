@@ -12,7 +12,7 @@ const requestPolicies = {
   OpenAlex: { timeoutMs: 8_000, totalDeadlineMs: 18_000, spacingMs: 110 },
   'Europe PMC': { timeoutMs: 40_000, totalDeadlineMs: 65_000, spacingMs: 150 },
   // The public pool permits one list request per second and one in flight.
-  Crossref: { timeoutMs: 10_000, totalDeadlineMs: 18_000, spacingMs: 1_000 },
+  Crossref: { timeoutMs: 10_000, totalDeadlineMs: 23_000, spacingMs: 1_000 },
 } satisfies Record<SearchProvider, { timeoutMs: number; totalDeadlineMs: number; spacingMs: number }>;
 const providerStates = new Map<SearchProvider, ProviderState>();
 const maxRetryWaitMs = 2_000;

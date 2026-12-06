@@ -38,6 +38,11 @@ export default defineConfig(({ command, mode }) => ({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {
     outDir: 'out',
-    rollupOptions: { output: { manualChunks: { bibliography: ['citeproc', fileURLToPath(new URL('./src/assets/csl/sources.json', import.meta.url))] } } },
+    rollupOptions: { output: {
+      // Pages and the preview serve the vendored module worker with a JavaScript MIME type.
+      assetFileNames: asset => asset.names.includes('pdf.worker.min.mjs')
+        ? 'assets/[name]-[hash].js' : 'assets/[name]-[hash][extname]',
+      manualChunks: { bibliography: ['citeproc', fileURLToPath(new URL('./src/assets/csl/sources.json', import.meta.url))] },
+    } },
   },
 }));

@@ -122,6 +122,22 @@ export function manuscriptContent(source: string, citations: ReadonlySet<number>
   return { type: 'doc', content };
 }
 
+const wordSegmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'word' }) : undefined;
+
+export function manuscriptWordCount(source: string, citations: ReadonlySet<number>): number {
+  function readableText(node: JSONContent): string {
+    if (node.type === 'text') return node.text ?? '';
+    if (node.type === 'atlasCitation' || node.type === 'hardBreak') return ' ';
+    const inline = node.type === 'paragraph' || node.type === 'heading';
+    return (node.content ?? []).map(readableText).join(inline ? '' : ' ');
+  }
+  const value = readableText(manuscriptContent(source, citations));
+  if (!wordSegmenter) return value.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)?.length ?? 0;
+  let words = 0;
+  for (const segment of wordSegmenter.segment(value)) if (segment.isWordLike) words++;
+  return words;
+}
+
 function inlineSource(nodes: JSONContent[]) {
   const symbols: Record<string, string> = { bold: '**', italic: '*' };
   let source = '';

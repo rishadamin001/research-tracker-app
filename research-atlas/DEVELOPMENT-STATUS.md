@@ -1,5 +1,12 @@
 # Research Atlas development status
 
+## 0.22.0 Atlas Reader and manuscript corrections
+
+- Manuscript counts use editor document text, including populated table cells, and omit structure and Atlas citation locators. Tests cover the reported five-word sentence, empty tables, formatting and citation groups.
+- Actions run 47594212230 returned 40 Crossref results after a retried second-page CORS failure. The diagnostic previously classified the recovered network event as an application error. Provider transport events now remain in the diagnostic report, while missing results and application exceptions still fail the check. The Crossref request budget supports two bounded attempts. Repeated CORS failures, downtime or cooldowns can still block a page. Earlier results stay available and a retry requests the same offset.
+- Atlas Reader reuses the DOI/reference-keyed, 25 MB local Library attachment store. New records are versioned and old records remain readable. Reading, page navigation, zoom and evidence/citation page anchors use a same-origin PDF.js worker. PDFs stay device-local and are outside JSON, encrypted and snapshot backups. Download original files separately. The optional reader code is cached after first use for offline reopens. Highlights, saved notes and annotation-to-evidence capture are the next Reader milestone.
+- Local lint, typecheck, production artifact and seven focused unit tests passed. The production desktop and mobile reader checks passed, including offline reload. Next: pass the release workflow and smoke-test the resulting Pages build.
+
 ## 0.21.1 Manuscript Studio corrective patch
 
 - Reproduced the misaligned outline spotlight on public 0.21.0. The stage animation retained a transform after its transition, changing the fixed-position containing block. The shared tour now renders at viewport level and follows the visible control, including scroll, resize, sticky header clipping and fullscreen changes.

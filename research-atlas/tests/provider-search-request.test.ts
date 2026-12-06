@@ -142,7 +142,7 @@ test('a provider deadline permits one recovery attempt and bad filters do not re
   assert.deepEqual(deadlines, [18_000, 8_000, 8_000]);
   await assert.rejects(runPublicationSearch('Crossref', 'bad words', '', false), /could not use these search terms or filters/);
   assert.equal(fetch.mock.callCount(), 3);
-  assert.deepEqual(deadlines.slice(-2), [18_000, 10_000]);
+  assert.deepEqual(deadlines.slice(-2), [23_000, 10_000]);
   await runPublicationSearch('Europe PMC', 'slow literature search', '', false);
   assert.deepEqual(deadlines.slice(-2), [65_000, 40_000]);
 });

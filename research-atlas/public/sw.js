@@ -1,6 +1,7 @@
 const appRoot = new URL(self.registration.scope);
 const cachePrefix = `research-atlas:${appRoot.pathname}:`;
 const cacheName = `${cachePrefix}shell-1`;
+const readerCacheName = `${cachePrefix}reader-1`;
 const entryPath = new URL('index.html', appRoot).pathname;
 const assetPrefix = new URL('assets/', appRoot).pathname;
 let warmQueue = Promise.resolve();
@@ -49,6 +50,28 @@ async function cachedResponse(url) {
   try { return await (await caches.open(cacheName)).match(url); } catch { return undefined; }
 }
 
+// Cache only the optional reader code after first use. PDF contents remain in IndexedDB.
+async function readerAsset(request, group) {
+  const cache = await caches.open(readerCacheName).catch(() => undefined);
+  const cached = await cache?.match(request).catch(() => undefined);
+  if (cached) return cached;
+  const response = await fetch(request);
+  const type = response.headers.get('Content-Type') ?? '';
+  if (cache && response.ok && !response.redirected && /javascript|ecmascript|text\/css/.test(type)) {
+    try {
+      await cache.put(request, response.clone());
+      const copies = (await cache.keys()).filter(key => readerAssetGroup(new URL(key.url)) === group);
+      await Promise.all(copies.slice(0, -2).map(key => cache.delete(key)));
+    } catch { /* A cache quota error must not prevent reading online. */ }
+  }
+  return response;
+}
+
+function readerAssetGroup(url) {
+  const match = /^(AtlasPdfPage|pdf\.worker\.min)-[\w-]{8,}\.(js|css)$/.exec(url.pathname.slice(assetPrefix.length));
+  return match && match[1] + '.' + match[2];
+}
+
 self.addEventListener('install', event => {
   // Keep the current worker active if a replacement cannot cache the full shell.
   event.waitUntil(fetch(appRoot.href, { cache: 'no-cache' }).then(warmShell));
@@ -56,7 +79,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys
-    .filter(key => key.startsWith(cachePrefix) && key !== cacheName)
+    .filter(key => key.startsWith(cachePrefix) && key !== cacheName && key !== readerCacheName)
     .map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 
@@ -73,6 +96,7 @@ self.addEventListener('fetch', event => {
       { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
     )));
   } else if (isBuildAsset(url)) {
-    event.respondWith(cachedResponse(request).then(cached => cached ?? fetch(request)));
+    const group = readerAssetGroup(url);
+    event.respondWith(group ? readerAsset(request, group) : cachedResponse(request).then(cached => cached ?? fetch(request)));
   }
 });
