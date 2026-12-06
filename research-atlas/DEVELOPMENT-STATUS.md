@@ -4,7 +4,9 @@
 
 - Reproduced the misaligned outline spotlight on public 0.21.0. The stage animation retained a transform after its transition, changing the fixed-position containing block. The shared tour now renders at viewport level and follows the visible control, including scroll, resize, sticky header clipping and fullscreen changes.
 - Manuscript steps retain the existing targets and use Finish on the final step. Geometry tests check all six steps, arrows, coach bounds, replay, and overlay cleanup. Footer, backups and build metadata read the package version. Online app-shell navigation requests revalidation and retains the existing offline fallback.
-- Next: pass the required pull request and Pages release checks, then verify the exact public build and capture the six desktop and mobile steps. Atlas Reader remains the next milestone after this patch.
+- [PR #30](https://github.com/rishadamin001/research-tracker-app/pull/30) passed the mandatory gate. [Pages run 47594212202](https://github.com/rishadamin001/research-tracker-app/actions/runs/47594212202) verified and deployed `70f4025ba991654af9ef612dfeb4b1261c8a1b4c` with 464 browser cases, 147 frontend tests, 10 backend tests and four account fixtures.
+- Public desktop and mobile emulation verified all six targets, the exact build SHA and the 0.21.1 footer. Twelve public captures are in `outputs/atlas-0.21.1-walkthrough-screenshots.zip` in the shared workspace. Separate public literature provider diagnostics passed on the PR and failed on the merge run 47594212230.
+- Next: begin the Atlas Reader milestone with bounded local PDF attachments and page navigation when requested.
 
 ## 0.21.0 Manuscript Studio 2.0
 
