@@ -17,6 +17,7 @@ const report = {
   providers: [],
   providerHttpErrors: [],
   providerNetworkErrors: [],
+  providerConsoleErrors: [],
   consoleErrors: [],
 };
 await mkdir('docs/smoke', { recursive: true });
@@ -28,13 +29,25 @@ function checkEvents(page, outcome) {
   }
 
   function endpoint(requestUrl) {
-    const { hostname, pathname } = new URL(requestUrl);
+    if (!requestUrl) return null;
+    const { hostname, pathname } = new URL(requestUrl, url);
     if (hostname !== providerHosts[outcome.provider]) return null;
     return { provider: outcome.provider, device: outcome.device, stage: outcome.stage, hostname, pathname };
   }
 
   page.on('pageerror', error => recordConsoleError(error.message));
-  page.on('console', message => { if (message.type() === 'error') recordConsoleError(message.text()); });
+  page.on('console', message => {
+    if (message.type() !== 'error') return;
+    const text = message.text();
+    // Chromium reports CORS at the caller and resource errors at the request URL.
+    const corsUrl = /^Access to fetch at '([^']+)' from origin .* blocked by CORS policy:/.exec(text)?.[1];
+    const info = endpoint(corsUrl ?? message.location().url);
+    if (info && (corsUrl || text.startsWith('Failed to load resource:'))) {
+      report.providerConsoleErrors.push({ ...info, message: text });
+    } else {
+      recordConsoleError(text);
+    }
+  });
   page.on('response', response => {
     const info = endpoint(response.url());
     if (!info || response.status() < 400) return;

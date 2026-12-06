@@ -1,6 +1,6 @@
 {
   "name": "research-atlas",
-  "version": "0.21.1",
+  "version": "0.22.0",
   "private": true,
   "scripts": {
     "dev:fullstack": "node scripts/dev-fullstack.mjs",
@@ -23,6 +23,7 @@
     "citeproc": "2.4.63",
     "lucide-react": "^0.468.0",
     "marked": "18.4.0",
+    "pdfjs-dist": "6.5.438",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "zod": "^4.1.0"

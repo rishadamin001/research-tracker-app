@@ -1,0 +1,100 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnnotationMode, getDocument, GlobalWorkerOptions, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url&no-inline';
+import './atlas-pdf-page.css';
+
+GlobalWorkerOptions.workerSrc = workerUrl;
+
+const maxCanvasEdge = 1600;
+
+export default function AtlasPdfPage({ file, initialPage }: { file: File; initialPage?: number }) {
+  const [document, setDocument] = useState<PDFDocumentProxy>();
+  const [requested, setRequested] = useState(initialPage ?? 1);
+  const [zoom, setZoom] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [rendered, setRendered] = useState<{ page: number; text?: string; error?: string }>();
+  const surface = useRef<HTMLDivElement>(null);
+  const total = document?.numPages ?? 0;
+  const pageNumber = Math.max(1, Math.min(requested, total || requested));
+  const pageReady = rendered?.page === pageNumber && !rendered.error;
+
+  useEffect(() => {
+    let active = true;
+    let task: ReturnType<typeof getDocument> | undefined;
+    void file.arrayBuffer().then(async data => {
+      if (!active) return;
+      task = getDocument({
+        data, enableXfa: false, useWasm: false, useSystemFonts: true, disableFontFace: true,
+        maxImageSize: 16_000_000, canvasMaxAreaInBytes: 32_000_000,
+      });
+      const pdf = await task.promise;
+      if (active) setDocument(pdf);
+    }).catch((error: unknown) => {
+      if (!active) return;
+      setLoadError(error instanceof Error && error.name === 'PasswordException'
+        ? 'This PDF is password protected. Open the original file to unlock it.'
+        : 'Atlas Reader could not open this PDF. Try opening the original file.');
+    });
+    return () => { active = false; void task?.destroy().catch(() => {}); };
+  }, [file]);
+
+  useEffect(() => {
+    if (!document) return;
+    const container = surface.current!;
+    let active = true;
+    let task: RenderTask | undefined;
+    let releasePage: (() => void) | undefined;
+    const canvas = window.document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    void document.getPage(pageNumber).then(async page => {
+      if (!active) return;
+      releasePage = () => { page.cleanup(); };
+      const dimensions = page.getViewport({ scale: 1 });
+      const scale = maxCanvasEdge / Math.max(dimensions.width, dimensions.height);
+      const viewport = page.getViewport({ scale });
+      canvas.width = Math.max(1, Math.ceil(viewport.width));
+      canvas.height = Math.max(1, Math.ceil(viewport.height));
+      task = page.render({ canvas, viewport, annotationMode: AnnotationMode.DISABLE });
+      await task.promise;
+      if (!active) return;
+      container.replaceChildren(canvas);
+      setRendered({ page: pageNumber });
+      const content = await page.getTextContent().catch(() => undefined);
+      if (!active) return;
+      const text = (content?.items ?? []).flatMap(item => 'str' in item ? [item.str + (item.hasEOL ? '\n' : ' ')] : []).join('').trim();
+      setRendered({ page: pageNumber, text: text.slice(0, 30_000) });
+    }).catch(() => {
+      if (active) setRendered({ page: pageNumber, error: 'This page could not be displayed. Try another page or open the original file.' });
+    });
+    return () => {
+      active = false; task?.cancel(); releasePage?.(); container.replaceChildren();
+      canvas.width = 0; canvas.height = 0;
+    };
+  }, [document, pageNumber]);
+
+  function goToPage(page: number) {
+    setRendered(undefined);
+    setRequested(page);
+  }
+
+  if (loadError) return <p role="alert">{loadError}</p>;
+  return <>
+    {total > 0 && <div className="atlas-reader-controls" role="group" aria-label="PDF page controls">
+      <button type="button" className="button secondary small" disabled={pageNumber <= 1} onClick={() => goToPage(pageNumber - 1)}>Previous</button>
+      <form key={pageNumber} onSubmit={event => {
+        event.preventDefault();
+        const selected = Number(new FormData(event.currentTarget).get('page'));
+        if (Number.isSafeInteger(selected) && selected >= 1 && selected <= total && selected !== pageNumber) goToPage(selected);
+      }}>
+        <label>Page <input name="page" aria-label="PDF page" type="number" min={1} max={total} required defaultValue={pageNumber} /> / {total}</label>
+        <button type="submit" className="button secondary small">Go</button>
+      </form>
+      <button type="button" className="button secondary small" disabled={pageNumber >= total} onClick={() => goToPage(pageNumber + 1)}>Next</button>
+      <button type="button" className="button secondary small" aria-pressed={zoom} onClick={() => setZoom(value => !value)}>Zoom</button>
+    </div>}
+    {total > 0 && initialPage && initialPage > total && <p className="muted">Page {initialPage} is outside this PDF. The last available page is shown.</p>}
+    <div ref={surface} className="atlas-reader-page" data-zoom={zoom} hidden={!pageReady} role="img" aria-label={'PDF page ' + pageNumber} />
+    {rendered?.error ? <p role="alert">{rendered.error}</p> : !pageReady && <p role="status">{total ? 'Rendering PDF page…' : 'Opening PDF…'}</p>}
+    {pageReady && <details key={pageNumber}><summary>Page text</summary>{rendered.text ? <p className="atlas-reader-text">{rendered.text}</p> : <p className="muted">{rendered.text === undefined ? 'Loading page text…' : 'No selectable text available on this page.'}</p>}</details>}
+  </>;
+}

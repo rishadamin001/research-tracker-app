@@ -1,0 +1,8 @@
+.atlas-reader-controls { display: flex; gap: .35rem; flex-wrap: wrap; align-items: center; margin-block: .6rem; }
+.atlas-reader-controls form { display: flex; align-items: center; gap: .35rem; }
+.atlas-reader-controls label { white-space: nowrap; }
+.atlas-reader-controls input { max-inline-size: 4.5rem; padding: .35rem; }
+.atlas-reader-page { max-inline-size: 100%; overflow: auto; background: var(--accent-soft); }
+.atlas-reader-page canvas { display: block; inline-size: 100%; block-size: auto; margin-inline: auto; }
+.atlas-reader-page[data-zoom="true"] canvas { inline-size: 150%; max-inline-size: none; }
+.atlas-reader-text { white-space: pre-wrap; overflow-wrap: anywhere; max-block-size: 18rem; overflow: auto; }

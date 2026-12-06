@@ -211,3 +211,37 @@ test('related discovery sends only citation IDs and identifies suggestions', asy
   expect(filters).toEqual(['cites:W1']);
 });
 import { openProjectDialog } from '../mobile-controls';
+
+test('Crossref retries transient transport failures and keeps the same page available for manual recovery', async ({ page }) => {
+  const offsets: number[] = [];
+  let unavailable = true;
+  await page.route('https://api.crossref.org/works?**', route => {
+    const offset = Number(new URL(route.request().url()).searchParams.get('offset'));
+    offsets.push(offset);
+    if (offset === 20 && (unavailable || offsets.length === 4)) return route.abort('failed');
+    return route.fulfill({ json: { message: { 'total-results': 40,
+      items: Array.from({ length: 20 }, (_, i) => ({ DOI: '10.1234/atlas-' + (offset + i),
+        title: ['Crossref study ' + (offset + i)], type: 'journal-article' })),
+    } } });
+  });
+  await page.goto('/#paper-search');
+  const filters = page.getByRole('button', { name: /^Filters/ });
+  if (await filters.isVisible()) await filters.click();
+  await page.getByLabel('Search source').selectOption('Crossref');
+  const done = page.getByRole('dialog', { name: 'Filters' }).getByRole('button', { name: 'Done', exact: true });
+  if (await done.isVisible()) await done.click();
+  await page.getByRole('textbox', { name: 'Search literature' }).fill('campus housing');
+  await page.getByRole('button', { name: 'Search papers', exact: true }).click();
+  const controls = page.getByRole('region', { name: 'Search result controls' });
+  await expect(controls).toContainText('20 of 20 results shown');
+  await controls.getByRole('button', { name: 'Load next page', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Could not reach Crossref');
+  await expect(page.getByRole('heading', { name: 'Crossref study 0', exact: true })).toBeVisible();
+  expect(offsets).toEqual([0, 20, 20]);
+  unavailable = false;
+  await page.getByRole('button', { name: 'Retry this page', exact: true }).click();
+  await expect(controls).toContainText('20 of 40 results shown');
+  await controls.getByRole('button', { name: 'Show all retrieved papers' }).click();
+  await expect(page.locator('article.paper')).toHaveCount(40);
+  expect(offsets).toEqual([0, 20, 20, 20, 20]);
+});

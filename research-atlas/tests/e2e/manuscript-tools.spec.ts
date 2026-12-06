@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { showResearchDesk } from '../mobile-controls';
+import { version } from '../../package.json';
 
 test('Home opens an isolated practice or a project, then tables and grouped citations survive Word export and reload', async ({ page }, info) => {
   test.setTimeout(120_000);
@@ -16,7 +17,7 @@ test('Home opens an isolated practice or a project, then tables and grouped cita
   await page.goto('./#overview', { waitUntil: 'domcontentloaded' });
   if (process.env.ATLAS_EXPECTED_BUILD) {
     await expect(page.locator('meta[name="atlas-build-commit"]')).toHaveAttribute('content', process.env.ATLAS_EXPECTED_BUILD);
-    await expect(page.locator('meta[name="atlas-build-version"]')).toHaveAttribute('content', '0.21.1');
+    await expect(page.locator('meta[name="atlas-build-version"]')).toHaveAttribute('content', version);
   }
   await capture('home-entry');
   const home = page.getByRole('button', { name: 'Open Manuscript Studio', exact: true });
@@ -34,12 +35,16 @@ test('Home opens an isolated practice or a project, then tables and grouped cita
   await page.getByRole('button', { name: 'Start writing freely' }).click();
 
   const draft = page.getByRole('textbox', { name: 'Section draft', exact: true });
+  await draft.fill('QA regression: Campus study spaces.');
+  await expect(page.locator('.manuscript-status')).toContainText(/^5 words/);
+  await draft.press('Enter');
   await draft.press('/');
   const commands = page.getByRole('dialog', { name: 'Writing commands' });
   await commands.getByLabel('Find a command').fill('table');
   await commands.getByRole('button', { name: /Insert a table/ }).click();
   const table = draft.locator('table');
   await expect(table).toBeVisible();
+  await expect(page.locator('.manuscript-status')).toContainText(/^5 words/);
   await table.locator('th').first().click();
   await page.keyboard.insertText('Campus');
   await table.locator('th').nth(1).click();
@@ -48,6 +53,7 @@ test('Home opens an isolated practice or a project, then tables and grouped cita
   await page.keyboard.insertText('East');
   await table.locator('td').nth(1).click();
   await page.keyboard.insertText('17');
+  await expect(page.locator('.manuscript-status')).toContainText(/^9 words/);
   await page.getByRole('button', { name: 'Add row', exact: true }).click();
   await expect(table.locator('tr')).toHaveCount(4);
   await table.locator('th').nth(1).click();

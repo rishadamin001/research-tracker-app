@@ -157,25 +157,28 @@ export async function loadWorkspaceSnapshot(id: string): Promise<WorkspaceSnapsh
 export async function restoreWorkspaceSnapshot(id: string, expectedRevision: number): Promise<WorkspaceState> { return writeWorkspace({ expectedRevision, restoreId: id }); }
 export function download(name: string, body: string, type = 'text/plain') { const url = URL.createObjectURL(new Blob([body], { type })); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
 
+const maxLibraryPdfBytes = 25 * 1024 * 1024;
+
 export async function loadLibraryPdf(key: string): Promise<File | undefined> {
   const record = await readRecord(`library-pdf:${key}`);
-  if (record instanceof File) return record;
-  if (record instanceof Blob) return new File([record], 'attachment.pdf', { type: 'application/pdf' });
+  if (record instanceof File && record.size <= maxLibraryPdfBytes) return record;
+  if (record instanceof Blob && record.size <= maxLibraryPdfBytes) return new File([record], 'attachment.pdf', { type: 'application/pdf' });
   if (record && typeof record === 'object' && 'name' in record && 'bytes' in record &&
-      typeof record.name === 'string' && record.bytes instanceof ArrayBuffer) {
+      (!('version' in record) || record.version === 1) && typeof record.name === 'string' &&
+      record.bytes instanceof ArrayBuffer && record.bytes.byteLength <= maxLibraryPdfBytes) {
     return new File([record.bytes], record.name, { type: 'application/pdf' });
   }
   return undefined;
 }
 
 export async function saveLibraryPdf(key: string, file?: File): Promise<void> {
-  let attachment: { name: string; bytes: ArrayBuffer } | undefined;
+  let attachment: { version: 1; name: string; bytes: ArrayBuffer } | undefined;
   if (file) {
-    if (file.size > 25 * 1024 * 1024) throw Error('Choose a PDF up to 25 MB.');
+    if (file.size > maxLibraryPdfBytes) throw Error('Choose a PDF up to 25 MB.');
     const bytes = await file.arrayBuffer();
     if (new TextDecoder().decode(new Uint8Array(bytes, 0, Math.min(5, bytes.byteLength))) !== '%PDF-') throw Error('Choose a valid PDF file.');
     // WebKit can reject file-picker-backed Blobs in IndexedDB. Store their copied bytes.
-    attachment = { name: file.name, bytes };
+    attachment = { version: 1, name: file.name, bytes };
   }
   const db = await openDB();
   return new Promise((resolve, reject) => {

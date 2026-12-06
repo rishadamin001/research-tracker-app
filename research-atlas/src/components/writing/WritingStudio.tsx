@@ -21,6 +21,9 @@ import { ManuscriptOutline } from './ManuscriptOutline';
 import { CitationGroupDialog, type CitationChoice } from './CitationGroupDialog';
 import { draftCitationNumbers, readDraftCitation } from '@/lib/citation-markers';
 import { ManuscriptEditor, type ManuscriptEditorHandle } from './ManuscriptEditor';
+import { manuscriptWordCount } from './manuscript-editor-content';
+import { LibraryPdf } from '@/components/references/LibraryPdf';
+import { libraryIdentity } from '@/lib/atlas-library';
 import { useMobileViewport } from '@/components/workspace/mobileViewport';
 import './writing-studio.css';
 
@@ -77,9 +80,9 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
   const filled = sections.filter(item => writingBody(project, item.id).trim()).length;
   const hasDraft = Boolean(project.manuscript.trim() || filled);
   const body = writingBody(project, sectionId);
-  const words = body.trim().match(/\S+/g)?.length ?? 0;
   const manuscriptTitle = studio.setup?.title || project.title;
   const citationNumbers = useMemo(() => new Set(studio.citations.map(citation => citation.number)), [studio.citations]);
+  const words = useMemo(() => manuscriptWordCount(body, citationNumbers), [body, citationNumbers]);
   type CitationAnchor = { marker: string; position?: number; target: WritingTarget };
   const [citationDetail, setCitationDetail] = useState<CitationAnchor>();
   const [editCitation, setEditCitation] = useState<CitationAnchor>();
@@ -236,10 +239,13 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
       {detailParts.map((part, index) => {
         const detail = studio.citations.find(citation => citation.number === part.number);
         if (!detail) return <p key={index}>Reference [{part.number}] is unavailable.</p>;
+        const paper = project.papers.find(item => item.id === detail.paperId);
+        const pdfKey = paper && libraryIdentity(paper);
         return <article className="writing-evidence" key={index}>
           <h3>{detail.sourceSnapshot.title}</h3>
           <p>{detail.sourceSnapshot.authors || 'Author unavailable'} · {detail.sourceSnapshot.year ?? 'Date unavailable'}</p>
           {part.locator && <p>{part.label === 'section' ? 'Section ' : 'Page '}{part.locator}</p>}
+          {pdfKey && pdfKey !== 'id:' && <LibraryPdf referenceKey={pdfKey} locator={part.label === 'page' ? part.locator : undefined} />}
           {citationSourceUrl(detail) && <External href={citationSourceUrl(detail)!}>Open source</External>}
           {studio.evidenceLinks.filter(link => link.citationId === detail.id).map(link => <p key={link.id}>Evidence location: {link.locator}</p>)}
           <button type="button" className="button secondary small" onClick={() => {
@@ -324,6 +330,8 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
             {paperId && !selectedPaper && <p role="status">The requested source is unavailable or its record identifier is ambiguous. Review the source records before inserting a citation.</p>}
             {sourceMatches.length > 100 && <p className="muted">Showing the first 100 matching references. Narrow the search to find another source.</p>}
             {selectedPaper && <>
+              {libraryIdentity(selectedPaper) !== 'id:' && <LibraryPdf key={libraryIdentity(selectedPaper)}
+                referenceKey={libraryIdentity(selectedPaper)} locator={selectedClaim?.locator} manage inline />}
               <p><strong>{selectedPaper.title}</strong><br />{selectedPaper.authors || 'Author metadata unavailable'} · {selectedPaper.year ?? 'Date unavailable'}</p>
               <PublicationIdentity title={selectedPaper.journal || 'Venue unavailable'} publisher={selectedPaper.publisher} type={selectedPaper.venueType} />
               {selectedPaper.journalQuartile && <QuartileBadge value={selectedPaper.journalQuartile} />}
