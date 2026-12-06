@@ -66,7 +66,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== appRoot.origin || url.search) return;
 
   if (request.mode === 'navigate' && (url.pathname === appRoot.pathname || url.pathname === entryPath)) {
-    const online = fetch(request);
+    const online = fetch(request, { cache: 'no-cache' });
     event.waitUntil(online.then(response => warmShell(response.clone())).catch(() => {}));
     event.respondWith(online.catch(async () => (await cachedResponse(appRoot.href)) ?? new Response(
       'Research Atlas is offline. Connect to the internet to open your workspace.',

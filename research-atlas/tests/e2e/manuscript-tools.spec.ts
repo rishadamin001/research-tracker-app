@@ -16,7 +16,7 @@ test('Home opens an isolated practice or a project, then tables and grouped cita
   await page.goto('./#overview', { waitUntil: 'domcontentloaded' });
   if (process.env.ATLAS_EXPECTED_BUILD) {
     await expect(page.locator('meta[name="atlas-build-commit"]')).toHaveAttribute('content', process.env.ATLAS_EXPECTED_BUILD);
-    await expect(page.locator('meta[name="atlas-build-version"]')).toHaveAttribute('content', '0.21.0');
+    await expect(page.locator('meta[name="atlas-build-version"]')).toHaveAttribute('content', '0.21.1');
   }
   await capture('home-entry');
   const home = page.getByRole('button', { name: 'Open Manuscript Studio', exact: true });
