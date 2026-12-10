@@ -98,7 +98,7 @@
 .journey-loading { display: grid; gap: .5rem; }
 .journey-loading i { background: var(--surface-soft); border-radius: .5rem; height: 2.3rem; }
 .atlas-journey-step { animation: editorial-step .19s ease-out both; }
-@keyframes editorial-step { from { opacity: .25; transform: translateX(.48rem); } to { opacity: 1; transform: none; } }
+@keyframes editorial-step { from { transform: translateX(.48rem); } to { transform: none; } }
 .atlas-guide-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap: .7rem; margin-block: .9rem; }
 .atlas-guide-grid .panel { margin: 0; }
 .atlas-guide-grid summary { border-block-start: 1px solid var(--line); }

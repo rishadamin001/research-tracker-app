@@ -50,8 +50,8 @@ async function cachedResponse(url) {
   try { return await (await caches.open(cacheName)).match(url); } catch { return undefined; }
 }
 
-// Cache only the optional reader code after first use. PDF contents remain in IndexedDB.
-async function readerAsset(request, group) {
+// Cache bounded copies of optional feature code after first use. Private documents stay in IndexedDB.
+async function optionalAsset(request, group) {
   const cache = await caches.open(readerCacheName).catch(() => undefined);
   const cached = await cache?.match(request).catch(() => undefined);
   if (cached) return cached;
@@ -60,15 +60,15 @@ async function readerAsset(request, group) {
   if (cache && response.ok && !response.redirected && /javascript|ecmascript|text\/css/.test(type)) {
     try {
       await cache.put(request, response.clone());
-      const copies = (await cache.keys()).filter(key => readerAssetGroup(new URL(key.url)) === group);
+      const copies = (await cache.keys()).filter(key => optionalAssetGroup(new URL(key.url)) === group);
       await Promise.all(copies.slice(0, -2).map(key => cache.delete(key)));
     } catch { /* A cache quota error must not prevent reading online. */ }
   }
   return response;
 }
 
-function readerAssetGroup(url) {
-  const match = /^(AtlasPdfPage|pdf\.worker\.min)-[\w-]{8,}\.(js|css)$/.exec(url.pathname.slice(assetPrefix.length));
+function optionalAssetGroup(url) {
+  const match = /^(AtlasPdfPage|pdf\.worker\.min|ManuscriptEntry|ManuscriptEditor|WritingStudio)-[\w-]{8,}\.(js|css)$/.exec(url.pathname.slice(assetPrefix.length));
   return match && match[1] + '.' + match[2];
 }
 
@@ -96,7 +96,7 @@ self.addEventListener('fetch', event => {
       { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
     )));
   } else if (isBuildAsset(url)) {
-    const group = readerAssetGroup(url);
-    event.respondWith(group ? readerAsset(request, group) : cachedResponse(request).then(cached => cached ?? fetch(request)));
+    const group = optionalAssetGroup(url);
+    event.respondWith(group ? optionalAsset(request, group) : cachedResponse(request).then(cached => cached ?? fetch(request)));
   }
 });

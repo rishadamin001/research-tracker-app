@@ -36,7 +36,7 @@ test('Atlas Reader opens a saved source beside a draft and at a recorded evidenc
     evidenceClaims: [{ id: '73038b73-5bdb-44c9-b21e-1e91ca227cb2', claimType: 'finding', evidenceLevel: 'full_text', claimText: 'A located finding.',
       locator: 'Table 1, page 2', interpretation: '', uncertainty: '', createdAt: new Date().toISOString(), reviewStatus: 'draft' }],
   })];
-  await page.goto('/#projects');
+  await page.goto('./#projects');
   if (process.env.ATLAS_READER_OFFLINE === '1') await expect.poll(
     () => page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
   ).toBe(true);
@@ -47,7 +47,7 @@ test('Atlas Reader opens a saved source beside a draft and at a recorded evidenc
   });
   await page.getByRole('button', { name: 'Import as new copies' }).click();
   await page.getByText('Saved on this device', { exact: true }).waitFor({ state: 'attached' });
-  await page.goto('/#writing');
+  await page.goto('./#writing');
   await page.getByRole('button', { name: 'Start writing freely' }).click();
   const draft = page.getByRole('textbox', { name: 'Section draft', exact: true });
   await draft.fill('My private research draft.');
@@ -63,6 +63,16 @@ test('Atlas Reader opens a saved source beside a draft and at a recorded evidenc
   await expect(desk.getByRole('img', { name: 'PDF page 2' })).toBeVisible();
   await desk.getByText('Page text', { exact: true }).click();
   await expect(desk.getByText('Reader second page', { exact: true })).toBeVisible();
+  const zoom = desk.getByRole('button', { name: 'Zoom PDF', exact: true });
+  await zoom.focus();
+  await zoom.press('Enter');
+  await expect(zoom).toHaveAttribute('aria-pressed', 'true');
+  await zoom.press('Tab');
+  await expect(desk.getByRole('img', { name: 'PDF page 2' })).toBeFocused();
+  if (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) {
+    expect((await zoom.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  }
+  await zoom.click();
   if (process.env.ATLAS_CAPTURE_READER === '1') await page.screenshot({ path: info.outputPath('reader.png') });
   await desk.getByLabel('PDF page', { exact: true }).fill('1');
   await desk.getByRole('button', { name: 'Go', exact: true }).click();
@@ -70,7 +80,7 @@ test('Atlas Reader opens a saved source beside a draft and at a recorded evidenc
   if (process.env.ATLAS_READER_OFFLINE === '1') await page.context().setOffline(true);
   await page.reload();
   await expect(draft).toContainText('My private research draft.');
-  await page.goto('/#extract?paper=atlas-reader-source');
+  await page.goto('./#extract?paper=atlas-reader-source');
   const open = page.getByRole('button', { name: 'Read in Atlas Reader at page 2', exact: true });
   await open.click();
   const dialog = page.getByRole('dialog', { name: 'Atlas Reader' });

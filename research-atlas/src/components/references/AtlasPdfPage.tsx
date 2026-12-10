@@ -90,10 +90,10 @@ export default function AtlasPdfPage({ file, initialPage }: { file: File; initia
         <button type="submit" className="button secondary small">Go</button>
       </form>
       <button type="button" className="button secondary small" disabled={pageNumber >= total} onClick={() => goToPage(pageNumber + 1)}>Next</button>
-      <button type="button" className="button secondary small" aria-pressed={zoom} onClick={() => setZoom(value => !value)}>Zoom</button>
+      <button type="button" className="button secondary small" aria-label="Zoom PDF" aria-pressed={zoom} onClick={() => setZoom(value => !value)}>Zoom</button>
     </div>}
     {total > 0 && initialPage && initialPage > total && <p className="muted">Page {initialPage} is outside this PDF. The last available page is shown.</p>}
-    <div ref={surface} className="atlas-reader-page" data-zoom={zoom} hidden={!pageReady} role="img" aria-label={'PDF page ' + pageNumber} />
+    <div ref={surface} className="atlas-reader-page" data-zoom={zoom} hidden={!pageReady} tabIndex={zoom && pageReady ? 0 : undefined} role="img" aria-label={'PDF page ' + pageNumber} />
     {rendered?.error ? <p role="alert">{rendered.error}</p> : !pageReady && <p role="status">{total ? 'Rendering PDF page…' : 'Opening PDF…'}</p>}
     {pageReady && <details key={pageNumber}><summary>Page text</summary>{rendered.text ? <p className="atlas-reader-text">{rendered.text}</p> : <p className="muted">{rendered.text === undefined ? 'Loading page text…' : 'No selectable text available on this page.'}</p>}</details>}
   </>;

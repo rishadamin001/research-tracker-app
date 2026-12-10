@@ -8,7 +8,7 @@ A free, browser-local academic research workspace for students and early-career 
 
 ## What you can do
 
-Research Atlas 0.19.1 includes Guided Explorer and Focus Studio. The public app supports optional Google sign-in for a private profile. Research projects stay in the browser. The optional local full-stack build also supports private online project copies. [Run the full stack on Windows](research-atlas/docs/LOCAL-DEVELOPMENT.md) · [Account architecture](research-atlas/docs/BACKEND-ARCHITECTURE.md)
+Research Atlas includes Guided Explorer, Focus Studio, Manuscript Studio, and the local PDF Reader. The public app supports optional Google sign-in for a private profile. Research projects stay in the browser. The optional local full-stack build also supports private online project copies. [Run the full stack on Windows](research-atlas/docs/LOCAL-DEVELOPMENT.md) · [Account architecture](research-atlas/docs/BACKEND-ARCHITECTURE.md)
 
 | Workspace | What it helps you do |
 | --- | --- |

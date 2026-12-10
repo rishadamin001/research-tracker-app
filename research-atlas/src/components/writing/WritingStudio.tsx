@@ -25,7 +25,6 @@ import { manuscriptWordCount } from './manuscript-editor-content';
 import { LibraryPdf } from '@/components/references/LibraryPdf';
 import { libraryIdentity } from '@/lib/atlas-library';
 import { useMobileViewport } from '@/components/workspace/mobileViewport';
-import './writing-studio.css';
 
 type Props = { project: Project; update: (patch: Partial<Project>) => void; interfaceMode?: 'guided' | 'expert'; initialSelection?: WritingSelection; onNote?: (paperId?: string) => void; saveState?: string; onEditingChange?: (editing: boolean) => void; headerTools?: ReactNode };
 const evidenceLabels = { metadata: 'Metadata only', abstract: 'Abstract', full_text: 'Full text', user_observation: 'Author observation' } as const;

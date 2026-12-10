@@ -1,5 +1,12 @@
 # Research Atlas development status
 
+## 0.22.1 public discovery, performance and accessibility
+
+- Added Pages-only canonical, social and application metadata, a real Home screenshot preview, and Search Console instructions. The academic link sample found restricted responses and no confirmed broken destinations.
+- Home defers writing and citation packages, reducing decoded initial script bytes by 49% in the local comparison. Warmed writing and Reader assets remain available offline. The Journey entrance retains text contrast and the Reader supports keyboard focus in the zoomed page.
+- Local typecheck, lint, Pages artifact checks and 34 focused browser cases passed, including Reader keyboard use, offline reopening, manuscript editing and pagination recovery.
+- [Maintenance audit](docs/SEO-PERFORMANCE-ACCESSIBILITY-AUDIT.md) records measurements, tradeoffs, indexing boundaries and rollback. Next release action: confirm PR checks and verify the exact Pages build. Next roadmap task: design and verify local, page-anchored PDF annotations before evidence integration.
+
 ## 0.22.0 Atlas Reader and manuscript corrections
 
 - Manuscript counts use editor document text, including populated table cells, and omit structure and Atlas citation locators. Tests cover the reported five-word sentence, empty tables, formatting and citation groups.
