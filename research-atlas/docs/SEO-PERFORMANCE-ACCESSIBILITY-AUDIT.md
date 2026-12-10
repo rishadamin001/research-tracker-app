@@ -32,6 +32,12 @@ Each timing is the median of three cold Edge runs against the same local product
 
 Nine contrast findings observed during the desktop Journey entrance cleared after removing the text fade while preserving movement and the reduced-motion setting. The Home, Atlas Journey, Discover, Library, Learn, Publish and practice editor samples had no axe violations on desktop or mobile in the comparison. The PDF reader gives keyboard focus and a visible outline to the zoomed page and uses 44 CSS pixel controls for coarse pointers. Automated scans do not certify conformance.
 
+## Release verification
+
+[PR #32](https://github.com/rishadamin001/research-tracker-app/pull/32) passed before merge. The [Pages workflow](https://github.com/rishadamin001/research-tracker-app/actions/runs/48508049414) passed 472 browser cases, 148 frontend tests, 10 backend tests and four account fixtures. The [separate live provider run](https://github.com/rishadamin001/research-tracker-app/actions/runs/48508049428) passed.
+
+The public build at `44c1a41503ec9c21c44505e9c156cb46bdec8593` returned the expected HTTPS redirect, metadata and JPEG. Four live desktop and mobile cases passed, including citations, Word export and offline PDF reopen. Seeded Manuscript Studio, Evidence Desk and Reader dialog samples also passed the local desktop and mobile axe scans. Reader keyboard and offline verification passed locally in Firefox and WebKit.
+
 ## Follow-on work and rollback
 
 Consider a small public learning section using existing Academy lessons on literature reviews, research questions, quartiles and sourcing. Introduce a sitemap only when there are useful standalone public URLs. Search ranking and snippets are controlled by search engines.
