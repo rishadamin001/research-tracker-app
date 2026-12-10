@@ -4,7 +4,10 @@
 
 - Moved the Manuscript Studio Home card grid, spacing, icon, and light/dark styles into the eager editorial stylesheet. The shared writing-journey icon rule still has a single definition. The three starting paths and existing manuscript entry remain intact.
 - The new computed-style check reproduced the regression against a production 0.23.0 build. It covers cold Home, an existing project, Studio navigation, and a cache-bypassed reload in both themes.
-- Eight focused production checks passed across desktop, mobile emulation, Firefox, and WebKit. Typecheck, lint, production build and Pages artifact checks passed. Cold Home still requests no manuscript bundles. Next release action: run the PR and Pages gates. Resume Atlas Reader highlights with page-relative coordinates and exact-PDF anchoring after the release.
+- Eight focused production checks passed across desktop, mobile emulation, Firefox, and WebKit. Typecheck, lint, production build and Pages artifact checks passed. Cold Home still requests no manuscript bundles.
+- [PR #34](https://github.com/rishadamin001/research-tracker-app/pull/34) passed and [Pages run 48531881884](https://github.com/rishadamin001/research-tracker-app/actions/runs/48531881884) verified and deployed `08a67d74c94e6500f5db96dfe2702c41de4d1ba2`. It passed 484 browser cases, 152 frontend tests, 10 backend tests and four account fixtures. Four cold desktop and mobile cases passed in both themes against the exact public build.
+- The [separate provider check](https://github.com/rishadamin001/research-tracker-app/actions/runs/48531881737) encountered OpenAlex throttling and a Europe PMC mobile timeout.
+- Atlas Reader highlights resume at the existing canvas and page-text extraction. Start by prototyping selectable text over the canvas and converting selection rectangles to page-relative coordinates. Bind highlights to the existing PDF digest and page number. Verify zoom, rotation and page changes before wiring highlights into evidence.
 
 ## 0.23.0 Atlas Reader page notes
 
