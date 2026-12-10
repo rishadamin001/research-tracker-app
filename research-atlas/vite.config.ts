@@ -4,6 +4,40 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { productionPolicy } from './scripts/production-policy';
 import { version } from './package.json';
 
+function publicMetadataPlugin(publicUrl: string): Plugin {
+  const canonical = new URL(publicUrl);
+  if (canonical.protocol !== 'https:' || canonical.username || canonical.password || canonical.search || canonical.hash || !canonical.pathname.endsWith('/')) {
+    throw new Error('ATLAS_PUBLIC_SITE_URL must be an HTTPS site root ending in a slash.');
+  }
+  const image = new URL('social-preview.jpg', canonical).href;
+  const imageAlt = 'Research Atlas Home showing ways to start and organize academic research';
+  return {
+    name: 'atlas-public-metadata',
+    transformIndexHtml(html) {
+      const title = /<title>([^<]+)<\/title>/.exec(html)?.[1];
+      const description = /<meta name="description" content="([^"]+)"/.exec(html)?.[1];
+      if (!title || !description) throw new Error('The public title and description are required.');
+      const openGraph = {
+        type: 'website', title, description, url: canonical.href, image,
+        'image:width': '1200', 'image:height': '630', 'image:alt': imageAlt,
+      };
+      const twitter = { card: 'summary_large_image', title, description, image, 'image:alt': imageAlt };
+      const schema = {
+        '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Research Atlas', description,
+        applicationCategory: 'EducationalApplication', operatingSystem: 'Any modern web browser',
+        url: canonical.href, isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+      };
+      return [
+        { tag: 'link', attrs: { rel: 'canonical', href: canonical.href }, injectTo: 'head' as const },
+        ...Object.entries(openGraph).map(([key, content]) => ({ tag: 'meta', attrs: { property: 'og:' + key, content }, injectTo: 'head' as const })),
+        ...Object.entries(twitter).map(([key, content]) => ({ tag: 'meta', attrs: { name: 'twitter:' + key, content }, injectTo: 'head' as const })),
+        { tag: 'script', attrs: { type: 'application/ld+json' }, children: JSON.stringify(schema).replace(/</g, '\\u003c'), injectTo: 'head' as const },
+      ];
+    },
+  };
+}
+
 function securityPolicyPlugin(gateway: string | undefined, accounts: boolean): Plugin {
   const policy = productionPolicy(gateway, accounts);
   const commit = process.env.GITHUB_SHA;
@@ -33,7 +67,7 @@ function securityPolicyPlugin(gateway: string | undefined, accounts: boolean): P
 
 export default defineConfig(({ command, mode }) => ({
   base: './',
-  plugins: [react(), ...(command === 'build' ? [securityPolicyPlugin(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL, loadEnv(mode, process.cwd(), 'VITE_').VITE_ACCOUNT_FEATURES_ENABLED === 'true')] : [])],
+  plugins: [react(), ...(command === 'build' && process.env.ATLAS_PUBLIC_SITE_URL ? [publicMetadataPlugin(process.env.ATLAS_PUBLIC_SITE_URL)] : []), ...(command === 'build' ? [securityPolicyPlugin(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL, loadEnv(mode, process.cwd(), 'VITE_').VITE_ACCOUNT_FEATURES_ENABLED === 'true')] : [])],
   server: {proxy:{'/api/v1':{target:'http://127.0.0.1:3000'}}},
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {
@@ -42,7 +76,6 @@ export default defineConfig(({ command, mode }) => ({
       // Pages and the preview serve the vendored module worker with a JavaScript MIME type.
       assetFileNames: asset => asset.names.includes('pdf.worker.min.mjs')
         ? 'assets/[name]-[hash].js' : 'assets/[name]-[hash][extname]',
-      manualChunks: { bibliography: ['citeproc', fileURLToPath(new URL('./src/assets/csl/sources.json', import.meta.url))] },
     } },
   },
 }));

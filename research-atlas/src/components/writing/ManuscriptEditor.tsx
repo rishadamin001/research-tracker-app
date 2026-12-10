@@ -1,3 +1,4 @@
+import './writing-studio.css';
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import { Slice } from '@tiptap/pm/model';

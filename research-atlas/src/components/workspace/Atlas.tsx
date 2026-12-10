@@ -38,7 +38,7 @@ import { NewProjectDialog } from './NewProjectDialog';
 import { EncryptedBackupTools } from '@/components/settings/EncryptedBackupTools';
 import { ConferencePlanner } from '@/components/conferences/ConferencePlanner';
 import { ContextGuide } from '@/components/planning/ContextGuide';
-import { ManuscriptEntry } from '@/components/writing/ManuscriptEntry';
+import { ManuscriptEntry, WritingLoadBoundary } from '@/components/writing/WritingLoader';
 import { ReferenceExchange } from '@/components/references/ReferenceExchange';
 import { WorkspacePreferences } from '@/components/settings/WorkspacePreferences';
 import { InstallApp } from './InstallApp';
@@ -652,9 +652,9 @@ export default function Atlas() {
       {isPhone && view !== 'writing' && !evidenceEditing && !(view === 'primer' && immersiveJourney) &&
         <MobileNavigation active={primaryDestination(view)} navigate={go} openNew={() => setMobileSheet('new')} openMore={() => setMobileSheet('more')} />}
       <main id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
-        {manuscriptEntry && <ManuscriptEntry projects={projects} close={() => setManuscriptEntry(false)}
+        {manuscriptEntry && <WritingLoadBoundary close={() => setManuscriptEntry(false)}><ManuscriptEntry projects={projects} close={() => setManuscriptEntry(false)}
           create={() => { setManuscriptEntry(false); requestAnimationFrame(() => openNewProjectDialog(() => go('writing'))); }}
-          select={id => { setManuscriptEntry(false); selectProject(id); go('writing'); }} />}
+          select={id => { setManuscriptEntry(false); selectProject(id); go('writing'); }} /></WritingLoadBoundary>}
         {mobileSheet === 'new' && <AtlasDialog title="Start research" sheet onClose={() => setMobileSheet(undefined)}>
           <div className="mobile-sheet-actions">
             <button className="button" onClick={() => {
