@@ -1,5 +1,11 @@
 # Research Atlas development status
 
+## 0.23.1 cold Home stylesheet fix
+
+- Moved the Manuscript Studio Home card grid, spacing, icon, and light/dark styles into the eager editorial stylesheet. The shared writing-journey icon rule still has a single definition. The three starting paths and existing manuscript entry remain intact.
+- The new computed-style check reproduced the regression against a production 0.23.0 build. It covers cold Home, an existing project, Studio navigation, and a cache-bypassed reload in both themes.
+- Eight focused production checks passed across desktop, mobile emulation, Firefox, and WebKit. Typecheck, lint, production build and Pages artifact checks passed. Cold Home still requests no manuscript bundles. Next release action: run the PR and Pages gates. Resume Atlas Reader highlights with page-relative coordinates and exact-PDF anchoring after the release.
+
 ## 0.23.0 Atlas Reader page notes
 
 - [Permanent UI and interaction guidelines](README.md#ui-and-interaction-guidelines) apply to future changes in roadmap order. This release uses the existing Reader layout, dialogs, and design tokens.
