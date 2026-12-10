@@ -39,6 +39,7 @@ export function LibraryPdf({ referenceKey, locator, manage = false, inline = fal
     try {
       await saveLibraryPdf(referenceKey, pdf);
       setReaderOpen(false);
+      setFile(undefined);
       if (pdf) onAttached?.();
       setRevision(value => value + 1);
     } catch (failure) {
@@ -50,12 +51,12 @@ export function LibraryPdf({ referenceKey, locator, manage = false, inline = fal
   const attached = file?.key === referenceKey ? file : undefined;
   if (!manage && !attached) return null;
   const reader = attached && <ReaderBoundary key={attached.url}><Suspense fallback={<p role="status">Loading Atlas Reader…</p>}>
-    <AtlasPdfPage key={page ?? 1} file={attached.pdf} initialPage={page} />
+    <AtlasPdfPage key={page ?? 1} file={attached.pdf} referenceKey={referenceKey} initialPage={page} />
   </Suspense></ReaderBoundary>;
   return <div>
     {attached && <>
       <button type="button" className="button secondary small" aria-expanded={inline ? readerOpen : undefined}
-        aria-haspopup={!inline ? 'dialog' : undefined} onClick={() => setReaderOpen(open => !open)}>
+        aria-haspopup={!inline ? 'dialog' : undefined} disabled={busy} onClick={() => setReaderOpen(open => !open)}>
         {readerOpen && inline ? 'Close Atlas Reader' : page ? 'Read in Atlas Reader at page ' + page : 'Read in Atlas Reader'}
       </button>
       {' '}<a className="text-button" href={attached.url + (page ? `#page=${page}` : '')} target="_blank" rel="noopener">
@@ -74,7 +75,7 @@ export function LibraryPdf({ referenceKey, locator, manage = false, inline = fal
         if (pdf) void change(pdf);
       }} /></label>
       {attached && <button type="button" className="text-button danger" disabled={busy} onClick={() => void change()}>Remove PDF attachment</button>}
-      <p className="muted">PDFs up to 25 MB stay in this browser. Download originals separately to back them up.</p>
+      <p className="muted">PDFs up to 25 MB stay in this browser. Download PDFs and page notes separately to keep copies.</p>
       {error && <p role="alert">{error}</p>}
     </>}
   </div>;

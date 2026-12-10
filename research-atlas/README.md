@@ -44,3 +44,12 @@ See the [PDF audit implementation status](docs/PDF-AUDIT-STATUS.md) and [earlier
 ## Verify
 
 Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, and `npm run test:e2e`. For configured browser tests, install the required engines with `npx playwright install`. Actual engine/device coverage and release results belong in [Testing](TESTING.md).
+
+
+## UI and interaction guidelines
+
+- Evolve features in roadmap order and reuse the existing components, tokens and shared project, document, evidence, account and storage systems. Keep research workspaces calm, compact and document-centered.
+- Keep academic navy (`#182F46`) and jade (`#367C72`) at the center. Consider indigo (`#5B46D6`), cloud white (`#F9F8FD`), lavender (`#EDE9FC`), deep ink (`#25233D`), mint (`#A9DFCF`), peach (`#F8D2B9`) and sky blue (`#DCE6FC`) selectively for Guided Explorer, Atlas Journey, Academy and personalized learning. Keep the current type stack unless an alternative earns its loading cost.
+- Guided Explorer should teach through short contextual choices, optional tutorials and practical milestones based on actual project activity. Focus Studio should give experienced researchers direct access to advanced tools and efficient navigation.
+- Reveal advanced options as needed. Use clear next actions, useful empty states, concise help and purposeful visuals. Prefer inline controls where they fit and use accessible dialogs for focused tasks. Keep tutorials optional and progress grounded in recorded work.
+- Preserve responsive layouts, keyboard and screen-reader access, focus restoration and reduced-motion settings. Verify actual workflows. Avoid scope-wide redesigns, duplicate prototypes, mandatory tutorials and examination-style mechanics.

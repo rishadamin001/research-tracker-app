@@ -51,6 +51,7 @@ export function PrivacyData({ backupDate, onBackup }: { backupDate: string; onBa
         }}>Clear draft</button></div>
       </AtlasDialog>}
       <p>Question drafts, committed revisions, and bounded project history stay on this device. Atlas Library groups project references locally. Recovery snapshots retain up to eight earlier workspaces within a shared 10 MB limit; they can contain deleted projects and earlier private notes until rotated out or cleared. Review or clear snapshots under My projects. Clearing this site’s browser data also removes them. They are not off-device backups.</p>
+      <h3>PDFs and page notes</h3><p>PDF attachments and Atlas Reader page notes are stored in this browser. Download saved notes in Reader to keep a separate copy. Notes belong to the exact PDF file, and project backups do not include them.</p>
       </details>
       {import.meta.env.VITE_ACCOUNT_FEATURES_ENABLED==='true' && <><h3>Optional online storage</h3><p>Opening sign-in contacts Google. After sign-in the Atlas server keeps your account identity and a revocable session. Only projects you explicitly upload or save online are sent to private server storage. The server operator can technically read those files. Account deletion removes the active server records. Downloaded exports, device copies and independent backups have their own retention.</p></>}
       <h3>Sent when you use a lookup</h3>

@@ -1,5 +1,12 @@
 # Research Atlas development status
 
+## 0.23.0 Atlas Reader page notes
+
+- [Permanent UI and interaction guidelines](README.md#ui-and-interaction-guidelines) apply to future changes in roadmap order. This release uses the existing Reader layout, dialogs, and design tokens.
+- Atlas Reader can create, edit, download, and delete one local note per page. Notes use the saved reference identity, SHA-256 of the PDF bytes, and PDF page number. Reattaching identical bytes restores the matching notes. Replacing a file preserves its old notes without showing them on the new PDF. Removing a standalone Library reference explicitly removes its attachments and notes.
+- Notes are bounded to 4,000 characters and 200 pages across file versions per reference. A transactional revision check protects a newer note from a stale save or delete. Notes stay out of project backups and account sync. The Reader can download a plain-text copy for the current PDF.
+- Four note unit tests and eight production Reader flows passed across desktop, mobile emulation, Firefox and WebKit, including axe scans and offline reopening. The existing guest Library fixture passed in its standard WebKit development harness after the production service worker interfered with its provider mock. Next release action: run the PR and Pages gates and smoke-test the public build. Next roadmap task: define selection-based PDF highlights anchored to the rendered page and exact file before connecting annotations to evidence.
+
 ## 0.22.1 public discovery, performance and accessibility
 
 - Added Pages-only canonical, social and application metadata, a real Home screenshot preview, and Search Console instructions. The academic link sample found restricted responses and no confirmed broken destinations.

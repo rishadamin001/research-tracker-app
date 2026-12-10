@@ -1,3 +1,4 @@
+import { readReaderPageNotes, reviseReaderPageNote, type ReaderNoteEdit, type ReaderPageNote } from './reader-notes';
 import { retainedReferencesSchema, type RetainedReference } from './atlas-library';
 import { backupSchema, projectSchema, type Project } from './model';
 export const snapshotLimit = 8;
@@ -171,8 +172,11 @@ export async function loadLibraryPdf(key: string): Promise<File | undefined> {
   return undefined;
 }
 
+type LibraryPdfAttachment = { version: 1; name: string; bytes: ArrayBuffer };
+const readerNotesKey = (referenceKey: string) => 'library-pdf-notes:' + referenceKey;
+
 export async function saveLibraryPdf(key: string, file?: File): Promise<void> {
-  let attachment: { version: 1; name: string; bytes: ArrayBuffer } | undefined;
+  let attachment: LibraryPdfAttachment | undefined;
   if (file) {
     if (file.size > maxLibraryPdfBytes) throw Error('Choose a PDF up to 25 MB.');
     const bytes = await file.arrayBuffer();
@@ -180,6 +184,14 @@ export async function saveLibraryPdf(key: string, file?: File): Promise<void> {
     // WebKit can reject file-picker-backed Blobs in IndexedDB. Store their copied bytes.
     attachment = { version: 1, name: file.name, bytes };
   }
+  await writeLibraryPdf(key, attachment);
+}
+
+export function removeLibraryReferenceFiles(key: string): Promise<void> {
+  return writeLibraryPdf(key, undefined, true);
+}
+
+async function writeLibraryPdf(key: string, attachment?: LibraryPdfAttachment, removeNotes = false): Promise<void> {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction('workspace', 'readwrite');
@@ -187,7 +199,37 @@ export async function saveLibraryPdf(key: string, file?: File): Promise<void> {
     const record = `library-pdf:${key}`;
     if (attachment) store.put(attachment, record);
     else store.delete(record);
+    if (removeNotes) store.delete(readerNotesKey(key));
     tx.oncomplete = () => { db.close(); resolve(); };
     tx.onabort = () => { db.close(); reject(tx.error ?? Error('Could not save the PDF on this device.')); };
+  });
+}
+
+export async function loadLibraryPageNotes(referenceKey: string, digest: string) {
+  return readReaderPageNotes(await readRecord(readerNotesKey(referenceKey)))
+    .filter(note => note.digest === digest).sort((a, b) => a.page - b.page);
+}
+
+export async function saveLibraryPageNote(referenceKey: string, edit: ReaderNoteEdit) {
+  const db = await openDB();
+  return new Promise<ReaderPageNote | undefined>((resolve, reject) => {
+    const tx = db.transaction('workspace', 'readwrite');
+    const store = tx.objectStore('workspace');
+    const key = readerNotesKey(referenceKey);
+    const attachment = store.getKey('library-pdf:' + referenceKey);
+    const request = store.get(key);
+    let result: ReaderPageNote | undefined;
+    let failure: unknown;
+    request.onsuccess = () => {
+      try {
+        if (!attachment.result) throw Error('The PDF was removed. Attach it again to save this note.');
+        const { record, saved } = reviseReaderPageNote(request.result, edit);
+        result = saved;
+        if (record.notes.length) store.put(record, key);
+        else store.delete(key);
+      } catch (error) { failure = error; tx.abort(); }
+    };
+    tx.oncomplete = () => { db.close(); resolve(result); };
+    tx.onabort = () => { db.close(); reject(failure ?? tx.error ?? Error('The page note could not be saved on this device.')); };
   });
 }
