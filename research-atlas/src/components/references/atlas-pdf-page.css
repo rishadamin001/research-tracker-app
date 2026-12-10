@@ -12,3 +12,8 @@
   .atlas-reader-controls .button, .atlas-reader-controls input { min-block-size: 44px; }
   .atlas-reader-controls .button { min-inline-size: 44px; }
 }
+.reader-note-form textarea { min-block-size: 6.5rem; font-size: 1rem; }
+.reader-note-confirm { border-inline-start: 3px solid var(--line); padding-inline-start: .65rem; margin-block: .75rem; }
+@media (pointer: coarse) {
+  .reader-note-form .button-row > button { min-block-size: 44px; }
+}

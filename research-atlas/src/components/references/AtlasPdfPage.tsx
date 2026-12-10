@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnnotationMode, getDocument, GlobalWorkerOptions, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url&no-inline';
+import { fingerprintPdf } from '@/lib/reader-notes';
+import { ReaderPageNoteDialog } from './ReaderPageNoteDialog';
 import './atlas-pdf-page.css';
 
 GlobalWorkerOptions.workerSrc = workerUrl;
 
 const maxCanvasEdge = 1600;
 
-export default function AtlasPdfPage({ file, initialPage }: { file: File; initialPage?: number }) {
+export default function AtlasPdfPage({ file, referenceKey, initialPage }: { file: File; referenceKey: string; initialPage?: number }) {
   const [document, setDocument] = useState<PDFDocumentProxy>();
+  const [digest, setDigest] = useState<string>();
+  const [notePage, setNotePage] = useState<number>();
   const [requested, setRequested] = useState(initialPage ?? 1);
   const [zoom, setZoom] = useState(false);
   const [loadError, setLoadError] = useState('');
@@ -23,6 +27,8 @@ export default function AtlasPdfPage({ file, initialPage }: { file: File; initia
     let task: ReturnType<typeof getDocument> | undefined;
     void file.arrayBuffer().then(async data => {
       if (!active) return;
+      // Start hashing before PDF.js transfers ownership of the buffer to its worker.
+      void fingerprintPdf(data).then(value => { if (active) setDigest(value); }).catch(() => { if (active) setDigest(''); });
       task = getDocument({
         data, enableXfa: false, useWasm: false, useSystemFonts: true, disableFontFace: true,
         maxImageSize: 16_000_000, canvasMaxAreaInBytes: 32_000_000,
@@ -90,11 +96,16 @@ export default function AtlasPdfPage({ file, initialPage }: { file: File; initia
         <button type="submit" className="button secondary small">Go</button>
       </form>
       <button type="button" className="button secondary small" disabled={pageNumber >= total} onClick={() => goToPage(pageNumber + 1)}>Next</button>
+      <button type="button" className="button secondary small" disabled={!pageReady || !digest} aria-haspopup="dialog"
+        onClick={() => setNotePage(pageNumber)}>Page note</button>
       <button type="button" className="button secondary small" aria-label="Zoom PDF" aria-pressed={zoom} onClick={() => setZoom(value => !value)}>Zoom</button>
     </div>}
     {total > 0 && initialPage && initialPage > total && <p className="muted">Page {initialPage} is outside this PDF. The last available page is shown.</p>}
     <div ref={surface} className="atlas-reader-page" data-zoom={zoom} hidden={!pageReady} tabIndex={zoom && pageReady ? 0 : undefined} role="img" aria-label={'PDF page ' + pageNumber} />
+    {digest === '' && <p className="muted">Page notes are unavailable because the file could not be identified.</p>}
     {rendered?.error ? <p role="alert">{rendered.error}</p> : !pageReady && <p role="status">{total ? 'Rendering PDF page…' : 'Opening PDF…'}</p>}
+    {notePage !== undefined && digest && <ReaderPageNoteDialog referenceKey={referenceKey} digest={digest}
+      page={notePage} fileName={file.name} close={() => setNotePage(undefined)} />}
     {pageReady && <details key={pageNumber}><summary>Page text</summary>{rendered.text ? <p className="atlas-reader-text">{rendered.text}</p> : <p className="muted">{rendered.text === undefined ? 'Loading page text…' : 'No selectable text available on this page.'}</p>}</details>}
   </>;
 }
