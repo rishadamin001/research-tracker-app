@@ -181,3 +181,6 @@
   .journey-shell .atlas-sheet:has(.writing-journey) { width:100%; }
   .writing-journey .manuscript-kind-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
 }
+
+.manuscript-materials fieldset { min-inline-size:0; margin-block:.55rem; border:1px solid var(--line); border-radius:.55rem; overflow-wrap:anywhere; }
+.manuscript-materials .preference-check { align-items:start; margin-block:.4rem; }

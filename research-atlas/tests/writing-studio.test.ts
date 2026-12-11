@@ -65,7 +65,8 @@ test('an edited outline with a custom section, style and located citation surviv
     ...currentWritingStudio(project),
     outline: [{ id: sectionId, title: 'Evidence & limitations' }, ...writingSections(project).map(({ id, title }) => ({ id, title }))],
     citationStyle: 'apa',
-    setup: { kind: 'Qualitative research', title: 'Campus access', author: 'Ada Example', context: '', readiness: 'Revising', output: 'Thesis', guidance: 'concise' },
+    setup: { kind: 'Qualitative research', title: 'Campus access', author: 'Ada Example', context: '', readiness: 'Revising', output: 'Thesis', guidance: 'concise',
+      materials: { papers: ['paper-a'], evidence: ['paper-a:' + project.papers[0].evidenceClaims![0].id], notes: [] } },
   };
   project = { ...project, ...changeWritingBody(project, sectionId, '**Draft** ') };
   project = { ...project, ...linkWritingEvidence(project, sectionId, 'paper-a', project.papers[0].evidenceClaims![0].id, undefined, undefined, at).patch };

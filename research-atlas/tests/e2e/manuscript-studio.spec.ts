@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { createProject } from '../../src/lib/model';
+import { createProject, paperSchema } from '../../src/lib/model';
 import { showBackups } from '../mobile-controls';
+import { setWorkspaceMode } from './workspace-mode';
 
 test('a personalized manuscript keeps its outline, text and sources through preview and reload', async ({ page }, info) => {
   test.setTimeout(90_000);
@@ -10,6 +11,15 @@ test('a personalized manuscript keeps its outline, text and sources through prev
   const project = createProject('Campus study spaces');
   project.topic = 'Library access';
   project.question = 'How do students use campus study spaces?';
+  const timestamp = new Date().toISOString();
+  project.papers = [paperSchema.parse({
+    id: 'material-paper', title: 'Campus access source', authors: 'Example Author', year: 2024, doi: null,
+    journal: 'Example Journal', url: 'https://example.org/', oa: null, source: 'RIS',
+    evidenceClaims: [{ id: crypto.randomUUID(), claimType: 'finding', evidenceLevel: 'abstract', claimText: 'A recorded access pattern.',
+      locator: 'Abstract', interpretation: '', uncertainty: '', createdAt: timestamp, reviewStatus: 'draft' }],
+  })];
+  project.notebookNotes = [{ id: crypto.randomUUID(), kind: 'interpretation', text: 'Check what access measures.',
+    sources: [], createdAt: timestamp, updatedAt: timestamp }];
   await page.route('https://api.openalex.org/works?**', route => route.fulfill({ json: {
     meta: { count: 1 }, results: [{ id: 'https://openalex.org/W482', display_name: 'Campus libraries and access', doi: null,
       publication_year: 2025, cited_by_count: 4, authorships: [{ author: { display_name: 'Ada Example' } }] }],
@@ -48,6 +58,10 @@ test('a personalized manuscript keeps its outline, text and sources through prev
   await setup.getByLabel('Author information').fill('Ada Example');
   await setup.getByText('Review imported project context', { exact: true }).click();
   await expect(setup.getByLabel('Planning context for this manuscript')).toHaveValue(/How do students use campus study spaces/);
+  await setup.getByText('Choose papers, evidence and notes', { exact: true }).click();
+  await setup.getByRole('checkbox', { name: 'Campus access source', exact: true }).check();
+  await setup.getByRole('checkbox', { name: /A recorded access pattern/ }).check();
+  await setup.getByRole('checkbox', { name: 'Check what access measures.' }).check();
   await capture('setup');
   await setup.getByRole('button', { name: 'Preview outline' }).click();
   await expect(setup.getByLabel('Section 2 title')).toHaveValue('Background and research question');
@@ -74,11 +88,18 @@ test('a personalized manuscript keeps its outline, text and sources through prev
   await capture('workspace');
   await page.getByRole('button', { name: 'Writing guide', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Section writing guide' })).toContainText('Research gap');
+  const mentor = page.getByRole('region', { name: 'Section writing guide' });
+  await mentor.getByText('Review your selected writing materials').click();
+  await expect(mentor.getByText('Check what access measures.')).toBeVisible();
+  await expect(mentor.getByText(/A recorded access pattern/)).toBeVisible();
+  await mentor.getByRole('button', { name: 'Research gap', exact: true }).click();
   await capture('guide');
   const desk = page.getByRole('complementary', { name: 'Research Desk' });
-  await desk.getByRole('button', { name: 'Find papers', exact: true }).click();
-  await desk.getByRole('button', { name: 'Use project topic as keywords' }).click();
+  await mentor.getByRole('button', { name: 'Find relevant examples' }).click();
+  await expect(desk.getByRole('textbox', { name: 'Search literature' })).toHaveValue('Library access limitations');
   await desk.getByRole('button', { name: 'Search papers', exact: true }).click();
+  await expect(desk.getByText('Search terms found in metadata: access')).toBeVisible();
+  await capture('examples');
   await desk.getByRole('button', { name: 'Save paper', exact: true }).click();
   await desk.getByRole('button', { name: 'Use saved source', exact: true }).click();
   await expect(desk.getByLabel('Reference from this project')).toHaveValue(/W482/);
@@ -89,6 +110,15 @@ test('a personalized manuscript keeps its outline, text and sources through prev
   await expect(page.getByRole('dialog', { name: 'Citation [1]' })).toContainText('Campus libraries and access');
   await capture('citation');
   await page.getByRole('button', {name: 'Close Citation [1]'}).click();
+  await page.getByRole('status', { name: 'Saved on this device' }).waitFor({ state: 'attached' });
+  await page.goto('./#overview');
+  await setWorkspaceMode(page, 'expert');
+  await page.goto('./#writing');
+  await expect(draft).toHaveText('A clear research objective[1]');
+  await page.goto('./#overview');
+  await setWorkspaceMode(page, 'guided');
+  await page.goto('./#writing');
+  await expect(draft).toHaveText('A clear research objective[1]');
   await page.getByLabel('Word citation style').selectOption('apa');
   await page.getByRole('button', { name: 'Preview manuscript' }).click();
   const preview = page.getByRole('dialog', { name: 'Manuscript preview' });

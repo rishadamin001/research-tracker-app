@@ -45,7 +45,7 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
   const [sourceFilter, setSourceFilter] = useState('all');
   const [evidenceQuery, setEvidenceQuery] = useState('');
   const [manuscriptQuery, setManuscriptQuery] = useState('');
-  const [proposedKeywords, setProposedKeywords] = useState<{ text: string }>();
+  const [proposedKeywords, setProposedKeywords] = useState<{ text: string; examples?: boolean }>();
   const [docxError, setDocxError] = useState('');
   const [sectionId, setSectionId] = useState<WritingSectionId>('introduction');
   const [paperId, setPaperId] = useState(initialSelection?.paperId ?? '');
@@ -107,8 +107,8 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
     setVisited(current => current.includes(tool) ? current : [...current, tool]);
     if (focus) requestAnimationFrame(() => document.getElementById('manuscript-desk')?.focus({ preventScroll: mobile }));
   }
-  function suggest(text: string) {
-    setProposedKeywords({ text });
+  function suggest(text: string, examples = false) {
+    setProposedKeywords({ text, examples });
     openDesk('search', true);
   }
   function focusDraft() {
@@ -200,7 +200,7 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
     } };
   function renderDesk(content: ReactNode) {
     return mobile ? <AtlasDialog title="Research Desk" sheet open={showDesk} onClose={() => setShowDesk(false)}>
-      <aside className="writing-source-pane" aria-label="Research Desk">{content}</aside>
+      <aside id="manuscript-desk" tabIndex={-1} className="writing-source-pane" aria-label="Research Desk">{content}</aside>
     </AtlasDialog> : <aside className="writing-source-pane" hidden={!showDesk} aria-label="Research Desk">{content}</aside>;
   }
   return <div className="writing-studio">
@@ -308,7 +308,7 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
       </div>
 
       {renderDesk(<>
-        <h3 id="manuscript-desk" tabIndex={-1}>Research Desk</h3>
+        {!mobile && <h3 id="manuscript-desk" tabIndex={-1}>Research Desk</h3>}
         <div className="manuscript-desk-tabs" role="group" aria-label="Research Desk tools">{(Object.keys(deskTools) as DeskTool[]).map(tool => {
           const [label, Icon] = deskTools[tool];
           return <button key={tool} type="button" className="button secondary small" aria-pressed={desk === tool} onClick={() => openDesk(tool)}><Icon size={15} aria-hidden="true" />{label}</button>;
@@ -369,9 +369,9 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
           onSaveNotes={notebookNotes => save({ notebookNotes })} onEditingChange={onEditingChange} onInsertNote={setInsertNote}
           onOpenEvidence={id => { setPaperId(id); setClaimId(''); openDesk('sources'); }} /></div>}
         {desk === 'guide' && <ManuscriptGuide key={sectionId} id={sectionId} title={section.title} hint={section.hint}
-          project={project} setup={studio.setup} insert={insertText} research={openDesk} keywords={sectionKeywords}
+          project={project} setup={studio.setup} insert={insertText} research={openDesk} keywords={sectionKeywords.length ? sectionKeywords : [project.title.slice(0, 250)]}
           recommend={setPaperPreview}
-          applyKeywords={suggest} close={() => { setShowDesk(false); focusDraft(); }}
+          applyKeywords={text => suggest(text, true)} close={() => { setShowDesk(false); focusDraft(); }}
           writeIndependently={guided ? () => {
             save({ writingStudio: { ...studio, setupDismissed: true } });
             setShowDesk(false); focusDraft();
