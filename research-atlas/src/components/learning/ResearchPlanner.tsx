@@ -19,11 +19,12 @@ const sections = [
   { id: 'plan', label: 'My plan', icon: ListChecks },
 ] as const;
 
-export function ResearchPlanner({ onStart, onConferences, openSection, workbench, initialLesson, applied, guided = true }: {
+export function ResearchPlanner({ onStart, onConferences, openSection, workbench, initialLesson, applied, contextualActivity, guided = true }: {
   onStart: () => void;
   onConferences: () => void;
   openSection?: OpenSection;
   workbench?: ReactNode;
+  contextualActivity?: ReactNode;
   initialLesson?: string;
   applied: readonly string[];
   guided?: boolean;
@@ -53,6 +54,7 @@ export function ResearchPlanner({ onStart, onConferences, openSection, workbench
         <button key={id} type="button" aria-pressed={section === id} onClick={() => chooseSection(id)}><Icon size={17} aria-hidden="true" />{label}</button>
       )}
     </nav>
+    {section === 'practice' && contextualActivity}
     {section === 'practice' && <JourneyGuides applied={applied} onStart={onStart} openSection={openSection} initialLesson={initialLesson} />}
     {section === 'journey' && <ResearchPlannerJourney openSection={openSection} />}
     {section === 'data' && <ResearchPlannerDataGuide openSection={openSection} />}

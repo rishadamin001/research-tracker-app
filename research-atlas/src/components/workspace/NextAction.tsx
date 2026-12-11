@@ -1,18 +1,37 @@
-import { ArrowRight } from 'lucide-react';
-import type { Project } from '@/lib/model';
-import { roadmap, taskStatus } from '@/lib/workflow';
-import { nextUsefulAction } from '@/lib/workspace-navigation';
+import { ArrowRight, Compass } from 'lucide-react';
+import type { ProjectContext } from '@/lib/project-context';
+import { nextUsefulAction, type Recommendation } from '@/lib/workspace-navigation';
 import type { Navigate } from './project-navigation-types';
 
-export function NextAction({ project, onNavigate, showNavigator = true }: { project: Project; onNavigate: Navigate; showNavigator?: boolean }) {
-  const action = nextUsefulAction(project);
-  const completed = roadmap.filter(task => taskStatus(project, task.id) === 'Complete').length;
-  return <div className={showNavigator ? "research-next-grid" : undefined}><section data-tour="project-next" className="next-task contextual-next" aria-label="Your next action"><div><span className="eyebrow">NEXT USEFUL ACTION</span><h2>{action.title}</h2><p>{action.detail}</p></div><button className="button" onClick={() => onNavigate(action.target)}>Continue <ArrowRight size={16} /></button></section>
+const token = (action: Recommendation) => JSON.stringify([action.id, action.condition]);
+
+export function NextAction({ context, onNavigate, showNavigator = true, explain = showNavigator, postponed, onPostpone, onOpenSource }: {
+  context: ProjectContext; onNavigate: Navigate; showNavigator?: boolean; explain?: boolean; postponed?: ReadonlySet<string>;
+  onPostpone?: (key: string) => void; onOpenSource?: (target: 'screen' | 'extract', id: string) => void;
+}) {
+  const actions = nextUsefulAction(context.project, context);
+  const available = actions.filter(action => !postponed?.has(token(action)));
+  const [action, ...alternatives] = available;
+  const completed = context.milestones.filter(task => task.status === 'Complete').length;
+  function open(item: Recommendation) {
+    if (item.paperId && onOpenSource && (item.target === 'screen' || item.target === 'extract')) onOpenSource(item.target, item.paperId);
+    else onNavigate(item.target);
+  }
+  return <div className={showNavigator ? 'research-next-grid' : undefined}>
+    <section data-tour="project-next" className="next-task contextual-next" aria-label="Your next action">
+      <div><span className="eyebrow"><Compass size={16} aria-hidden="true" /> CONTINUE RESEARCH</span>
+        <h2>{action?.title ?? 'Review your research plan'}</h2>
+        {explain && <p>{action?.detail ?? 'Open the roadmap to decide where to continue.'}</p>}
+      </div>
+      <div className="companion-next-tools">
+        <button className="button" onClick={() => action ? open(action) : onNavigate('roadmap')}>{action ? 'Continue' : 'Open roadmap'} <ArrowRight size={16} aria-hidden="true" /></button>
+        {action && onPostpone && <button type="button" className="text-button" onClick={() => onPostpone(token(action))}>Set aside until reload</button>}
+      </div>
+    </section>
     {showNavigator && <details className="panel research-navigator"><summary>Research Navigator</summary>
-      <label>Project steps recorded as complete <progress value={completed} max={roadmap.length} /> {completed} of {roadmap.length}</label>
-      <p>{action.detail}</p>
-      {project.needsReview.length > 0 && <p>{project.needsReview.length} project steps need review after a question change.</p>}
-      <div className="button-row"><button className="text-button" onClick={() => onNavigate('question')}>Review your question</button><button className="text-button" onClick={() => onNavigate('screen')}>Review saved literature</button><button className="text-button" onClick={() => onNavigate('writing')}>Open Manuscript Studio</button></div>
+      <label>Project steps recorded as complete <progress value={completed} max={context.milestones.length} /> {completed} of {context.milestones.length}</label>
+      {context.project.needsReview.length > 0 && <p>{context.project.needsReview.length} project steps need review after a question change.</p>}
+      <div className="button-row">{alternatives.map(item => <button className="text-button" key={item.id} onClick={() => open(item)}>{item.title}</button>)}</div>
     </details>}
   </div>;
 }

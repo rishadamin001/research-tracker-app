@@ -5,6 +5,7 @@ export interface EvidenceWorkspaceProps {
   project: Project;
   update: (patch: Partial<Project>) => void;
   notify: (message: string) => void;
+  proposedKeywords?: { text: string };
   mode: 'discover' | 'screen' | 'extract';
   onNote?: (paperId: string) => void;
   onScreen?: (paperId: string) => void;

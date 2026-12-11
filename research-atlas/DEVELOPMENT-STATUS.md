@@ -1,5 +1,13 @@
 # Research Atlas development status
 
+## 0.26.0 Atlas Companion foundation
+
+- Manuscript preview and exports share one bibliography/export panel. The private evidence appendix is opt-in. Existing citations, locators, reference exchange and backup contents are retained.
+- My Research derives context and milestones from the active project. Recommendations use the existing workflow rules and refresh as work changes. Setting an action aside lasts until its condition changes or the page reloads. Resume links open existing records and tools.
+- Guided Explorer offers one applied Academy activity that carries its project context into Discover. Search stays explicit. Completion comes from a new reference saved in that project and uses its existing lesson record. Focus Studio and reduced guidance keep direct access to research tools.
+- Verification in progress. Release changes are local until the required PR and Pages checks succeed.
+- Next manuscript checkpoint: nested academic structures with round-trip preservation, then the research workspace round-trip and restored editor selection. Extend Academy to screening, evidence capture and citation. Add an isolated Playground after those foundations are stable. Resume Reader with exact-PDF highlights and evidence anchoring, then build Atlas Universe on real citation relationships. Preserve Data Lab and the broader roadmap.
+
 ## 0.25.0 continuous manuscript canvas
 
 - First professional-workspace increment. WritingStudio composes the existing bounded Tiptap section editors into one editable canvas. Focus mode hides other sections without replacing the current editor or copying manuscript data. Each section keeps its own transaction history, identity and citation/evidence target. Selection and undo across section boundaries remain unsupported.

@@ -47,6 +47,7 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
   const [evidenceQuery, setEvidenceQuery] = useState('');
   const [manuscriptQuery, setManuscriptQuery] = useState('');
   const [proposedKeywords, setProposedKeywords] = useState<{ text: string; examples?: boolean }>();
+  const [includeEvidenceAppendix, setIncludeEvidenceAppendix] = useState(false);
   const [docxError, setDocxError] = useState('');
   const [sectionId, setSectionId] = useState<WritingSectionId>('introduction');
   const [paperId, setPaperId] = useState(initialSelection?.paperId ?? '');
@@ -170,7 +171,7 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
     focusDraft();
   }
   function exportMarkdown() {
-    return docxStyle === 'draft' ? manuscriptMarkdown(project) : styledManuscriptMarkdown(project, docxStyle);
+    return docxStyle === 'draft' ? manuscriptMarkdown(project, undefined, includeEvidenceAppendix) : styledManuscriptMarkdown(project, docxStyle, includeEvidenceAppendix);
   }
   function exportDocx() {
     setDocxError('');
@@ -414,18 +415,24 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
     </div>
 
     <section className="panel writing-export"><h3 id="writing-exports" tabIndex={-1}><FileText size={18} aria-hidden="true" /> Draft bibliography and exports</h3><p>References use a numbered draft format based on the metadata saved at insertion. Export RIS or BibTeX to a reference manager for your publisher’s required style. Missing metadata is shown explicitly.</p>
-      {studio.citations.length ? <ol className="writing-bibliography">{studio.citations.slice().sort((a, b) => a.number - b.number).map(citation => <li key={citation.id} value={citation.number}><p>{citation.sourceSnapshot.authors || 'Author not supplied'} ({citation.sourceSnapshot.year ?? 'n.d.'}). <strong>{citation.sourceSnapshot.title}</strong>. {citation.sourceSnapshot.journal || 'Venue not supplied'}.</p><p className="muted">Bibliography snapshot {new Date(citation.metadataRefreshedAt ?? citation.createdAt).toLocaleString()}.</p><div className="button-row">{citationSourceUrl(citation) && <External href={citationSourceUrl(citation)!}>Reference [{citation.number}] source</External>}<button type="button" className="text-button" onClick={() => { try { update(refreshWritingCitation(project, citation.id)); setNotice(`Bibliography snapshot [${citation.number}] refreshed from the saved reference. Evidence-note snapshots were preserved.`); } catch (error) { setNotice(error instanceof Error ? error.message : 'Could not refresh the bibliography snapshot.'); } }}>Refresh reference [{citation.number}] metadata</button></div></li>)}</ol> : <p>No bibliography record has been inserted yet.</p>}
-      <details><summary>Plain-text bibliography preview</summary><pre className="writing-preview">{draftBibliography(project) || 'Insert a saved source to build the bibliography.'}</pre></details>
-      {studio.citations.length > 0 && <FormattedBibliography project={project} citations={studio.citations} />}
       <label className="field"><span>Word citation style</span><select value={docxStyle} onChange={event => save({ writingStudio: { ...studio, citationStyle: event.target.value as CslBibliographyStyle | 'draft' } })}>
         <option value="draft">Numbered draft</option><option value="apa">APA 7</option><option value="ieee">IEEE</option><option value="vancouver">Vancouver</option>
       </select></label>
       {docxError && <p role="alert">{docxError}</p>}
+      {studio.evidenceLinks.length > 0 && <label className="preference-check">
+        <input type="checkbox" checked={includeEvidenceAppendix} onChange={event => setIncludeEvidenceAppendix(event.target.checked)} />
+        Include private evidence appendix in this export and preview
+      </label>}
       <div className="button-row"><button type="button" className="button" disabled={!hasDraft} onClick={() => {
         try { download('manuscript-draft.md', exportMarkdown(), 'text/markdown'); setDocxError(''); }
         catch (error) { setDocxError(error instanceof Error ? error.message : 'Could not export the Markdown draft.'); }
       }}><Download size={16} />Export manuscript draft</button><button type="button" className="button secondary" disabled={!hasDraft} onClick={exportDocx}>Export DOCX draft</button><button type="button" className="button secondary" disabled={!studio.citations.length} onClick={() => download('manuscript-references.ris', exportReferences(manuscriptReferencePapers(project), 'ris'), 'application/x-research-info-systems')}>Export cited RIS</button><button type="button" className="button secondary" disabled={!studio.citations.length} onClick={() => download('manuscript-references.bib', exportReferences(manuscriptReferencePapers(project), 'bibtex'), 'application/x-bibtex')}>Export cited BibTeX</button><button type="button" className="button secondary" disabled={!studio.evidenceLinks.length} onClick={() => download('manuscript-evidence-links.json', JSON.stringify({ format: 'research-atlas-writing-traceability', exportedAt: new Date().toISOString(), projectId: project.id, citations: studio.citations, evidenceLinks: studio.evidenceLinks }, null, 2), 'application/json')}>Export evidence links</button></div>
-      <p className="muted">Markdown and DOCX include filled sections, any earlier freeform draft, bibliography and the evidence traceability appendix. The appendix can contain private interpretation notes. Review it before sharing. DOCX preserves text, headings and numbered references; review tables, equations, page limits and formatting in your document editor.</p>
+      {studio.citations.length > 0 && <details><summary>Review numbered references</summary>
+        <ol className="writing-bibliography">{studio.citations.slice().sort((a, b) => a.number - b.number).map(citation => <li key={citation.id} value={citation.number}><p>{citation.sourceSnapshot.authors || 'Author not supplied'} ({citation.sourceSnapshot.year ?? 'n.d.'}). <strong>{citation.sourceSnapshot.title}</strong>. {citation.sourceSnapshot.journal || 'Venue not supplied'}.</p><p className="muted">Bibliography snapshot {new Date(citation.metadataRefreshedAt ?? citation.createdAt).toLocaleString()}.</p><div className="button-row">{citationSourceUrl(citation) && <External href={citationSourceUrl(citation)!}>Reference [{citation.number}] source</External>}<button type="button" className="text-button" onClick={() => { try { update(refreshWritingCitation(project, citation.id)); setNotice(`Bibliography snapshot [${citation.number}] refreshed from the saved reference. Evidence-note snapshots were preserved.`); } catch (error) { setNotice(error instanceof Error ? error.message : 'Could not refresh the bibliography snapshot.'); } }}>Refresh reference [{citation.number}] metadata</button></div></li>)}</ol>
+      </details>}
+      <details><summary>Plain-text bibliography preview</summary><pre className="writing-preview">{draftBibliography(project) || 'Insert a saved source to build the bibliography.'}</pre></details>
+      {studio.citations.length > 0 && <FormattedBibliography project={project} citations={studio.citations} />}
+      <p className="muted">Draft exports include the manuscript and bibliography. Review document formatting before submission.</p>
     </section>
   </div>;
 }
