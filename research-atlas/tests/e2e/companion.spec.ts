@@ -17,7 +17,7 @@ test('Companion uses the selected project and recognizes a saved Academy result'
       publication_year: 2025, doi: null, cited_by_count: 0,
     }] } });
   });
-  await page.goto('/#roadmap');
+  await page.goto('./#roadmap');
   await expect(page.getByRole('heading', { name: 'Create your research project' })).toBeVisible();
   await capture('empty');
   await openProjectDialog(page);
