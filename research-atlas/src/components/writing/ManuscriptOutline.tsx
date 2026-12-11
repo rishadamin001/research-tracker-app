@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, List, Plus } from 'lucide-react';
 import type { Project } from '@/lib/model';
 import { currentWritingStudio, writingBody, writingSections, type ManuscriptOutline as Outline, type WritingSectionId } from '@/lib/writing-studio';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 
-export function ManuscriptOutline({ project, active, open, apply, references }: {
-  project: Project; active: WritingSectionId; open: (id: WritingSectionId) => void;
+export function ManuscriptOutline({ project, active, open, apply, references, search }: {
+  search: ReactNode; project: Project; active: WritingSectionId; open: (id: WritingSectionId) => void;
   apply: (outline: Outline, removed?: WritingSectionId) => void; references: () => void;
 }) {
   const studio = currentWritingStudio(project);
@@ -22,6 +22,7 @@ export function ManuscriptOutline({ project, active, open, apply, references }: 
   }
   return <div className="manuscript-outline">
     <h3><List size={16} aria-hidden="true" /> Manuscript outline</h3>
+    {search}
     <nav className="writing-section-nav" aria-label="Manuscript sections">
       {outline.map(item => <button type="button" key={item.id} aria-pressed={item.id === active} onClick={() => open(item.id)}>
         {item.title}<small>{writingBody(project, item.id).trim() ? 'Draft' : 'Empty'}{studio.evidenceLinks.some(link => link.sectionId === item.id) ? ' · Evidence linked' : ''}</small>

@@ -184,3 +184,10 @@
 
 .manuscript-materials fieldset { min-inline-size:0; margin-block:.55rem; border:1px solid var(--line); border-radius:.55rem; overflow-wrap:anywhere; }
 .manuscript-materials .preference-check { align-items:start; margin-block:.4rem; }
+
+.document-section { scroll-margin-block-start: 4rem; }
+.document-section + .document-section { border-block-start: 1px solid var(--line); }
+.manuscript-document[data-focused=false] .manuscript-canvas .tiptap { min-height: 4rem; }
+.manuscript-document[data-focused=false] .document-section:focus-within .tiptap { min-height: 7rem; }
+.manuscript-outline-search { margin-block: .35rem .65rem; font-size: .85rem; }
+.manuscript-outline-search input { width: 100%; min-width: 0; }

@@ -38,6 +38,7 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
   const [visited, setVisited] = useState<DeskTool[]>(['sources']);
   const [showDesk, setShowDesk] = useState(!mobile);
   const [showOutline, setShowOutline] = useState(!mobile);
+  const [sectionFocus, setSectionFocus] = useState(false);
   const [showSetup, setShowSetup] = useState(false);
   const [preview, setPreview] = useState<string>();
   const [paperPreview, setPaperPreview] = useState<Paper>();
@@ -81,6 +82,9 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
   const body = writingBody(project, sectionId);
   const manuscriptTitle = studio.setup?.title || project.title;
   const citationNumbers = useMemo(() => new Set(studio.citations.map(citation => citation.number)), [studio.citations]);
+  const totalWords = useMemo(() => [project.manuscript, ...studio.sections.map(item => item.body)]
+    .reduce((count, text) => count + manuscriptWordCount(text, citationNumbers), 0),
+    [project.manuscript, studio.sections, citationNumbers]);
   const words = useMemo(() => manuscriptWordCount(body, citationNumbers), [body, citationNumbers]);
   type CitationAnchor = { marker: string; position?: number; target: WritingTarget };
   const [citationDetail, setCitationDetail] = useState<CitationAnchor>();
@@ -126,7 +130,13 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
   }
   function openSection(id: WritingTarget) {
     if (id === 'legacy') { setShowLegacy(true); setTarget('legacy'); requestAnimationFrame(() => legacyEditor.current?.focus()); }
-    else { setSectionId(id); setTarget(id); setShowAllLinks(false); requestAnimationFrame(() => editor.current?.focus()); }
+    else {
+      setSectionId(id); setTarget(id); setShowAllLinks(false);
+      requestAnimationFrame(() => {
+        document.getElementById('draft-' + id)?.scrollIntoView({ block: 'start' });
+        editor.current?.focus();
+      });
+    }
   }
   function insert(withEvidence: boolean, source = paperId, evidence = claimId) {
     try {
@@ -187,7 +197,13 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
   }
   const headings = sections.filter(item => manuscriptQuery.trim() && (item.title + ' ' + writingBody(project, item.id)).toLocaleLowerCase().includes(manuscriptQuery.trim().toLocaleLowerCase()));
   const matchesEarlier = Boolean(manuscriptQuery.trim() && project.manuscript.toLocaleLowerCase().includes(manuscriptQuery.trim().toLocaleLowerCase()));
-  const outline = <ManuscriptOutline project={project} active={sectionId} open={id => { openSection(id); if (mobile) setShowOutline(false); }}
+  const documentSearch = <details className="manuscript-outline-search"><summary>Search within this manuscript</summary>
+    <label className="field"><span>Find text in manuscript</span><input type="search" value={manuscriptQuery} onChange={event => setManuscriptQuery(event.target.value)} /></label>
+    {headings.map(item => <button className="text-button" key={item.id} onClick={() => { if (mobile) setShowOutline(false); openSection(item.id); }}>{item.title}</button>)}
+    {matchesEarlier && <button className="text-button" onClick={() => { if (mobile) setShowOutline(false); openSection('legacy'); }}>Earlier freeform manuscript</button>}
+    {manuscriptQuery.trim() && !headings.length && !matchesEarlier && <p>No matching section.</p>}
+  </details>;
+  const outline = <ManuscriptOutline search={documentSearch} project={project} active={sectionId} open={id => { openSection(id); if (mobile) setShowOutline(false); }}
     references={() => { if (mobile) setShowOutline(false); requestAnimationFrame(focusExports); }}
     apply={(outline, removed) => save({ writingStudio: { ...studio, outline, sections: studio.sections.filter(item => item.id !== removed),
       ...(studio.revisedSections ? { revisedSections: studio.revisedSections.filter(id => id !== removed) } : {}),
@@ -210,6 +226,7 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
         <button type="button" className="button secondary small" data-tour="writing-outline" aria-expanded={showOutline} aria-haspopup={mobile ? 'dialog' : undefined} onClick={() => setShowOutline(value => !value)}><LayoutPanelLeft size={16} aria-hidden="true" />Outline</button>
         <button type="button" className="button secondary small" data-tour="writing-desk" aria-label="Research Desk" aria-expanded={showDesk} aria-haspopup={mobile ? 'dialog' : undefined} onClick={() => setShowDesk(value => !value)}><PanelRight size={16} aria-hidden="true" />{mobile ? 'Desk' : 'Research Desk'}</button>
         <button type="button" className="button secondary small" data-tour="writing-preview" aria-label="Preview manuscript" aria-haspopup="dialog" onClick={openPreview}>{mobile ? 'Preview' : 'Preview manuscript'}</button>
+        <button type="button" className="button secondary small" aria-pressed={sectionFocus} onClick={() => setSectionFocus(value => !value)}>Section focus</button>
         <button type="button" className="button small" onClick={focusExports}>Export</button>
       </div>
       <div className="manuscript-utilities">
@@ -267,44 +284,43 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
     <div className="writing-workspace-grid" data-outline={!mobile && showOutline} data-desk={!mobile && showDesk}>
       {showOutline && (mobile ? <AtlasDialog title="Manuscript outline" sheet onClose={() => setShowOutline(false)}>{outline}</AtlasDialog> : outline)}
       <div>
-        <section className="writing-editor" aria-label="Manuscript section">
-          <header className="manuscript-section-header"><h2>{section.title}</h2>
-            <ul className="manuscript-milestones" aria-label="Recorded manuscript progress">
+        <div className="writing-editor manuscript-document" data-focused={sectionFocus}>
+          {sections.map(item => <section
+            key={item.id} hidden={sectionFocus && item.id !== sectionId} id={'draft-' + item.id} className="document-section" aria-label={item.title}>
+          <header className="manuscript-section-header"><h2>{item.title}</h2>
+            {item.id === sectionId && <ul className="manuscript-milestones" aria-label="Recorded manuscript progress">
               {studio.outline && <li>Outline created</li>}
               <li>{filled} of {sections.length} sections started</li>
               {sourceCount > 0 && <li>{sourceCount} references in this section</li>}
               {analysisIncluded && <li>Recorded analysis in draft</li>}
               {currentLinks.some(link => link.reviewStatus === 'reviewed' && !writingEvidenceState(project, link).issues.length) && <li>Reviewed evidence linked</li>}
               {completedSections.includes(sectionId) && <li>Revision marked complete</li>}
-            </ul>
+            </ul>}
           </header>
-          {guided && <div className="manuscript-section-coach" data-tone="violet">
+          {guided && item.id === sectionId && <div className="manuscript-section-coach" data-tone="violet">
             <Sparkles size={16} aria-hidden="true" /><span>{section.hint}</span>
             <button type="button" className="text-button" onClick={() => openDesk('guide', true)}>See examples</button>
           </div>}
-          <ManuscriptEditor key={sectionId} ref={editor} body={body} label="Section draft" {...editorActions}
-            onCitation={(marker, position) => setCitationDetail({ marker, position, target: sectionId })}
-            onChange={text => save(changeWritingBody(project, sectionId, text))} onFocus={() => setTarget(sectionId)}
+          <ManuscriptEditor ref={item.id === sectionId ? editor : null} active={item.id === sectionId}
+            body={writingBody(project, item.id)} label={item.id === sectionId ? 'Section draft' : 'Write ' + item.title} {...editorActions}
+            onCitation={(marker, position) => { setSectionId(item.id); setTarget(item.id); setCitationDetail({ marker, position, target: item.id }); }}
+            onChange={text => save(changeWritingBody(project, item.id, text))} onFocus={() => { setSectionId(item.id); setTarget(item.id); setShowAllLinks(false); }}
             openGuide={() => openDesk('guide', true)} />
-          <p className="muted manuscript-status">{words} {words === 1 ? 'word' : 'words'}{saveState && <> · <span>{'Draft status: ' + saveState}</span></>}</p>
+          </section>)}
+          <p className="muted manuscript-status">{words} {words === 1 ? 'word' : 'words'} in {section.title} &middot; {totalWords} in manuscript{saveState && <> · <span>{'Draft status: ' + saveState}</span></>}</p>
           {notice && <p role="status">{notice}</p>}
-        </section>
-        <details className="panel"><summary>Search within this manuscript</summary>
-          <label className="field"><span>Find text in manuscript</span><input type="search" value={manuscriptQuery} onChange={event => setManuscriptQuery(event.target.value)} /></label>
-          {headings.map(item => <button className="text-button" key={item.id} onClick={() => openSection(item.id)}>{item.title}</button>)}
-          {matchesEarlier && <button className="text-button" onClick={() => openSection('legacy')}>Earlier freeform manuscript</button>}
-          {manuscriptQuery.trim() && !headings.length && !matchesEarlier && <p>No matching section.</p>}
-        </details>
+        </div>
+
         <section className="panel" aria-label="Evidence linked to this section"><h3><Link2 size={17} aria-hidden="true" /> Evidence linked to this section</h3>
           {!currentLinks.length && <p>No located evidence is linked yet. A bibliography-only citation does not record the passage behind an assertion. Select an evidence note to add that link.</p>}
           {links.map(link => { const state = writingEvidenceState(project, link); return <article className="writing-evidence" key={link.id}><h4>Reference {state.citation ? `[${state.citation.number}]` : '(missing)'} · {state.citation?.sourceSnapshot.title ?? 'Citation unavailable'}</h4><p><strong>Recorded source summary:</strong> {link.claimText}</p><p><strong>Location:</strong> {evidenceLabels[link.evidenceLevel]} · {link.locator}</p><p><strong>Your interpretation:</strong> {link.interpretation || 'Not recorded.'}</p><p><strong>Uncertainty:</strong> {link.uncertainty || 'Not recorded.'}</p>{state.issues.length ? <ul className="writing-warnings">{state.issues.map(issue => <li key={issue}>{issue}</li>)}</ul> : <p className="muted">The current note is marked reviewed and no changed recorded field was detected. Verify the underlying source yourself.</p>}<div className="button-row">{state.citation && citationSourceUrl(state.citation) && <External href={citationSourceUrl(state.citation)!}>Return to source</External>}<a className="text-button" href={`#extract?paper=${encodeURIComponent(state.paper?.id ?? state.citation?.paperId ?? '')}`}>Review source evidence <ArrowRight size={15} /></a><button className="text-button danger" type="button" onClick={() => { update({ writingStudio: { ...studio, evidenceLinks: studio.evidenceLinks.filter(item => item.id !== link.id) } }); setNotice('Evidence link removed. Draft text, citation and original source note remain available.'); }}>Remove this draft link</button></div></article>; })}
           {currentLinks.length > 20 && <button type="button" className="text-button" onClick={() => setShowAllLinks(!showAllLinks)}>{showAllLinks ? 'Show latest 20 links' : `Show all ${currentLinks.length} links`}</button>}
         </section>
-        <section className="panel"><h3>Earlier freeform manuscript</h3><p>Your existing manuscript remains separate. Copy it into a structured section when you choose; no automatic migration changes its wording.</p><button type="button" className="text-button" aria-expanded={showLegacy} onClick={() => { setShowLegacy(!showLegacy); if (showLegacy) setTarget(sectionId); }}>{showLegacy ? 'Hide earlier draft' : 'Open earlier draft'}</button>
+        {(showLegacy || project.manuscript.trim()) && <section className="panel"><h3>Earlier freeform manuscript</h3><p>Your existing manuscript remains separate. Copy it into a structured section when you choose; no automatic migration changes its wording.</p><button type="button" className="text-button" aria-expanded={showLegacy} onClick={() => { setShowLegacy(!showLegacy); if (showLegacy) setTarget(sectionId); }}>{showLegacy ? 'Hide earlier draft' : 'Open earlier draft'}</button>
           {showLegacy && <><ManuscriptEditor ref={legacyEditor} body={project.manuscript} label="Manuscript draft" {...editorActions}
             onCitation={(marker, position) => setCitationDetail({ marker, position, target: 'legacy' })}
             onChange={text => save({ manuscript: text })} onFocus={() => setTarget('legacy')} /><button type="button" className="button secondary" disabled={!project.manuscript.trim() || writingBody(project, sectionId).includes(project.manuscript)} onClick={() => { try { save(changeWritingBody(project, sectionId, [writingBody(project, sectionId), project.manuscript].filter(Boolean).join('\n\n'))); setNotice('Earlier draft copied to this section. The original is still preserved.'); } catch (error) { setNotice(error instanceof Error ? error.message : 'Could not copy the earlier draft.'); } }}>Copy earlier draft to {section.title}</button></>}
-        </section>
+        </section>}
       </div>
 
       {renderDesk(<>
