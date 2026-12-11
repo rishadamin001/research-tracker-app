@@ -5,7 +5,9 @@
 - Continued from 0.23.1. Reused Home, My Research, Command Center, the existing conditional Writing Journey, Tiptap, and provider recovery.
 - Initial setup reuses recorded discipline and research stage. Users can choose saved papers, evidence, and notebook notes to review in Writing Mentor. The choices persist with the setup and backups. Outline application leaves draft prose and citations in place.
 - Find relevant examples stages editable keywords for the chosen writing objective. Search cards distinguish abstracts and show matching metadata terms. The existing preview, save, citation, and alternate-provider actions remain available.
-- Twenty-one focused unit checks and four desktop/mobile production workflows passed. The browser tests cover a new project from Home, journey and outline, provider recovery, preview, Word export, and mode switching on a saved manuscript. Next release action: required PR and Pages checks, then capture the live experience.
+- Twenty-one focused unit checks and four desktop/mobile production workflows passed. The browser tests cover a new project from Home, journey and outline, provider recovery, preview, Word export, and mode switching on a saved manuscript.
+- [PR #35](https://github.com/rishadamin001/research-tracker-app/pull/35) passed and [Pages run 48840293075](https://github.com/rishadamin001/research-tracker-app/actions/runs/48840293075) verified and deployed `97affdb56fed366161f884baf54f4edb592379be`. The gate passed 484 browser cases, 152 frontend tests, 10 backend tests and four account fixtures.
+- Four fresh desktop and mobile browser cases passed on the public build with controlled provider results, and the [independent live provider check](https://github.com/rishadamin001/research-tracker-app/actions/runs/48840292924) passed. Screenshots of both workflows are in `outputs/atlas-0.24.0-guided-manuscript-screenshots.zip` in the shared workspace.
 - Resume the Atlas Reader highlight milestone after this release. See the page-relative selection and exact-PDF anchoring checkpoint below.
 
 ## 0.23.1 cold Home stylesheet fix
