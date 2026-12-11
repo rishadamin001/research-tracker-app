@@ -1,5 +1,12 @@
 # Research Atlas development status
 
+## 0.25.0 continuous manuscript canvas
+
+- First professional-workspace increment. WritingStudio composes the existing bounded Tiptap section editors into one editable canvas. Focus mode hides other sections without replacing the current editor or copying manuscript data. Each section keeps its own transaction history, identity and citation/evidence target. Selection and undo across section boundaries remain unsupported.
+- Formatting and guidance follow the active section. The status bar includes active-section and manuscript counts, including earlier freeform prose. Search is part of the outline. Empty legacy panels are suppressed. No storage migration or new dependencies.
+- Release regression: edit two sections, switch views, continue typing and reopen the saved manuscript on desktop and mobile. Existing export and tutorial workflows also exercise the new canvas.
+- Next: consolidate bibliography/export controls and make the private evidence appendix an explicit export choice. Then implement nested academic structures, research round-trip with restored selection, and exact-PDF highlights before progressing through the remaining agreed milestones.
+
 ## 0.24.0 guided manuscript follow-up
 
 - Continued from 0.23.1. Reused Home, My Research, Command Center, the existing conditional Writing Journey, Tiptap, and provider recovery.
