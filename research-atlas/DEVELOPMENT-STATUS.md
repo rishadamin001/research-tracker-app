@@ -1,5 +1,13 @@
 # Research Atlas development status
 
+## 0.24.0 guided manuscript follow-up
+
+- Continued from 0.23.1. Reused Home, My Research, Command Center, the existing conditional Writing Journey, Tiptap, and provider recovery.
+- Initial setup reuses recorded discipline and research stage. Users can choose saved papers, evidence, and notebook notes to review in Writing Mentor. The choices persist with the setup and backups. Outline application leaves draft prose and citations in place.
+- Find relevant examples stages editable keywords for the chosen writing objective. Search cards distinguish abstracts and show matching metadata terms. The existing preview, save, citation, and alternate-provider actions remain available.
+- Twenty-one focused unit checks and four desktop/mobile production workflows passed. The browser tests cover a new project from Home, journey and outline, provider recovery, preview, Word export, and mode switching on a saved manuscript. Next release action: required PR and Pages checks, then capture the live experience.
+- Resume the Atlas Reader highlight milestone after this release. See the page-relative selection and exact-PDF anchoring checkpoint below.
+
 ## 0.23.1 cold Home stylesheet fix
 
 - Moved the Manuscript Studio Home card grid, spacing, icon, and light/dark styles into the eager editorial stylesheet. The shared writing-journey icon rule still has a single definition. The three starting paths and existing manuscript entry remain intact.

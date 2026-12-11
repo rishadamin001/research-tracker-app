@@ -32,7 +32,19 @@ test('Home opens an isolated practice or a project, then tables and grouped cita
   await page.getByLabel('Working title').fill('Library access research');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page).toHaveURL(/#writing$/);
-  await page.getByRole('button', { name: 'Start writing freely' }).click();
+  await page.getByRole('button', { name: 'Build a personalized manuscript' }).click();
+  const journey = page.getByRole('dialog', { name: 'Personalize your manuscript' });
+  await journey.getByRole('button', { name: 'Literature review', exact: true }).click();
+  await capture('fresh-journey');
+  await journey.getByRole('button', { name: 'Continue', exact: true }).click();
+  await journey.getByRole('button', { name: 'Organize themes', exact: true }).click();
+  await journey.getByRole('button', { name: 'Continue', exact: true }).click();
+  await journey.getByRole('button', { name: 'Skip', exact: true }).click();
+  await journey.getByRole('button', { name: 'Skip', exact: true }).click();
+  await journey.getByRole('button', { name: 'Preview outline' }).click();
+  await journey.getByLabel('Section 2 title').fill('Library access background');
+  await capture('fresh-outline');
+  await journey.getByRole('button', { name: 'Use this outline' }).click();
 
   const draft = page.getByRole('textbox', { name: 'Section draft', exact: true });
   await draft.fill('QA regression: Campus study spaces.');
@@ -73,7 +85,9 @@ test('Home opens an isolated practice or a project, then tables and grouped cita
 
   await showResearchDesk(page);
   const desk = page.getByRole('complementary', { name: 'Research Desk' });
-  await desk.getByRole('button', { name: 'Find papers', exact: true }).click();
+  await desk.getByRole('button', { name: 'Guide', exact: true }).click();
+  await capture('fresh-mentor');
+  await desk.getByRole('button', { name: 'Find relevant examples' }).click();
   await desk.getByRole('textbox', { name: 'Search literature' }).fill(query);
   await desk.getByRole('button', { name: 'Search papers', exact: true }).click();
   await desk.getByRole('button', { name: 'Search Crossref instead' }).click();

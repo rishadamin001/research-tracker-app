@@ -1,4 +1,5 @@
 'use client';
+import { matchingPaperTerms } from '@/lib/paper-relevance';
 import { EditableExample } from '@/components/shared/EditableExample';
 
 
@@ -41,7 +42,7 @@ function newSearchPapers(papers: Paper[], previouslySeen?: ReadonlySet<string>) 
   return { papers: newPapers, seen };
 }
 
-export function DiscoverPapers({ project, update, notify, initialQuery, initialRun, openProjects, onCreateForPaper, onNote, onScreen, onSaveToLibrary, isSavedToLibrary, embedded = false, proposedKeywords }: Omit<PaperSearchProps, 'openProjects'> & { openProjects?: PaperSearchProps['openProjects']; embedded?: boolean; proposedKeywords?: { text: string } }) {
+export function DiscoverPapers({ project, update, notify, initialQuery, initialRun, openProjects, onCreateForPaper, onNote, onScreen, onSaveToLibrary, isSavedToLibrary, embedded = false, proposedKeywords }: Omit<PaperSearchProps, 'openProjects'> & { openProjects?: PaperSearchProps['openProjects']; embedded?: boolean; proposedKeywords?: { text: string; examples?: boolean } }) {
   const [tool, setTool] = useState<SearchTool>();
   const closeTool=useCallback(()=>setTool(undefined),[]);
   const [preview, setPreview] = useState<Paper>();
@@ -348,6 +349,7 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
           || savedPaper.readingCost?.amount !== paper.readingCost?.amount || savedPaper.readingCost?.currency !== paper.readingCost?.currency
           || savedPaper.journalFee?.amount !== paper.journalFee?.amount || savedPaper.journalFee?.currency !== paper.journalFee?.currency
           || savedPaper.journalFee?.usd !== paper.journalFee?.usd);
+        const matches = proposedKeywords?.examples && results ? matchingPaperTerms(paper, results.run.userQuery).slice(0, 4) : undefined;
         return (
           <article className="panel paper" data-tour="discover-paper" key={paper.id}>
             <div className="paper-result-tags">
@@ -359,7 +361,8 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
             <PublicationIdentity title={paper.journal} publisher={paper.publisher} type={paper.venueType} />
             <h3 ref={index === 0 ? firstResult : undefined} tabIndex={index === 0 ? -1 : undefined}>{paper.title}</h3>
             <p>{paper.authors || 'Authors not supplied'}</p>
-            {paper.abstract && <p className="abstract-preview">{paper.abstract}</p>}
+            {matches && <p className="muted">{matches.length ? 'Search terms found in metadata: ' + matches.join(', ') : 'Suggested by the provider for this search. Check the abstract for fit.'}</p>}
+            {paper.abstract && <p className="abstract-preview">{matches && <strong>Abstract · </strong>}{paper.abstract}</p>}
             <button type="button" className="text-button" aria-haspopup="dialog" onClick={()=>setPreview(paper)}>Preview paper</button>
             {onSaveToLibrary && <button type="button" className="button secondary small" disabled={isSavedToLibrary?.(paper)} onClick={() => onSaveToLibrary(paper)}>
               {isSavedToLibrary?.(paper) ? 'Saved to Library' : 'Save to Library'}

@@ -14,12 +14,18 @@ const sectionSchema = z.object({ id: sectionIdSchema, body: z.string().max(20000
 const outlineEntry = z.object({ id: sectionIdSchema, title: z.string().trim().min(1).max(120) });
 export const manuscriptKinds = ['Quantitative research', 'Qualitative research', 'Mixed-methods research', 'Literature review', 'Systematic review', 'Conceptual paper', 'Research proposal', 'Case study', 'Technical research', 'Thesis', 'Custom or undecided'] as const;
 export const manuscriptStyles = ['draft', 'apa', 'ieee', 'vancouver'] as const;
+export const manuscriptMaterialLimit = 300;
 const manuscriptSetup = z.object({
   kind: z.enum(manuscriptKinds), title: z.string().trim().max(200), author: z.string().trim().max(200),
   readiness: z.string().trim().max(120), output: z.string().trim().max(120),
   guidance: z.enum(['guided', 'concise', 'independent']),
   context: z.string().max(4000),
   objective: z.string().trim().max(200).optional(),
+  materials: z.object({
+    papers: z.array(z.string().min(1).max(500)).max(manuscriptMaterialLimit),
+    evidence: z.array(z.string().min(1).max(537)).max(manuscriptMaterialLimit),
+    notes: z.array(z.uuid()).max(manuscriptMaterialLimit),
+  }).optional(),
 });
 const sourceSnapshotSchema = z.object({
   id: z.string().max(500), title: z.string().max(20000), authors: z.string().max(20000), year: z.number().nullable(),

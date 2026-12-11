@@ -2,6 +2,8 @@ import { BookOpen, ChevronRight, Search, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import type { Paper, Project } from '@/lib/model';
 import type { ManuscriptSetup, WritingSectionId } from '@/lib/writing-studio';
+import { manuscriptMaterials } from './ManuscriptMaterials';
+import { matchingPaperTerms } from '@/lib/paper-relevance';
 import { ContextGuide } from '@/components/planning/ContextGuide';
 
 const prompts: Record<string, [string, string][]> = {
@@ -49,12 +51,12 @@ function guidanceFor(id: WritingSectionId, title: string, project: Project, setu
 }
 
 function relevantSources(project: Project, title: string, setup?: ManuscriptSetup) {
-  const terms = new Set([project.topic, project.question, setup?.objective ?? '', title].join(' ').toLowerCase().match(/\p{L}{4,}/gu) ?? []);
+  const context = [project.topic, project.question, setup?.objective, title].filter(Boolean).join(' ');
   return project.papers.filter(paper => paper.decision !== 'exclude' && !paper.isRetracted && (paper.doi || paper.url)).map(paper => {
-    const metadata = [paper.title, paper.abstract ?? '', paper.journal].join(' ').toLowerCase();
-    const matches = [...terms].filter(term => metadata.includes(term));
-    return { paper, matches, priority: matches.length * 4 + Number(paper.decision === 'include') + Number(Boolean(paper.oa)) };
-  }).filter(item => item.matches.length).sort((a, b) => b.priority - a.priority).slice(0, 3);
+    const matches = matchingPaperTerms(paper, context);
+    const selected = Boolean(setup?.materials?.papers.includes(paper.id));
+    return { paper, matches, selected, priority: Number(selected) * 1000 + matches.length * 4 + Number(paper.decision === 'include') };
+  }).filter(item => item.selected || item.matches.length).sort((a, b) => b.priority - a.priority).slice(0, 3);
 }
 
 export function ManuscriptGuide({ id, title, hint, project, setup, insert, research, keywords, applyKeywords, close, tutorial, recommend, writeIndependently }: {
@@ -76,10 +78,26 @@ export function ManuscriptGuide({ id, title, hint, project, setup, insert, resea
     : id === 'methods' && label === 'Design' && (setup?.kind === 'Research proposal' || setup?.readiness === 'Planning')
       ? '[Describe the proposed design and selection criteria]. [State the planned analysis and review requirements].'
       : '[Write in your own words. ' + question + ']';
-  const relatedKeywords = keywords.length && label === 'Research gap' ? [...keywords, (project.topic.trim() + ' limitations').slice(0, 300)] : keywords;
+  const focusTerms: Record<string, string> = {
+    Background: 'background review', Problem: 'research problem', 'Existing evidence': 'comparative studies',
+    'Research gap': 'limitations', Objectives: 'research objectives', 'Planned analysis': 'study methods',
+    'Search and eligibility': 'systematic review methods', 'Recorded findings': 'findings', Interpretation: 'discussion',
+  };
+  const focusTerm = focusTerms[label];
+  const suggestedQuery = focusTerm && keywords[0] ? (keywords[0] + ' ' + focusTerm).slice(0, 300) : (keywords[1] ?? keywords[0] ?? '');
+  const suggestions = [...new Set([suggestedQuery, ...keywords].filter(Boolean))];
+  const materials = setup?.materials;
+  const contextGroups = materials ? manuscriptMaterials(project).map(group => ({
+    ...group, entries: group.entries.filter(item => materials[group.key].includes(item.id)),
+  })).filter(group => group.entries.length) : [];
   return <section className="panel" aria-label="Section writing guide">
     <h3><Sparkles size={17} aria-hidden="true" /> Writing Mentor</h3>
     <p>{hint}</p>
+    {(project.question || project.questionDraft) && <p className="muted">Research question · {project.question || project.questionDraft}</p>}
+    {contextGroups.length > 0 && <details><summary>Review your selected writing materials</summary>
+      {contextGroups.map(group => <div key={group.key}><h4>{group.title}</h4>
+        <ul>{group.entries.map(item => <li key={item.id}>{item.label}</li>)}</ul></div>)}
+    </details>}
     {setup?.objective && <p className="muted">Current objective · {setup.objective}</p>}
     {id === 'methods' && (project.design || project.sampling || project.instruments || project.ethics) && <details>
       <summary>Read your recorded study plan</summary>
@@ -91,6 +109,9 @@ export function ManuscriptGuide({ id, title, hint, project, setup, insert, resea
       : <p className="muted">Add actual results when your analysis is available.</p>)}
     <div className="button-row manuscript-blocks">{blocks.map(([name], index) => <button key={name} type="button" className="button secondary small" aria-pressed={selected === index} onClick={() => {setSelected(index); setExample(undefined);}}>{name}</button>)}</div>
     <p><strong>{label}</strong><br />{question}</p>
+    {suggestedQuery && <button type="button" className="button small" onClick={() => applyKeywords(suggestedQuery)}>
+      <Search size={15} aria-hidden="true" />Find relevant examples
+    </button>}
     <label className="field"><span>Editable instructional example</span><textarea rows={3} value={example ?? sample} onChange={event => setExample(event.target.value)} /></label>
     <div className="button-row">
       <button type="button" className="button secondary small" disabled={example === ''} onClick={() => insert(example ?? sample)}>Insert prompt</button>
@@ -100,15 +121,15 @@ export function ManuscriptGuide({ id, title, hint, project, setup, insert, resea
       <button type="button" className="text-button" onClick={() => research(id === 'introduction' ? 'search' : 'evidence')}>{id === 'introduction' ? 'Find background papers' : 'Review recorded evidence'}</button>
       <button type="button" className="text-button" onClick={() => research('sources')}>Open saved sources</button>
     </div>
-    {relatedKeywords.length > 0 && <div className="manuscript-guide-keywords">
-      <h4>Find published examples</h4>
+    {suggestions.length > 1 && <div className="manuscript-guide-keywords">
+      <h4>Other search keywords</h4>
       <p className="muted">Review the keywords before sending a search. Find papers with a similar question or approach.</p>
-      {[...new Set(relatedKeywords)].map(keyword => <button type="button" className="button secondary small" key={keyword} onClick={() => applyKeywords(keyword)}><Search size={15} aria-hidden="true" />{keyword}</button>)}
+      {suggestions.filter(keyword => keyword !== suggestedQuery).map(keyword => <button type="button" className="button secondary small" key={keyword} onClick={() => applyKeywords(keyword)}><Search size={15} aria-hidden="true" />{keyword}</button>)}
     </div>}
     {examples.length > 0 && <div className="manuscript-guide-keywords"><h4>Related saved papers</h4>
-      {examples.map(({ paper, matches }, i) => <article key={paper.id + ':' + i}>
+      {examples.map(({ paper, matches, selected }, i) => <article key={paper.id + ':' + i}>
         <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => recommend(paper)}><BookOpen size={15} aria-hidden="true" />{paper.title}</button>
-        <p className="muted">Matches {matches.slice(0, 3).join(', ')} · {paper.oa ? 'Open-access record' : 'Check access'} · {paper.abstract ? 'Abstract available' : 'Metadata available'}</p>
+        <p className="muted">{selected ? 'Selected for this manuscript' : 'Matches ' + matches.slice(0, 3).join(', ')} · {paper.oa ? 'Open-access record' : 'Check access'} · {paper.abstract ? 'Abstract available' : 'Metadata available'}</p>
       </article>)}
     </div>}
     <ContextGuide stage="writing" label="Before sharing your manuscript" />

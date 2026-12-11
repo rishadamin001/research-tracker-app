@@ -5,7 +5,7 @@ export const snapshotLimit = 8;
 export const snapshotBudgetBytes = 10_000_000;
 // Older clients must refuse the newer envelope rather than strip new project
 // fields, including notebook entries, on save.
-export const workspaceFormatVersion = 5;
+export const workspaceFormatVersion = 6;
 const snapshotInterval = 60_000;
 const noticeKey = 'atlas-workspace-revision';
 const channelName = 'atlas-workspace-changes';
@@ -23,7 +23,7 @@ export class WorkspaceRecoveryRequiredError extends Error {
 }
 export function decodeWorkspace(raw: unknown): WorkspaceState {
   if (raw === undefined) return { projects: [], revision: 0 };
-  if (!raw || typeof raw !== 'object' || !('schemaVersion' in raw) || ![1, 2, 3, 4, workspaceFormatVersion].includes(Number(raw.schemaVersion)) || typeof raw.schemaVersion !== 'number' || !('projects' in raw) || !Array.isArray(raw.projects) || raw.projects.length > 100) throw Error('Saved workspace format could not be read. No stored records have been changed.');
+  if (!raw || typeof raw !== 'object' || !('schemaVersion' in raw) || ![1, 2, 3, 4, 5, workspaceFormatVersion].includes(Number(raw.schemaVersion)) || typeof raw.schemaVersion !== 'number' || !('projects' in raw) || !Array.isArray(raw.projects) || raw.projects.length > 100) throw Error('Saved workspace format could not be read. No stored records have been changed.');
   const revision = 'revision' in raw ? raw.revision : 0;
   if (!Number.isSafeInteger(revision) || Number(revision) < 0) throw Error('Saved workspace revision is invalid. No stored records have been changed.');
   const projects: Project[] = [], ids = new Set<string>();
@@ -138,7 +138,8 @@ async function writeWorkspace({ projects, retained, expectedRevision, snapshotOn
         if (shouldSnapshot) store.put(appendSnapshot(snapshots, snapshotOf(current, restoreId ? 'before-restore' : 'automatic'), !!restoreId), 'snapshots');
         if (current.revision >= Number.MAX_SAFE_INTEGER) throw Error('The workspace revision limit was reached. Export a portable backup before continuing.');
         const revision = current.revision + 1;
-        store.put({ schemaVersion: nextRetained.length ? workspaceFormatVersion : 4, ...(nextRetained.length ? { retained: nextRetained } : {}), exportedAt: new Date().toISOString(), projects: nextProjects, revision }, 'projects');
+        const hasWritingMaterials = nextProjects.some(project => project.writingStudio?.setup?.materials || project.writingStudio?.journeyDraft?.setup.materials);
+        store.put({ schemaVersion: hasWritingMaterials ? workspaceFormatVersion : nextRetained.length ? 5 : 4, ...(nextRetained.length ? { retained: nextRetained } : {}), exportedAt: new Date().toISOString(), projects: nextProjects, revision }, 'projects');
         changed = true; result = { revision, projects: nextProjects, retained: nextRetained };
       } catch (error) { failure = error; tx.abort(); }
     };

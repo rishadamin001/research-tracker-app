@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, BarChart3, BookOpen, Check, ClipboardList, Code2
 import type { Project } from '@/lib/model';
 import { manuscriptKinds, type ManuscriptJourneyDraft, type ManuscriptSetup } from '@/lib/writing-studio';
 import { manuscriptObjectives, proposeManuscriptOutline } from '@/lib/manuscript-journey';
+import { ManuscriptMaterials, manuscriptMaterials } from './ManuscriptMaterials';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 
 const defaultKind = { quantitative: 'Quantitative research', qualitative: 'Qualitative research', mixed: 'Mixed-methods research', literature: 'Literature review' } as const;
@@ -41,12 +42,14 @@ export function ManuscriptSetupDialog({ project, close, saveDraft, independent, 
     step: 0,
     setup: project.writingStudio?.setup ?? {
       kind: project.studyType ? defaultKind[project.studyType] : 'Custom or undecided',
-      title: project.title.slice(0, 200), author: '', readiness: '', output: '', guidance: 'guided',
-      context: [project.topic, project.question || project.questionDraft, project.objectives, project.design, project.setting].filter(Boolean).join('\n').slice(0, 4000),
+      title: project.title.slice(0, 200), author: '', output: '', guidance: 'guided',
+      readiness: project.analysisRecord.trim() ? 'Analyzing' : project.design.trim() ? 'Planning' : project.papers.length ? 'Reviewing literature' : '',
+      context: [project.discipline, project.topic, project.question || project.questionDraft, project.objectives, project.design, project.setting].filter(Boolean).join('\n').slice(0, 4000),
     },
   });
   const { setup, outline, step } = draft;
   const ActiveIcon = steps[step].icon;
+  const materials = step === 4 ? manuscriptMaterials(project) : undefined;
   function set<K extends keyof ManuscriptSetup>(key: K, value: ManuscriptSetup[K]) {
     const changesOutline = (key === 'kind' || key === 'objective' || key === 'output') && value !== setup[key];
     if (changesOutline && outline && !window.confirm('Update this decision and rebuild the proposed outline? Your saved manuscript stays as it is.')) return;
@@ -107,6 +110,7 @@ export function ManuscriptSetupDialog({ project, close, saveDraft, independent, 
           </button>)}
         </div>
       </>}
+      {materials && <ManuscriptMaterials groups={materials} selection={setup.materials} onChange={value => set('materials', value)} />}
       {step === 5 && outline && <>
         <p>Edit the headings before applying. Existing draft text and source links stay in their sections.</p>
         <ol className="manuscript-setup-outline">{outline.map((item, index) => <li key={item.id}>
