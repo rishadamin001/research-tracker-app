@@ -296,8 +296,9 @@ export default function Atlas() {
   const project = projects.find(item => item.id === active);
   const current = roadmap.find(task => task.id === view);
   const projectId = project?.id;
-  const context = useMemo(() => project && projectContext(project), [project]);
   const guidedCompanion = preferences.interfaceMode !== 'expert' && preferences.contextHelp !== false;
+  const contextProject = view === 'roadmap' || (guidedCompanion && current && view !== 'writing') ? project : undefined;
+  const context = useMemo(() => contextProject && projectContext(contextProject), [contextProject]);
   const activity = searchActivity?.projectId === projectId ? searchActivity : undefined;
   const keywordTopic = view === 'discover' && activity ? project?.topic.trim().slice(0, 300) : undefined;
   const activityKeywords = useMemo(() => keywordTopic ? { text: keywordTopic } : undefined, [keywordTopic]);

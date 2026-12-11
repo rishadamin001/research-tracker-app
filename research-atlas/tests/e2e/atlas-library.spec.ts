@@ -110,6 +110,7 @@ test('a Library metadata correction reaches the existing Writing Studio citation
   await page.getByText('Saved on this device', { exact: true }).waitFor({ state: 'attached' });
   await page.goto('/#writing');
   await expect(page.getByRole('heading', { name: 'Atlas Manuscript Studio', exact: true })).toBeVisible();
+  await page.getByText('Review numbered references', { exact: true }).click();
   await expect(page.locator('.writing-bibliography')).toContainText('Ada Corrected, Bruno Test (2024). Corrected housing title');
   await expect(page.getByRole('button', { name: 'Refresh reference [1] metadata', exact: true })).toBeVisible();
   await page.reload();

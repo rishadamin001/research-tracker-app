@@ -1,4 +1,4 @@
-.companion-overview { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:.75rem; }
+.companion-overview { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:.75rem; margin-block:.75rem; }
 .companion-overview > .panel { margin-block:0; min-width:0; }
 .companion-overview .panel h2, .companion-activity .eyebrow { display:flex; align-items:center; gap:.5rem; }
 .panel.companion-activity { border-inline-start:3px solid var(--accent, #6551bd); overflow-wrap:anywhere; }

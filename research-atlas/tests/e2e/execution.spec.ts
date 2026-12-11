@@ -49,6 +49,7 @@ test('data notes, source citations, and journal checks stay in the same project'
   await page.getByLabel('Reference from this project').selectOption({ label: 'Evidence in community libraries (2025)' });
   await page.getByRole('button', { name: 'Insert citation' }).click();
   await expect(page.getByLabel('Section draft', { exact: true })).toHaveText(/\[1\]/);
+  await page.getByText('Review numbered references', { exact: true }).click();
   await expect(page.locator('.writing-bibliography')).toBeVisible();
   await expect(page.locator('.writing-bibliography')).toContainText(/Ada Example \(2025\)/);
 
