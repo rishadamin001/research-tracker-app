@@ -33,7 +33,7 @@ function readTracker() {
   } catch { return { items: [], original: null, readable: false }; }
 }
 
-export function ConferencePlanner({project}: {project?: Project}) {
+export function ConferencePlanner({project,initialQuery = ''}: {project?: Project; initialQuery?: string}) {
   const {feed, warning} = useConferenceFeed();
   const catalogue = feed?.events ?? conferences;
   const catalogueById = new Map(catalogue.map(event => [event.id,event]));
@@ -47,7 +47,7 @@ export function ConferencePlanner({project}: {project?: Project}) {
   const [today, setToday] = useState(localDateKey);
   const [tracker, setTracker] = useState(readTracker);
   const saved = tracker.items;
-  const [filters, setFilters] = useState(emptyConferenceFilters);
+  const [filters, setFilters] = useState({...emptyConferenceFilters,query:initialQuery});
   const [limit, setLimit] = useState(pageSize);
   const [editor, setEditor] = useState<Conference | 'new' | null>(null);
   const [message, setMessage] = useState('');

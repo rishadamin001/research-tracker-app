@@ -26,13 +26,13 @@ import { LibraryPdf } from '@/components/references/LibraryPdf';
 import { libraryIdentity } from '@/lib/atlas-library';
 import { useMobileViewport } from '@/components/workspace/mobileViewport';
 
-type Props = { project: Project; update: (patch: Partial<Project>) => void; interfaceMode?: 'guided' | 'expert'; initialSelection?: WritingSelection; onNote?: (paperId?: string) => void; saveState?: string; onEditingChange?: (editing: boolean) => void; headerTools?: ReactNode };
+type Props = { defaultCitation?: NonNullable<Project['writingStudio']>['citationStyle']; project: Project; update: (patch: Partial<Project>) => void; interfaceMode?: 'guided' | 'expert'; initialSelection?: WritingSelection; onNote?: (paperId?: string) => void; saveState?: string; onEditingChange?: (editing: boolean) => void; headerTools?: ReactNode };
 const evidenceLabels = { metadata: 'Metadata only', abstract: 'Abstract', full_text: 'Full text', user_observation: 'Author observation' } as const;
 const deskTools = { sources: ['Sources', BookOpen], evidence: ['Evidence', Link2], notes: ['Notes', NotebookPen],
   guide: ['Guide', Sparkles], search: ['Find papers', Search], review: ['Review', ClipboardCheck] } as const;
 type DeskTool = keyof typeof deskTools;
 
-export function WritingStudio({ project, update, interfaceMode = 'guided', initialSelection, onNote, saveState, onEditingChange, headerTools }: Props) {
+export function WritingStudio({ defaultCitation, project, update, interfaceMode = 'guided', initialSelection, onNote, saveState, onEditingChange, headerTools }: Props) {
   const mobile = useMobileViewport();
   const [desk, setDesk] = useState<DeskTool>('sources');
   const [visited, setVisited] = useState<DeskTool[]>(['sources']);
@@ -59,7 +59,7 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
   const [target, setTarget] = useState<WritingTarget>('introduction');
   const editor = useRef<ManuscriptEditorHandle>(null), legacyEditor = useRef<ManuscriptEditorHandle>(null);
   const studio = currentWritingStudio(project), sections = writingSections(project);
-  const docxStyle = studio.citationStyle ?? 'draft';
+  const docxStyle = studio.citationStyle ?? defaultCitation ?? 'draft';
   const section = sections.find(item => item.id === sectionId)!;
   const paperMatches = project.papers.filter(paper => paper.id === paperId);
   const selectedPaper = paperId.trim() && paperMatches.length === 1 ? paperMatches[0] : undefined;
@@ -231,7 +231,7 @@ export function WritingStudio({ project, update, interfaceMode = 'guided', initi
         <button type="button" className="button small" onClick={focusExports}>Export</button>
       </div>
       <div className="manuscript-utilities">
-        {!needsSetup && <button className="text-button manuscript-personalize" aria-haspopup="dialog" onClick={() => setShowSetup(true)}>{studio.journeyDraft ? 'Resume Writing Journey' : 'Personalize manuscript'}</button>}
+        {interfaceMode === 'guided' && !needsSetup && <button className="text-button manuscript-personalize" aria-haspopup="dialog" onClick={() => setShowSetup(true)}>{studio.journeyDraft ? 'Resume Writing Journey' : 'Personalize manuscript'}</button>}
         {headerTools}
       </div>
     </section>

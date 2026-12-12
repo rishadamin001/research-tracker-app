@@ -24,6 +24,8 @@ test('Guided Explorer replays the Discover walkthrough and inserts an example on
   await setWorkspaceMode(page, 'expert');
   await expect(search).toHaveValue('My own query');
   await expect(page).toHaveURL(/#paper-search$/);
+  await expect(page.getByRole('button', { name: 'Show me how on this page' })).toHaveCount(0);
+  await setWorkspaceMode(page, 'guided');
   await page.getByRole('button', { name: 'Show me how on this page', exact: true }).click();
   await expect(coach).toBeVisible();
 });

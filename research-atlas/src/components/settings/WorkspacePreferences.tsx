@@ -15,7 +15,7 @@ export function WorkspacePreferences({ value, onChange, onReplayTutorials }: {
       <section className="panel">
         <h2>Appearance</h2>
         <label className="field"><span>Workspace mode</span><select value={value.interfaceMode ?? 'guided'} onChange={event => onChange({ interfaceMode: event.target.value as Preferences['interfaceMode'] })}><option value="guided">Guided Explorer</option><option value="expert">Focus Studio</option></select></label>
-        <p>Guided Explorer shows one small group of questions at a time with examples. Focus Studio shows grouped fields directly. Switching preserves the same project answers, sources and decisions.</p>
+        <p>Guided Explorer shows one small group of questions at a time with examples. Focus Studio prioritizes projects, manuscripts and conference deadlines. Switching preserves the same project answers, sources and decisions.</p>
         <label className="field">
           <span>Color theme</span>
           <select value={value.theme} onChange={event => onChange({ theme: event.target.value as Preferences['theme'] })}>

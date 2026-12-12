@@ -7,6 +7,7 @@ export type Props = {
   update: (patch: Partial<Project>) => void;
   mode: 'data' | 'writing' | 'publication';
   interfaceMode?: 'guided' | 'expert';
+  defaultCitation?: NonNullable<Project['writingStudio']>['citationStyle'];
   initialSelection?: WritingSelection;
   onNote?: (paperId?: string) => void;
   saveState?: string;

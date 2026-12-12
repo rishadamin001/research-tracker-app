@@ -42,15 +42,15 @@ function newSearchPapers(papers: Paper[], previouslySeen?: ReadonlySet<string>) 
   return { papers: newPapers, seen };
 }
 
-export function DiscoverPapers({ project, update, notify, initialQuery, initialRun, openProjects, onCreateForPaper, onNote, onScreen, onSaveToLibrary, isSavedToLibrary, embedded = false, proposedKeywords }: Omit<PaperSearchProps, 'openProjects'> & { openProjects?: PaperSearchProps['openProjects']; embedded?: boolean; proposedKeywords?: { text: string; examples?: boolean } }) {
+export function DiscoverPapers({ examples = true, defaultOpenAccess, suggestedTopic, project, update, notify, initialQuery, initialRun, openProjects, onCreateForPaper, onNote, onScreen, onSaveToLibrary, isSavedToLibrary, embedded = false, proposedKeywords }: Omit<PaperSearchProps, 'openProjects'> & { openProjects?: PaperSearchProps['openProjects']; embedded?: boolean; proposedKeywords?: { text: string; examples?: boolean } }) {
   const [tool, setTool] = useState<SearchTool>();
   const closeTool=useCallback(()=>setTool(undefined),[]);
   const [preview, setPreview] = useState<Paper>();
-  const [query, setQuery] = useState(initialRun?.userQuery ?? initialQuery ?? (embedded || openProjects ? '' : project?.searches.at(-1)?.query ?? ''));
+  const [query, setQuery] = useState(initialRun?.userQuery ?? initialQuery ?? suggestedTopic ?? (embedded || openProjects ? '' : project?.searches.at(-1)?.query ?? ''));
   const [provider, setProvider] = useState<SearchProvider>(initialRun?.provider ?? 'OpenAlex');
   const mobile = useMobileViewport();
   const [year, setYear] = useState(searchYear(initialRun));
-  const [openAccess, setOpenAccess] = useState(searchOpenAccess(initialRun));
+  const [openAccess, setOpenAccess] = useState(initialRun || !defaultOpenAccess ? searchOpenAccess(initialRun) : true);
   const [documentType, setDocumentType] = useState<SearchOptions['documentType']>(searchOptionsFromRun(initialRun).documentType);
   const [sourceType, setSourceType] = useState<SearchOptions['sourceType']>(searchOptionsFromRun(initialRun).sourceType);
   const [results, setResults] = useState<{ run: SearchRun; papers: Paper[]; seen: ReadonlySet<string> } | null>(null);
@@ -245,7 +245,7 @@ export function DiscoverPapers({ project, update, notify, initialQuery, initialR
             />
             <button type="submit" className="button" disabled={busy}>{busy ? 'Searching…' : 'Search papers'}</button>
           </div>
-          <EditableExample text="student housing insecurity" value={query} apply={setQuery} disabled={busy} />
+          {examples && <EditableExample text="student housing insecurity" value={query} apply={setQuery} disabled={busy} />}
           {embedded && project?.topic.trim() && <button type="button" className="text-button" disabled={busy} onClick={() => setQuery(project.topic.slice(0, 300))}>Use project topic as keywords</button>}
           {!mobile && searchSettings}
           <div className="search-tool-anchor"><SearchTools count={[year,openAccess,documentType,sourceType].filter(Boolean).length} onOpen={key=>setTool(tool===key?undefined:key)}/>{tool==='tips' && <HelpPopover title="Search tips" onClose={closeTool}>
