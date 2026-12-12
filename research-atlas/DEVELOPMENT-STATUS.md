@@ -1,5 +1,12 @@
 # Research Atlas development status
 
+## 0.27.0 Conference Intelligence
+
+- A daily 04:23 UTC workflow and manual dispatch collect EGU iCalendar, AEA schedules, SUST Event JSON-LD, Green University and Daffodil announcements. Only official public metadata is collected. The browser loads a packaged catalogue and the validated data-only update when Conference Finder opens. Source failures retain prior records and show refresh status.
+- Initial import: 36 dated events (18 additional distinct editions), plus one undated Daffodil edition with conflicting dates. Five sources checked locally. Announced dates span 2026–2030. EGU third-party listings are labeled separately. Coverage is strongest in geosciences, economics and engineering; restricted or unstable sources including CUET, IIUC and MIST have no live adapter.
+- List, searchable publication and deadline filters, calendar, timeline, tracker, local opt-in project matches and terminology use the existing conference workspace. CHI has separate ACM paper and poster routes and historical DBLP evidence. IDAA's IEEE Xplore route requires approval. These are manually reviewed relationships; Scopus and Web of Science edition coverage is unverified.
+- Local verification: typecheck, lint, five source and recovery checks, catalogue validation and 16 desktop/mobile browser cases passed. Release gate and public verification are tracked in PR #38. Confirm public build and data freshness after deployment. Next manuscript checkpoint is nested academic structures with round-trip fixtures.
+
 ## 0.26.0 Atlas Companion foundation
 
 - Manuscript preview and exports share one bibliography/export panel. The private evidence appendix is opt-in. Existing citations, locators, reference exchange and backup contents are retained.

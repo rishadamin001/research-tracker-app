@@ -56,6 +56,10 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      - name: Verify conference catalogue and failure recovery
+        run: |
+          python3 scripts/test_conference_refresh.py
+          node --import tsx scripts/check-conference-feed.ts
       - name: Independently validate DOCX export
         run: |
           node --import tsx scripts/check-docx.ts

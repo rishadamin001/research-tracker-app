@@ -25,7 +25,9 @@ const deadlineSchema = z.object({
   date: dateField,
   label: z.string().min(1).max(100),
   cutoff: z.string().max(120).optional(),
-  kind: z.enum(['abstract', 'paper', 'registration', 'other']).optional(),
+  track: z.string().max(100).optional(),
+  personal: z.boolean().optional(),
+  kind: z.enum(['abstract', 'paper', 'extended', 'poster', 'acceptance', 'camera-ready', 'author-registration', 'early-registration', 'registration', 'other']).optional(),
   at: utcTime.optional(),
 });
 export const conferenceSchema = z.object({
@@ -40,6 +42,21 @@ export const conferenceSchema = z.object({
   url: z.string().max(1200),
   deadlines: z.array(deadlineSchema).max(8),
   checked: dateField.optional(),
+  acronym: z.string().max(60).optional(),
+  edition: z.number().int().optional(),
+  host: z.string().max(200).optional(),
+  seriesId: z.string().max(100).optional(),
+  provenance: z.enum(['organizer','society calendar']).optional(),
+  publications: z.array(z.object({
+    organization: z.string().max(120), outlet: z.string().max(180), role: z.enum(['proceedings','platform','poster abstracts','special issue','invitation','abstract book','technical sponsor','sponsor','organizer','host']),
+    series: z.string().max(180).optional(), journal: z.string().max(180).optional(),
+    issn: z.string().max(20).optional(), isbn: z.string().max(32).optional(), doi: z.string().max(160).optional(),
+    conditions: z.string().max(500), evidence: z.string().refine(value => Boolean(safeConferenceUrl(value))), checked: dateField,
+  })).max(12).optional(),
+  indexing: z.array(z.object({
+    database: z.string().max(80), status: z.enum(['exact edition','series only','previous edition','organizer intention','submitted','unverified','discontinued','conflicting']),
+    detail: z.string().max(400), evidence: z.string().refine(value => Boolean(safeConferenceUrl(value))), checked: dateField,
+  })).max(12).optional(),
   notes: z.string().max(2000).optional(),
   reviewNotes: reviewNotes.optional(),
   country: z.string().max(80).optional(),
@@ -114,10 +131,16 @@ const originalConferences: Conference[] = [
     deadlines: [{ date: '2027-01-12', label: 'Abstract submission deadline', kind: 'abstract', cutoff: '13:00 CET', at: '2027-01-12T12:00:00Z' }],
   },
   {
-    id: 'chi-2027', title: 'ACM CHI Conference on Human Factors in Computing Systems',
+    id: 'chi-2027', seriesId: 'chi',
+    publications: [
+      { organization: 'ACM', outlet: 'CHI Conference Proceedings', role: 'proceedings', conditions: 'Accepted papers require a publication-ready manuscript and author registration.', evidence: 'https://chi2027.acm.org/authors/papers/', checked: '2026-12-12' },
+      { organization: 'ACM', outlet: 'CHI Extended Abstracts', role: 'poster abstracts', conditions: 'Accepted poster submissions are published as extended abstracts in the ACM Digital Library.', evidence: 'https://chi2027.acm.org/authors/posters/', checked: '2026-12-12' },
+    ],
+    indexing: [{ database: 'DBLP', status: 'previous edition', detail: 'DBLP lists the 2025 CHI proceedings. Coverage of the 2027 edition is unverified.', evidence: 'https://dblp.org/db/conf/chi/chi2025.html', checked: '2026-12-12' }],
+    title: 'ACM CHI Conference on Human Factors in Computing Systems',
     organizer: 'ACM SIGCHI', field: 'Human-computer interaction', location: 'Pittsburgh, United States', region: 'international',
     start: '2027-05-10', end: '2027-05-14', url: 'https://chi2027.acm.org/', checked,
-    deadlines: [{ date: '2027-01-21', label: 'Poster submission deadline', cutoff: 'Anywhere on Earth (AoE)' }],
+    deadlines: [{ date: '2027-01-21', label: 'Poster submission deadline', kind: 'poster', cutoff: 'Anywhere on Earth (AoE)' }],
   },
   {
     id: 'biosensors-2027', title: 'World Congress on Biosensors',
@@ -176,11 +199,13 @@ export const curatedConferenceRecords: Conference[] = [
     url: 'https://icerie2027.sust.edu/', deadlines: [{ date: '2026-12-10', label: 'Early registration rate ends', kind: 'registration' }],
   },
   {
-    id: 'idaa-2027', title: 'International Conference on Intelligent Data Analysis and Applications',
+    id: 'idaa-2027', seriesId: 'idaa', publications: [
+      { organization: 'IEEE', outlet: 'IEEE Xplore', role: 'platform', conditions: 'The organizer plans to submit eligible accepted and presented papers for inclusion. Approval is pending.', evidence: 'https://idaa.diu.edu.bd/', checked: '2026-12-12' },
+    ], title: 'International Conference on Intelligent Data Analysis and Applications',
     organizer: 'Daffodil International University', field: 'Intelligent data analysis', region: 'bangladesh',
     country: 'Bangladesh', countryCode: 'BD', city: 'Dhaka', venue: 'Daffodil International University', location: 'Dhaka, Bangladesh',
     disciplines: ['Computer science and information technology', 'Mathematics and statistics'], start: '2027-06-11', end: '2027-06-12', checked: newChecked,
-    url: 'https://idaa.diu.edu.bd/', deadlines: [{ date: '2026-12-31', label: 'Paper submission deadline', kind: 'paper' }],
+    url: 'https://idaa.diu.edu.bd/', deadlines: [{ date: '2026-12-31', label: 'Paper submission deadline', kind: 'paper' }, { date: '2027-03-31', label: 'Acceptance notification', kind: 'acceptance' }, { date: '2027-05-10', label: 'Camera-ready submission', kind: 'camera-ready' }, { date: '2027-05-12', label: 'Registration deadline', kind: 'registration' }],
   },
   {
     id: 'aaai-2027', title: 'AAAI Conference on Artificial Intelligence',
@@ -275,6 +300,13 @@ export function shiftDate(day: string, offset: number) {
   return date.toISOString().slice(0, 10);
 }
 
+export function shiftMonths(day: string, months: number) {
+  const date = new Date(day + 'T00:00:00Z');
+  const last = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months + 1, 0));
+  last.setUTCDate(Math.min(last.getUTCDate(), date.getUTCDate()));
+  return last.toISOString().slice(0,10);
+}
+
 const dateFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 export function showDate(day: string) {
   return dateFormatter.format(new Date(`${day}T00:00:00Z`));
@@ -283,8 +315,8 @@ export function showDate(day: string) {
 export function nextDeadline(event: Conference, today: string, submissionOnly = false, now = Date.now()) {
   if (event.status === 'cancelled' || event.status === 'postponed') return undefined;
   return event.deadlines.filter(item => (item.at ? Date.parse(item.at) >= now : item.date >= today) &&
-    (!submissionOnly || item.kind === 'abstract' || item.kind === 'paper' ||
-      (!item.kind && /\b(abstract|paper|poster)\b/i.test(item.label) && !/registration/i.test(item.label))))
+    (!submissionOnly || !item.personal && (item.kind === 'abstract' || item.kind === 'paper' || item.kind === 'poster' || item.kind === 'extended' ||
+      (!item.kind && /\b(abstract|paper|poster)\b/i.test(item.label) && !/registration/i.test(item.label)))))
     .sort((a, b) => a.date.localeCompare(b.date))[0];
 }
 

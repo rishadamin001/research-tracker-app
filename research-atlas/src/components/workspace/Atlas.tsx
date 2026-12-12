@@ -758,7 +758,7 @@ export default function Atlas() {
         />}
         {view === 'publish-hub' && <PublishHub tool={publishTool} onTool={tool => go('publish-hub', undefined, undefined, tool)}
           project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} />}
-        {view === 'conferences' && <ConferencePlanner />}
+        {view === 'conferences' && <ConferencePlanner project={project} key={project?.id} />}
         {view === 'account-profile' && (account.user ? <AccountProfile key={account.user.id} user={account.user} projects={projects} ready={ready}
           continueProject={item => { selectProject(item.id); go(nextTask(item)?.id ?? 'roadmap'); }}
           openProjects={() => go('projects')} openLesson={lesson => go('guide', lesson)}

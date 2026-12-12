@@ -71,7 +71,7 @@ export function PublishHub({ tool, onTool, project, update, onStart, onProjects,
       </section>
     </>}
     {tool === 'match' && <JournalMatch key={project?.id ?? 'standalone'} project={project} update={update} onProjects={onProjects} />}
-    {tool === 'conferences' && <ConferencePlanner />}
+    {tool === 'conferences' && <ConferencePlanner project={project} key={project?.id} />}
     {(tool === 'venues' || tool === 'submission') && (project ?
       tool === 'venues' ? <PublicationWorkspace key={project.id} project={project} update={update} /> :
         <PlannerWorkbench project={project} update={update} onStart={onStart} onProjects={onProjects} ready={ready} /> :

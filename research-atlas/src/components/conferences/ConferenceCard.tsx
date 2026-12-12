@@ -1,3 +1,4 @@
+import { PublicationIdentity } from '@/components/shared/publication/PublicationIdentity';
 import { useState } from 'react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { Bookmark, CalendarDays, Check, Clock3, MapPin } from 'lucide-react';
@@ -10,7 +11,7 @@ export function ConferenceCard({ event, today, isSaved, inTracker, onSave, onEdi
   event: Conference; today: string; isSaved: boolean; inTracker: boolean; onSave: () => void; onEdit: () => void;
 }) {
   const [details,setDetails]=useState(false);
-  const deadline = nextDeadline(event, today);
+  const deadline = nextDeadline(event, today, true) ?? nextDeadline(event, today);
   const ended = event.end < today;
   const running = !ended && event.start <= today;
   const dates = event.start === event.end ? showDate(event.start) : `${showDate(event.start)} – ${showDate(event.end)}`;
@@ -27,9 +28,12 @@ export function ConferenceCard({ event, today, isSaved, inTracker, onSave, onEdi
     {(event.location || event.format) && <p className="conference-icon-line"><MapPin size={16} aria-hidden="true" /> {[event.location, event.format && conferenceFormats[event.format]].filter(Boolean).join(' · ')}</p>}
     <div className="conference-deadline">
       <Clock3 size={17} aria-hidden="true" />
-      {deadline ? <div><strong>{deadline.label}</strong><span>{showDate(deadline.date)}{deadline.cutoff ? ` · ${deadline.cutoff}` : ''}</span></div>
+      {deadline ? <div><strong>{deadline.personal && 'Personal target · '}{deadline.label}</strong><span>{showDate(deadline.date)}{deadline.cutoff ? ` · ${deadline.cutoff}` : ''}</span></div>
         : <div>No upcoming deadline listed</div>}
     </div>
+    {event.publications && <div className="conference-publication">{[...new Set(event.publications.map(p => p.organization))].map(name=><PublicationIdentity key={name} publisher={name} title={event.publications!.find(p=>p.organization===name)!.outlet}/>)}<small>{event.publications.length} publication {event.publications.length === 1 ? 'route' : 'routes'}</small></div>}
+    {event.indexing?.map(i => <small key={i.database}>{i.database} · {i.status}</small>)}
+    {event.provenance === 'society calendar' && <small>Society calendar listing</small>}
     {event.notes && <p className="conference-notes">{event.notes}</p>}
     {inTracker && <details>
       <summary>Your conference checks</summary>
@@ -37,7 +41,7 @@ export function ConferenceCard({ event, today, isSaved, inTracker, onSave, onEdi
       <dl>{conferenceCheckKeys.map(key => <div key={key}><dt>{conferenceChecks[key]}</dt><dd>{event.reviewNotes?.[key] || 'Still to check'}</dd></div>)}</dl>
     </details>}
     <div className="conference-source">
-      {event.url && <External href={event.url}>{event.checked ? 'Organizer’s event page' : 'Saved event source'}</External>}
+      {event.url && <External href={event.url}>{event.checked ? (event.provenance === 'society calendar' ? 'Listed event page' : 'Organizer’s event page') : 'Saved event source'}</External>}
       <small>{event.checked ? `Source checked ${showDate(event.checked)}${stale ? ' · Recheck dates' : ''}` : 'Personal tracker entry · details not checked by Atlas'}</small>
     </div>
     <div className="conference-actions">
@@ -50,7 +54,10 @@ export function ConferenceCard({ event, today, isSaved, inTracker, onSave, onEdi
       <dt>Disciplines</dt><dd>{event.disciplines?.join(', ') || event.field || 'Unspecified'}</dd>
       {event.venue && <><dt>Venue</dt><dd>{event.venue}</dd></>}
       <dt>Source check</dt><dd>{event.checked ? showDate(event.checked) : 'No independent check recorded'}</dd></dl>
-      {event.deadlines.length > 0 && <ul>{event.deadlines.map((item, index) => <li key={index}>{item.label} · {showDate(item.date)}{item.cutoff && ` · ${item.cutoff}`}</li>)}</ul>}
+      {event.publications?.map(p => <section key={p.outlet}><PublicationIdentity title={p.outlet} publisher={p.organization}/><p>{p.role} · {p.conditions}</p><External href={p.evidence}>Publication evidence · {p.checked}</External></section>)}
+      {event.indexing?.map(i => <p key={i.database}>{i.database} · {i.detail} <External href={i.evidence}>Index evidence · {i.checked}</External></p>)}
+      <p>Scopus and Web of Science coverage for this edition is unverified.</p>
+      {event.deadlines.length > 0 && <ul>{event.deadlines.map((item, index) => <li key={index}>{item.personal && 'Personal target · '}{item.label} · {showDate(item.date)}{item.cutoff && ` · ${item.cutoff}`}</li>)}</ul>}
       {event.url && <External href={event.url}>Open event source</External>}
       {event.source && event.source !== event.url && <External href={event.source}>Original listing</External>}</AtlasDialog>}
     <ConferenceCalendarActions event={event} today={today} />
