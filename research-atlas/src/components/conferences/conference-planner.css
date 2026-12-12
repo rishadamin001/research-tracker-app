@@ -133,3 +133,8 @@
 .conference-curated-count { margin: 0; font-size: .9rem; font-weight: 650; }
 .conference-discovery-search textarea { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 540px) { .conference-discovery-intro, .conference-lead-next { gap: .6rem; } .conference-tabs button { flex-grow: 1; } }
+
+.event-month { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.25rem; margin-block:.75rem; }
+.event-month button { min-height:44px; border:1px solid var(--line); background:var(--panel); color:inherit; border-radius:.35rem; }
+.event-month button:disabled { opacity:.56; }
+.event-month small { display:block; font-weight:700; }

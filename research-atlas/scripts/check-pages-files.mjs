@@ -10,6 +10,7 @@ const directories = new Set(['assets', 'data', 'publisher-marks', 'research-tool
 const files = [
   /^(?:_headers|index\.html|sw\.js|manifest\.webmanifest|social-preview\.jpg|app-icon-(?:192|512)\.png)$/,
   /^assets\/[\w.-]+-[\w-]{8,}\.(?:js|css)$/,
+  /^data\/conferences-v1\.json$/,
   /^data\/journal-quartiles-\d+\.json$/,
   /^publisher-marks\/[\w-]+\.svg$/,
   /^research-tools\/[\w-]+\.png$/,

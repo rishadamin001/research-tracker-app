@@ -12,6 +12,7 @@ function gatewayOrigin(value: string) {
 export function productionPolicy(gateway = '', accounts = false) {
   const connections = ["'self'", 'https://api.openalex.org', 'https://api.crossref.org', 'https://www.ebi.ac.uk'];
   connections.push('https://tnoeriblyzotelwizlgz.supabase.co');
+  connections.push('https://raw.githubusercontent.com/rishadamin001/research-tracker-app/main/research-atlas/public/data/conferences-v1.json');
   const origin = gatewayOrigin(gateway);
   if (origin && !connections.includes(origin)) connections.push(origin);
   if (accounts) connections.push('https://accounts.google.com/gsi/');

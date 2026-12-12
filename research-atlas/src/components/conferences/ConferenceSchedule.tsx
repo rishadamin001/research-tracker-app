@@ -1,0 +1,26 @@
+import { useState } from 'react';
+import { showDate, shiftDate, type Conference } from '@/lib/conferences';
+
+const kinds = ['Conference dates','Abstract','Full paper','Registration','Other milestones'];
+export function ConferenceSchedule({ events, today, timeline, open }: { events: Conference[]; today: string; timeline: boolean; open: (event: Conference) => void }) {
+  const [month,setMonth] = useState(today.slice(0,7));
+  const [hidden,setHidden] = useState<string[]>([]);
+  const [day,setDay] = useState('');
+  const [count,setCount] = useState(30);
+  const items = events.filter(e => e.status !== 'cancelled' && e.status !== 'postponed').flatMap(event => [
+    {event,date:event.start,end:event.end,label:'Conference dates',kind:kinds[0]},
+    ...event.deadlines.map(d => ({event,date:d.date,end:d.date,label:d.label,kind: d.kind === 'abstract' ? kinds[1] : d.kind === 'paper' ? kinds[2] : /registration/i.test(d.kind ?? d.label) ? kinds[3] : kinds[4]})),
+  ]).filter(item => !hidden.includes(item.kind)).sort((a,b)=>a.date.localeCompare(b.date));
+  const first = month+'-01';
+  const days = new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).getUTCDate();
+  const visible = items.filter(item => timeline ? item.end >= today : day ? item.date <= day && item.end >= day : item.date <= month+'-31' && item.end >= first);
+  return <section className="panel"><h2>{timeline ? 'Planning timeline' : 'Conference calendar'}</h2>
+    <div className="button-row">{kinds.map(kind=><label key={kind}><input type="checkbox" checked={!hidden.includes(kind)} onChange={()=>setHidden(previous=>previous.includes(kind)?previous.filter(k=>k!==kind):[...previous,kind])} /> {kind}</label>)}</div>
+    {!timeline && <><label>Calendar month <input type="month" value={month} onChange={e=>{if (/^\d{4}-(0[1-9]|1[0-2])$/.test(e.target.value)){setMonth(e.target.value);setDay('');setCount(30);}}} /></label>
+    <div className="event-month">{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=><small key={d}>{d}</small>)}{Array.from({length:days},(_,i)=>{const date=shiftDate(first,i); const total=items.filter(item=>item.date<=date && item.end>=date).length;
+      return <button key={date} style={i===0?{gridColumnStart:(new Date(first+'T12:00:00Z').getUTCDay()+6)%7+1}:undefined} type="button" disabled={!total} aria-label={showDate(date)+' · '+total+' items'} aria-pressed={day===date} onClick={()=>setDay(day===date?'':date)}>{i+1}{total>0 && <small>{total}</small>}</button>;})}</div></>}
+    {!visible.length && <p>No recorded milestones in this selection.</p>}
+    <ul>{visible.slice(0,count).map((item,i)=><li key={item.event.id+':'+i}><button className="text-button" onClick={()=>open(item.event)}>{showDate(item.date)}{item.end!==item.date && ' – '+showDate(item.end)} · {item.label} · {item.event.title}</button></li>)}</ul>
+    {visible.length>count && <button className="button secondary" onClick={()=>setCount(count+30)}>Show more milestones</button>}
+  </section>;
+}

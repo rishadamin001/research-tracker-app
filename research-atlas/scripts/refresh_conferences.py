@@ -1,0 +1,167 @@
+"""Refresh factual public event metadata from fixed official source URLs."""
+import datetime as dt
+import hashlib
+import html
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import urllib.robotparser
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1] / 'public/data/conferences-v1.json'
+AGENT = 'ResearchAtlasConferenceCalendar/1.0'
+LIMIT = 2_000_000
+SOURCES = {
+    'egu': ('European Geosciences Union', 'https://www.egu.eu/meetings/ical/', 'iCalendar', 'International', 'Environmental sciences'),
+    'assa': ('American Economic Association', 'https://www.aeaweb.org/conference/future-annual-meetings', 'Future meeting schedule', 'United States', 'Economics and finance'),
+    'itd': ('Green University of Bangladesh', 'https://itd.green.edu.bd/', 'Official announcement', 'Bangladesh', 'Social sciences'),
+    'icmria': ('Daffodil International University', 'https://icmria.daffodilvarsity.edu.bd/', 'Official announcement', 'Bangladesh', 'Multidisciplinary research'),
+    'icerie': ('Shahjalal University of Science and Technology', 'https://icerie2027.sust.edu/', 'Event JSON-LD', 'Bangladesh', 'Engineering and technology'),
+}
+
+
+class DirectOnly(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def retrieve(url, headers=None):
+    opener = urllib.request.build_opener(DirectOnly())
+    request = urllib.request.Request(url, headers={'User-Agent': AGENT, **(headers or {})})
+    for attempt in range(2):
+        try:
+            with opener.open(request, timeout=12) as response:
+                body = response.read(LIMIT + 1)
+                if len(body) > LIMIT:
+                    raise ValueError('Source exceeds size limit')
+                return body.decode('utf-8-sig'), response.headers.get('ETag')
+        except urllib.error.HTTPError as error:
+            if error.code not in (502, 503, 504) or attempt:
+                raise
+        time.sleep(2)
+
+
+def permitted(url):
+    robots = urllib.robotparser.RobotFileParser()
+    try:
+        body, _ = retrieve(urllib.parse.urljoin(url, '/robots.txt'))
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return True
+        raise
+    robots.parse(body.splitlines())
+    return robots.can_fetch(AGENT, url)
+
+
+def parse_events(source, body):
+    organization, url, _, _, field = SOURCES[source]
+    base = dict(organizer=organization, field=field, disciplines=[field], source=url, deadlines=[], region='international')
+    if source == 'egu':
+        for entry in re.findall(r'BEGIN:VEVENT(.*?)END:VEVENT', re.sub(r'\r?\n[ \t]', '', body), re.S):
+            props = dict(line.split(':', 1) for line in entry.splitlines() if ':' in line)
+            start = dt.datetime.strptime(props['DTSTART;VALUE=DATE'], '%Y%m%d').date()
+            end = dt.datetime.strptime(props['DTEND;VALUE=DATE'], '%Y%m%d').date() - dt.timedelta(days=1)
+            title = props['SUMMARY'].replace(r'\,', ',')
+            own = re.fullmatch(r'EGU General Assembly (\d{4})', title)
+            location = props.get('LOCATION', '').replace(r'\,', ',')
+            yield dict(base, id='egu-' + (own[1] if own else hashlib.sha256(props['UID'].encode()).hexdigest()[:20]),
+                       organizer=organization if own else '', provenance='organizer' if own else 'society calendar',
+                       seriesId='egu-general-assembly' if own else '', title=title, location=location,
+                       start=start.isoformat(), end=end.isoformat(), url=props.get('URL') or url)
+    elif source == 'assa':
+        text = html.unescape(re.sub(r'<[^>]+>', '\n', body))
+        for match in re.finditer(r'(January) (\d{1,2})[-–](\d{1,2}), (\d{4}) \([^)]+\)\s*([^\n]+)', text):
+            _, first, last, year, location = match.groups()
+            yield dict(base, id='assa-'+year, seriesId='assa', title='ASSA Annual Meeting '+year,
+                       start=f'{year}-01-{int(first):02}', end=f'{year}-01-{int(last):02}', location=location.strip(),
+                       city=re.split(r'\s[–-]\s',location)[0], countryCode='US', country='United States', url=url)
+    elif source in ('itd', 'icmria'):
+        visible = re.sub(r'<!--.*?-->|<script\b.*?</script>', ' ', body, flags=re.S | re.I)
+        text = ' '.join(html.unescape(re.sub('<[^>]+>', ' ', visible)).split())
+        title = re.search(r'<title>(.*?)</title>', body, re.S | re.I)
+        if not title or source.upper() not in title[1] or '2027' not in title[1]:
+            raise ValueError('Edition identity changed')
+        date_pattern = (r'Conference dates:\s*([A-Za-z]+) (\d{1,2})[-–](\d{1,2}), (\d{4})' if source == 'itd'
+                        else r'Conference dates:\s*(\d{1,2})[-–](\d{1,2}) ([A-Za-z]+) (\d{4})')
+        dates = set(re.findall(date_pattern, text, re.I))
+        if not dates:
+            raise ValueError('No explicit edition interval')
+        name = '5th International Conference on Innovation and Transformation for Development' if source == 'itd' else 'International Conference on Multidisciplinary Research, Innovation and Applications'
+        row = dict(base, id=source+'-2027', seriesId=source, title=name, region='bangladesh',
+                   country='Bangladesh', countryCode='BD', location='Bangladesh', url=url)
+        if len(dates) > 1:
+            yield dict(row, edition=2027, reason='Organizer pages give conflicting dates. Confirm the event interval before planning.')
+        else:
+            month, first, last, year = next(iter(dates)) if source == 'itd' else tuple(next(iter(dates))[i] for i in (2,0,1,3))
+            def day(number):
+                return dt.datetime.strptime(f'{month} {number} {year}', '%B %d %Y').date().isoformat()
+            yield dict(row, start=day(first), end=day(last))
+    else:
+        for block in re.findall(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', body, re.S):
+            item = json.loads(block)
+            if item.get('@type') != 'Event':
+                continue
+            location = item['location']
+            city = location['address']['addressLocality']
+            if location['address']['addressCountry'] != 'BD' or 'ICERIE 2027' not in item['name']:
+                raise ValueError('Unexpected edition or country')
+            yield dict(base, id='icerie-2027', seriesId='icerie', title=item['name'],
+                       start=item['startDate'], end=item['endDate'], location=city+', Bangladesh', city=city,
+                       country='Bangladesh', countryCode='BD', region='bangladesh', url=url, venue=location['name'])
+
+
+def reconcile(old, incoming):
+    records = {row['id']: row for row in incoming}
+    if not records or len(records) != len(incoming) or len(records) > 2000:
+        raise ValueError('Missing, duplicate or excessive records')
+    active = {r['id'] for r in old if r['end'] >= dt.date.today().isoformat()}
+    if len(active) >= 4 and len(set(records) & active) < len(active) * .6:
+        raise ValueError('Large catalogue reduction requires review')
+    for row in incoming:
+        if dt.date.fromisoformat(row['end']) < dt.date.fromisoformat(row['start']):
+            raise ValueError('Invalid event interval')
+        link = urllib.parse.urlsplit(row['url'])
+        if link.scheme != 'https' or not link.hostname or link.username or link.password:
+            raise ValueError('Invalid event URL')
+    return sorted(({r['id']: r for r in old} | records).values(), key=lambda r: r['id'])
+
+
+def refresh():
+    previous = json.loads(OUTPUT.read_text(encoding='utf-8')) if OUTPUT.exists() else {'sources': {}}
+    now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
+    result = {'version': 1, 'attempted': now, 'sources': {}}
+    for key, (org, url, method, area, field) in SOURCES.items():
+        state = previous['sources'].get(key, {'events': []}).copy()
+        state.update(organization=org, url=url, method=method, area=area, discipline=field, attempted=now)
+        try:
+            if not permitted(url):
+                raise ValueError('Robots directives restrict access')
+            body, etag = retrieve(url, {'If-None-Match': state['etag']} if state.get('etag') else {})
+            found = [dict(row, checked=now[:10]) for row in parse_events(key, body)]
+            pending = [row for row in found if 'reason' in row]
+            dated = [row for row in found if 'start' in row]
+            if pending and not dated and len(found) == 1:
+                events = [row for row in state['events'] if row['id'] != pending[0]['id']]
+            else:
+                events = reconcile(state['events'], dated)
+            state.update(events=events, pending=pending, etag=etag, success=now, status='ok')
+        except urllib.error.HTTPError as error:
+            if error.code == 304 and (state['events'] or state.get('pending')):
+                state.update(success=now, status='unchanged')
+            else:
+                state['status'] = 'HTTP '+str(error.code)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as error:
+            state['status'] = str(error)[:160]
+        print(key, state['status'], len(state['events']))
+        result['sources'][key] = state
+    temp = OUTPUT.with_suffix('.tmp')
+    temp.write_text(json.dumps(result, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    os.replace(temp, OUTPUT)
+
+
+if __name__ == '__main__':
+    refresh()

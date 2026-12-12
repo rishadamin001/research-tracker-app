@@ -1,7 +1,7 @@
 import { disciplines, isCalendarDate, nextDeadline, type Conference } from './conferences';
 
 export const conferenceFormats = { physical: 'In person', online: 'Online', hybrid: 'Hybrid' } as const;
-export const emptyConferenceFilters = { query: '', country: '', discipline: '', format: '', from: '', through: '', open: false, sort: 'event', showPast: false };
+export const emptyConferenceFilters = { query: '', publisher: '', indexing: '', deadlineThrough: '', country: '', discipline: '', format: '', from: '', through: '', open: false, sort: 'event', showPast: false };
 export type ConferenceFilters = typeof emptyConferenceFilters;
 
 export function catalogueCountries(events: Conference[]) {
@@ -23,7 +23,7 @@ export function filterConferences(events: Conference[], filters: ConferenceFilte
   return events.flatMap(event => {
     const title = normalize(event.title);
     const notes = normalize([event.organizer, event.field, event.location, event.country, event.city, event.venue,
-      event.format && conferenceFormats[event.format], ...(event.topics ?? []), ...(event.disciplines ?? [])].join(' '));
+      event.id, event.start.slice(0,4), event.seriesId, ...(event.publications ?? []).flatMap(item => [item.organization,item.outlet,item.role,item.conditions]), event.format && conferenceFormats[event.format], ...(event.topics ?? []), ...(event.disciplines ?? [])].join(' '));
     if (filters.country && event.countryCode !== filters.country ||
         filters.discipline && !event.disciplines?.includes(filters.discipline as typeof disciplines[number]) ||
         filters.format && event.format !== filters.format ||
@@ -33,6 +33,9 @@ export function filterConferences(events: Conference[], filters: ConferenceFilte
 
     const activeDates = event.status !== 'cancelled' && event.status !== 'postponed';
     const submission = activeDates && nextDeadline(event, today, true);
+    if (filters.publisher && !event.publications?.some(item => item.organization === filters.publisher)) return [];
+    if (filters.indexing && !(event.indexing?.map(item => String(item.status)) ?? ['unverified']).includes(filters.indexing)) return [];
+    if (filters.deadlineThrough && (!submission || submission.date > filters.deadlineThrough)) return [];
     if (filters.open && !submission) return [];
     return [{ event, score: terms.reduce((sum, term) => sum + (title.includes(term) ? 2 : 1), 0),
       submission: submission ? submission.date : '9999-12-31' }];

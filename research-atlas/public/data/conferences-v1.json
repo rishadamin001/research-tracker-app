@@ -1,0 +1,505 @@
+{
+  "version": 1,
+  "attempted": "2026-12-12T07:25:52+00:00",
+  "sources": {
+    "egu": {
+      "events": [
+        {
+          "organizer": "European Geosciences Union",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-2027",
+          "provenance": "organizer",
+          "seriesId": "egu-general-assembly",
+          "title": "EGU General Assembly 2027",
+          "location": "Vienna, Austria",
+          "start": "2027-04-04",
+          "end": "2027-04-09",
+          "url": "https://www.egu27.eu/",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "European Geosciences Union",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-2028",
+          "provenance": "organizer",
+          "seriesId": "egu-general-assembly",
+          "title": "EGU General Assembly 2028",
+          "location": "Vienna, Austria",
+          "start": "2028-04-23",
+          "end": "2028-04-28",
+          "url": "https://www.egu.eu",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "European Geosciences Union",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-2029",
+          "provenance": "organizer",
+          "seriesId": "egu-general-assembly",
+          "title": "EGU General Assembly 2029",
+          "location": "Vienna, Austria",
+          "start": "2029-04-08",
+          "end": "2029-04-13",
+          "url": "https://www.egu.eu",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "European Geosciences Union",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-2030",
+          "provenance": "organizer",
+          "seriesId": "egu-general-assembly",
+          "title": "EGU General Assembly 2030",
+          "location": "Vienna, Austria",
+          "start": "2030-04-28",
+          "end": "2030-05-03",
+          "url": "https://www.egu.eu",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-2e27f2fb5659b99e2ee5",
+          "provenance": "society calendar",
+          "seriesId": "",
+          "title": "Global Flood Partnership annual meeting 2027",
+          "location": "Luxembourg",
+          "start": "2027-06-14",
+          "end": "2027-06-16",
+          "url": "https://www.globalfloodpartnership.org/events/gfp-annual-conference-june-14-16-2027",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-5506708ef6dece037a29",
+          "provenance": "society calendar",
+          "seriesId": "",
+          "title": "Riverine Heatwaves Workshop: Hazard, Ecological Impact and Modeling",
+          "location": "Monte Verita, Switzerland",
+          "start": "2027-02-14",
+          "end": "2027-02-17",
+          "url": "https://iac.ethz.ch/group/hydrology-and-climate-impacts/Riverine_Heatwaves_Workshop.html",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-57a79266b5db0593362b",
+          "provenance": "society calendar",
+          "seriesId": "",
+          "title": "School “Operational Space Weather: Understanding, Monitoring, Forecasting and Impacts”",
+          "location": "L'Aquila, Italy",
+          "start": "2027-05-10",
+          "end": "2027-05-14",
+          "url": "https://www.astrogeofisica.it/opsw",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-772ea62371803d01651e",
+          "provenance": "society calendar",
+          "seriesId": "",
+          "title": "River Rhine Basin Conference 2027",
+          "location": "Koblenz, Germany",
+          "start": "2027-05-24",
+          "end": "2027-05-26",
+          "url": "https://rhineriverbasinconference.org/",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-8a5e212ba308b27650dd",
+          "provenance": "society calendar",
+          "seriesId": "",
+          "title": "V4 AI Researchers Meetup (V4AIR)",
+          "location": "Kostelec nad Černými lesy Castle, Czech Republic",
+          "start": "2027-04-28",
+          "end": "2027-04-30",
+          "url": "https://v4air.eu/?utm_source=egu&utm_medium=listing&utm_campaign=call2027",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-95108aa97c529209f498",
+          "provenance": "society calendar",
+          "seriesId": "",
+          "title": "XXVII International Multidisciplinary Scientific GeoConference SGEM 2027",
+          "location": "Albena, Bulgaria",
+          "start": "2027-07-03",
+          "end": "2027-07-12",
+          "url": "https://www.sgem.org/",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-97fd2a66b851f6498cbe",
+          "provenance": "society calendar",
+          "seriesId": "",
+          "title": "The 8th Croatian Geological Congress with International Participation (8. HGK)",
+          "location": "Sveti Martin na Muri, Croatia",
+          "start": "2027-10-04",
+          "end": "2027-10-08",
+          "url": "https://8hgk.hgi-cgs.hr/en/",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-a4b6dcaed91ffc85ac30",
+          "provenance": "society calendar",
+          "seriesId": "",
+          "title": "Coalition of Horizon Europe Projects presenting key results and next steps in support of Ocean Carbon Intelligence",
+          "location": "Brussels, Belgium",
+          "start": "2026-05-26",
+          "end": "2027-05-26",
+          "url": "https://ocean-icu.eu/ocean-carbon-summit/",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-a579391c51a5667d6028",
+          "provenance": "society calendar",
+          "seriesId": "",
+          "title": "Amsterdam Complexity School on Climate Change",
+          "location": "Amterdam",
+          "start": "2027-04-19",
+          "end": "2027-04-23",
+          "url": "https://acscc.nl/",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-b090746fb1ad36040c14",
+          "provenance": "society calendar",
+          "seriesId": "",
+          "title": "Biennial European Astrobiology Conference (BEACON)",
+          "location": "Tartu, Estonia",
+          "start": "2027-05-25",
+          "end": "2027-05-30",
+          "url": "https://europeanastrobiology.eu/beacon-27/",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-ca1c5be1490d61e1de53",
+          "provenance": "society calendar",
+          "seriesId": "",
+          "title": "Summer School on Salt Intrusion in Estuaries 2027",
+          "location": "Granada, Spain",
+          "start": "2027-06-22",
+          "end": "2027-07-02",
+          "url": "https://scor-saltwater.net/summerschool2027/",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "",
+          "field": "Environmental sciences",
+          "disciplines": [
+            "Environmental sciences"
+          ],
+          "source": "https://www.egu.eu/meetings/ical/",
+          "deadlines": [],
+          "region": "international",
+          "id": "egu-ff4dbd70e698cc54536f",
+          "provenance": "society calendar",
+          "seriesId": "",
+          "title": "International Symposium on Hydrometeorology: Research, Innovation and Applications",
+          "location": "Buenos Aires, Argentina",
+          "start": "2027-03-02",
+          "end": "2027-03-05",
+          "url": "https://sites.google.com/view/prevenir-es/home/symposium2027?authuser=0",
+          "checked": "2026-12-12"
+        }
+      ],
+      "organization": "European Geosciences Union",
+      "url": "https://www.egu.eu/meetings/ical/",
+      "method": "iCalendar",
+      "area": "International",
+      "discipline": "Environmental sciences",
+      "attempted": "2026-12-12T07:25:52+00:00",
+      "etag": "\"d84bfc2993657affa6e24a9abe7ac35a\"",
+      "success": "2026-12-12T07:25:52+00:00",
+      "status": "ok",
+      "pending": []
+    },
+    "assa": {
+      "events": [
+        {
+          "organizer": "American Economic Association",
+          "field": "Economics and finance",
+          "disciplines": [
+            "Economics and finance"
+          ],
+          "source": "https://www.aeaweb.org/conference/future-annual-meetings",
+          "deadlines": [],
+          "region": "international",
+          "id": "assa-2027",
+          "seriesId": "assa",
+          "title": "ASSA Annual Meeting 2027",
+          "start": "2027-01-03",
+          "end": "2027-01-05",
+          "location": "Washington, DC – Marriott Marquis",
+          "city": "Washington, DC",
+          "countryCode": "US",
+          "country": "United States",
+          "url": "https://www.aeaweb.org/conference/future-annual-meetings",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "American Economic Association",
+          "field": "Economics and finance",
+          "disciplines": [
+            "Economics and finance"
+          ],
+          "source": "https://www.aeaweb.org/conference/future-annual-meetings",
+          "deadlines": [],
+          "region": "international",
+          "id": "assa-2028",
+          "seriesId": "assa",
+          "title": "ASSA Annual Meeting 2028",
+          "start": "2028-01-07",
+          "end": "2028-01-09",
+          "location": "Atlanta, GA – Atlanta Marriott Marquis",
+          "city": "Atlanta, GA",
+          "countryCode": "US",
+          "country": "United States",
+          "url": "https://www.aeaweb.org/conference/future-annual-meetings",
+          "checked": "2026-12-12"
+        },
+        {
+          "organizer": "American Economic Association",
+          "field": "Economics and finance",
+          "disciplines": [
+            "Economics and finance"
+          ],
+          "source": "https://www.aeaweb.org/conference/future-annual-meetings",
+          "deadlines": [],
+          "region": "international",
+          "id": "assa-2029",
+          "seriesId": "assa",
+          "title": "ASSA Annual Meeting 2029",
+          "start": "2029-01-05",
+          "end": "2029-01-07",
+          "location": "San Diego, CA – San Diego Marriott Marquis and Marina",
+          "city": "San Diego, CA",
+          "countryCode": "US",
+          "country": "United States",
+          "url": "https://www.aeaweb.org/conference/future-annual-meetings",
+          "checked": "2026-12-12"
+        }
+      ],
+      "organization": "American Economic Association",
+      "url": "https://www.aeaweb.org/conference/future-annual-meetings",
+      "method": "Future meeting schedule",
+      "area": "United States",
+      "discipline": "Economics and finance",
+      "attempted": "2026-12-12T07:25:52+00:00",
+      "etag": null,
+      "success": "2026-12-12T07:25:52+00:00",
+      "status": "ok",
+      "pending": []
+    },
+    "itd": {
+      "events": [
+        {
+          "organizer": "Green University of Bangladesh",
+          "field": "Social sciences",
+          "disciplines": [
+            "Social sciences"
+          ],
+          "source": "https://itd.green.edu.bd/",
+          "deadlines": [],
+          "region": "bangladesh",
+          "id": "itd-2027",
+          "seriesId": "itd",
+          "title": "5th International Conference on Innovation and Transformation for Development",
+          "country": "Bangladesh",
+          "countryCode": "BD",
+          "location": "Bangladesh",
+          "url": "https://itd.green.edu.bd/",
+          "start": "2027-01-29",
+          "end": "2027-01-30",
+          "checked": "2026-12-12"
+        }
+      ],
+      "organization": "Green University of Bangladesh",
+      "url": "https://itd.green.edu.bd/",
+      "method": "Official announcement",
+      "area": "Bangladesh",
+      "discipline": "Social sciences",
+      "attempted": "2026-12-12T07:25:52+00:00",
+      "pending": [],
+      "etag": null,
+      "success": "2026-12-12T07:25:52+00:00",
+      "status": "ok"
+    },
+    "icmria": {
+      "events": [],
+      "organization": "Daffodil International University",
+      "url": "https://icmria.daffodilvarsity.edu.bd/",
+      "method": "Official announcement",
+      "area": "Bangladesh",
+      "discipline": "Multidisciplinary research",
+      "attempted": "2026-12-12T07:25:52+00:00",
+      "pending": [
+        {
+          "organizer": "Daffodil International University",
+          "field": "Multidisciplinary research",
+          "disciplines": [
+            "Multidisciplinary research"
+          ],
+          "source": "https://icmria.daffodilvarsity.edu.bd/",
+          "deadlines": [],
+          "region": "bangladesh",
+          "id": "icmria-2027",
+          "seriesId": "icmria",
+          "title": "International Conference on Multidisciplinary Research, Innovation and Applications",
+          "country": "Bangladesh",
+          "countryCode": "BD",
+          "location": "Bangladesh",
+          "url": "https://icmria.daffodilvarsity.edu.bd/",
+          "edition": 2027,
+          "reason": "Organizer pages give conflicting dates. Confirm the event interval before planning.",
+          "checked": "2026-12-12"
+        }
+      ],
+      "etag": null,
+      "success": "2026-12-12T07:25:52+00:00",
+      "status": "ok"
+    },
+    "icerie": {
+      "events": [
+        {
+          "organizer": "Shahjalal University of Science and Technology",
+          "field": "Engineering and technology",
+          "disciplines": [
+            "Engineering and technology"
+          ],
+          "source": "https://icerie2027.sust.edu/",
+          "deadlines": [],
+          "region": "bangladesh",
+          "id": "icerie-2027",
+          "seriesId": "icerie",
+          "title": "ICERIE 2027 - 9th International Conference on Engineering Research, Innovation and Education",
+          "start": "2027-01-21",
+          "end": "2027-01-23",
+          "location": "Sylhet, Bangladesh",
+          "city": "Sylhet",
+          "country": "Bangladesh",
+          "countryCode": "BD",
+          "url": "https://icerie2027.sust.edu/",
+          "venue": "Shahjalal University of Science and Technology (SUST)",
+          "checked": "2026-12-12"
+        }
+      ],
+      "organization": "Shahjalal University of Science and Technology",
+      "url": "https://icerie2027.sust.edu/",
+      "method": "Event JSON-LD",
+      "area": "Bangladesh",
+      "discipline": "Engineering and technology",
+      "attempted": "2026-12-12T07:25:52+00:00",
+      "etag": null,
+      "success": "2026-12-12T07:25:52+00:00",
+      "status": "ok",
+      "pending": []
+    }
+  }
+}

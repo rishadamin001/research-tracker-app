@@ -1,0 +1,32 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import refresh_conferences as refresh
+
+
+class RefreshTests(unittest.TestCase):
+    def test_preserve_successful_partition_after_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'catalogue.json'
+            path.write_bytes(refresh.OUTPUT.read_bytes())
+            old = refresh.json.loads(path.read_text(encoding='utf-8'))
+            with patch.object(refresh, 'OUTPUT', path), patch.object(refresh, 'permitted', side_effect=OSError('network unavailable')):
+                refresh.refresh()
+            new = refresh.json.loads(path.read_text(encoding='utf-8'))
+            for key, previous in old['sources'].items():
+                self.assertEqual(new['sources'][key]['events'], previous['events'])
+                self.assertEqual(new['sources'][key]['success'], previous['success'])
+                self.assertEqual(new['sources'][key]['status'], 'network unavailable')
+
+    def test_reject_empty_or_surprising_replacement(self):
+        with self.assertRaises(ValueError):
+            refresh.reconcile([], [])
+        old = [{'id': str(n), 'end':'2099-01-01'} for n in range(10)]
+        with self.assertRaises(ValueError):
+            refresh.reconcile(old, old[:1])
+
+
+if __name__ == '__main__':
+    unittest.main()

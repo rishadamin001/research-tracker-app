@@ -38,9 +38,9 @@ test('conference planner exports the selected deadline and keeps edited events',
 test('conference discovery paginates, combines filters and resets at narrow widths', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-03T12:00:00Z'));
   await page.goto('/#conferences');
-  await expect(page.locator('.conference-card')).toHaveCount(6);
-  await page.getByRole('button', { name: 'Load more conferences' }).click();
   await expect(page.locator('.conference-card')).toHaveCount(12);
+  await page.getByRole('button', { name: 'Load more conferences' }).click();
+  await expect(page.locator('.conference-card')).toHaveCount(24);
   await page.getByLabel('Country', { exact: true }).selectOption('BD');
   await page.getByLabel('Discipline', { exact: true }).selectOption('Engineering and technology');
   await page.getByLabel('Event format', { exact: true }).selectOption('hybrid');
@@ -53,7 +53,7 @@ test('conference discovery paginates, combines filters and resets at narrow widt
   await page.getByLabel('Submission open').check();
   await expect(page.locator('.conference-card')).toHaveCount(0);
   await page.getByRole('button', { name: 'Reset filters', exact: true }).click();
-  await expect(page.locator('.conference-card')).toHaveCount(6);
+  await expect(page.locator('.conference-card')).toHaveCount(12);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -61,8 +61,8 @@ test('an empty curated search clearly leads to official directory discovery with
   await page.clock.setFixedTime(new Date('2026-11-09T06:00:00Z'));
   await page.goto('/#conferences');
   await page.getByRole('button', { name: 'International', exact: true }).click();
-  await expect(page.getByText(/10 curated international events in this release/)).toBeVisible();
-  await page.getByLabel('Search curated conferences', { exact: true }).fill('public health');
+  await expect(page.getByText(/curated international events in the catalogue/)).toBeVisible();
+  await page.getByLabel('Search curated conferences', { exact: true }).fill('impossible-topic-123');
   await expect(page.getByText(/No matches in our curated list with these filters/)).toBeVisible();
   await expect(page.getByText(/This does not mean no conferences exist/)).toBeVisible();
   await page.getByRole('button', { name: 'Discover beyond this list', exact: true }).click();
