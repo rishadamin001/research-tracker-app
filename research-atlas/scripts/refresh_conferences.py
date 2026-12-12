@@ -40,6 +40,16 @@ def geography(location):
                 region='bangladesh' if country == 'Bangladesh' else 'international')
 
 
+def normalize_listing(row):
+    row.update(geography(row['location']))
+    # OceanICU identifies May 26, 2027 as the Brussels event. The iCal
+    # listing spans the campaign. Apply this review only to that exact interval.
+    if (row['url'] == 'https://ocean-icu.eu/ocean-carbon-summit/' and
+            row['start'] == '2026-05-26' and row['end'] == '2027-05-26'):
+        row.update(start='2027-05-26', title='European Ocean Carbon Summit',
+                   source=row['url'], provenance='organizer', checked='2026-12-12')
+
+
 class DirectOnly(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args):
         return None
@@ -171,8 +181,6 @@ def refresh():
             found = [dict(row, checked=now[:10]) for row in parse_events(key, body)]
             for row in found:
                 validate_record(row)
-                if key == 'egu':
-                    row.update(geography(row['location']))
             pending = [row for row in found if 'reason' in row]
             dated = [row for row in found if 'start' in row]
             if pending and not dated and len(found) == 1:
@@ -183,13 +191,13 @@ def refresh():
         except urllib.error.HTTPError as error:
             if error.code == 304 and (state['events'] or state.get('pending')):
                 state.update(success=now, status='unchanged')
-                if key == 'egu':
-                    for row in state['events']:
-                        row.update(geography(row['location']))
             else:
                 state['status'] = 'HTTP '+str(error.code)
         except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as error:
             state['status'] = str(error)[:160]
+        if key == 'egu' and state['status'] == 'ok':
+            for record in state['events']:
+                normalize_listing(record)
         print(key, state['status'], len(state['events']))
         result['sources'][key] = state
     temp = OUTPUT.with_suffix('.tmp')

@@ -20,6 +20,15 @@ class RefreshTests(unittest.TestCase):
                 self.assertEqual(new['sources'][key]['success'], previous['success'])
                 self.assertEqual(new['sources'][key]['status'], 'network unavailable')
 
+    def test_summit_campaign_does_not_fill_a_year_of_calendar_days(self):
+        row = dict(url='https://ocean-icu.eu/ocean-carbon-summit/', location='Brussels, Belgium',
+                   start='2026-05-26', end='2027-05-26')
+        refresh.normalize_listing(row)
+        self.assertEqual(row['start'], row['end'])
+        row.update(start='2027-06-01', end='2027-06-02')
+        refresh.normalize_listing(row)
+        self.assertEqual(row['start'], '2027-06-01')
+
     def test_countries_require_explicit_evidence(self):
         self.assertEqual(refresh.geography('Vienna, Austria')['countryCode'], 'AT')
         self.assertEqual(refresh.geography('Vienna'), {})

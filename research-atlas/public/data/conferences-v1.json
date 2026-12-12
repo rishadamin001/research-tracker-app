@@ -21,7 +21,9 @@
           "start": "2027-04-04",
           "end": "2027-04-09",
           "url": "https://www.egu27.eu/",
-          "checked": "2026-12-12"
+          "checked": "2026-12-12",
+          "country": "Austria",
+          "countryCode": "AT"
         },
         {
           "organizer": "European Geosciences Union",
@@ -40,7 +42,9 @@
           "start": "2028-04-23",
           "end": "2028-04-28",
           "url": "https://www.egu.eu",
-          "checked": "2026-12-12"
+          "checked": "2026-12-12",
+          "country": "Austria",
+          "countryCode": "AT"
         },
         {
           "organizer": "European Geosciences Union",
@@ -59,7 +63,9 @@
           "start": "2029-04-08",
           "end": "2029-04-13",
           "url": "https://www.egu.eu",
-          "checked": "2026-12-12"
+          "checked": "2026-12-12",
+          "country": "Austria",
+          "countryCode": "AT"
         },
         {
           "organizer": "European Geosciences Union",
@@ -78,7 +84,9 @@
           "start": "2030-04-28",
           "end": "2030-05-03",
           "url": "https://www.egu.eu",
-          "checked": "2026-12-12"
+          "checked": "2026-12-12",
+          "country": "Austria",
+          "countryCode": "AT"
         },
         {
           "organizer": "",
@@ -97,7 +105,9 @@
           "start": "2027-06-14",
           "end": "2027-06-16",
           "url": "https://www.globalfloodpartnership.org/events/gfp-annual-conference-june-14-16-2027",
-          "checked": "2026-12-12"
+          "checked": "2026-12-12",
+          "country": "Luxembourg",
+          "countryCode": "LU"
         },
         {
           "organizer": "",
@@ -116,7 +126,9 @@
           "start": "2027-02-14",
           "end": "2027-02-17",
           "url": "https://iac.ethz.ch/group/hydrology-and-climate-impacts/Riverine_Heatwaves_Workshop.html",
-          "checked": "2026-12-12"
+          "checked": "2026-12-12",
+          "country": "Switzerland",
+          "countryCode": "CH"
         },
         {
           "organizer": "",
@@ -135,7 +147,9 @@
           "start": "2027-05-10",
           "end": "2027-05-14",
           "url": "https://www.astrogeofisica.it/opsw",
-          "checked": "2026-12-12"
+          "checked": "2026-12-12",
+          "country": "Italy",
+          "countryCode": "IT"
         },
         {
           "organizer": "",
@@ -154,7 +168,9 @@
           "start": "2027-05-24",
           "end": "2027-05-26",
           "url": "https://rhineriverbasinconference.org/",
-          "checked": "2026-12-12"
+          "checked": "2026-12-12",
+          "country": "Germany",
+          "countryCode": "DE"
         },
         {
           "organizer": "",
@@ -173,7 +189,9 @@
           "start": "2027-04-28",
           "end": "2027-04-30",
           "url": "https://v4air.eu/?utm_source=egu&utm_medium=listing&utm_campaign=call2027",
-          "checked": "2026-12-12"
+          "checked": "2026-12-12",
+          "country": "Czech Republic",
+          "countryCode": "CZ"
         },
         {
           "organizer": "",
@@ -192,7 +210,9 @@
           "start": "2027-07-03",
           "end": "2027-07-12",
           "url": "https://www.sgem.org/",
-          "checked": "2026-12-12"
+          "checked": "2026-12-12",
+          "country": "Bulgaria",
+          "countryCode": "BG"
         },
         {
           "organizer": "",
@@ -211,7 +231,9 @@
           "start": "2027-10-04",
           "end": "2027-10-08",
           "url": "https://8hgk.hgi-cgs.hr/en/",
-          "checked": "2026-12-12"
+          "checked": "2026-12-12",
+          "country": "Croatia",
+          "countryCode": "HR"
         },
         {
           "organizer": "",
@@ -219,18 +241,20 @@
           "disciplines": [
             "Environmental sciences"
           ],
-          "source": "https://www.egu.eu/meetings/ical/",
+          "source": "https://ocean-icu.eu/ocean-carbon-summit/",
           "deadlines": [],
           "region": "international",
           "id": "egu-a4b6dcaed91ffc85ac30",
-          "provenance": "society calendar",
+          "provenance": "organizer",
           "seriesId": "",
-          "title": "Coalition of Horizon Europe Projects presenting key results and next steps in support of Ocean Carbon Intelligence",
+          "title": "European Ocean Carbon Summit",
           "location": "Brussels, Belgium",
-          "start": "2026-05-26",
+          "start": "2027-05-26",
           "end": "2027-05-26",
           "url": "https://ocean-icu.eu/ocean-carbon-summit/",
-          "checked": "2026-12-12"
+          "checked": "2026-12-12",
+          "country": "Belgium",
+          "countryCode": "BE"
         },
         {
           "organizer": "",
@@ -268,7 +292,9 @@
           "start": "2027-05-25",
           "end": "2027-05-30",
           "url": "https://europeanastrobiology.eu/beacon-27/",
-          "checked": "2026-12-12"
+          "checked": "2026-12-12",
+          "country": "Estonia",
+          "countryCode": "EE"
         },
         {
           "organizer": "",
@@ -287,7 +313,9 @@
           "start": "2027-06-22",
           "end": "2027-07-02",
           "url": "https://scor-saltwater.net/summerschool2027/",
-          "checked": "2026-12-12"
+          "checked": "2026-12-12",
+          "country": "Spain",
+          "countryCode": "ES"
         },
         {
           "organizer": "",
@@ -306,7 +334,9 @@
           "start": "2027-03-02",
           "end": "2027-03-05",
           "url": "https://sites.google.com/view/prevenir-es/home/symposium2027?authuser=0",
-          "checked": "2026-12-12"
+          "checked": "2026-12-12",
+          "country": "Argentina",
+          "countryCode": "AR"
         }
       ],
       "organization": "European Geosciences Union",
