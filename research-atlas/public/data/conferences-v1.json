@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "attempted": "2026-12-12T07:25:52+00:00",
+  "attempted": "2026-12-12T13:01:05+00:00",
   "sources": {
     "egu": {
       "events": [
@@ -344,11 +344,13 @@
       "method": "iCalendar",
       "area": "International",
       "discipline": "Environmental sciences",
-      "attempted": "2026-12-12T07:25:52+00:00",
-      "etag": "\"d84bfc2993657affa6e24a9abe7ac35a\"",
-      "success": "2026-12-12T07:25:52+00:00",
+      "attempted": "2026-12-12T13:01:05+00:00",
+      "etag": "\"68d1e75282d301cf8a6ffb67de9036ae\"",
+      "success": "2026-12-12T13:01:05+00:00",
       "status": "ok",
-      "pending": []
+      "pending": [],
+      "frequency": "daily",
+      "access": "Public facts only. Respect robots directives and direct HTTPS responses."
     },
     "assa": {
       "events": [
@@ -421,11 +423,13 @@
       "method": "Future meeting schedule",
       "area": "United States",
       "discipline": "Economics and finance",
-      "attempted": "2026-12-12T07:25:52+00:00",
+      "attempted": "2026-12-12T13:01:05+00:00",
       "etag": null,
-      "success": "2026-12-12T07:25:52+00:00",
+      "success": "2026-12-12T13:01:05+00:00",
       "status": "ok",
-      "pending": []
+      "pending": [],
+      "frequency": "daily",
+      "access": "Public facts only. Respect robots directives and direct HTTPS responses."
     },
     "itd": {
       "events": [
@@ -455,11 +459,13 @@
       "method": "Official announcement",
       "area": "Bangladesh",
       "discipline": "Social sciences",
-      "attempted": "2026-12-12T07:25:52+00:00",
+      "attempted": "2026-12-12T13:01:05+00:00",
       "pending": [],
       "etag": null,
-      "success": "2026-12-12T07:25:52+00:00",
-      "status": "ok"
+      "success": "2026-12-12T13:01:05+00:00",
+      "status": "ok",
+      "frequency": "daily",
+      "access": "Public facts only. Respect robots directives and direct HTTPS responses."
     },
     "icmria": {
       "events": [],
@@ -468,7 +474,7 @@
       "method": "Official announcement",
       "area": "Bangladesh",
       "discipline": "Multidisciplinary research",
-      "attempted": "2026-12-12T07:25:52+00:00",
+      "attempted": "2026-12-12T13:01:05+00:00",
       "pending": [
         {
           "organizer": "Daffodil International University",
@@ -492,8 +498,10 @@
         }
       ],
       "etag": null,
-      "success": "2026-12-12T07:25:52+00:00",
-      "status": "ok"
+      "success": "2026-12-12T13:01:05+00:00",
+      "status": "ok",
+      "frequency": "daily",
+      "access": "Public facts only. Respect robots directives and direct HTTPS responses."
     },
     "icerie": {
       "events": [
@@ -525,11 +533,13 @@
       "method": "Event JSON-LD",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-12T07:25:52+00:00",
+      "attempted": "2026-12-12T13:01:05+00:00",
       "etag": null,
-      "success": "2026-12-12T07:25:52+00:00",
+      "success": "2026-12-12T13:01:05+00:00",
       "status": "ok",
-      "pending": []
+      "pending": [],
+      "frequency": "daily",
+      "access": "Public facts only. Respect robots directives and direct HTTPS responses."
     }
   }
 }
