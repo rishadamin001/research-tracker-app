@@ -44,13 +44,13 @@ test('conference discovery paginates, combines filters and resets at narrow widt
   await page.getByLabel('Country', { exact: true }).selectOption('BD');
   await page.getByLabel('Discipline', { exact: true }).selectOption('Engineering and technology');
   await page.getByLabel('Event format', { exact: true }).selectOption('hybrid');
-  await page.getByLabel('Search curated conferences').fill('dhaka electrical');
+  await page.getByLabel('Search conferences').fill('dhaka electrical');
   await expect(page.locator('.conference-card')).toHaveCount(1);
   await expect(page.getByRole('heading', { name: /ICEEICT 2027/ })).toBeVisible();
   const dates = page.getByText('Dates and deadlines', { exact: true });
   await dates.focus();
   await page.keyboard.press('Enter');
-  await page.getByLabel('Submission open').check();
+  await page.getByLabel('Upcoming submission deadline').check();
   await expect(page.locator('.conference-card')).toHaveCount(0);
   await page.getByRole('button', { name: 'Reset filters', exact: true }).click();
   await expect(page.locator('.conference-card')).toHaveCount(12);
@@ -61,9 +61,9 @@ test('an empty curated search clearly leads to official directory discovery with
   await page.clock.setFixedTime(new Date('2026-11-09T06:00:00Z'));
   await page.goto('/#conferences');
   await page.getByRole('button', { name: 'International', exact: true }).click();
-  await expect(page.getByText(/curated international events in the catalogue/)).toBeVisible();
-  await page.getByLabel('Search curated conferences', { exact: true }).fill('impossible-topic-123');
-  await expect(page.getByText(/No matches in our curated list with these filters/)).toBeVisible();
+  await expect(page.getByText(/international events in the catalogue/)).toBeVisible();
+  await page.getByLabel('Search conferences', { exact: true }).fill('impossible-topic-123');
+  await expect(page.getByText(/No matches in the catalogue with these filters/)).toBeVisible();
   await expect(page.getByText(/This does not mean no conferences exist/)).toBeVisible();
   await page.getByRole('button', { name: 'Discover beyond this list', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Discover directories', exact: true })).toHaveAttribute('aria-pressed', 'true');

@@ -28,7 +28,7 @@ export function ConferenceDiscovery({ region, onRegionChange, onAddLead }: {
   }
 
   return <section className="conference-discovery" aria-label="Discover conference directories">
-    <header className="conference-discovery-intro"><Globe2 size={25} aria-hidden="true" /><div><h2>Discover beyond the curated list</h2><p>Use official directories to look more widely. The shortlist in Atlas is small; a missing result there does not mean no conference exists.</p><p className="conference-muted">This workspace prepares a search brief and points you to sources. It does not retrieve live event records or automatically apply these filters on another website.</p></div></header>
+    <header className="conference-discovery-intro"><Globe2 size={25} aria-hidden="true" /><div><h2>Discover beyond the curated list</h2><p>Try these directories for events outside the Atlas catalogue.</p><p className="conference-muted">This workspace prepares a search brief and points you to sources. It does not retrieve live event records or automatically apply these filters on another website.</p></div></header>
     <section className="conference-discovery-search" aria-labelledby="conference-discovery-search-title">
       <h3 id="conference-discovery-search-title"><Search size={18} aria-hidden="true" /> Prepare your directory search</h3>
       <div className="conference-form-grid">

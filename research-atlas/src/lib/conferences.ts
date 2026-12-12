@@ -46,9 +46,11 @@ export const conferenceSchema = z.object({
   edition: z.number().int().optional(),
   host: z.string().max(200).optional(),
   seriesId: z.string().max(100).optional(),
-  provenance: z.enum(['organizer','society calendar']).optional(),
+  provenance: z.enum(['organizer','society calendar','discovery lead']).optional(),
+  eventType: z.enum(['Conference','Symposium','Congress','Workshop','Research meeting','School','Other academic event']).optional(),
+  submissionStatus: z.enum(['closed','attendance only']).optional(),
   publications: z.array(z.object({
-    organization: z.string().max(120), outlet: z.string().max(180), role: z.enum(['proceedings','platform','poster abstracts','special issue','invitation','abstract book','technical sponsor','sponsor','organizer','host']),
+    organization: z.string().max(120), outlet: z.string().max(180), role: z.enum(['proceedings','platform','poster abstracts','special issue','invitation','historical proceedings','abstract book','technical sponsor','sponsor','organizer','host']),
     series: z.string().max(180).optional(), journal: z.string().max(180).optional(),
     issn: z.string().max(20).optional(), isbn: z.string().max(32).optional(), doi: z.string().max(160).optional(),
     conditions: z.string().max(500), evidence: z.string().refine(value => Boolean(safeConferenceUrl(value))), checked: dateField,
@@ -107,7 +109,7 @@ const originalConferences: Conference[] = [
     deadlines: [{ date: '2026-11-30', label: 'Registration for non-presenting attendees' }],
   },
   {
-    id: 'icfmucc-2027', title: 'The Future of the Muslim Ummah Amid Contemporary Challenges',
+    id: 'icfmucc-2027', eventType: 'Conference', title: 'The Future of the Muslim Ummah Amid Contemporary Challenges',
     organizer: 'International Islamic University Chittagong', field: 'Islamic studies and society', location: 'Chattogram, Bangladesh', region: 'bangladesh',
     start: '2027-01-26', end: '2027-01-27', url: 'https://icfmucc.iiuc.ac.bd/', checked,
     deadlines: [{ date: '2026-12-10', label: 'Full paper deadline for accepted abstracts' }],
@@ -143,13 +145,20 @@ const originalConferences: Conference[] = [
     deadlines: [{ date: '2027-01-21', label: 'Poster submission deadline', kind: 'poster', cutoff: 'Anywhere on Earth (AoE)' }],
   },
   {
-    id: 'biosensors-2027', title: 'World Congress on Biosensors',
+    id: 'biosensors-2027', eventType: 'Congress',
+    publications: ['Biosensors and Bioelectronics', 'Biosensors and Bioelectronics: X', 'Sensing and Bio-Sensing Research'].map(outlet => ({
+      organization: 'Elsevier', role: 'special issue' as const, outlet,
+      evidence: 'https://www.elsevier.com/en-gb/events/conferences/all/anniversary-world-congress-on-biosensors/participate',
+      conditions: 'Authors of accepted abstracts may submit a manuscript for separate journal peer review.', checked: '2026-12-12',
+    })), title: 'World Congress on Biosensors',
     organizer: 'Elsevier and Biosensors & Bioelectronics', field: 'Biosensors and health technology', location: 'Kyoto, Japan', region: 'international',
     start: '2027-05-18', end: '2027-05-20', url: 'https://www.elsevier.com/en-gb/events/conferences/all/anniversary-world-congress-on-biosensors', checked,
     deadlines: [{ date: '2026-11-13', label: 'Abstract submission deadline' }, { date: '2027-02-26', label: 'Author registration deadline' }],
   },
   {
-    id: 'icml-2027', title: 'International Conference on Machine Learning (ICML 2027)',
+    id: 'icml-2027',
+    indexing: [{database:'DBLP',status:'previous edition',detail:'DBLP records ICML 2025 in Vancouver. No inference for 2027.', evidence:'https://dblp.org/db/conf/icml/icml2025.html',checked:'2026-12-12'}],
+    title: 'International Conference on Machine Learning (ICML 2027)',
     organizer: 'ICML', field: 'Machine learning', location: 'Rio de Janeiro, Brazil', region: 'international',
     start: '2027-07-31', end: '2027-08-06', url: 'https://icml.cc/Conferences/2027/Dates', checked,
     deadlines: [],
@@ -208,7 +217,9 @@ export const curatedConferenceRecords: Conference[] = [
     url: 'https://idaa.diu.edu.bd/', deadlines: [{ date: '2026-12-31', label: 'Paper submission deadline', kind: 'paper' }, { date: '2027-03-31', label: 'Acceptance notification', kind: 'acceptance' }, { date: '2027-05-10', label: 'Camera-ready submission', kind: 'camera-ready' }, { date: '2027-05-12', label: 'Registration deadline', kind: 'registration' }],
   },
   {
-    id: 'aaai-2027', title: 'AAAI Conference on Artificial Intelligence',
+    id: 'aaai-2027',
+    indexing: [{database:'DBLP',status:'previous edition',detail:'DBLP lists AAAI 2025 in Philadelphia. The Montréal edition is unverified.', evidence:'https://dblp.org/db/conf/aaai/index.html',checked:'2026-12-12'}],
+    title: 'AAAI Conference on Artificial Intelligence',
     organizer: 'Association for the Advancement of Artificial Intelligence', field: 'Artificial intelligence', region: 'international',
     country: 'Canada', countryCode: 'CA', city: 'Montréal', venue: 'Palais des congrès de Montréal', location: 'Montréal, Canada',
     disciplines: ['Computer science and information technology'], start: '2027-02-16', end: '2027-02-23', checked: newChecked,
@@ -255,7 +266,31 @@ export function acceptConferenceCatalogue(value: unknown, previous: Conference[]
   return { events: [...unique.values()], accepted: true };
 }
 
-export const curatedCatalogue = acceptConferenceCatalogue(curatedConferenceRecords);
+// Organizer-reviewed snapshots for sites whose public HTML only contains a JavaScript shell.
+export const reviewedEditions: Conference[] = [
+  {
+    id: 'name-2027', acronym: 'NAME', title: 'International Conference on Nano-Bio and Advanced Materials Engineering (NAME 2027)',
+    organizer: 'Jashore University of Science and Technology', field: 'Nanotechnology and materials',
+    country: 'Bangladesh', countryCode: 'BD', location: "Cox's Bazar, Bangladesh", region: 'bangladesh',
+    disciplines: ['Engineering and technology', 'Natural sciences'], start: '2027-01-08', end: '2027-01-09',
+    checked: '2026-12-12', url: 'https://name2027.just.edu.bd/',
+    deadlines: [{kind:'abstract',label:'Extended abstract deadline',date:'2026-10-15'}, {kind:'registration',label:'Registration closes',date:'2027-01-01'}],
+  },
+  {
+    id: 'icss-2027', acronym: 'ICSS', title: 'International Conference on Social Sciences (ICSS 2027)',
+    organizer: 'Shahjalal University of Science and Technology (SUST)', field:'Social sciences',
+    country: 'Bangladesh', countryCode: 'BD', location:'Sylhet, Bangladesh', region:'bangladesh',
+    disciplines:['Social sciences'], start:'2027-01-08', end:'2027-01-09', submissionStatus:'closed',
+    checked:'2026-12-12', url:'https://icss2027.sust.edu.bd/',
+    deadlines:[{kind:'abstract',label:'Abstract deadline',date:'2026-10-25'},{kind:'paper',label:'Full paper deadline',date:'2026-11-30'}],
+    publications:[
+      {organization:'SUST',role:'abstract book',outlet:'Book of Abstracts',conditions:'The organizer announces an abstract collection. Check eligibility with the secretariat.',checked:'2026-12-12',evidence:'https://icss2027.sust.edu.bd/'},
+      {organization:'SUST',role:'special issue',outlet:'SUST Journal of Social Sciences',conditions:'A special issue is announced. Confirm journal review and selection requirements.',checked:'2026-12-12',evidence:'https://icss2027.sust.edu.bd/'},
+    ],
+  },
+];
+
+export const curatedCatalogue = acceptConferenceCatalogue([...curatedConferenceRecords, ...reviewedEditions]);
 export const conferences = curatedCatalogue.events;
 
 export const conferenceDirectories = {
@@ -313,7 +348,7 @@ export function showDate(day: string) {
 }
 
 export function nextDeadline(event: Conference, today: string, submissionOnly = false, now = Date.now()) {
-  if (event.status === 'cancelled' || event.status === 'postponed') return undefined;
+  if (event.status === 'cancelled' || event.status === 'postponed' || submissionOnly && event.submissionStatus) return undefined;
   return event.deadlines.filter(item => (item.at ? Date.parse(item.at) >= now : item.date >= today) &&
     (!submissionOnly || !item.personal && (item.kind === 'abstract' || item.kind === 'paper' || item.kind === 'poster' || item.kind === 'extended' ||
       (!item.kind && /\b(abstract|paper|poster)\b/i.test(item.label) && !/registration/i.test(item.label)))))
@@ -336,13 +371,13 @@ export function calendarSlots(event: Conference, today: string): CalendarSlot[] 
     ...event.deadlines.map((item, index) => ({
       id: `deadline-${item.date}-${index}`,
       uidKey: `deadline-${index}`,
-      label: item.label,
-      title: `${item.label}: ${event.title}`,
+      label: item.track ? item.label+' · '+item.track : item.label,
+      title: `${item.label}${item.track ? ' · '+item.track : ''}: ${event.title}`,
       start: item.date,
       end: item.date,
       location: '',
       url, startTime: item.at,
-      details: [item.cutoff ? `Organizer cutoff: ${item.cutoff}` : 'Confirm the cutoff with the organizer.', source].filter(Boolean).join('\n'),
+      details: [item.cutoff ? `Listed cutoff: ${item.cutoff}` : 'Confirm the cutoff with the organizer.', source].filter(Boolean).join('\n'),
     })).filter(item => item.start >= today).sort((a, b) => a.start.localeCompare(b.start)),
   ];
 }

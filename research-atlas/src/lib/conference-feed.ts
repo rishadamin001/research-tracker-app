@@ -3,26 +3,58 @@ import { acceptConferenceCatalogue, conferences, conferenceSchema, safeConferenc
 
 const dateTime = z.iso.datetime({ offset: true });
 const partition = z.object({
-  organization: z.string().max(200), url: z.string().refine(value => Boolean(safeConferenceUrl(value))),
+  broad: z.boolean().optional(), organization: z.string().max(200), url: z.string().refine(value => Boolean(safeConferenceUrl(value))),
   method: z.string().max(80), status: z.string().max(160), success: dateTime.optional(), attempted: dateTime,
   pending: z.array(z.object({id:z.string().max(100),title:z.string().max(200),edition:z.number().int(),region:z.enum(['bangladesh','international']),field:z.string().max(100),organizer:z.string().max(200),reason:z.string().max(400),url:z.string().refine(value=>Boolean(safeConferenceUrl(value)))})).max(100).default([]),
   events: z.array(conferenceSchema).max(2000),
 });
-const feed = z.object({version: z.literal(1), attempted: dateTime, sources: z.object({egu: partition, assa: partition, icerie: partition, itd: partition, icmria: partition})});
+const registry = z.record(z.string().regex(/^[a-z][a-z0-9-]{0,39}$/), partition)
+  .refine(sources => Object.keys(sources).length > 0 && Object.keys(sources).length <= 64);
+const feed = z.object({version: z.literal(1), attempted: dateTime, sources: registry});
+
+// Confirmed identities take precedence over lower-tier calendars. Only reviewed
+// aliases are reconciled when event URLs and titles both differ.
+const aliases = new Map([['ccf-aaai27','aaai-2027'], ['ccf-chi27','chi-2027'], ['ccf-icml27','icml-2027']]);
 export function parseFeed(raw: unknown) {
   const parsed = feed.parse(raw);
+  const sources = Object.values(parsed.sources);
+  if (!sources.some(source => source.success && source.events.length)) throw Error('No usable dated source');
   const merged = new Map(conferences.map(event => [event.id, event]));
-  for (const source of Object.values(parsed.sources)) {
+  const key = (event: typeof conferences[number]) => [event.url.replace(/\/$/,''), event.start, event.end, event.title.toLowerCase()].join('|');
+  const identities = new Map(conferences.map(event=>[key(event),event.id]));
+  let duplicates = 0;
+  for (const source of sources) {
     if (!source.events.length && !source.pending.length && source.success) throw Error('Empty successful source');
     if (!source.events.length) continue;
     const checked = acceptConferenceCatalogue(source.events);
     if (!checked.accepted || checked.events.length !== source.events.length) throw Error('Invalid source partition');
     for (const event of checked.events) {
-      const old = merged.get(event.id);
-      merged.set(event.id, {...old, ...event, disciplines: [...new Set([...(old?.disciplines ?? []), ...(event.disciplines ?? [])])], deadlines: event.deadlines.length ? event.deadlines : old?.deadlines ?? []});
+      const id = aliases.get(event.id) ?? identities.get(key(event)) ?? event.id;
+      const old = merged.get(id);
+      if (id === 'ccf-cvpr27' && event.url === 'https://cvpr.thecvf.com/Conferences/2027') {
+        event.indexing = [{ database:'DBLP', status:'previous edition', checked:'2026-12-12',
+          evidence:'https://dblp.org/db/conf/cvpr/cvpr2025.html', detail:'The 2025 proceedings are listed. Future coverage is unverified.' }];
+      }
+      if (id === 'ccf-miccai27' && event.url === 'https://conferences.miccai.org/2027/en/') {
+        event.publications = [{ organization:'Springer Nature', outlet:'MICCAI 2025 · Lecture Notes in Computer Science',
+          role:'historical proceedings', checked:'2026-12-12', conditions:'Previous edition only. The 2027 publisher is unverified.',
+          evidence:'https://conferences.miccai.org/2025/files/downloads/MICCAI2025-Program-Book.pdf#page=4' }];
+      }
+      if (old) {
+        duplicates++;
+        if (event.provenance === 'discovery lead' || event.checked! < old.checked!) continue;
+      }
+      identities.set(key(event), id);
+      const deadlines = [...event.deadlines];
+      for (const prior of old?.deadlines ?? []) {
+        if (!deadlines.some(item => item.label === prior.label && item.track === prior.track)) deadlines.push(prior);
+      }
+      if (deadlines.length > 8) throw Error('Too many merged deadlines');
+      merged.set(id, {...old, ...event, id, deadlines,
+        disciplines: [...new Set([...(old?.disciplines ?? []), ...(event.disciplines ?? [])])]});
     }
   }
-  return {events: [...merged.values()], sources: Object.values(parsed.sources), attempted: parsed.attempted};
+  return {events: [...merged.values()], sources, attempted: parsed.attempted, duplicates};
 }
 export const feedPath = 'https://raw.githubusercontent.com/rishadamin001/research-tracker-app/main/research-atlas/public/data/conferences-v1.json';
 export async function readFeed(url: string, signal: AbortSignal) {

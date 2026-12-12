@@ -1,3 +1,4 @@
+import { parseFeed } from '../src/lib/conference-feed';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { acceptConferenceCatalogue, calendarIcs, calendarSlots, conferences, googleCalendarUrl } from '../src/lib/conferences';
@@ -5,7 +6,7 @@ import { catalogueCountries, emptyConferenceFilters, filterConferences, updateTr
 
 test('reviewed catalogue validates URLs and preserves the previous catalogue on rejected imports', () => {
   const event = conferences.find(item => item.id === 'idaa-2027')!;
-  assert.equal(conferences.length, 18);
+  assert.ok(conferences.some(event => event.id === 'name-2027'));
   assert.ok(catalogueCountries(conferences).some(([code]) => code === 'BD'));
   const earlier = [event];
   for (const bad of [{ ...event, url: 'javascript:alert(1)' }, { ...event, source: 'https://example.org/\r\nATTENDEE:bad' },
@@ -27,7 +28,7 @@ test('conference filters combine discipline, country, dates, format and known op
   assert.deepEqual(filterConferences(conferences, { ...filters, open: true }, '2026-12-03'), []);
   assert.deepEqual(filterConferences(conferences, { ...emptyConferenceFilters, format: 'online' }, '2026-12-03').map(item => item.id), ['iocas-2027']);
   assert.equal(filterConferences(conferences, emptyConferenceFilters, '2028-01-01').length, 0);
-  assert.equal(filterConferences(conferences, { ...emptyConferenceFilters, showPast: true }, '2028-01-01').length, 18);
+  assert.equal(filterConferences(conferences, { ...emptyConferenceFilters, showPast: true }, '2028-01-01').length, conferences.length);
 });
 
 test('calendar preserves date boundaries and verified times, folds UTF-8 and blocks field injection', () => {
@@ -47,4 +48,19 @@ test('calendar preserves date boundaries and verified times, folds UTF-8 and blo
   assert.notEqual(calendarIcs(event, attendance, stamp).match(/UID:[^\r]+/)?.[0], file.match(/UID:[^\r]+/)?.[0]);
   assert.match(calendarIcs(event, attendance, stamp), /DTEND;VALUE=DATE:20270410/);
   assert.doesNotMatch(calendarIcs(event, attendance, stamp, 31), /VALARM/);
+});
+
+test('new source partitions cannot replace organizer editions with leads or publish empty catalogues', () => {
+  const attempted = '2026-12-12T10:00:00Z';
+  const event = conferences.find(e => e.id === 'chi-2027')!;
+  const lead = {...event, id: 'ccf-chi27', title: 'Alternate title', provenance: 'discovery lead'};
+  const source = {organization: 'Directory', url: event.url, method: 'calendar', status: 'ok',
+    attempted, success: attempted, events: [lead]};
+  const raw = {version: 1, attempted, sources: {'directory-2': source}};
+  const {events,duplicates} = parseFeed(raw);
+  assert.equal(duplicates, 1);
+  assert.deepEqual(events.find(e => e.id === event.id), event);
+  assert.ok(!events.some(e => e.id === lead.id));
+  assert.throws(() => parseFeed({...raw, sources: {directory: {...source, events: []}}}));
+  assert.throws(() => parseFeed({...raw, sources: {'name/path': source}}));
 });
