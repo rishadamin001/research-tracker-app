@@ -85,6 +85,10 @@ try {
   await page.getByLabel('Your research question', { exact: true }).fill(draft);
   await page.getByRole('button', { name: 'Guided Explorer', exact: true }).click();
   await page.getByRole('dialog', { name: 'Choose a workspace' }).getByRole('button', { name: 'Focus Studio', exact: true }).click();
+  const setup = page.getByRole('dialog', { name: 'Personalize Focus Studio' });
+  await setup.getByRole('button', { name: 'Skip for now', exact: true }).click();
+  await setup.waitFor({ state: 'hidden' });
+  assert.equal(await page.locator('[data-section-walkthrough]').count(), 0);
   await page.getByRole('button', { name: 'Focus Studio', exact: true }).click();
   await page.getByRole('dialog', { name: 'Choose a workspace' }).getByRole('button', { name: 'Guided Explorer', exact: true }).click();
   await page.getByText('Uncommitted question draft saved locally.', { exact: true }).waitFor();
