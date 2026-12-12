@@ -1,5 +1,10 @@
 # Research Atlas development status
 
+## Nested manuscript structures · test checkpoint
+
+- Added a round-trip case with level 3–5 headings, a source locator and a return to a sibling heading. All 17 writing tests, typecheck and targeted lint passed. The editor, JSON backup and Markdown preserve section identity, levels and the citation marker.
+- A diagnostic DOCX export produced Heading2 for every level from 3 through 5. Next, map source levels 4–6 to Heading3–5 in writing-docx.ts and verify the corresponding Word outline levels independently with scripts/check-docx.py. Then connect heading navigation to the shared manuscript outline. This checkpoint changes tests and documentation only.
+
 ## 0.27.0 Conference Intelligence
 
 - A daily 04:23 UTC workflow and manual dispatch collect EGU iCalendar, AEA schedules, SUST Event JSON-LD, Green University and Daffodil announcements. Only official public metadata is collected. The browser loads a packaged catalogue and the validated data-only update when Conference Finder opens. Source failures retain prior records and show refresh status.

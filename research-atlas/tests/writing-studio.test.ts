@@ -262,3 +262,36 @@ test('Word export preserves a Markdown table and inline emphasis', () => {
   assert.match(content, /<w:i\/>.*>italic</);
   assert.match(content, /<w:tc>.*>12</);
 });
+
+test('nested academic headings preserve section identity and citation locators through editing and backup', async () => {
+  const project = fixture();
+  const group = prepareWritingCitationGroup(project, [{ paperId: 'paper-a', label: 'page', locator: '12' }]);
+  project.writingStudio = group.writingStudio;
+  const source = [
+    '### Data collection',
+    '#### Sampling strategy',
+    'We used the campus register ' + group.marker + '.',
+    '##### Inclusion criteria',
+    'Participants had access to the archives.',
+    '#### Interview protocol',
+    'Interviews followed a common guide.',
+  ].join('\n');
+  const schema = getSchema(manuscriptExtensions);
+  const editor = schema.nodeFromJSON(manuscriptContent(source, group.numbers));
+  editor.check();
+  const body = manuscriptSource(editor.toJSON());
+  assert.equal(body, source);
+  const updated = { ...project, ...changeWritingBody(project, 'methods', body) };
+  const backup = JSON.stringify(await createBackup([updated]));
+  const restored = (await parseBackupFile(backup)).projects[0];
+  assert.deepEqual(restored.writingStudio, updated.writingStudio);
+  const section = restored.writingStudio!.sections.find(item => item.id === 'methods')!;
+  const reopened = schema.nodeFromJSON(manuscriptContent(section.body, group.numbers));
+  assert.ok(reopened.eq(editor));
+  const levels: number[] = [];
+  reopened.descendants(node => {
+    if (node.type.name === 'heading') levels.push(node.attrs.level);
+  });
+  assert.deepEqual(levels, [3, 4, 5, 4]);
+  assert.ok(manuscriptMarkdown(restored).includes(source));
+});
