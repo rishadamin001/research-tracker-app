@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "attempted": "2026-12-12T17:33:59+00:00",
+  "attempted": "2026-12-12T18:32:11+00:00",
   "sources": {
     "egu": {
       "events": [
@@ -360,9 +360,9 @@
       "method": "iCalendar",
       "area": "International",
       "discipline": "Environmental sciences",
-      "attempted": "2026-12-12T17:33:59+00:00",
-      "etag": "\"a6be385cc7d6887ec3aa7e41a160dd7a\"",
-      "success": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
+      "etag": "\"933322e04e1060de52fcc3bc91f4b618\"",
+      "success": "2026-12-12T18:32:11+00:00",
       "status": "ok",
       "pending": [],
       "frequency": "daily",
@@ -443,9 +443,9 @@
       "method": "Future meeting schedule",
       "area": "United States",
       "discipline": "Economics and finance",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "etag": null,
-      "success": "2026-12-12T17:33:59+00:00",
+      "success": "2026-12-12T18:32:11+00:00",
       "status": "ok",
       "pending": [],
       "frequency": "daily",
@@ -503,10 +503,10 @@
       "method": "Official announcement",
       "area": "Bangladesh",
       "discipline": "Social sciences",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "pending": [],
       "etag": null,
-      "success": "2026-12-12T17:33:59+00:00",
+      "success": "2026-12-12T18:32:11+00:00",
       "status": "ok",
       "frequency": "daily",
       "access": "Public facts only. Respect robots directives and direct HTTPS responses.",
@@ -519,7 +519,7 @@
       "method": "Official announcement",
       "area": "Bangladesh",
       "discipline": "Multidisciplinary research",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "pending": [
         {
           "organizer": "Daffodil International University",
@@ -543,7 +543,7 @@
         }
       ],
       "etag": null,
-      "success": "2026-12-12T17:33:59+00:00",
+      "success": "2026-12-12T18:32:11+00:00",
       "status": "ok",
       "frequency": "daily",
       "access": "Public facts only. Respect robots directives and direct HTTPS responses.",
@@ -601,9 +601,9 @@
       "method": "Event JSON-LD",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "etag": null,
-      "success": "2026-12-12T17:33:59+00:00",
+      "success": "2026-12-12T18:32:11+00:00",
       "status": "ok",
       "pending": [],
       "frequency": "daily",
@@ -683,12 +683,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Natural sciences",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "frequency": "daily",
       "access": "Public facts only. Respect robots directives and direct HTTPS responses.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-12T17:33:59+00:00",
+      "success": "2026-12-12T18:32:11+00:00",
       "status": "ok"
     },
     "dueic": {
@@ -737,12 +737,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Economics and finance",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "frequency": "daily",
       "access": "Public facts only. Respect robots directives and direct HTTPS responses.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-12T17:33:59+00:00",
+      "success": "2026-12-12T18:32:11+00:00",
       "status": "ok"
     },
     "icgra": {
@@ -815,13 +815,13 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "frequency": "daily",
       "access": "Public facts only. Respect robots directives and direct HTTPS responses.",
       "pending": [],
       "etag": "\"o00ddxtsrnwv2\"",
-      "success": "2026-12-12T17:33:59+00:00",
-      "status": "ok"
+      "success": "2026-12-12T18:32:11+00:00",
+      "status": "unchanged"
     },
     "medicon": {
       "events": [
@@ -864,12 +864,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Medicine and health sciences",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "frequency": "daily",
       "access": "Public facts only. Respect robots directives and direct HTTPS responses.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-12T17:33:59+00:00",
+      "success": "2026-12-12T18:32:11+00:00",
       "status": "ok"
     },
     "qpain": {
@@ -937,12 +937,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "frequency": "daily",
       "access": "Public facts only. Respect robots directives and direct HTTPS responses.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-12T17:33:59+00:00",
+      "success": "2026-12-12T18:32:11+00:00",
       "status": "ok"
     },
     "miac": {
@@ -989,12 +989,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Computer science and information technology",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "frequency": "daily",
       "access": "Public facts only. Respect robots directives and direct HTTPS responses.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-12T17:33:59+00:00",
+      "success": "2026-12-12T18:32:11+00:00",
       "status": "ok"
     },
     "ncim": {
@@ -1062,12 +1062,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Computer science and information technology",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "frequency": "daily",
       "access": "Public facts only. Respect robots directives and direct HTTPS responses.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-12T17:33:59+00:00",
+      "success": "2026-12-12T18:32:11+00:00",
       "status": "ok"
     },
     "icdret": {
@@ -1125,12 +1125,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "frequency": "daily",
       "access": "Public facts only. Respect robots directives and direct HTTPS responses.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-12T17:33:59+00:00",
+      "success": "2026-12-12T18:32:11+00:00",
       "status": "ok"
     },
     "icsasd": {
@@ -1189,12 +1189,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Natural sciences",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "frequency": "daily",
       "access": "Public facts only. Respect robots directives and direct HTTPS responses.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-12T17:33:59+00:00",
+      "success": "2026-12-12T18:32:11+00:00",
       "status": "ok"
     },
     "iciurp": {
@@ -1252,13 +1252,13 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "frequency": "daily",
       "access": "Public facts only. Respect robots directives and direct HTTPS responses.",
       "pending": [],
       "etag": null,
       "success": "2026-12-12T17:33:59+00:00",
-      "status": "ok"
+      "status": "The read operation timed out"
     },
     "hamdard": {
       "events": [],
@@ -1268,7 +1268,7 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Medicine and health sciences",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "frequency": "daily",
       "access": "Public facts only. Respect robots directives and direct HTTPS responses.",
       "pending": [
@@ -1298,7 +1298,7 @@
         }
       ],
       "etag": null,
-      "success": "2026-12-12T17:33:59+00:00",
+      "success": "2026-12-12T18:32:11+00:00",
       "status": "ok"
     },
     "ulab": {
@@ -1309,7 +1309,7 @@
       "method": "Department conference list",
       "area": "Bangladesh",
       "discipline": "Humanities and arts",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "frequency": "daily",
       "access": "Public facts only. Respect robots directives and direct HTTPS responses.",
       "pending": [
@@ -1336,7 +1336,7 @@
         }
       ],
       "etag": null,
-      "success": "2026-12-12T17:33:59+00:00",
+      "success": "2026-12-12T18:32:11+00:00",
       "status": "ok"
     },
     "ccfddl": {
@@ -11447,13 +11447,13 @@
       "method": "MIT-licensed public dataset",
       "area": "International",
       "discipline": "Computer science and information technology",
-      "attempted": "2026-12-12T17:33:59+00:00",
+      "attempted": "2026-12-12T18:32:11+00:00",
       "frequency": "daily",
       "access": "Public facts only. Respect robots directives and direct HTTPS responses.",
       "pending": [],
       "etag": "\"84695668c5224af307a65666f504eeae248b0bb3dc61bf1498ad46e92ef605a4\"",
-      "success": "2026-12-12T17:33:59+00:00",
-      "status": "ok"
+      "success": "2026-12-12T18:32:11+00:00",
+      "status": "unchanged"
     }
   }
 }
