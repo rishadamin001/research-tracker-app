@@ -67,6 +67,7 @@ test('My Research summarizes the three most recently edited notes and opens the 
   await page.getByRole('button', { name: 'Import as new copies', exact: true }).click();
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
   await page.goto('/#roadmap');
+  await page.getByText('Project activity and backups', { exact: true }).click();
   const summary = page.getByRole('region', { name: 'Recent notebook notes', exact: true });
   await expect(summary.getByRole('listitem').locator('p')).toHaveText([
     `${longNote.slice(0, 160)}…`,

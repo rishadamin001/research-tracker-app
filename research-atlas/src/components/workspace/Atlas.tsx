@@ -45,6 +45,9 @@ import { InstallApp } from './InstallApp';
 import './discipline-explorer.css';
 import { DuplicateReview } from '@/components/evidence/DuplicateReview';
 import { PublicInformation } from '@/components/settings/PublicInformation';
+import { projectContext } from '@/lib/project-context';
+import { CompanionActivity } from './CompanionActivity';
+import { CompanionOverview } from './CompanionOverview';
 import { NextAction, ProjectShell, ResearchDashboard } from './CoherentWorkspace';
 import { primaryDestination } from '@/lib/workspace-navigation';
 import { AtlasLibrary } from '@/components/references/AtlasLibrary';
@@ -132,6 +135,8 @@ export default function Atlas() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [retained, setRetained] = useState<RetainedReference[]>([]);
   const [active, setActive] = useState('');
+  const [postponed, setPostponed] = useState<{ projectId: string; token: string }[]>([]);
+  const [searchActivity, setSearchActivity] = useState<{ projectId: string; paperIds: ReadonlySet<string> }>();
   const [ready, setReady] = useState(false);
   const [saveState, setSaveState] = useState('Opening local workspace…');
   const [reviewReload, setReviewReload] = useState(false);
@@ -291,13 +296,28 @@ export default function Atlas() {
   const project = projects.find(item => item.id === active);
   const current = roadmap.find(task => task.id === view);
   const projectId = project?.id;
+  const guidedCompanion = preferences.interfaceMode !== 'expert' && preferences.contextHelp !== false;
+  const contextProject = view === 'roadmap' || (guidedCompanion && current && view !== 'writing') ? project : undefined;
+  const context = useMemo(() => contextProject && projectContext(contextProject), [contextProject]);
+  const activity = searchActivity?.projectId === projectId ? searchActivity : undefined;
+  const keywordTopic = view === 'discover' && activity ? project?.topic.trim().slice(0, 300) : undefined;
+  const activityKeywords = useMemo(() => keywordTopic ? { text: keywordTopic } : undefined, [keywordTopic]);
+  const activityDone = Boolean(activity && saveState === 'Saved on this device' && project?.papers.some(paper => !activity.paperIds.has(paper.id)));
+  function startCompanionSearch() {
+    if (!project) return;
+    if (!activity) setSearchActivity({ projectId: project.id, paperIds: new Set(project.papers.map(paper => paper.id)) });
+    go('guide', 'companion-search');
+  }
+  function leaveCompanionSearch() {
+    setSearchActivity(undefined);
+    go('roadmap');
+  }
   useEffect(() => {
     if (ready && projectId && (current || view === 'roadmap' || view === 'notebook' || view === 'history')) rememberRecentProject(projectId);
   }, [ready, projectId, view, current]);
   const next = project && nextTask(project);
   const status = project && current && taskStatus(project, current.id);
-  const visibleTasks = project && preferences.openTasksOnly
-    ? roadmap.filter(task => taskStatus(project, task.id) !== 'Complete') : roadmap;
+  const visibleTasks = context?.milestones.filter(task => !preferences.openTasksOnly || task.status !== 'Complete') ?? [];
 
   function changePreferences(patch: Partial<Preferences>) {
     if (patch.interfaceMode) requestGuidedActivation(patch.interfaceMode === 'guided');
@@ -402,7 +422,11 @@ export default function Atlas() {
       if (patch.papers?.some(p=>p.decision!=='unreviewed') && !project.papers.some(p=>p.decision!=='unreviewed')) showResearchHint('screening');
     }
     markDirty();
-    setProjects(items => items.map(item => item.id === active ? updateProject(item, patch) : item));
+    setProjects(items => items.map(item => {
+      if (item.id !== active) return item;
+      const done = view === 'discover' && activity?.projectId === item.id && patch.papers?.some(paper => !activity.paperIds.has(paper.id));
+      return updateProject(item, done && !item.lessons.includes('companion-search') ? { ...patch, lessons: [...item.lessons, 'companion-search'] } : patch);
+    }));
   }
 
   function openNewProject() {
@@ -725,6 +749,7 @@ export default function Atlas() {
         </>}
         {view === 'library' && <AtlasLibrary onSaveLibraryPapers={saveLibraryPapers} retained={retained} onChangeRetained={records => { markDirty(); setRetained(records); }} projects={projects} activeProjectId={active} ready={ready} onChangeProjects={items => { markDirty(); setProjects(current => items.map(item => { const previous = current.find(p => p.id === item.id); return previous && previous !== item ? updateProject(previous, item) : item; })); }} onOpenProject={screenSavedPaper} onCreateProject={openNewProjectDialog} onFindPapers={() => setDiscoverySection('search')} notify={setNotice} />}
         {view === 'guide' && <ResearchPlanner applied={appliedResearch(projects, readJourney())} key={searchTopic} initialLesson={searchTopic} guided={preferences.interfaceMode !== 'expert'}
+          contextualActivity={project && activity && searchTopic === 'companion-search' ? <CompanionActivity project={project} done={activityDone} onSearch={() => go('discover')} onReturn={leaveCompanionSearch} /> : undefined}
 
           onStart={() => go('primer')}
           onConferences={() => go('conferences')}
@@ -790,19 +815,27 @@ export default function Atlas() {
           onEditingChange={setOpenEdits}
         />}
         {view === 'history' && project && <><div className="page-heading"><div><span className="eyebrow">RESEARCH TRAIL</span><h1>Project history</h1><p>Inspect how questions, sources and decisions shaped this project.</p></div></div><ProjectHistory project={project} /></>}
-        {view === 'roadmap' && project && <>
+        {view === 'roadmap' && project && context && <>
           <div className="page-heading"><div><span className="eyebrow">PROJECT ROADMAP</span><h1>{project.title}</h1><p>{project.discipline}{project.goal ? ` · ${project.goal}` : ''}</p></div><button className="button secondary" onClick={() => setProjectAction({ kind: 'export', project })}><ArrowDownToLine size={16} />Export project</button></div>
-          <div className="button-row"><button className="button secondary" onClick={openWriting}>Open Manuscript Studio</button><button className="button secondary" onClick={() => go('history')}>Project history</button><button className="button secondary" onClick={() => go('projects')}>Switch or back up projects</button></div>
-          <details className="panel"><summary>My plan — timeline, budget & submission</summary><PlannerWorkbench project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} /></details>
-          <ResearchReadiness project={project} onNavigate={go} />
-          {project.question.trim() && <p className="project-current-question"><strong>Current question</strong> {project.question}</p>}
-          <NextAction project={project} onNavigate={go} showNavigator={preferences.interfaceMode !== 'expert' && preferences.showNavigator !== false} />
+          <NextAction context={context} onNavigate={go} onOpenSource={(target, id) => {
+            if (project.papers.filter(paper => paper.id === id).length === 1) openSource(target, id);
+            else go(target);
+          }} explain={guidedCompanion} showNavigator={guidedCompanion && preferences.showNavigator !== false}
+            postponed={new Set(postponed.filter(item => item.projectId === project.id).map(item => item.token))}
+            onPostpone={token => setPostponed(items => [...items.slice(-23), { projectId: project.id, token }])} />
+          <CompanionOverview context={context} onNavigate={go} onOpenSource={id => screenSavedPaper(project.id, id)}
+            onPractice={guidedCompanion && (!context.included.length || activity) ? startCompanionSearch : undefined} />
           <div className="roadmap-toolbar" data-tour="project-tasks"><h2>Project tasks</h2><label className="preference-check"><input type="checkbox" checked={preferences.openTasksOnly} onChange={event => changePreferences({ openTasksOnly: event.target.checked })} /> Show unfinished tasks only</label></div>
           {!visibleTasks.length && <p className="notice">All tasks have recorded progress. Turn off the filter to see them.</p>}
           <div className="roadmap-grid">{[...new Set(visibleTasks.map(task => task.group))].map(group => <section className="panel roadmap-group" key={group}>
-            <h2>{group}</h2><ul>{visibleTasks.filter(task => task.group === group).map(task => <li key={task.id}><button className="task-link" onClick={() => go(task.id)}><span><strong>{task.title}</strong><small>{task.detail}</small></span><TaskStatusBadge status={taskStatus(project, task.id)} /></button></li>)}</ul>
+            <h2>{group}</h2><ul>{visibleTasks.filter(task => task.group === group).map(task => <li key={task.id}><button className="task-link" onClick={() => go(task.id)}><span><strong>{task.title}</strong><small>{task.detail}</small></span><TaskStatusBadge status={task.status} /></button></li>)}</ul>
           </section>)}</div>
-          <ResearchDashboard project={project} onNavigate={go} onOpenSource={id => openSource('screen', id)} backupDate={backupDate} />
+          <details className="panel"><summary>Project activity and backups</summary>
+            <ResearchDashboard context={context} onNavigate={go} onOpenSource={id => screenSavedPaper(project.id, id)} backupDate={backupDate} />
+          </details>
+          <div className="button-row"><button className="button secondary" onClick={openWriting}>Open Manuscript Studio</button><button className="button secondary" onClick={() => go('history')}>Project history</button><button className="button secondary" onClick={() => go('projects')}>Switch or back up projects</button></div>
+          <details className="panel"><summary>My plan — timeline, budget & submission</summary><PlannerWorkbench project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} /></details>
+          <ResearchReadiness project={project} onNavigate={go} />
           <section className="panel"><h2>Decision log</h2><p>Keep a record of changes and why you made them.</p>
             <form className="decision-form" onSubmit={event => { event.preventDefault(); if (!decision.trim()) return; update({ decisions: [...project.decisions.slice(-299), { at: new Date().toISOString(), note: decision.trim() }] }); setDecision(''); }}>
               <label className="field"><span>Decision and rationale</span><input value={decision} onChange={event => setDecision(event.target.value)} maxLength={20000} /></label><button className="button secondary" disabled={!decision.trim()}>Record decision</button>
@@ -820,7 +853,8 @@ export default function Atlas() {
           {view === 'screen' && project.papers.length > 0 && <BulkScreening key={project.id} project={project} update={update} />}
           {(view === 'screen' || view === 'extract') && <nav className="button-row" aria-label="Literature workspace layout"><button type="button" className="button secondary" aria-pressed={literatureLayout === 'desk'} onClick={() => setLiteratureLayout('desk')}>Evidence Desk</button><button type="button" className="button secondary" aria-pressed={literatureLayout === 'cards'} disabled={evidenceEditing} onClick={() => setLiteratureLayout('cards')}>Cards & matrix</button></nav>}
           {(view === 'screen' || view === 'extract') && literatureLayout === 'desk' && <EvidenceDesk key={`${project.id}-${view}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} initialPaperId={sourceSelection?.paperId} update={update} onWrite={(paperId, claimId) => openSource('writing', paperId, claimId)} onNote={openNote} onEditingChange={setOpenEdits} onSelectionChange={paperId => { if (!paperId || project.papers.filter(paper => paper.id === paperId).length !== 1) return; setSourceSelection({ paperId }); window.history.replaceState(window.history.state, '', `#${view}?${new URLSearchParams({ paper: paperId })}`); currentRoute.current = window.location.hash; }} />}
-          {view === 'discover' || (view === 'screen' || view === 'extract') && literatureLayout === 'cards' ? <EvidenceWorkspace key={`${project.id}-${view}-${searchTopic ?? ''}`} project={project} mode={view} update={update} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} initialQuery={view === 'discover' ? searchTopic : undefined} /> : null}
+          {view === 'discover' && activity && <CompanionActivity project={project} done={activityDone} searching onSearch={() => go('discover')} onReturn={leaveCompanionSearch} />}
+          {view === 'discover' || (view === 'screen' || view === 'extract') && literatureLayout === 'cards' ? <EvidenceWorkspace key={`${project.id}-${view}-${searchTopic ?? ''}`} project={project} mode={view} update={update} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} initialQuery={view === 'discover' ? searchTopic : undefined} proposedKeywords={activityKeywords} /> : null}
           {view === 'discover' && <><ContextGuide stage="discover" expanded={false} /><ProjectShell project={project} view={view} onNavigate={go} /></>}
           {view === 'data' || view === 'writing' || view === 'publication' ? <ExecutionWorkspace key={`${project.id}-${view}-${view === 'writing' ? `${sourceSelection?.paperId ?? ''}-${sourceSelection?.claimId ?? ''}` : ''}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} initialSelection={view === 'writing' ? sourceSelection : undefined} onNote={openNote} update={update} saveState={saveState} onEditingChange={setOpenEdits}
             headerTools={view === 'writing' && <div className="button-row manuscript-header-tools">
@@ -831,7 +865,7 @@ export default function Atlas() {
               {ready && !inZen && <SectionWalkthrough key={'walkthrough:writing:' + tutorialEpoch} view="writing" automatic={preferences.interfaceMode !== 'expert' && preferences.autoTours !== false} />}
             </div>} /> : null}
           {view === 'writing' && !inZen && <details className="manuscript-project-nav"><summary>Project navigation</summary><ProjectShell project={project} view={view} onNavigate={go} /></details>}
-          <NextAction project={project} onNavigate={go} showNavigator={preferences.interfaceMode !== 'expert' && preferences.showNavigator !== false} />
+          {context && guidedCompanion && view !== 'writing' && <NextAction context={context} onNavigate={go} showNavigator={preferences.showNavigator !== false} />}
           <div className="journey-actions"><button className="button secondary" onClick={() => go('roadmap')}>Back to roadmap</button>{view !== 'profile' && view !== 'topic' && view !== 'question' && view !== 'methods' && <button className="button" onClick={advance}>{view === 'publication' ? 'Return to roadmap' : 'Continue to next task'}<ArrowRight size={17} /></button>}</div>
         </>}
 

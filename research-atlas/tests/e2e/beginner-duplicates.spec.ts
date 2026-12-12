@@ -39,6 +39,7 @@ test('beginner explores actual records before confirming transfer of an uncommit
   await journeyOptions(page);
   await page.getByRole('button', { name: 'Return to My Research' }).click();
   await expect(page.getByRole('heading', { name: 'Unrelated project', exact: true })).toBeVisible();
+  await page.getByText('Project activity and backups', { exact: true }).click();
   await expect(page.getByText('Save a promising paper to start your evidence trail.')).toBeVisible();
   await page.goto('/#primer');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();

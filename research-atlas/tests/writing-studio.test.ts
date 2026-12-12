@@ -96,7 +96,8 @@ test('located insertion retains legacy text and exports numbered bibliography pl
   assert.equal(project.writingStudio!.evidenceLinks[0].interpretation, 'May affect available study time.');
   assert.equal(project.writingStudio!.citations[0].sourceSnapshot.authors, 'Ada Example');
   assert.equal(writingReviewPrompts(project).some(prompt => prompt.sectionId === 'results'), false);
-  const markdown = manuscriptMarkdown(project);
+  assert.doesNotMatch(manuscriptMarkdown(project), /One campus only/);
+  const markdown = manuscriptMarkdown(project, undefined, true);
   for (const phrase of ['Findings and themes', 'Ada Example', '10.1234/commuters', 'Results, page 4', 'One campus only.', project.manuscript]) assert.ok(markdown.includes(phrase));
   assert.equal(manuscriptReferencePapers(project)[0].notes, '');
   const restored = await parseBackupFile(JSON.stringify(await createBackup([project])));

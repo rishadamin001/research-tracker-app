@@ -107,6 +107,7 @@ test('editing a version 1 workspace upgrades its envelope and preserves both man
   await page.reload();
   await expect(page.getByLabel('Section draft', { exact: true })).toHaveText(`${structuredBody}[1]`);
   await expect(page.getByLabel('Manuscript draft', { exact: true })).toHaveText(legacyManuscript, { useInnerText: true });
+  await page.getByText('Review numbered references', { exact: true }).click();
   await expect(page.locator('.writing-bibliography')).toContainText(legacyProject.papers[0].title);
   expect(await readStored()).toEqual(saved);
 });

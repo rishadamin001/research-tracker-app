@@ -36,8 +36,10 @@ test('a saved located claim becomes a cited section with portable references and
   await page.getByRole('button', { name: 'Export manuscript draft', exact: true }).click();
   const markdownFile = await markdownDownload;
   const markdown = await readFile((await markdownFile.path())!, 'utf8');
-  for (const text of ['[1]', 'Ada Example', 'Results, page 4, Table 2', 'Single-campus study',
+  for (const text of ['[1]', 'Ada Example', 'Results, page 4, Table 2',
     project.manuscript, '| **Commuters** | 12 |']) expect(markdown).toContain(text);
+  expect(markdown).not.toContain('Single-campus study');
+  await page.getByRole('checkbox', { name: /Include private evidence appendix/ }).check();
   await page.getByLabel('Word citation style').selectOption('apa');
   const docxDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export DOCX draft', exact: true }).click();
@@ -48,6 +50,7 @@ test('a saved located claim becomes a cited section with portable references and
   expect(docxBytes.readUInt32LE(0)).toBe(0x04034b50);
   expect(docxBytes.includes(Buffer.from('word/document.xml'))).toBe(true);
   expect(docxBytes.includes(Buffer.from('Results, page 4, Table 2'))).toBe(true);
+  expect(docxBytes.includes(Buffer.from('Single-campus study'))).toBe(true);
   expect(docxBytes.includes(Buffer.from('(Ada Example, 2025)'))).toBe(true);
   expect(docxBytes.includes(Buffer.from('<w:tbl>'))).toBe(true);
   const referenceDownload = page.waitForEvent('download');

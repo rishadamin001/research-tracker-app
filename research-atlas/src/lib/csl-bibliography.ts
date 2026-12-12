@@ -144,9 +144,9 @@ export function formatCslBibliography(style: CslBibliographyStyle, references: r
 }
 
 
-export function styledManuscriptMarkdown(project: Project, style: CslBibliographyStyle) {
+export function styledManuscriptMarkdown(project: Project, style: CslBibliographyStyle, includeEvidenceAppendix = false) {
   const citations = currentWritingStudio(project).citations.slice().sort((a, b) => a.number - b.number);
-  if (!citations.length) return manuscriptMarkdown(project);
+  if (!citations.length) return manuscriptMarkdown(project, undefined, includeEvidenceAppendix);
   const references = citations.map(citation => citationCslReference(project, citation));
   const { engine, records } = citationEngine(style, references);
   const ids = [...records.keys()];
@@ -188,5 +188,5 @@ export function styledManuscriptMarkdown(project: Project, style: CslBibliograph
     body: draft => draft.replace(draftCitationPattern(), value => itemsFor(value).length ? rendered[index++][2] : value),
     bibliography: bibliography[1].map(entry => entry.trim()).join('\n\n'),
     citationLabel: number => firstLabels.get(byNumber.get(number) ?? '') ?? `(draft reference ${number})`,
-  });
+  }, includeEvidenceAppendix);
 }
