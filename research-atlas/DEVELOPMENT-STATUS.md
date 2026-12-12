@@ -1,5 +1,11 @@
 # Research Atlas development status
 
+## 0.27.1 Conference coverage
+
+- Extended the existing feed with a bounded source registry, licensed CCFDDL discovery leads, ULAB edition discovery and institutional adapters. Discovery links are never crawled automatically. Organizer and society records remain distinct from leads. Conflicting dates stay off the calendar. New tier and type filters, track deadlines and qualified publication routes use the existing planner and tracker.
+- Local snapshot, 12 December 2026: 276 dated, 274 upcoming including 19 Bangladesh, 35 organizer, 11 society, 228 community. Three unresolved announcements include Hamdard. NAME and SUST ICSS require manual review of rendered institutional pages. No redistribution from restricted directories. Community coverage skews toward computing. Historical DBLP records do not establish future indexing.
+- Local desktop/mobile conference checks passed (16). Next verify the release gates, manual refresh and public feed, then resume the nested manuscript checkpoint below.
+
 ## 0.27.0 Conference Intelligence
 
 - A daily 04:23 UTC workflow and manual dispatch collect EGU iCalendar, AEA schedules, SUST Event JSON-LD, Green University and Daffodil announcements. Only official public metadata is collected. The browser loads a packaged catalogue and the validated data-only update when Conference Finder opens. Source failures retain prior records and show refresh status.

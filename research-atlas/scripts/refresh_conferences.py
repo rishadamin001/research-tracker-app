@@ -1,4 +1,7 @@
 """Refresh factual public event metadata from fixed official source URLs."""
+import zipfile
+from conference_discovery import (CCF_URL, CCF_SOURCE, COMPUTING, PAGES, read_community, university_event,
+                                  institutional_list, enrich, visible_text, event_type)
 import datetime as dt
 import hashlib
 import html
@@ -23,6 +26,13 @@ SOURCES = {
     'icerie': ('Shahjalal University of Science and Technology', 'https://icerie2027.sust.edu/', 'Event JSON-LD', 'Bangladesh', 'Engineering and technology'),
 }
 
+
+SOURCES.update({key: (org, url, 'Organizer announcement', 'Bangladesh', field)
+                for key, (org, url, field, *_) in PAGES.items()})
+SOURCES['ulab'] = ('University of Liberal Arts Bangladesh', 'https://deh.ulab.edu.bd/deh.ulab.edu.bd/conferences',
+                   'Department conference list', 'Bangladesh', 'Humanities and arts')
+SOURCES['ccfddl'] = ('CCFDDL contributors', CCF_URL, 'MIT-licensed public dataset', 'International', COMPUTING)
+BROAD = {'egu', 'assa', 'ccfddl', 'ulab'}
 
 # Only normalize a country explicitly named in the location.
 COUNTRIES = {
@@ -61,10 +71,11 @@ def retrieve(url, headers=None):
     for attempt in range(2):
         try:
             with opener.open(request, timeout=12) as response:
-                body = response.read(LIMIT + 1)
-                if len(body) > LIMIT:
+                limit = 18_000_000 if url == CCF_URL else LIMIT
+                body = response.read(limit + 1)
+                if len(body) > limit:
                     raise ValueError('Source exceeds size limit')
-                return body.decode('utf-8-sig'), response.headers.get('ETag')
+                return (body if url == CCF_URL else body.decode('utf-8-sig')), response.headers.get('ETag')
         except urllib.error.HTTPError as error:
             if error.code not in (502, 503, 504) or attempt:
                 raise
@@ -86,7 +97,13 @@ def permitted(url):
 def parse_events(source, body):
     organization, url, _, _, field = SOURCES[source]
     base = dict(organizer=organization, field=field, disciplines=[field], source=url, deadlines=[], region='international')
-    if source == 'egu':
+    if source == 'ccfddl':
+        yield from read_community(body)
+    elif source in PAGES:
+        yield university_event(source, visible_text(body))
+    elif source == 'ulab':
+        yield from institutional_list(body)
+    elif source == 'egu':
         for entry in re.findall(r'BEGIN:VEVENT(.*?)END:VEVENT', re.sub(r'\r?\n[ \t]', '', body), re.S):
             props = dict(line.split(':', 1) for line in entry.splitlines() if ':' in line)
             start = dt.datetime.strptime(props['DTSTART;VALUE=DATE'], '%Y%m%d').date()
@@ -172,28 +189,42 @@ def refresh():
     result = {'version': 1, 'attempted': now, 'sources': {}}
     for key, (org, url, method, area, field) in SOURCES.items():
         state = previous['sources'].get(key, {'events': []}).copy()
-        state.update(organization=org, url=url, method=method, area=area, discipline=field, attempted=now,
+        state.update(organization=org, url=CCF_SOURCE if key=='ccfddl' else url, broad=key in BROAD, method=method, area=area, discipline=field, attempted=now,
                      frequency='daily', access='Public facts only. Respect robots directives and direct HTTPS responses.')
         try:
             if not permitted(url):
                 raise ValueError('Robots directives restrict access')
             body, etag = retrieve(url, {'If-None-Match': state['etag']} if state.get('etag') else {})
             found = [dict(row, checked=now[:10]) for row in parse_events(key, body)]
+            text = visible_text(body) if key in PAGES or key in ('itd','icerie') else ''
             for row in found:
                 validate_record(row)
+                if 'start' in row:
+                    row.setdefault('eventType', event_type(row['title']))
+                    if text:
+                        enrich(key, row, text)
+                    if key == 'egu' and row['provenance'] == 'society calendar':
+                        title = row['title'].lower()
+                        field = 'Natural sciences'
+                        if re.search('flood|climate|river|water|estuar|ocean|hydrometeorology', title):
+                            field = 'Environmental sciences'
+                        elif 'ai researcher' in title:
+                            field = COMPUTING
+                        elif 'multidisciplinary' in title:
+                            field = 'Multidisciplinary research'
+                        row.update(field=field,disciplines=[field])
             pending = [row for row in found if 'reason' in row]
             dated = [row for row in found if 'start' in row]
-            if pending and not dated and len(found) == 1:
-                events = [row for row in state['events'] if row['id'] != pending[0]['id']]
-            else:
-                events = reconcile(state['events'], dated)
+            pending_ids = {row['id'] for row in pending}
+            prior = [row for row in state['events'] if row['id'] not in pending_ids]
+            events = prior if pending and not dated else reconcile(prior, dated)
             state.update(events=events, pending=pending, etag=etag, success=now, status='ok')
         except urllib.error.HTTPError as error:
             if error.code == 304 and (state['events'] or state.get('pending')):
                 state.update(success=now, status='unchanged')
             else:
                 state['status'] = 'HTTP '+str(error.code)
-        except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as error:
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError, zipfile.BadZipFile, RecursionError) as error:
             state['status'] = str(error)[:160]
         if key == 'egu' and state['status'] == 'ok':
             for record in state['events']:

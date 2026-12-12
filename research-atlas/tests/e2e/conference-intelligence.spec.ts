@@ -3,11 +3,11 @@ import {test,expect} from '@playwright/test';
 test('conference catalogue, edition evidence and future calendar',async({page},info)=>{
   await page.goto('./#conferences');
   const capture=async(name:string)=>{if(process.env.ATLAS_CONFERENCE_CAPTURE) await page.screenshot({path:`${process.env.ATLAS_CONFERENCE_CAPTURE}/${info.project.name}-${name}.png`});};
-  await expect(page.getByText(/Catalogue sources · 5 monitored/)).toBeVisible();
+  await expect(page.getByText(/Catalogue sources · \d+ monitored/)).toBeVisible();
   await capture('list');
   await page.getByRole('button',{name:'Bangladesh',exact:true}).click();
   await capture('bangladesh');
-  const search=page.getByLabel('Search curated conferences');
+  const search=page.getByLabel('Search conferences');
   await search.fill('IDAA');
   await page.getByRole('button',{name:'Conference details',exact:true}).click();
   await expect(page.getByRole('dialog')).toContainText('Approval is pending');

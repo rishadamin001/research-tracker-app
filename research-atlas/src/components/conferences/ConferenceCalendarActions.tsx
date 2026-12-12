@@ -20,7 +20,7 @@ export function ConferenceCalendarActions({ event, today }: { event: Conference;
         {slots.slice(1).map(item => <option key={item.id} value={item.id}>{item.label} · {showDate(item.start)}</option>)}
       </select>
     </label>
-    <p>{slot.startTime ? 'Uses the organizer’s verified time.' : 'All-day entry. Check the organizer for the exact cutoff.'} Google Calendar opens an editor. Review and save it there.</p>
+    <p>{event.provenance === 'discovery lead' ? 'Community listing. Confirm the date and time with the organizer.' : slot.startTime ? 'Uses the organizer’s verified time.' : 'All-day entry. Check the organizer for the exact cutoff.'} Google Calendar opens an editor. Review and save it there.</p>
     <label>Reminder for .ics files<select value={reminder} onChange={change => setReminder(change.target.value)}>
       <option value="0">No reminder</option><option value="1">One day before</option><option value="3">Three days before</option>
       <option value="7">One week before</option><option value="custom">Custom</option>

@@ -142,3 +142,8 @@
 .event-month small { display:block; font-weight:700; }
 
 .conference-publication { display: grid; gap: .35rem; }
+
+.conference-tier { color:var(--green); font-weight:650; }
+.conference-tier[data-lead="true"] { color:light-dark(#88530f,#ffce88); }
+.conference-publication .publication-mark { min-width:4.4rem; font-size:.88rem; letter-spacing:.03em; }
+.conference-card .publication-identity { min-width:0; overflow-wrap:anywhere; }

@@ -1,7 +1,7 @@
 import { disciplines, isCalendarDate, nextDeadline, type Conference } from './conferences';
 
 export const conferenceFormats = { physical: 'In person', online: 'Online', hybrid: 'Hybrid' } as const;
-export const emptyConferenceFilters = { query: '', publisher: '', indexing: '', deadlineThrough: '', country: '', discipline: '', format: '', from: '', through: '', open: false, sort: 'event', showPast: false };
+export const emptyConferenceFilters = { query: '', provenance: '', eventType: '', publisher: '', indexing: '', deadlineThrough: '', country: '', discipline: '', format: '', from: '', through: '', open: false, sort: 'event', showPast: false };
 export type ConferenceFilters = typeof emptyConferenceFilters;
 
 export function catalogueCountries(events: Conference[]) {
@@ -17,13 +17,21 @@ export function conferenceFilterError({ from, through }: ConferenceFilters) {
 }
 
 const normalize = (text: string) => text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+export function eventKind(event: Conference) {
+  if (event.eventType) return event.eventType;
+  if (/congress/i.test(event.title)) return 'Congress';
+  if (/meeting|assembly/i.test(event.title)) return 'Research meeting';
+  return /conference/i.test(event.title) ? 'Conference' : 'Other academic event';
+}
 export function filterConferences(events: Conference[], filters: ConferenceFilters, today: string) {
   const terms = normalize(filters.query.trim()).split(/\s+/).filter(Boolean);
   if (conferenceFilterError(filters)) return [];
   return events.flatMap(event => {
+    if (filters.provenance && filters.provenance !== (event.provenance ?? (event.checked ? 'organizer' : 'personal'))) return [];
+    if (filters.eventType && eventKind(event) !== filters.eventType) return [];
     const title = normalize(event.title);
     const notes = normalize([event.organizer, event.field, event.location, event.country, event.city, event.venue,
-      event.host, event.acronym, event.id, event.start.slice(0,4), event.seriesId, ...(event.publications ?? []).flatMap(item => [item.organization,item.outlet,item.role,item.conditions,item.series,item.journal]), event.format && conferenceFormats[event.format], ...(event.topics ?? []), ...(event.disciplines ?? [])].join(' '));
+      eventKind(event), event.host, event.acronym, event.id, event.start.slice(0,4), event.seriesId, ...(event.publications ?? []).flatMap(item => [item.organization,item.outlet,item.role,item.conditions,item.series,item.journal]), event.format && conferenceFormats[event.format], ...(event.topics ?? []), ...(event.disciplines ?? [])].join(' '));
     if (filters.country && event.countryCode !== filters.country ||
         filters.discipline && !event.disciplines?.includes(filters.discipline as typeof disciplines[number]) ||
         filters.format && event.format !== filters.format ||

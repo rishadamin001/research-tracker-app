@@ -7,7 +7,7 @@ import { useConferenceFeed } from './useConferenceFeed';
 import { ConferenceSchedule } from './ConferenceSchedule';
 import { ConferenceDiscovery } from './ConferenceDiscovery';
 import { conferences, curatedCatalogue, shiftDate, shiftMonths, disciplines, localDateKey, savedConferencesSchema, showDate, type Conference } from '@/lib/conferences';
-import { catalogueCountries, conferenceFilterError, conferenceFormats, emptyConferenceFilters, filterConferences, updateTrackedConference, type ConferenceFilters } from '@/lib/conference-filters';
+import { catalogueCountries, conferenceFilterError, conferenceFormats, eventKind, emptyConferenceFilters, filterConferences, updateTrackedConference, type ConferenceFilters } from '@/lib/conference-filters';
 import './conference-planner.css';
 import { ConferenceEventEditor } from './ConferenceEventEditor';
 import { ConferenceCard } from './ConferenceCard';
@@ -84,7 +84,10 @@ export function ConferencePlanner({project}: {project?: Project}) {
     const word = words.find(term => searchable.includes(term));
     return word ? [{event, word}] : [];
   }).slice(0,3) : [];
-  const pendingEditions = feed?.sources.flatMap(s=>s.pending).filter(e=>(view==='all'||e.region===view) && (!filters.country||filters.country==='BD') && (!filters.discipline||filters.discipline===e.field) && (!filters.format&&!filters.publisher&&!filters.open&&!filters.indexing&&!filters.deadlineThrough&&!filters.from&&!filters.through) && [e.title,e.organizer,e.field,e.id].join(' ').toLowerCase().includes(filters.query.trim().toLowerCase())) ?? [];
+  const upcoming = catalogue.filter(e=>e.end>=today);
+  const leads = upcoming.filter(e=>e.provenance==='discovery lead').length;
+  const society = upcoming.filter(e=>e.provenance==='society calendar').length;
+  const pendingEditions = feed?.sources.flatMap(s=>s.pending).filter(e=>(view==='all'||e.region===view) && (!filters.provenance || filters.provenance==='organizer') && (!filters.eventType || filters.eventType==='Conference') && (!filters.country||filters.country==='BD') && (!filters.discipline||filters.discipline===e.field) && (!filters.format&&!filters.publisher&&!filters.open&&!filters.indexing&&!filters.deadlineThrough&&!filters.from&&!filters.through) && filters.query.trim().toLowerCase().split(/\s+/).every(term => [e.title,e.edition,e.organizer,e.field,e.id].join(' ').toLowerCase().includes(term))) ?? [];
   const filterError = conferenceFilterError(filters);
   const latestCheck = catalogue.reduce((latest, event) => (event.checked ?? '') > latest ? event.checked! : latest, '');
   function changeFilters(patch: Partial<ConferenceFilters>) {
@@ -104,7 +107,7 @@ export function ConferencePlanner({project}: {project?: Project}) {
   return <section className="conference-planner" aria-label="Conference planner">
     <div className="conference-intro">
       <CalendarDays size={28} aria-hidden="true" />
-      <div><h1>Conference discovery</h1><p>Search organizer listings and track event dates and deadlines.</p></div>
+      <div><h1>Conference discovery</h1><p>Compare organizer announcements, society listings and community leads.</p></div>
     </div>
     <div className="conference-tabs" role="group" aria-label="Conference workspace"><button type="button" aria-pressed={workspace === 'curated'} onClick={() => setWorkspace('curated')}>Curated events and tracker</button><button type="button" aria-pressed={workspace === 'discover'} onClick={openDirectories}>Discover directories</button></div>
     <div className="conference-workspace-panel" hidden={workspace !== 'curated'}>
@@ -117,8 +120,17 @@ export function ConferencePlanner({project}: {project?: Project}) {
     {view === 'saved' && editor && <ConferenceEventEditor key={editor === 'new' ? 'new' : editor.id} event={editor === 'new' ? undefined : editor} today={today}
       onCancel={() => setEditor(null)} onRemove={() => { if (editor !== 'new' && saveTracker(saved.filter(item => item.id !== editor.id), 'Event removed from your tracker.')) setEditor(null); }}
       onSave={entry => { if (saveTracker([...saved.filter(item => item.id !== entry.id), entry], 'Event saved on this device.')) setEditor(null); }} />}
-    <label className="conference-query">{view === 'saved' ? 'Search my tracked events' : 'Search curated conferences'}<input type="search" maxLength={200} value={filters.query} onChange={event => changeFilters({ query: event.target.value })} placeholder="Name, topic, organizer or city" /></label>
+    <label className="conference-query">{view === 'saved' ? 'Search my tracked events' : 'Search conferences'}<input type="search" maxLength={200} value={filters.query} onChange={event => changeFilters({ query: event.target.value })} placeholder="Title, topic, organizer, publisher or city" /></label>
     <div className="conference-filters conference-filters-grid">
+      <label>Evidence source<select value={filters.provenance} onChange={e=>changeFilters({provenance:e.target.value})}>
+        <option value="">All sources</option><option value="organizer">Organizer confirmed</option>
+        <option value="society calendar">Society listed</option><option value="discovery lead">Community leads</option>
+        {view==='saved' && <option value="personal">Personal entries</option>}
+      </select></label>
+      <label>Event type<select value={filters.eventType} onChange={e=>changeFilters({eventType:e.target.value})}>
+        <option value="">All academic events</option>
+        {[...new Set(records.map(eventKind))].sort().map(kind=><option key={kind}>{kind}</option>)}
+      </select></label>
       <label>Country<select aria-label="Country" value={filters.country} onChange={event => changeFilters({ country: event.target.value })}><option value="">All countries</option>{catalogueCountries(records).map(([code, name]) => <option value={code} key={code}>{name}</option>)}</select></label>
       <label>Discipline<select aria-label="Discipline" value={filters.discipline} onChange={event => changeFilters({ discipline: event.target.value })}><option value="">All disciplines</option>{disciplines.map(name => <option key={name}>{name}</option>)}</select></label>
       <label>Event format<select aria-label="Event format" value={filters.format} onChange={event => changeFilters({ format: event.target.value })}><option value="">All formats</option>{Object.entries(conferenceFormats).map(([value, name]) => <option value={value} key={value}>{name}</option>)}</select></label>
@@ -127,7 +139,7 @@ export function ConferencePlanner({project}: {project?: Project}) {
     <details className="conference-date-filters"><summary>Dates and deadlines</summary><div className="conference-filters conference-filters-grid">
       <label>From date<input type="date" value={filters.from} onChange={event => changeFilters({ from: event.target.value })} /></label>
       <label>Through date<input type="date" value={filters.through} onChange={event => changeFilters({ through: event.target.value })} /></label>
-      <label className="conference-checkbox"><input type="checkbox" checked={filters.open} onChange={event => changeFilters({ open: event.target.checked })} /> Submission open · check the track and opening date</label>
+      <label className="conference-checkbox"><input type="checkbox" checked={filters.open} onChange={event => changeFilters({ open: event.target.checked })} /> Upcoming submission deadline</label>
       <label className="conference-checkbox"><input type="checkbox" checked={filters.showPast} onChange={event => changeFilters({ showPast: event.target.checked })} /> Show past events</label>
     </div></details>
     <details><summary>Planning window and publication filters</summary><div className="conference-filters conference-filters-grid">
@@ -145,16 +157,17 @@ export function ConferencePlanner({project}: {project?: Project}) {
       <button type="button" className="text-button" onClick={resetFilters}>Reset filters</button>
     </div>
     <p className="conference-muted conference-freshness">
-      {view === 'saved' ? 'Saved on this device. Calendar exports are separate copies.' : <>{records.length} curated {view === 'all' ? '' : view === 'bangladesh' ? 'Bangladesh ' : 'international '}events in the catalogue{latestCheck && ` · Latest source check ${showDate(latestCheck)}`}. </>}
+      {view === 'saved' ? 'Saved on this device. Calendar exports are separate copies.' : <>{records.length} {view === 'all' ? '' : view === 'bangladesh' ? 'Bangladesh ' : 'international '}events in the catalogue{latestCheck && ` · Latest source check ${showDate(latestCheck)}`}. </>}
     </p>
     {layout==='List' && pendingEditions.length>0 && <details><summary>Announced editions awaiting confirmed dates ({pendingEditions.length})</summary>{pendingEditions.map(e=><p key={e.id}><External href={e.url}>{e.title} · {e.edition}</External><br/>{e.reason}</p>)}</details>}
     {warning && <p role="status">{warning}</p>}
-    {feed && <details><summary>Catalogue sources · {feed.sources.length} monitored</summary><p>Daily checks use public organizer pages and society schedules. Failed checks retain earlier records.</p><p>Refresh attempted <time dateTime={feed.attempted}>{new Date(feed.attempted).toUTCString()}</time> · {feed.sources.filter(s=>['ok','unchanged'].includes(s.status)).length} successful · {feed.sources.filter(s=>!['ok','unchanged'].includes(s.status)).length} failing · {feed.sources.reduce((n,s)=>n+s.pending.length,0)} undated · {catalogueCountries(catalogue).length} identified countries · {new Set(catalogue.flatMap(e=>e.disciplines??[])).size} disciplines · {catalogue.filter(e=>e.end>=today).length} upcoming or ongoing · years {[...new Set(catalogue.map(e=>e.start.slice(0,4)))].sort().join(', ')}</p>{feed.sources.map(s=><p key={s.url}><External href={s.url}>{s.organization}</External> · {s.method} · {s.events.length} records · {s.status} · last successful check {s.success?.slice(0,10)??'unknown'}</p>)}</details>}
+    {feed && <details><summary>Catalogue sources · {feed.sources.length} monitored</summary><p>Upcoming · {upcoming.length-leads-society} organizer-confirmed · {society} society-listed · {leads} community leads. Verify community dates and submission tracks before planning.</p>
+      <p>Daily checks retain earlier records during outages. Community data from <a href="https://github.com/ccfddl/ccf-deadlines">CCFDDL</a> · <a href="./data/ccfddl-LICENSE.txt">MIT license</a></p><p>Refresh attempted <time dateTime={feed.attempted}>{new Date(feed.attempted).toUTCString()}</time> · {feed.sources.filter(s=>['ok','unchanged'].includes(s.status)).length} successful · {feed.sources.filter(s=>!['ok','unchanged'].includes(s.status)).length} failing · {feed.sources.reduce((n,s)=>n+s.pending.length,0)} undated · {catalogueCountries(catalogue).length} identified countries · {new Set(catalogue.flatMap(e=>e.disciplines??[])).size} disciplines · {catalogue.filter(e=>e.end>=today).length} upcoming or ongoing · years {[...new Set(catalogue.map(e=>e.start.slice(0,4)))].sort().join(', ')}</p>{feed.sources.map(s=><p key={s.url}><External href={s.url}>{s.organization}</External> · {s.broad ? "Discovery" : "Edition"} · {s.method} · {s.events.length} dated · {s.pending.length} pending · {s.status} · last successful check {s.success?.slice(0,10)??'unknown'}</p>)}</details>}
     {selected && <AtlasDialog sheet title="Selected conference" onClose={()=>setSelected(undefined)}><ConferenceCard event={selected} today={today} inTracker={false} isSaved={saved.some(e=>e.id===selected.id)} onEdit={()=>setEditor(selected)} onSave={()=>saveTracker([...saved,selected],'Conference saved to My tracker.')} /></AtlasDialog>}
     {layout!=='List' ? <ConferenceSchedule events={filtered} today={today} timeline={layout==='Timeline'} open={setSelected}/> : filtered.length > 0 ? <div className="conference-grid">{filtered.slice(0, limit).map(event => <ConferenceCard event={event} today={today} key={event.id}
       isSaved={saved.some(item => item.id === event.id)} inTracker={view === 'saved'}
       onEdit={() => setEditor(event)} onSave={() => { if (!saved.some(item => item.id === event.id)) saveTracker([...saved, event], 'Conference saved to My tracker.'); }} />)}</div>
-      : <p className="conference-empty">{view === 'saved' ? saved.length ? 'No matching events in your tracker. Clear your filters or show past events.' : 'Save a listing or add your own event to start your tracker.' : 'No matches in our curated list with these filters. This does not mean no conferences exist. Clear the filters or discover more sources below.'}</p>}
+      : <p className="conference-empty">{view === 'saved' ? saved.length ? 'No matching events in your tracker. Clear your filters or show past events.' : 'Save a listing or add your own event to start your tracker.' : pendingEditions.length && layout==='List' ? 'No dated matches. Check the announcements above.' : 'No matches in the catalogue with these filters. This does not mean no conferences exist. Clear the filters or discover more sources below.'}</p>}
     {layout==='List' && filtered.length > limit && <button type="button" className="button secondary" onClick={() => setLimit(limit + pageSize)}>Load more conferences</button>}
     {view !== 'saved' && <section className="conference-broader-next"><h2>Looking for more events?</h2><button type="button" className="button secondary" onClick={openDirectories}>Discover beyond this list</button></section>}
     </div>

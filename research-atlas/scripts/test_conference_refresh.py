@@ -4,9 +4,22 @@ from pathlib import Path
 from unittest.mock import patch
 
 import refresh_conferences as refresh
+from conference_discovery import interval, calls, university_event
 
 
 class RefreshTests(unittest.TestCase):
+    def test_community_dates_and_deadlines(self):
+        self.assertIsNone(interval('January 2027 (tentative)'))
+        self.assertEqual(interval('May 31 - June 2, 2027'), ('2027-05-31', '2027-06-02'))
+        rows = calls({'timezone':'AoE', 'timeline':[{'deadline':'2027-02-15 23:59:59', 'comment':'Posters'}]})
+        self.assertEqual((rows[0]['track'], rows[0]['at']), ('Posters', '2027-02-16T11:59:59Z'))
+
+    def test_institutional_identity_and_date(self):
+        date = 'Conference: Nov 18 - 19, 2027'
+        with self.assertRaises(ValueError):
+            university_event('icba', date)
+        self.assertEqual(university_event('icba', 'ICBA ' + date)['start'], '2027-11-18')
+
     def test_preserve_successful_partition_after_failure(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'catalogue.json'
