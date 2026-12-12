@@ -135,6 +135,10 @@
 @media (max-width: 540px) { .conference-discovery-intro, .conference-lead-next { gap: .6rem; } .conference-tabs button { flex-grow: 1; } }
 
 .event-month { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.25rem; margin-block:.75rem; }
-.event-month button { min-height:44px; border:1px solid var(--line); background:var(--panel); color:inherit; border-radius:.35rem; }
+.event-month button { min-height:44px; border:1px solid var(--line); background:var(--paper); color:inherit; border-radius:.35rem; }
 .event-month button:disabled { opacity:.56; }
+.event-month button:enabled { background: light-dark(#e0f2ed, #244640); color: var(--ink); border-color: currentColor; }
+.event-month button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -4px; }
 .event-month small { display:block; font-weight:700; }
+
+.conference-publication { display: grid; gap: .35rem; }

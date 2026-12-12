@@ -40,7 +40,7 @@ export function ConferencePlanner({project}: {project?: Project}) {
   const [layout,setLayout] = useState('List');
   const [selected,setSelected] = useState<Conference>();
   const [personal,setPersonal] = useState(false);
-  const [terms,setTerms] = useState([project?.discipline,project?.topic].filter(Boolean).join(' '));
+  const [terms,setTerms] = useState([project?.discipline,project?.topic || project?.title].filter(Boolean).join(' '));
   const [workspace, setWorkspace] = useState<'curated' | 'discover'>('curated');
   const [discoveryRegion, setDiscoveryRegion] = useState<Region>('bangladesh');
   const [view, setView] = useState<View>('all');
@@ -78,7 +78,12 @@ export function ConferencePlanner({project}: {project?: Project}) {
     catalogue.filter(event => view === 'all' || event.region === view);
   const filtered = filterConferences(records, filters, today);
   const words = terms.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? [];
-  const matches = personal ? filtered.map(event => ({event, word:words.find(word=>[event.title,event.field,...(event.disciplines??[])].join(' ').toLowerCase().includes(word))})).filter(row=>row.word).slice(0,3) : [];
+  const matches = personal ? filtered.flatMap(event => {
+    const searchable = [event.title, event.field, event.organizer, ...(event.disciplines ?? []), ...(event.topics ?? [])]
+      .join(' ').toLowerCase();
+    const word = words.find(term => searchable.includes(term));
+    return word ? [{event, word}] : [];
+  }).slice(0,3) : [];
   const pendingEditions = feed?.sources.flatMap(s=>s.pending).filter(e=>(view==='all'||e.region===view) && (!filters.country||filters.country==='BD') && (!filters.discipline||filters.discipline===e.field) && (!filters.format&&!filters.publisher&&!filters.open&&!filters.indexing&&!filters.deadlineThrough&&!filters.from&&!filters.through) && [e.title,e.organizer,e.field,e.id].join(' ').toLowerCase().includes(filters.query.trim().toLowerCase())) ?? [];
   const filterError = conferenceFilterError(filters);
   const latestCheck = catalogue.reduce((latest, event) => (event.checked ?? '') > latest ? event.checked! : latest, '');
@@ -122,7 +127,7 @@ export function ConferencePlanner({project}: {project?: Project}) {
     <details className="conference-date-filters"><summary>Dates and deadlines</summary><div className="conference-filters conference-filters-grid">
       <label>From date<input type="date" value={filters.from} onChange={event => changeFilters({ from: event.target.value })} /></label>
       <label>Through date<input type="date" value={filters.through} onChange={event => changeFilters({ through: event.target.value })} /></label>
-      <label className="conference-checkbox"><input type="checkbox" checked={filters.open} onChange={event => changeFilters({ open: event.target.checked })} /> Submission open</label>
+      <label className="conference-checkbox"><input type="checkbox" checked={filters.open} onChange={event => changeFilters({ open: event.target.checked })} /> Submission open · check the track and opening date</label>
       <label className="conference-checkbox"><input type="checkbox" checked={filters.showPast} onChange={event => changeFilters({ showPast: event.target.checked })} /> Show past events</label>
     </div></details>
     <details><summary>Planning window and publication filters</summary><div className="conference-filters conference-filters-grid">
@@ -144,7 +149,7 @@ export function ConferencePlanner({project}: {project?: Project}) {
     </p>
     {layout==='List' && pendingEditions.length>0 && <details><summary>Announced editions awaiting confirmed dates ({pendingEditions.length})</summary>{pendingEditions.map(e=><p key={e.id}><External href={e.url}>{e.title} · {e.edition}</External><br/>{e.reason}</p>)}</details>}
     {warning && <p role="status">{warning}</p>}
-    {feed && <details><summary>Catalogue sources · {feed.sources.length} monitored</summary><p>Refresh attempted <time dateTime={feed.attempted}>{new Date(feed.attempted).toUTCString()}</time> · {feed.sources.filter(s=>['ok','unchanged'].includes(s.status)).length} successful · {feed.sources.filter(s=>!['ok','unchanged'].includes(s.status)).length} failing · {feed.sources.reduce((n,s)=>n+s.pending.length,0)} undated · {catalogueCountries(catalogue).length} identified countries · {new Set(catalogue.flatMap(e=>e.disciplines??[])).size} disciplines · {catalogue.filter(e=>e.end>=today).length} upcoming or ongoing · years {[...new Set(catalogue.map(e=>e.start.slice(0,4)))].sort().join(', ')}</p>{feed.sources.map(s=><p key={s.url}><External href={s.url}>{s.organization}</External> · {s.method} · {s.events.length} records · {s.status} · last successful check {s.success?.slice(0,10)??'unknown'}</p>)}</details>}
+    {feed && <details><summary>Catalogue sources · {feed.sources.length} monitored</summary><p>Daily checks use public organizer pages and society schedules. Failed checks retain earlier records.</p><p>Refresh attempted <time dateTime={feed.attempted}>{new Date(feed.attempted).toUTCString()}</time> · {feed.sources.filter(s=>['ok','unchanged'].includes(s.status)).length} successful · {feed.sources.filter(s=>!['ok','unchanged'].includes(s.status)).length} failing · {feed.sources.reduce((n,s)=>n+s.pending.length,0)} undated · {catalogueCountries(catalogue).length} identified countries · {new Set(catalogue.flatMap(e=>e.disciplines??[])).size} disciplines · {catalogue.filter(e=>e.end>=today).length} upcoming or ongoing · years {[...new Set(catalogue.map(e=>e.start.slice(0,4)))].sort().join(', ')}</p>{feed.sources.map(s=><p key={s.url}><External href={s.url}>{s.organization}</External> · {s.method} · {s.events.length} records · {s.status} · last successful check {s.success?.slice(0,10)??'unknown'}</p>)}</details>}
     {selected && <AtlasDialog sheet title="Selected conference" onClose={()=>setSelected(undefined)}><ConferenceCard event={selected} today={today} inTracker={false} isSaved={saved.some(e=>e.id===selected.id)} onEdit={()=>setEditor(selected)} onSave={()=>saveTracker([...saved,selected],'Conference saved to My tracker.')} /></AtlasDialog>}
     {layout!=='List' ? <ConferenceSchedule events={filtered} today={today} timeline={layout==='Timeline'} open={setSelected}/> : filtered.length > 0 ? <div className="conference-grid">{filtered.slice(0, limit).map(event => <ConferenceCard event={event} today={today} key={event.id}
       isSaved={saved.some(item => item.id === event.id)} inTracker={view === 'saved'}

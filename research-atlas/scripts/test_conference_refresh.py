@@ -20,6 +20,14 @@ class RefreshTests(unittest.TestCase):
                 self.assertEqual(new['sources'][key]['success'], previous['success'])
                 self.assertEqual(new['sources'][key]['status'], 'network unavailable')
 
+    def test_countries_require_explicit_evidence(self):
+        self.assertEqual(refresh.geography('Vienna, Austria')['countryCode'], 'AT')
+        self.assertEqual(refresh.geography('Vienna'), {})
+
+    def test_malformed_title_is_rejected_at_source_boundary(self):
+        with self.assertRaisesRegex(ValueError, 'title'):
+            refresh.validate_record({'id':'edition', 'url':'https://example.org', 'title':'x'*201})
+
     def test_reject_empty_or_surprising_replacement(self):
         with self.assertRaises(ValueError):
             refresh.reconcile([], [])

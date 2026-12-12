@@ -23,7 +23,7 @@ export function filterConferences(events: Conference[], filters: ConferenceFilte
   return events.flatMap(event => {
     const title = normalize(event.title);
     const notes = normalize([event.organizer, event.field, event.location, event.country, event.city, event.venue,
-      event.id, event.start.slice(0,4), event.seriesId, ...(event.publications ?? []).flatMap(item => [item.organization,item.outlet,item.role,item.conditions]), event.format && conferenceFormats[event.format], ...(event.topics ?? []), ...(event.disciplines ?? [])].join(' '));
+      event.host, event.acronym, event.id, event.start.slice(0,4), event.seriesId, ...(event.publications ?? []).flatMap(item => [item.organization,item.outlet,item.role,item.conditions,item.series,item.journal]), event.format && conferenceFormats[event.format], ...(event.topics ?? []), ...(event.disciplines ?? [])].join(' '));
     if (filters.country && event.countryCode !== filters.country ||
         filters.discipline && !event.disciplines?.includes(filters.discipline as typeof disciplines[number]) ||
         filters.format && event.format !== filters.format ||
@@ -48,5 +48,7 @@ export function filterConferences(events: Conference[], filters: ConferenceFilte
 export function updateTrackedConference(saved: Conference, latest?: Conference): Conference {
   if (!latest?.checked || saved.checked && latest.checked <= saved.checked) return saved;
   // Keep personal notes while showing newer organizer details. Preserve saved identity.
-  return { ...latest, id: saved.id, notes: saved.notes, reviewNotes: saved.reviewNotes };
+  const deadlines = [...latest.deadlines, ...saved.deadlines.filter(item => item.personal)];
+  if (deadlines.length > 8) return saved;
+  return { ...latest, id: saved.id, deadlines, notes: saved.notes, reviewNotes: saved.reviewNotes };
 }

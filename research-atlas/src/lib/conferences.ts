@@ -25,6 +25,8 @@ const deadlineSchema = z.object({
   date: dateField,
   label: z.string().min(1).max(100),
   cutoff: z.string().max(120).optional(),
+  track: z.string().max(100).optional(),
+  personal: z.boolean().optional(),
   kind: z.enum(['abstract', 'paper', 'extended', 'poster', 'acceptance', 'camera-ready', 'author-registration', 'early-registration', 'registration', 'other']).optional(),
   at: utcTime.optional(),
 });
@@ -40,10 +42,15 @@ export const conferenceSchema = z.object({
   url: z.string().max(1200),
   deadlines: z.array(deadlineSchema).max(8),
   checked: dateField.optional(),
+  acronym: z.string().max(60).optional(),
+  edition: z.number().int().optional(),
+  host: z.string().max(200).optional(),
   seriesId: z.string().max(100).optional(),
   provenance: z.enum(['organizer','society calendar']).optional(),
   publications: z.array(z.object({
-    organization: z.string().max(120), outlet: z.string().max(180), role: z.enum(['proceedings','platform','poster abstracts','special issue','invitation','sponsor']),
+    organization: z.string().max(120), outlet: z.string().max(180), role: z.enum(['proceedings','platform','poster abstracts','special issue','invitation','abstract book','technical sponsor','sponsor','organizer','host']),
+    series: z.string().max(180).optional(), journal: z.string().max(180).optional(),
+    issn: z.string().max(20).optional(), isbn: z.string().max(32).optional(), doi: z.string().max(160).optional(),
     conditions: z.string().max(500), evidence: z.string().refine(value => Boolean(safeConferenceUrl(value))), checked: dateField,
   })).max(12).optional(),
   indexing: z.array(z.object({
@@ -308,8 +315,8 @@ export function showDate(day: string) {
 export function nextDeadline(event: Conference, today: string, submissionOnly = false, now = Date.now()) {
   if (event.status === 'cancelled' || event.status === 'postponed') return undefined;
   return event.deadlines.filter(item => (item.at ? Date.parse(item.at) >= now : item.date >= today) &&
-    (!submissionOnly || item.kind === 'abstract' || item.kind === 'paper' || item.kind === 'poster' || item.kind === 'extended' ||
-      (!item.kind && /\b(abstract|paper|poster)\b/i.test(item.label) && !/registration/i.test(item.label))))
+    (!submissionOnly || !item.personal && (item.kind === 'abstract' || item.kind === 'paper' || item.kind === 'poster' || item.kind === 'extended' ||
+      (!item.kind && /\b(abstract|paper|poster)\b/i.test(item.label) && !/registration/i.test(item.label)))))
     .sort((a, b) => a.date.localeCompare(b.date))[0];
 }
 

@@ -24,6 +24,22 @@ SOURCES = {
 }
 
 
+# Only normalize a country explicitly named in the location.
+COUNTRIES = {
+    'Austria': 'AT', 'Luxembourg': 'LU', 'Switzerland': 'CH', 'Italy': 'IT',
+    'Germany': 'DE', 'Czech Republic': 'CZ', 'Bulgaria': 'BG', 'Croatia': 'HR',
+    'Belgium': 'BE', 'Estonia': 'EE', 'Spain': 'ES', 'Argentina': 'AR', 'Bangladesh': 'BD',
+}
+
+
+def geography(location):
+    country = location.split(',')[-1].strip()
+    if country not in COUNTRIES:
+        return {}
+    return dict(country=country, countryCode=COUNTRIES[country],
+                region='bangladesh' if country == 'Bangladesh' else 'international')
+
+
 class DirectOnly(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args):
         return None
@@ -114,6 +130,16 @@ def parse_events(source, body):
                        country='Bangladesh', countryCode='BD', region='bangladesh', url=url, venue=location['name'])
 
 
+def validate_record(row):
+    for key, maximum in [('title',200), ('location',160), ('organizer',200), ('field',100), ('id',100), ('venue',160), ('city',100), ('url',1200)]:
+        value = row.get(key, '')
+        if not isinstance(value,str) or len(value) > maximum or key in ('title','id','url') and not value.strip():
+            raise ValueError('Malformed source field: '+key)
+    link = urllib.parse.urlsplit(row['url'])
+    if link.scheme != 'https' or not link.hostname or link.username or link.password or any(ord(c)<=32 for c in row['url']):
+        raise ValueError('Invalid source link')
+
+
 def reconcile(old, incoming):
     records = {row['id']: row for row in incoming}
     if not records or len(records) != len(incoming) or len(records) > 2000:
@@ -136,12 +162,17 @@ def refresh():
     result = {'version': 1, 'attempted': now, 'sources': {}}
     for key, (org, url, method, area, field) in SOURCES.items():
         state = previous['sources'].get(key, {'events': []}).copy()
-        state.update(organization=org, url=url, method=method, area=area, discipline=field, attempted=now)
+        state.update(organization=org, url=url, method=method, area=area, discipline=field, attempted=now,
+                     frequency='daily', access='Public facts only. Respect robots directives and direct HTTPS responses.')
         try:
             if not permitted(url):
                 raise ValueError('Robots directives restrict access')
             body, etag = retrieve(url, {'If-None-Match': state['etag']} if state.get('etag') else {})
             found = [dict(row, checked=now[:10]) for row in parse_events(key, body)]
+            for row in found:
+                validate_record(row)
+                if key == 'egu':
+                    row.update(geography(row['location']))
             pending = [row for row in found if 'reason' in row]
             dated = [row for row in found if 'start' in row]
             if pending and not dated and len(found) == 1:
@@ -152,6 +183,9 @@ def refresh():
         except urllib.error.HTTPError as error:
             if error.code == 304 and (state['events'] or state.get('pending')):
                 state.update(success=now, status='unchanged')
+                if key == 'egu':
+                    for row in state['events']:
+                        row.update(geography(row['location']))
             else:
                 state['status'] = 'HTTP '+str(error.code)
         except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as error:

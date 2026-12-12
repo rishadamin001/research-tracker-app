@@ -43,13 +43,13 @@ export function ConferenceEventEditor({ event, today, onSave, onCancel, onRemove
     {deadlines.map((deadline, index) => <fieldset key={index} className="conference-editor-deadline">
       <legend>Deadline {index + 1}</legend>
       <div className="conference-form-grid">
-        <label>Deadline label<input required value={deadline.label} maxLength={100} onChange={change => setDeadlines(items => items.map((item, i) => i === index ? { ...item, label: change.target.value } : item))} /></label>
-        <label>Deadline date<input required type="date" value={deadline.date} onChange={change => setDeadlines(items => items.map((item, i) => i === index ? { ...item, date: change.target.value, at: undefined } : item))} /></label>
-        <label>Organizer cutoff and time zone<input value={deadline.cutoff ?? ''} maxLength={120} onChange={change => setDeadlines(items => items.map((item, i) => i === index ? { ...item, cutoff: change.target.value, at: undefined } : item))} placeholder="For example, 13:00 CET" /></label>
+        <label>Deadline label<input required value={deadline.label} maxLength={100} onChange={change => setDeadlines(items => items.map((item, i) => i === index ? { ...item, label: change.target.value, personal: true } : item))} /></label>
+        <label>Deadline date<input required type="date" value={deadline.date} onChange={change => setDeadlines(items => items.map((item, i) => i === index ? { ...item, date: change.target.value, at: undefined, personal: true } : item))} /></label>
+        <label>Organizer cutoff and time zone<input value={deadline.cutoff ?? ''} maxLength={120} onChange={change => setDeadlines(items => items.map((item, i) => i === index ? { ...item, cutoff: change.target.value, at: undefined, personal: true } : item))} placeholder="For example, 13:00 CET" /></label>
       </div>
       <button type="button" className="button secondary" onClick={() => setDeadlines(items => items.filter((_, i) => i !== index))}>Remove deadline {index + 1}</button>
     </fieldset>)}
-    {deadlines.length < 8 && <button type="button" className="button secondary" onClick={() => setDeadlines(items => [...items, { label: '', date: today }])}><Plus size={16} aria-hidden="true" /> Add deadline</button>}
+    {deadlines.length < 8 && <button type="button" className="button secondary" onClick={() => setDeadlines(items => [...items, { label: '', date: today, personal: true }])}><Plus size={16} aria-hidden="true" /> Add deadline</button>}
     <label>Private tracker notes<textarea aria-label="Private tracker notes" name="notes" rows={3} maxLength={2000} defaultValue={event?.notes} /></label>
     <ConferenceReviewFields event={event} />
     {error && <p role="alert" className="error">{error}</p>}

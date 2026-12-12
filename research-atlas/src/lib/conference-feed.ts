@@ -19,7 +19,7 @@ export function parseFeed(raw: unknown) {
     if (!checked.accepted || checked.events.length !== source.events.length) throw Error('Invalid source partition');
     for (const event of checked.events) {
       const old = merged.get(event.id);
-      merged.set(event.id, {...old, ...event, deadlines: event.deadlines.length ? event.deadlines : old?.deadlines ?? []});
+      merged.set(event.id, {...old, ...event, disciplines: [...new Set([...(old?.disciplines ?? []), ...(event.disciplines ?? [])])], deadlines: event.deadlines.length ? event.deadlines : old?.deadlines ?? []});
     }
   }
   return {events: [...merged.values()], sources: Object.values(parsed.sources), attempted: parsed.attempted};

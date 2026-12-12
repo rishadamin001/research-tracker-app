@@ -18,7 +18,10 @@ export function useConferenceFeed() {
         const cached = await cache?.match(key);
         if (cached) apply(parseFeed(await cached.json()));
       } catch { /* Continue with the packaged snapshot. */ }
-      try { apply((await readFeed(key, controller.signal)).data); } catch { /* Try the public feed. */ }
+      try {
+        const {data,text} = await readFeed(key, controller.signal);
+        if (apply(data)) await cache?.put(key,new Response(text)).catch(() => undefined);
+      } catch { /* Try the public feed. */ }
       if (location.hostname === 'rishadamin001.github.io') {
         try {
           const {data,text} = await readFeed(feedPath, AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]));

@@ -22,8 +22,30 @@ test('conference catalogue, edition evidence and future calendar',async({page},i
   await page.getByRole('button',{name:'Reset filters'}).click();
   await page.getByRole('button',{name:'Calendar',exact:true}).click();
   await page.getByLabel('Calendar month').fill('2029-01');
+  await expect(page.getByRole('heading',{name:'Conference calendar'})).toBeVisible();
+  await page.locator('.event-month').scrollIntoViewIfNeeded();
   await capture('calendar');
   await page.getByRole('button',{name:/Conference dates · ASSA Annual Meeting 2029/}).click();
   await page.getByRole('button',{name:'Save to tracker'}).click();
   await expect(page.getByRole('button',{name:'Saved',exact:true})).toBeVisible();
+});
+
+test('project suggestions are optional and explain their match',async({page})=>{
+  await page.clock.setFixedTime(new Date('2026-12-12T06:00:00Z'));
+  await page.goto('./#overview');
+  await page.getByRole('button',{name:'Open Manuscript Studio',exact:true}).click();
+  await page.getByRole('button',{name:'Create a project',exact:true}).click();
+  await page.getByLabel('Working title').fill('Environmental fieldwork');
+  await page.getByRole('button',{name:'Create project',exact:true}).click();
+  await expect(page.locator('.manuscript-document')).toBeVisible();
+  await page.goto('./#conferences');
+  await page.getByText('Suggestions for Environmental fieldwork',{exact:true}).click();
+  const enabled=page.getByLabel('Match my project locally');
+  await enabled.check();
+  await expect(page.getByText(/Matches “environmental”/).first()).toBeVisible();
+  await page.getByLabel('Matching terms').fill('Geosciences');
+  await expect(page.getByText('· Matches “geosciences”',{exact:false}).first()).toBeVisible();
+  await enabled.uncheck();
+  await expect(page.getByLabel('Matching terms')).toHaveCount(0);
+  await expect(page.locator('.conference-card').first()).toBeVisible();
 });
