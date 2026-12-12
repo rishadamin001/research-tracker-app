@@ -1,3 +1,5 @@
+import { focusSchema, type FocusProfile } from './focus-studio';
+
 export type Preferences = {
   theme: 'light' | 'dark' | 'system';
   density: 'comfortable' | 'compact';
@@ -49,4 +51,19 @@ export function writePreferences(preferences: Preferences): boolean {
   } catch {
     return false;
   }
+}
+
+// Keep guest and signed-in customization separate on shared devices.
+export function readFocusProfile(scope: string) {
+  try {
+    const stored = localStorage.getItem(key + ':focus:' + scope);
+    return stored ? focusSchema.safeParse(JSON.parse(stored)).data : undefined;
+  } catch { return undefined; }
+}
+
+export function writeFocusProfile(scope: string, value: FocusProfile) {
+  try {
+    localStorage.setItem(key + ':focus:' + scope, JSON.stringify(focusSchema.parse(value)));
+    return true;
+  } catch { return false; }
 }

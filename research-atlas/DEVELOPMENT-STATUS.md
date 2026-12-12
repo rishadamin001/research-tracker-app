@@ -1,5 +1,12 @@
 # Research Atlas development status
 
+## 0.28.0 Focus Studio 2.0 · Milestone A
+
+- Mode policy drives Home, navigation, compact results and walkthrough visibility. Focus opens project tools, a manuscript resume action, a work queue and ranked conference links. Guided retains its existing Home, tours and lessons. Both use the current project, writing and catalogue records.
+- Optional versioned preferences include multiple disciplines, interests, goals, conference region and format, accent, institution, open access and Word style defaults. These stay in this browser, scoped by guest or account ID. Project choices take priority. Matching runs locally on catalogue metadata. Suggestions can be disabled.
+- Local checks passed 16 desktop/mobile scenarios including draft resumption, profile persistence, tier filters, switching projects and Guided regression. Verified 320, 390, 768, 1024 and 1440 CSS pixels, manual accent, focus restoration and default search and citation settings. Next verify the PR gate, deploy, capture public screens and check offline reload.
+- Next product checkpoint is Milestone B (opt-in literature Radar, saved searches, pinned tools, reusable views and expanded local commands). The manuscript round-trip branch retains checkpoint 9369b2a for nested DOCX levels and outline work.
+
 ## 0.27.1 Conference coverage
 
 - [PR #39](https://github.com/rishadamin001/research-tracker-app/pull/39) passed [checks](https://github.com/rishadamin001/research-tracker-app/actions/runs/49005519282). [Pages](https://github.com/rishadamin001/research-tracker-app/actions/runs/49007911764) deployed `d484e693abc74254b6b84c3ac9e19e31759a9961`. Both gates passed 500 browser cases, 154 frontend tests, 10 server tests, 4 account fixtures and 7 source tests. Local desktop/mobile conference suite passed 16 cases. The independent live literature diagnostic passed on retry after intermittent Europe PMC failures.

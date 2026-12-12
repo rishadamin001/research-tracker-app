@@ -1,6 +1,10 @@
 'use client';
 
 import { appliedResearch } from '@/lib/applied-research';
+import { FocusHome, FocusMetrics } from './FocusHome';
+import { FocusProfileDialog } from './FocusProfileDialog';
+import { emptyFocus, focusDefaults, workspacePolicy, type FocusProfile } from '@/lib/focus-studio';
+import './focus-studio.css';
 import { AtlasHome } from './AtlasHome';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -8,7 +12,7 @@ import { AtlasCommands, type AtlasCommand } from './AtlasCommands';
 import { WorkspaceModeDialog, workspaceModes } from './WorkspaceModeDialog';
 import { MobileNavigation, MobileToolbarHelp, MobileToolbarMore } from './MobileNavigation';
 import { useMobileViewport } from './mobileViewport';
-import { CircleAlert, LoaderCircle } from 'lucide-react';
+import { CircleAlert, LoaderCircle, FilePenLine, Quote } from 'lucide-react';
 import { resetTutorialProgress } from '@/components/onboarding/onboardingStorage';
 import { FocusStudioGuide } from '@/components/onboarding/FocusStudioGuide';
 import { hasSectionWalkthrough, SectionWalkthrough } from '@/components/onboarding/SectionWalkthrough';
@@ -20,7 +24,7 @@ import { libraryIdentity, libraryPaper, mergeRetainedReferences, retainDeletedPr
 import { download, loadWorkspace, saveWorkspace, subscribeWorkspace, WorkspaceConflictError } from '@/lib/storage';
 import { disciplines } from '@/lib/content';
 import { nextTask, roadmap, taskStatus, updateProject } from '@/lib/workflow';
-import { readPreferences, writePreferences, type Preferences } from '@/lib/preferences';
+import { readFocusProfile, writeFocusProfile, readPreferences, writePreferences, type Preferences } from '@/lib/preferences';
 import { defaultDeskSourceFilters, retainDeskSourceFilters, saveDeskSourceFilters } from '@/lib/evidence-desk';
 import { PlanningWorkspace } from '@/components/planning/PlanningWorkspace';
 import { BulkScreening } from '@/components/evidence/BulkScreening';
@@ -85,6 +89,13 @@ const mainNav = [
   { id: 'publish-hub', title: 'Publish', icon: CalendarDays },
 ] as const;
 
+const professionalNav = [
+  mainNav[0], mainNav[2], mainNav[3], mainNav[4],
+  { id: 'writing', title: 'Manuscript Studio', icon: FilePenLine },
+  { id: 'extract', title: 'Evidence', icon: Quote },
+  mainNav[6],
+] as const;
+
 function currentView(): View {
   const page = window.location.hash.slice(1).split('?')[0];
   if (roadmap.some(task => task.id === page) || mainNav.some(tab => tab.id === page) || ['primer', 'terms', 'support', 'projects', 'preferences', 'privacy', 'explore', 'conferences', 'history', 'notebook', 'account-profile'].includes(page)) return page as View;
@@ -93,7 +104,7 @@ function currentView(): View {
 
 function currentTopic() {
   const [view, parameters] = window.location.hash.slice(1).split('?');
-  if (!['discover', 'paper-search', 'guide'].includes(view) || !parameters) return undefined;
+  if (!['discover', 'paper-search', 'guide', 'conferences'].includes(view) || !parameters) return undefined;
   const topic = new URLSearchParams(parameters).get('topic');
   if (topic && topic.trim().length >= 3 && topic.length <= 300) return topic;
   return undefined;
@@ -296,8 +307,28 @@ export default function Atlas() {
   const project = projects.find(item => item.id === active);
   const current = roadmap.find(task => task.id === view);
   const projectId = project?.id;
-  const guidedCompanion = preferences.interfaceMode !== 'expert' && preferences.contextHelp !== false;
-  const contextProject = view === 'roadmap' || (guidedCompanion && current && view !== 'writing') ? project : undefined;
+  const policy = workspacePolicy(preferences);
+  const guidedCompanion = policy.contextual;
+  const navigation = policy.focus ? professionalNav : mainNav;
+  const activeNav = policy.focus && (view === 'writing' || view === 'extract') ? view : primaryDestination(view);
+  const scope = account.user?.id ?? 'guest';
+  const storedProfile = useMemo(() => readFocusProfile(scope), [scope]);
+  const [editedProfile,setEditedProfile] = useState<{scope:string; profile:FocusProfile}>();
+  const [profileDialog,setProfileDialog] = useState<string>();
+  const setupOnHome = policy.focus && view === 'overview' && ready && !storageConflict && !recoveryRaw && !storageOperation;
+  const localProfile = editedProfile?.scope === scope ? editedProfile.profile : storedProfile;
+  const focus = policy.focus && !account.loading ? localProfile ?? emptyFocus : emptyFocus;
+  const editFocus = () => setProfileDialog(scope);
+  function saveFocus(profile: FocusProfile) {
+    setEditedProfile({scope,profile});
+    if (!writeFocusProfile(scope,profile)) setNotice('Focus preferences apply in this tab only. Browser storage is unavailable.');
+    setProfileDialog(undefined);
+  }
+  function navigatePrimary(id: View) {
+    if (id === 'writing') { setMobileSheet(undefined); setMobile(false); openWriting(); }
+    else go(id);
+  }
+  const contextProject = view === 'roadmap' || (policy.focus && view === 'overview') || (guidedCompanion && current && view !== 'writing') ? project : undefined;
   const context = useMemo(() => contextProject && projectContext(contextProject), [contextProject]);
   const activity = searchActivity?.projectId === projectId ? searchActivity : undefined;
   const keywordTopic = view === 'discover' && activity ? project?.topic.trim().slice(0, 300) : undefined;
@@ -320,6 +351,7 @@ export default function Atlas() {
   const visibleTasks = context?.milestones.filter(task => !preferences.openTasksOnly || task.status !== 'Complete') ?? [];
 
   function changePreferences(patch: Partial<Preferences>) {
+    if (patch.interfaceMode === 'expert' && !localProfile && !account.loading) editFocus();
     if (patch.interfaceMode) requestGuidedActivation(patch.interfaceMode === 'guided');
 
     const updated = { ...preferences, ...patch };
@@ -415,7 +447,7 @@ export default function Atlas() {
   }
 
   function update(patch: Partial<Project>) {
-    if (project && preferences.interfaceMode !== 'expert') {
+    if (project && policy.guided) {
       if (patch.notebookNotes && !project.notebookNotes?.length && patch.notebookNotes.length) showResearchHint('notebook');
       if (patch.writingStudio?.citations.length && !project.writingStudio?.citations.length) showResearchHint('citation');
       if (patch.papers?.some(p=>p.evidenceClaims?.length) && !project.papers.some(p=>p.evidenceClaims?.length)) showResearchHint('evidence');
@@ -442,6 +474,7 @@ export default function Atlas() {
     if (evidenceEditingRef.current) { setNotice('Save or cancel your open edits before starting another project.'); return; }
     if (!ready) return;
     if (projects.length >= 100) { setNotice('Back up and remove an old project before adding another.'); return; }
+    if (!newDiscipline && focus.disciplines.length === 1) setNewDiscipline(focus.disciplines[0]);
     if (view === 'primer' && !newExperience) setNewExperience('Beginner');
     onProjectCreated.current = onCreated;
     dialog.current?.showModal();
@@ -629,7 +662,7 @@ export default function Atlas() {
     // Safari leaves pointer-activated buttons unfocused. Native dialogs restore the active opener.
     const opener = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[aria-haspopup="dialog"]') : null;
     if (opener && document.activeElement !== opener) opener.focus({ preventScroll: true });
-  }}  data-immersive={view === 'primer' && immersiveJourney} data-zen={inZen} data-writing-nav-collapsed={view === 'writing' && writingNavCollapsed} data-compact-results={preferences.compactResults ?? preferences.interfaceMode === 'expert'} data-theme={preferences.theme} data-density={preferences.density} data-motion={preferences.motion}>
+  }}  data-immersive={view === 'primer' && immersiveJourney} data-zen={inZen} data-writing-nav-collapsed={view === 'writing' && writingNavCollapsed} data-focus-accent={policy.focus ? focusDefaults(focus,project).accent : undefined} data-compact-results={policy.compact} data-theme={preferences.theme} data-density={preferences.density} data-motion={preferences.motion}>
     <a className="skip" href="#main" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to workspace</a>
     <aside inert={storageOperation} className={`sidebar journey-sidebar ${mobile ? 'open' : ''}`}>
       <a href="#overview" className="brand" onClick={event => { event.preventDefault(); go('overview'); }}>
@@ -637,8 +670,14 @@ export default function Atlas() {
       </a>
       <button type="button" className="mobile-close icon-button" onClick={() => setMobile(false)} aria-label="Close navigation"><X /></button>
       <nav aria-label="Main navigation">
-        {mainNav.map(item => <button type="button" key={item.id} data-tour={item.id} className={`nav-item ${primaryDestination(view) === item.id ? 'active' : ''}`} aria-current={primaryDestination(view) === item.id ? 'page' : undefined} onClick={() => go(item.id)}><item.icon size={18} />{item.title}</button>)}
+        {navigation.map(item => <button type="button" key={item.id} data-tour={item.id} className={`nav-item ${activeNav === item.id ? 'active' : ''}`} aria-current={activeNav === item.id ? 'page' : undefined} onClick={() => navigatePrimary(item.id)}><item.icon size={18} />{item.title}</button>)}
       </nav>
+      {policy.focus && <details className="fs-learning">
+        <summary>Learning &amp; help</summary>
+        <button className="nav-item" onClick={()=>go('guide')}>Academy</button>
+        <button className="nav-item" onClick={()=>go('primer')}>Atlas Journey</button>
+        <button className="nav-item" onClick={()=>go('support')}>Support</button>
+      </details>}
       <nav className="workspace-utility" aria-label="Workspace utilities"><button className="nav-item" onClick={() => go('projects')}><FolderOpen size={17} />My projects</button><button className="nav-item" onClick={() => go('preferences')}><Settings size={17} />Preferences</button><button className="nav-item" onClick={() => go('privacy')}><ClipboardCheck size={17} />Privacy & data</button></nav>
       {project && <div className="journey-active">
         <span className="eyebrow">ACTIVE PROJECT</span><strong>{project.title}</strong>
@@ -655,7 +694,7 @@ export default function Atlas() {
           {saveState === 'Saved on this device' ? <Check size={15} aria-hidden="true" /> : /^(Saving…|Opening)/.test(saveState) ? <LoaderCircle size={15} aria-hidden="true" /> : <CircleAlert size={17} aria-hidden="true" />}
           <span className="visually-hidden">{saveState}</span>
         </span>
-        {isPhone && ready && hasSectionWalkthrough(view) && <MobileToolbarHelp onClick={() => main.current?.querySelector<HTMLButtonElement>('[data-section-walkthrough]')?.click()} />}
+        {isPhone && ready && policy.walkthroughs && hasSectionWalkthrough(view) && <MobileToolbarHelp onClick={() => main.current?.querySelector<HTMLButtonElement>('[data-section-walkthrough]')?.click()} />}
         {isPhone && (evidenceEditing || view === 'writing') && <MobileToolbarMore onClick={() => setMobileSheet('more')} />}
         {supabaseAccounts && <SupabaseAccount {...account} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)} navigate={go}/>}
         {accountsAvailable && !supabaseAccounts && <AccountAccess projects={projects} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)}
@@ -693,11 +732,12 @@ export default function Atlas() {
         </AtlasDialog>}
         {mobileSheet === 'more' && <AtlasDialog title="More" sheet onClose={() => setMobileSheet(undefined)}>
           <nav className="mobile-sheet-actions" aria-label="More destinations">
-            {mainNav.filter(item => !['overview', 'paper-search', 'library'].includes(item.id)).map(item =>
-              <button key={item.id} className="button secondary" onClick={() => go(item.id)}><item.icon size={19} aria-hidden="true" />{item.title}</button>)}
+            {navigation.filter(item => !['overview', 'paper-search', 'library'].includes(item.id)).map(item =>
+              <button key={item.id} className="button secondary" onClick={() => navigatePrimary(item.id)}><item.icon size={19} aria-hidden="true" />{item.title}</button>)}
             <button className="button secondary" onClick={() => go('projects')}>My projects</button>
             <button className="button secondary" onClick={() => go('preferences')}>Preferences</button>
             <button className="button secondary" onClick={() => go('privacy')}>Privacy &amp; data</button>
+            {policy.focus && <button className="button secondary" onClick={()=>go('guide')}>Academy</button>}
             <button className="button secondary" onClick={() => go('support')}>Support</button>
             <button className="button secondary" data-tour="workspace-mode" onClick={() => { setMobileSheet(undefined); setWorkspaceModeOpen(true); }}>{workspaceModes.find(option => option.id === (preferences.interfaceMode ?? 'guided'))?.name}<ChevronDown size={15} aria-hidden="true" /></button>
             <button className="button secondary" onClick={() => { setMobileSheet(undefined); setCommandsOpen(true); }}><Command size={19} aria-hidden="true" />Open Command Center</button>
@@ -709,15 +749,16 @@ export default function Atlas() {
           changePreferences({ interfaceMode }); setWorkspaceModeOpen(false);
         }} />}
         {commandsOpen && <AtlasCommands commands={commandActions} onClose={() => setCommandsOpen(false)} />}
-        {ready && !inZen && preferences.interfaceMode === 'expert' && <FocusStudioGuide openCommands={() => setCommandsOpen(true)}/>}
-        {ready && !inZen && view !== 'writing' && <SectionWalkthrough key={'walkthrough:' + view + ':' + tutorialEpoch}
-          view={view} automatic={preferences.interfaceMode !== 'expert' && preferences.autoTours !== false} />}
-        {['paper-search', 'library'].includes(view) && <button type="button" className="text-button" aria-pressed={preferences.compactResults ?? preferences.interfaceMode === 'expert'} onClick={() => changePreferences({
-          compactResults: !(preferences.compactResults ?? preferences.interfaceMode === 'expert'),
+        {!account.loading && (profileDialog === scope || (setupOnHome && !localProfile)) && <FocusProfileDialog key={scope} profile={localProfile ?? emptyFocus}
+          save={saveFocus} close={() => localProfile ? setProfileDialog(undefined) : saveFocus(emptyFocus)} />}
+        {policy.walkthroughs && ready && !inZen && view !== 'writing' && <SectionWalkthrough key={'walkthrough:' + view + ':' + tutorialEpoch}
+          view={view} automatic={policy.automaticTours} />}
+        {['paper-search', 'library'].includes(view) && <button type="button" className="text-button" aria-pressed={policy.compact} onClick={() => changePreferences({
+          compactResults: !policy.compact,
         })}>Compact results</button>}
-        {ready && !inZen && view !== 'writing' && preferences.contextHelp !== false && preferences.interfaceMode !== 'expert' && <ContextualGuidance key={'hints:' + view} openLibrary={()=>go('library')}/>}
+        {ready && !inZen && view !== 'writing' && policy.contextual && <ContextualGuidance key={'hints:' + view} openLibrary={()=>go('library')}/>}
         {notice && <div className="notice" role="status">{notice}<button className="icon-button" onClick={() => setNotice('')} aria-label="Dismiss notice"><X size={16} /></button></div>}
-        {ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={'orientation:' + tutorialEpoch + ':' + preferences.interfaceMode} view={view} guided={preferences.interfaceMode !== 'expert'} automaticTours={preferences.autoTours !== false} activationRequested={guidedActivationRequested} openMenu={setMobile} startProject={openNewProject} papers={()=>go('paper-search')} />}
+        {(policy.guided || view === 'preferences') && ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={'orientation:' + tutorialEpoch + ':' + preferences.interfaceMode} view={view} guided={policy.guided} automaticTours={preferences.autoTours !== false} activationRequested={guidedActivationRequested} openMenu={setMobile} startProject={openNewProject} papers={()=>go('paper-search')} />}
         {pendingJourneyExit && <AtlasDialog title="Leave this draft?" description="Atlas could not save your latest journey decisions in this browser." onClose={() => setPendingJourneyExit(undefined)}>
           <div className="button-row"><button className="button secondary" data-initial-focus onClick={() => setPendingJourneyExit(undefined)}>Keep this draft</button><button className="button danger" onClick={() => {
             setPendingJourneyExit(undefined); pendingJourneyExit.proceed();
@@ -732,14 +773,17 @@ export default function Atlas() {
         </AtlasDialog>}
         <div className="stage-frame" key={view} inert={storageOperation}>
 
-        {view === 'overview' && <AtlasHome project={project} recent={isPhone ? readRecentProjects().flatMap(id => projects.filter(item => item.id === id && id !== active)).slice(0, 3) : []}
+        {view === 'overview' && policy.focus && <FocusHome profile={focus} context={context} ready={ready} go={go}
+          edit={editFocus} create={openNewProject} write={openWriting} discover={()=>{setDiscoverySection('search');go('paper-search');}} />}
+        {view === 'overview' && policy.guided && <AtlasHome project={project} recent={isPhone ? readRecentProjects().flatMap(id => projects.filter(item => item.id === id && id !== active)).slice(0, 3) : []}
           openRecent={id => { selectProject(id); go('roadmap'); }} ready={ready} hasDraft={hasJourneyDraft()} onJourney={() => go('primer')}
           onCreate={openNewProject} onSearch={() => go('paper-search')} onResearch={() => go('roadmap')} onProjects={() => go('projects')}
           onLibrary={() => go('library')} onExplore={() => go('explore')} onConferences={() => go('conferences')} onLearn={() => go('guide')} onWriting={openWriting} />}
         {view === 'paper-search' && <>
           <div className="page-heading"><div><span className="eyebrow">LITERATURE</span><h1>Paper search</h1><p>Search a topic or title across scholarly databases.</p></div></div>
           <nav className="discover-tools" aria-label="Discovery tools"><button className="button secondary" aria-pressed={discoverySection === 'search'} onClick={() => setDiscoverySection('search')}>Search</button><button className="button secondary" onClick={() => go('library')}>Explore connections</button><button className="button secondary" aria-pressed={discoverySection === 'notebook'} onClick={() => setDiscoverySection('notebook')}>Search history</button><button className="text-button" onClick={() => go('explore')}>Explore disciplines</button></nav>
-          {discoverySection === 'notebook' ? <SearchNotebook project={project} onReuse={search => { setDiscoverySection('search'); go('paper-search', search.run?.userQuery ?? search.query, search.run); }} /> : ready ? <PaperSearch onSaveToLibrary={paper => {
+          {discoverySection === 'notebook' ? <SearchNotebook project={project} onReuse={search => { setDiscoverySection('search'); go('paper-search', search.run?.userQuery ?? search.query, search.run); }} /> : ready ? <PaperSearch defaultOpenAccess={focus.openAccess} examples={policy.guided}
+              suggestedTopic={policy.focus ? (project?.domain || (project?.discipline && !focus.disciplines.includes(project.discipline) ? undefined : focus.interests[0]))?.slice(0,300) : undefined} onSaveToLibrary={paper => {
               saveLibraryPapers([paper]); setNotice('Paper saved to your Library.');
             }} isSavedToLibrary={paper => retained.some(record => record.key === libraryIdentity(paper))} key={`${project?.id ?? 'standalone'}-${searchTopic ?? ''}-${reusedSearch?.id ?? ''}`} project={project} initialQuery={searchTopic} initialRun={reusedSearch} update={project ? update : undefined} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} openProjects={() => go('projects')} onCreateForPaper={paper=>openNewProjectDialog(id=>{
               setProjects(items=>items.map(item=>item.id===id ? addPaper(item,paper) : item));
@@ -748,7 +792,7 @@ export default function Atlas() {
             : <p className="panel" role="status">Opening paper search…</p>}
         </>}
         {view === 'library' && <AtlasLibrary onSaveLibraryPapers={saveLibraryPapers} retained={retained} onChangeRetained={records => { markDirty(); setRetained(records); }} projects={projects} activeProjectId={active} ready={ready} onChangeProjects={items => { markDirty(); setProjects(current => items.map(item => { const previous = current.find(p => p.id === item.id); return previous && previous !== item ? updateProject(previous, item) : item; })); }} onOpenProject={screenSavedPaper} onCreateProject={openNewProjectDialog} onFindPapers={() => setDiscoverySection('search')} notify={setNotice} />}
-        {view === 'guide' && <ResearchPlanner applied={appliedResearch(projects, readJourney())} key={searchTopic} initialLesson={searchTopic} guided={preferences.interfaceMode !== 'expert'}
+        {view === 'guide' && <ResearchPlanner applied={appliedResearch(projects, readJourney())} key={searchTopic} initialLesson={searchTopic} guided={policy.guided}
           contextualActivity={project && activity && searchTopic === 'companion-search' ? <CompanionActivity project={project} done={activityDone} onSearch={() => go('discover')} onReturn={leaveCompanionSearch} /> : undefined}
 
           onStart={() => go('primer')}
@@ -758,7 +802,7 @@ export default function Atlas() {
         />}
         {view === 'publish-hub' && <PublishHub tool={publishTool} onTool={tool => go('publish-hub', undefined, undefined, tool)}
           project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} />}
-        {view === 'conferences' && <ConferencePlanner project={project} key={project?.id} />}
+        {view === 'conferences' && <ConferencePlanner project={project} initialQuery={searchTopic} key={project?.id} />}
         {view === 'account-profile' && (account.user ? <AccountProfile key={account.user.id} user={account.user} projects={projects} ready={ready}
           continueProject={item => { selectProject(item.id); go(nextTask(item)?.id ?? 'roadmap'); }}
           openProjects={() => go('projects')} openLesson={lesson => go('guide', lesson)}
@@ -771,6 +815,10 @@ export default function Atlas() {
           setTutorialEpoch(epoch => epoch + 1);
           setNotice(saved ? 'Tutorial progress reset. Revisit a section in Guided Explorer for its invitation.' : 'Tutorials reset for this tab. Browser storage is unavailable.');
         }} />
+          <section className="panel"><h2>Focus Studio</h2>
+            <button className="button secondary" aria-haspopup="dialog" disabled={account.loading} onClick={editFocus}>Research preferences</button>
+            <FocusStudioGuide openCommands={()=>setCommandsOpen(true)}/>
+          </section>
           {accountsAvailable && <section className="panel"><h2>Account</h2><button className="button secondary" aria-haspopup={account.user ? undefined : 'dialog'}
           onClick={() => account.user ? go('account-profile') : setAccountOpen(true)}>{account.user ? 'My Profile' : 'Manage account'}</button></section>}
           <InstallApp /></>}
@@ -802,7 +850,7 @@ export default function Atlas() {
           {view === 'discover' && searchTopic
             ? <button className="button" onClick={() => searchDiscipline(searchTopic)} disabled={!ready}><Search size={17} />Search {searchTopic}</button>
             : <button className="button" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus size={17} />Start a project</button>}
-          {preferences.interfaceMode !== 'expert' && <button type="button" className="text-button" onClick={() => go('primer')}>Try the guided question builder</button>}
+          {policy.guided && <button type="button" className="text-button" onClick={() => go('primer')}>Try the guided question builder</button>}
         </section>}
 
         {(view === 'roadmap' || view === 'history' || view === 'notebook' || current) && view !== 'discover' && view !== 'writing' && project && <ProjectShell project={project} view={view} onNavigate={go} />}
@@ -817,7 +865,8 @@ export default function Atlas() {
         {view === 'history' && project && <><div className="page-heading"><div><span className="eyebrow">RESEARCH TRAIL</span><h1>Project history</h1><p>Inspect how questions, sources and decisions shaped this project.</p></div></div><ProjectHistory project={project} /></>}
         {view === 'roadmap' && project && context && <>
           <div className="page-heading"><div><span className="eyebrow">PROJECT ROADMAP</span><h1>{project.title}</h1><p>{project.discipline}{project.goal ? ` · ${project.goal}` : ''}</p></div><button className="button secondary" onClick={() => setProjectAction({ kind: 'export', project })}><ArrowDownToLine size={16} />Export project</button></div>
-          <NextAction context={context} onNavigate={go} onOpenSource={(target, id) => {
+          {policy.focus && <FocusMetrics context={context} go={go}/>}
+          <NextAction compactQueue={policy.focus} context={context} onNavigate={go} onOpenSource={(target, id) => {
             if (project.papers.filter(paper => paper.id === id).length === 1) openSource(target, id);
             else go(target);
           }} explain={guidedCompanion} showNavigator={guidedCompanion && preferences.showNavigator !== false}
@@ -847,22 +896,22 @@ export default function Atlas() {
         {project && current && <>
           {view !== 'writing' && <div className="page-heading"><div><span className="eyebrow">{current.group.toUpperCase()} · {project.title}</span><h1 data-tour="project-task-heading">{current.title}</h1><p>{current.detail}</p></div>{status && <TaskStatusBadge status={status} />}</div>}
           {status === 'Needs review' && <div className="review-banner" role="status"><p>Your question changed. Check this work against the revised question before proceeding.</p><button className="button secondary" onClick={() => update({ needsReview: project.needsReview.filter(id => id !== current.id) })}><Check size={16} />Mark reviewed</button></div>}
-          {view !== 'discover' && view !== 'writing' && <ContextGuide stage={current.id} expanded={preferences.interfaceMode !== 'expert' && !['question', 'methods', 'data', 'screen', 'extract'].includes(current.id)} />}
+          {policy.guided && view !== 'discover' && view !== 'writing' && <ContextGuide stage={current.id} expanded={policy.guided && !['question', 'methods', 'data', 'screen', 'extract'].includes(current.id)} />}
           {view === 'screen' && <DuplicateReview project={project} update={update} disabled={evidenceEditing} />}
           {view === 'profile' || view === 'topic' || view === 'question' || view === 'methods' ? <PlanningWorkspace key={`${project.id}-${view}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} saveState={saveState} update={update} next={advance} /> : null}
           {view === 'screen' && project.papers.length > 0 && <BulkScreening key={project.id} project={project} update={update} />}
           {(view === 'screen' || view === 'extract') && <nav className="button-row" aria-label="Literature workspace layout"><button type="button" className="button secondary" aria-pressed={literatureLayout === 'desk'} onClick={() => setLiteratureLayout('desk')}>Evidence Desk</button><button type="button" className="button secondary" aria-pressed={literatureLayout === 'cards'} disabled={evidenceEditing} onClick={() => setLiteratureLayout('cards')}>Cards & matrix</button></nav>}
           {(view === 'screen' || view === 'extract') && literatureLayout === 'desk' && <EvidenceDesk key={`${project.id}-${view}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} initialPaperId={sourceSelection?.paperId} update={update} onWrite={(paperId, claimId) => openSource('writing', paperId, claimId)} onNote={openNote} onEditingChange={setOpenEdits} onSelectionChange={paperId => { if (!paperId || project.papers.filter(paper => paper.id === paperId).length !== 1) return; setSourceSelection({ paperId }); window.history.replaceState(window.history.state, '', `#${view}?${new URLSearchParams({ paper: paperId })}`); currentRoute.current = window.location.hash; }} />}
-          {view === 'discover' && activity && <CompanionActivity project={project} done={activityDone} searching onSearch={() => go('discover')} onReturn={leaveCompanionSearch} />}
+          {guidedCompanion && view === 'discover' && activity && <CompanionActivity project={project} done={activityDone} searching onSearch={() => go('discover')} onReturn={leaveCompanionSearch} />}
           {view === 'discover' || (view === 'screen' || view === 'extract') && literatureLayout === 'cards' ? <EvidenceWorkspace key={`${project.id}-${view}-${searchTopic ?? ''}`} project={project} mode={view} update={update} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} initialQuery={view === 'discover' ? searchTopic : undefined} proposedKeywords={activityKeywords} /> : null}
-          {view === 'discover' && <><ContextGuide stage="discover" expanded={false} /><ProjectShell project={project} view={view} onNavigate={go} /></>}
-          {view === 'data' || view === 'writing' || view === 'publication' ? <ExecutionWorkspace key={`${project.id}-${view}-${view === 'writing' ? `${sourceSelection?.paperId ?? ''}-${sourceSelection?.claimId ?? ''}` : ''}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} initialSelection={view === 'writing' ? sourceSelection : undefined} onNote={openNote} update={update} saveState={saveState} onEditingChange={setOpenEdits}
+          {view === 'discover' && <>{policy.guided && <ContextGuide stage="discover" expanded={false} />}<ProjectShell project={project} view={view} onNavigate={go} /></>}
+          {view === 'data' || view === 'writing' || view === 'publication' ? <ExecutionWorkspace key={`${project.id}-${view}-${view === 'writing' ? `${sourceSelection?.paperId ?? ''}-${sourceSelection?.claimId ?? ''}` : ''}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} defaultCitation={focus.citation} initialSelection={view === 'writing' ? sourceSelection : undefined} onNote={openNote} update={update} saveState={saveState} onEditingChange={setOpenEdits}
             headerTools={view === 'writing' && <div className="button-row manuscript-header-tools">
               {!inZen && !isPhone && <button type="button" className="text-button manuscript-collapse-nav" aria-expanded={!writingNavCollapsed} onClick={() => setWritingNavCollapsed(value => !value)}>{writingNavCollapsed ? 'Show navigation' : 'Collapse navigation'}</button>}
               <div className="button-row zen-controls">
                 <button type="button" className="text-button" aria-pressed={inZen} onClick={() => setZenWriting(value => !value)}>{inZen ? 'Exit Zen Writing' : 'Zen Writing'}</button>
               </div>
-              {ready && !inZen && <SectionWalkthrough key={'walkthrough:writing:' + tutorialEpoch} view="writing" automatic={preferences.interfaceMode !== 'expert' && preferences.autoTours !== false} />}
+              {policy.walkthroughs && ready && !inZen && <SectionWalkthrough key={'walkthrough:writing:' + tutorialEpoch} view="writing" automatic={policy.automaticTours} />}
             </div>} /> : null}
           {view === 'writing' && !inZen && <details className="manuscript-project-nav"><summary>Project navigation</summary><ProjectShell project={project} view={view} onNavigate={go} /></details>}
           {context && guidedCompanion && view !== 'writing' && <NextAction context={context} onNavigate={go} showNavigator={preferences.showNavigator !== false} />}

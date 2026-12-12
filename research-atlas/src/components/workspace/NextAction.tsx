@@ -5,8 +5,8 @@ import type { Navigate } from './project-navigation-types';
 
 const token = (action: Recommendation) => JSON.stringify([action.id, action.condition]);
 
-export function NextAction({ context, onNavigate, showNavigator = true, explain = showNavigator, postponed, onPostpone, onOpenSource }: {
-  context: ProjectContext; onNavigate: Navigate; showNavigator?: boolean; explain?: boolean; postponed?: ReadonlySet<string>;
+export function NextAction({ compactQueue, context, onNavigate, showNavigator = true, explain = showNavigator, postponed, onPostpone, onOpenSource }: {
+  compactQueue?: boolean; context: ProjectContext; onNavigate: Navigate; showNavigator?: boolean; explain?: boolean; postponed?: ReadonlySet<string>;
   onPostpone?: (key: string) => void; onOpenSource?: (target: 'screen' | 'extract', id: string) => void;
 }) {
   const actions = nextUsefulAction(context.project, context);
@@ -17,6 +17,13 @@ export function NextAction({ context, onNavigate, showNavigator = true, explain 
     if (item.paperId && onOpenSource && (item.target === 'screen' || item.target === 'extract')) onOpenSource(item.target, item.paperId);
     else onNavigate(item.target);
   }
+  if (compactQueue) return <section className="fs-queue" aria-label="Your next action">
+    <h2>Work queue</h2>
+    <div className="fs-chips">
+      {available.map(item => <button type="button" key={item.id} onClick={() => open(item)}>{item.title}<ArrowRight size={15} aria-hidden="true"/></button>)}
+      {!available.length && <small>Choose a project task below.</small>}
+    </div>
+  </section>;
   return <div className={showNavigator ? 'research-next-grid' : undefined}>
     <section data-tour="project-next" className="next-task contextual-next" aria-label="Your next action">
       <div><span className="eyebrow"><Compass size={16} aria-hidden="true" /> CONTINUE RESEARCH</span>

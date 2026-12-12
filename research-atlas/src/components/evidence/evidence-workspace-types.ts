@@ -13,6 +13,9 @@ export interface EvidenceWorkspaceProps {
 }
 
 export interface PaperSearchProps {
+  examples?: boolean;
+  defaultOpenAccess?: boolean;
+  suggestedTopic?: string;
   project?: Project;
   update?: EvidenceWorkspaceProps['update'];
   notify: EvidenceWorkspaceProps['notify'];
