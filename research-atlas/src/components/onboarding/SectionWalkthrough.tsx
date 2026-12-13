@@ -48,6 +48,16 @@ const lessons = {
   ] },
 } as const;
 
+const workedExamples: Record<string, string> = {
+  'home-paths': 'Suppose you want to study quiet campus spaces. Start a guided journey if the topic is still unclear, create a project if you have a question, or find papers if you want to see how others studied it.',
+  'journey-decisions': 'For a hypothetical campus study, “Which quiet spaces do commuting students use?” gives you a group and a setting. You can leave the study design open until you read relevant work.',
+  'discover-query': 'For a campus study, try “commuter students study spaces”. If that returns little, keep one idea and try a synonym such as “campus learning spaces”. Record each query you actually ran.',
+  'discover-filters': 'If the project covers 2020 onward, set the year limit to 2020 and record why. An open-access filter can make reading easier but may exclude relevant subscription papers.',
+  'project-tasks': 'You can record a reading decision before finishing your methods plan. Revisit that decision when the study criteria change, and keep your original reason in the project history.',
+  'evidence-finding': 'In a hypothetical paper, page 12 might report that six interviewees used the library between classes. Record that observation with its locator. Put your explanation for why they did so in a separate interpretation.',
+  'project-task-heading': 'To describe where students study, a short survey may fit. To understand why they choose a place, interviews might fit better. Neither design alone shows that the space improved grades.',
+  'writing-draft': 'Write “Six interviewees reported using the library between classes” if that is what the source states. Cite the page and label any explanation of the pattern as your interpretation.',
+};
 function sectionFor(view: string) {
   return ['screen', 'extract'].includes(view) ? 'evidence' : view === 'discover' ? 'paper-search' : view === 'publication' ? 'publish-hub' : view;
 }
@@ -101,10 +111,12 @@ export function SectionWalkthrough({ view, automatic }: { view: string; automati
         {invite && <button className="button secondary small" type="button" onClick={() => { setEligible(false); close('skipped'); }}>Skip this walkthrough</button>}
       </div>
     </aside>
-    {open && <TourSpotlight steps={mobile
-      ? lesson.steps.map(step => step.target === 'discover-filters' ? { ...step, target: 'discover-mobile-filters' }
-        : step.target === 'workspace-mode' ? { ...step, target: 'mobile-more' } : step)
-      : lesson.steps} sectionTitle={lesson.title} index={state.step} move={step => record('in-progress', step)}
+    {open && <TourSpotlight steps={lesson.steps.map(step => ({
+      ...step,
+      example: workedExamples[step.target],
+      target: mobile && step.target === 'discover-filters' ? 'discover-mobile-filters'
+        : mobile && step.target === 'workspace-mode' ? 'mobile-more' : step.target,
+    }))} sectionTitle={lesson.title} index={state.step} move={step => record('in-progress', step)}
       skip={() => close('skipped')} dismiss={() => close('in-progress')} finish={() => close('completed')} />}
   </>;
 }

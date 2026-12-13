@@ -19,7 +19,7 @@ const sections = [
   { id: 'plan', label: 'My plan', icon: ListChecks },
 ] as const;
 
-export function ResearchPlanner({ onStart, onConferences, openSection, workbench, initialLesson, applied, contextualActivity, guided = true }: {
+export function ResearchPlanner({ onStart, onConferences, openSection, workbench, initialLesson, applied, contextualActivity }: {
   onStart: () => void;
   onConferences: () => void;
   openSection?: OpenSection;
@@ -27,13 +27,12 @@ export function ResearchPlanner({ onStart, onConferences, openSection, workbench
   contextualActivity?: ReactNode;
   initialLesson?: string;
   applied: readonly string[];
-  guided?: boolean;
 }) {
   const [section, setSection] = useState<typeof sections[number]['id']>('practice');
   const [showIntroduction, setShowIntroduction] = useState(false);
   function chooseSection(id: typeof section) { setSection(id); setShowIntroduction(false); }
   return <div className="research-planner">
-    <div className="page-heading"><div><h1>Learn by doing</h1>{guided && <p>Explore research decisions through worked examples and practical templates.</p>}</div><button type="button" className="text-button" aria-expanded={showIntroduction} onClick={() => setShowIntroduction(!showIntroduction)}>{showIntroduction ? 'Hide introduction' : 'Show introduction'}</button></div>
+    <div className="page-heading learn-heading"><h1>Learn by doing</h1><button type="button" className="button secondary" aria-expanded={showIntroduction} onClick={() => setShowIntroduction(!showIntroduction)}>{showIntroduction ? 'Close tutorial' : 'Tutorial'}</button></div>
     {showIntroduction && <header className="planner-hero">
       <div>
         <h2>Plan and develop a research paper</h2>

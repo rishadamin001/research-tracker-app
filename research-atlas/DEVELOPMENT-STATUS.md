@@ -1,5 +1,12 @@
 # Research Atlas development status
 
+## Universal responsive update · implementation checkpoint
+
+- Compact Guided Home retains the three entry paths, Manuscript Studio and one project or journey resume action. New (+) uses the existing manuscript and project entry flows. More groups workspace destinations and settings. Tablet shell uses a reduced sidebar.
+- Learn uses wrapping navigation and a clear Tutorial button. Academy explanations stay in worked examples. Spotlight examples are optional. The roadmap groups can collapse and secondary controls sit under project records. Comparison tables use a keyboard-accessible scroll region.
+- Responsive work is isolated on `codex/universal-responsive`. The 27-page annotated PDF was not included with the pasted brief. Use its written issue list and the rendered baseline screenshots in `outputs/responsive-0290`.
+- Check the viewport sweep, layout transitions and project and tutorial regressions next. Keep the existing manuscript, profile and research data paths. Verify the release gate and public build before marking the update deployed.
+
 ## 0.28.0 Focus Studio 2.0 · Milestone A
 
 - Mode policy drives Home, navigation, compact results and walkthrough visibility. Focus opens project tools, a manuscript resume action, a work queue and ranked conference links. Guided retains its existing Home, tours and lessons. Both use the current project, writing and catalogue records.

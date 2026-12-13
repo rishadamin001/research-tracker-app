@@ -11,8 +11,7 @@ export async function openProjectDialog(page: Page) {
 }
 
 export async function startJourney(page: Page) {
-  if (isMobileLayout(page)) await page.getByRole('button', { name: /I’m new to research/ }).click();
-  else await page.getByRole('button', { name: 'Start Guided Journey', exact: true }).click();
+  await page.getByRole('button', { name: 'I’m new to research', exact: true }).click();
 }
 
 export async function journeyOptions(page: Page) {

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, ArrowUp, X, type LucideIcon } from 'lucide-react';
 import { tourSteps } from './tourSteps';
 
-type Step = { target: string; title: string; text: string; icon: LucideIcon };
+type Step = { target: string; title: string; text: string; icon: LucideIcon; example?: string };
 type Props = { steps?: readonly Step[]; sectionTitle?: string; index: number; move: (step: number) => void; skip: () => void; dismiss: () => void; finish: (action?: 'project' | 'papers') => void };
 
 function subscribeFullscreen(change: () => void) {
@@ -146,6 +146,9 @@ export function TourSpotlight({ steps = tourSteps, sectionTitle, index, move, sk
       {step && <step.icon className="coach-icon" size={22}/>}
       <h2 ref={heading} tabIndex={-1} id={id + '-heading'}>{step?.title ?? 'Ready to begin?'}</h2>
       <p id={id + '-copy'}>{step?.text ?? 'Choose a starting point. You can revisit the tour from Preferences.'}</p>
+      {step?.example && <details key={step.target} className="tour-example">
+        <summary>Worked example</summary><p>{step.example}</p>
+      </details>}
       {sectionTitle && step && <p ref={fallback} hidden className="muted">This control is out of view or unavailable. You can continue to the next step.</p>}
       {step ? <div className="button-row"><button className="button secondary" disabled={!index} onClick={()=>move(index-1)}><ArrowLeft size={15}/>Back</button><button className="button" onClick={()=>sectionTitle && index === steps.length - 1 ? finish() : move(index+1)}>{sectionTitle && index === steps.length - 1 ? 'Finish tour' : 'Next'}<ArrowRight size={15}/></button><button className="text-button" onClick={skip}>Skip tour</button></div>
       : sectionTitle ? <button className="button" onClick={()=>finish()}>Finish tour</button> : <div className="button-row"><button className="button" onClick={()=>finish('project')}>Start my first research project</button><button className="button secondary" onClick={()=>finish('papers')}>Explore some papers</button><button className="text-button" onClick={()=>finish()}>Finish tour</button></div>}

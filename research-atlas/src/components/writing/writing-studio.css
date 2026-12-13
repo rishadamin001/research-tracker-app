@@ -190,3 +190,14 @@
 .manuscript-document[data-focused=false] .manuscript-canvas .tiptap { min-height: 4rem; }
 .manuscript-outline-search { margin-block: .35rem .65rem; font-size: .85rem; }
 .manuscript-outline-search input { width: 100%; min-width: 0; }
+
+/* Fit side tools to the workspace, including when the application sidebar is open. */
+.writing-studio { container: manuscript / inline-size; }
+@container manuscript (max-width: 47rem) {
+  .writing-workspace-grid[data-outline][data-desk] { grid-template-columns: minmax(0, 1fr); }
+  .writing-workspace-grid[data-outline][data-desk] .writing-source-pane { grid-column: 1 / -1; }
+  .manuscript-desk-tabs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr)); }
+}
+.manuscript-canvas .tableWrapper { max-inline-size: 100%; }
+.manuscript-canvas .tiptap table { min-inline-size: min(100%, 21rem); }
+.manuscript-page table { overflow-wrap: anywhere; }

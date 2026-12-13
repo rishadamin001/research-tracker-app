@@ -47,8 +47,8 @@ export function ExtractEvidence({ project, update, onNote }: Pick<EvidenceWorksp
         {project.papers.length > 0 && <OrderSelect label="Sort evidence" labels={paperOrderLabels} order={order} onChange={setOrder} />}
         <p className="muted">The matrix displays included, maybe and unreviewed sources. The export includes every saved record and its screening decision.</p>
         {active.length === 0 ? <p>Save or include a source to populate the matrix.</p> : (
-          <div style={{ overflowX: 'auto' }} role="region" aria-label="Evidence comparison table" tabIndex={0}>
-            <table style={{ width: '100%', textAlign: 'left', borderSpacing: '12px', tableLayout: 'fixed', minWidth: '56rem', overflowWrap: 'anywhere' }}>
+          <div className="desk-comparison" role="region" aria-label="Evidence comparison table" tabIndex={0}>
+            <table>
               <caption>Compare {active.length} sources</caption>
               <thead><tr><th scope="col">Source</th><th scope="col">Problem</th><th scope="col">Methods</th><th scope="col">Dataset</th><th scope="col">Finding</th><th scope="col">Limitations</th><th scope="col">Locator</th></tr></thead>
               <tbody>
