@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { Activity, ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, Check, CircleHelp, Compass, Cpu, GitCompareArrows, Hammer, Leaf, Maximize2, Minimize2, Network, Scale, Search, Sparkles, Users } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, Check, CircleHelp, Compass, Cpu, GitCompareArrows, Hammer, Leaf, Maximize2, Minimize2, Network, RotateCcw, Scale, Search, Sparkles, Users } from 'lucide-react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { useMobileViewport } from '@/components/workspace/mobileViewport';
 import { Ellipsis, X } from 'lucide-react';
@@ -134,13 +134,13 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
     <header className="atlas-journey-header">
       <span><Compass size={21} aria-hidden="true" /><strong>Atlas Journey</strong></span>
       <div className="button-row">
-        <button type="button" className="text-button" aria-pressed={immersive} onClick={onToggleImmersive}>
+        <button type="button" className="button secondary small" aria-pressed={immersive} onClick={onToggleImmersive}>
           {immersive ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
           {immersive ? 'Exit immersive mode' : 'Immersive mode'}
         </button>
-        {canReset && <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setConfirmReset(true)}>Start a fresh draft</button>}
+        {canReset && <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setConfirmReset(true)}><RotateCcw size={16} aria-hidden="true" />Start a fresh draft</button>}
         {onReturnToProject && <button type="button" className="text-button" onClick={onReturnToProject}>Return to My Research</button>}
-        <button type="button" className="button secondary small" onClick={onExit}>{storageError ? 'Exit journey' : 'Save and exit'}</button>
+        <button type="button" className="button small" onClick={onExit}>{storageError ? 'Exit journey' : 'Save and exit'}</button>
       </div>
     </header>
     <nav aria-label="Journey stages"><ol className="atlas-journey-progress">
@@ -210,8 +210,8 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
     {mobile && showCanvas && <AtlasDialog title="Research canvas" sheet onClose={() => setShowCanvas(false)}><div className="atlas-canvas-content">{canvas}</div></AtlasDialog>}
     {mobile && journeyMenu && <AtlasDialog title="Journey options" sheet onClose={() => setJourneyMenu(false)}>
       <div className="mobile-sheet-actions">
-        <button className="button secondary" onClick={() => { setJourneyMenu(false); onToggleImmersive(); }}>{immersive ? 'Exit immersive mode' : 'Immersive mode'}</button>
-        {canReset && <button className="button secondary" onClick={() => { setJourneyMenu(false); setConfirmReset(true); }}>Start a fresh draft</button>}
+        <button className="button secondary" aria-pressed={immersive} onClick={() => { setJourneyMenu(false); onToggleImmersive(); }}>{immersive ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}{immersive ? 'Exit immersive mode' : 'Immersive mode'}</button>
+        {canReset && <button className="button secondary" aria-haspopup="dialog" onClick={() => { setJourneyMenu(false); setConfirmReset(true); }}><RotateCcw size={16} aria-hidden="true" />Start a fresh draft</button>}
         {onReturnToProject && <button className="button secondary" onClick={() => { setJourneyMenu(false); onReturnToProject(); }}>Return to My Research</button>}
       </div>
     </AtlasDialog>}

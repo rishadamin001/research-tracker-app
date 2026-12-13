@@ -19,7 +19,7 @@ import { resetTutorialProgress } from '@/components/onboarding/onboardingStorage
 import { FocusStudioGuide } from '@/components/onboarding/FocusStudioGuide';
 import { hasSectionWalkthrough, SectionWalkthrough } from '@/components/onboarding/SectionWalkthrough';
 import './workspace-modes.css';
-import { ArrowDownToLine, ArrowRight, BookOpen, Check, ChevronDown, ClipboardCheck, Command, Compass, FolderOpen, LibraryBig, Menu, Plus, Search, Settings, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, BookOpen, Check, ChevronDown, ClipboardCheck, Command, Compass, FolderOpen, LibraryBig, Maximize2, Menu, Minimize2, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, X } from 'lucide-react';
 import { createProject, matrixCsv, protocolMarkdown, addPaper, type Project } from '@/lib/model';
 import { appVersion, backupLimitBytes, createBackup, parseBackupFile, type BackupManifest, type ImportedBackup } from '@/lib/backup';
 import { libraryIdentity, libraryPaper, mergeRetainedReferences, retainDeletedProjectReferences, type RetainedReference } from '@/lib/atlas-library';
@@ -637,10 +637,12 @@ export default function Atlas() {
         </section>}
         {view !== 'writing' && (view === 'roadmap' || view === 'notebook' || current) && !project && <section className="panel empty-state">
           <FolderOpen size={28} /><h1>Create your research project</h1><p>Set a direction and keep your questions, evidence, and plans together.</p>
+          <div className="button-row project-empty-actions">
           {view === 'discover' && searchTopic
             ? <button className="button" onClick={() => searchDiscipline(searchTopic)} disabled={!ready}><Search size={17} />Search {searchTopic}</button>
             : <button className="button" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus size={17} />Start a project</button>}
-          {policy.guided && <button type="button" className="text-button" onClick={() => go('primer')}>Try the guided question builder</button>}
+          {policy.guided && <button type="button" className="button secondary" onClick={() => go('primer')}><Compass size={17} aria-hidden="true" />Try the guided question builder</button>}
+          </div>
         </section>}
 
         {(view === 'history' || view === 'notebook' || current) && view !== 'discover' && view !== 'writing' && project && <ProjectShell project={project} view={view} onNavigate={go} />}
@@ -712,9 +714,9 @@ export default function Atlas() {
           {view === 'data' || view === 'writing' || view === 'publication' ? <ExecutionWorkspace key={`${project.id}-${view}-${view === 'writing' ? `${sourceSelection?.paperId ?? ''}-${sourceSelection?.claimId ?? ''}` : ''}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} defaultCitation={focus.citation} initialSelection={view === 'writing' ? sourceSelection : undefined} onNote={openNote} update={update} saveState={saveState} onEditingChange={setOpenEdits}
             headerTools={view === 'writing' && <div className="button-row manuscript-header-tools">
               {!inZen && versions}
-              {!inZen && !isPhone && <button type="button" className="text-button manuscript-collapse-nav" aria-expanded={!writingNavCollapsed} onClick={() => setWritingNavCollapsed(value => !value)}>{writingNavCollapsed ? 'Show navigation' : 'Collapse navigation'}</button>}
+              {!inZen && !isPhone && <button type="button" className="button secondary small manuscript-collapse-nav" aria-expanded={!writingNavCollapsed} onClick={() => setWritingNavCollapsed(value => !value)}>{writingNavCollapsed ? <PanelLeftOpen size={16} aria-hidden="true" /> : <PanelLeftClose size={16} aria-hidden="true" />}{writingNavCollapsed ? 'Show navigation' : 'Collapse navigation'}</button>}
               <div className="button-row zen-controls">
-                <button type="button" className="text-button" aria-pressed={inZen} onClick={() => setZenWriting(value => !value)}>{inZen ? 'Exit Zen Writing' : 'Zen Writing'}</button>
+                <button type="button" className="button secondary small" aria-pressed={inZen} onClick={() => setZenWriting(value => !value)}>{inZen ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}{inZen ? 'Exit Zen Writing' : 'Zen Writing'}</button>
               </div>
               {policy.walkthroughs && ready && !inZen && !isPhone && <SectionWalkthrough key={'walkthrough:writing:' + tutorialEpoch} view="writing" automatic={policy.automaticTours} compact />}
             </div>} /> : null}

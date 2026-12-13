@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, List, Plus } from 'lucide-react';
+import { ArrowDown, ArrowUp, FileDown, List, Pencil, Plus } from 'lucide-react';
 import type { Project } from '@/lib/model';
 import { currentWritingStudio, writingBody, writingSections, type ManuscriptOutline as Outline, type WritingSectionId } from '@/lib/writing-studio';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
@@ -29,13 +29,13 @@ export function ManuscriptOutline({ project, active, open, apply, references, se
       </button>)}
     </nav>
     <div className="button-row manuscript-outline-actions">
-      <button type="button" className="icon-button" aria-label="Move section up" disabled={index < 1} onClick={() => move(-1)}><ArrowUp size={17} aria-hidden="true" /></button>
-      <button type="button" className="icon-button" aria-label="Move section down" disabled={index < 0 || index === outline.length - 1} onClick={() => move(1)}><ArrowDown size={17} aria-hidden="true" /></button>
-      <button type="button" className="text-button" onClick={() => { setTitle(current.title); setEditing('rename'); }}>Rename</button>
-      <button type="button" className="text-button" disabled={outline.length === 30} onClick={() => { setTitle(''); setEditing('add'); }}><Plus size={16} aria-hidden="true" /> Add section</button>
+      <button type="button" className="icon-button" aria-label="Move section up" title="Move section up" disabled={index < 1} onClick={() => move(-1)}><ArrowUp size={17} aria-hidden="true" /></button>
+      <button type="button" className="icon-button" aria-label="Move section down" title="Move section down" disabled={index < 0 || index === outline.length - 1} onClick={() => move(1)}><ArrowDown size={17} aria-hidden="true" /></button>
+      <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => { setTitle(current.title); setEditing('rename'); }}><Pencil size={16} aria-hidden="true" />Rename</button>
+      <button type="button" className="button secondary small" aria-haspopup="dialog" disabled={outline.length === 30} onClick={() => { setTitle(''); setEditing('add'); }}><Plus size={16} aria-hidden="true" /> Add section</button>
       {removable && <button type="button" className="text-button danger" onClick={() => setEditing('remove')}>Remove empty section</button>}
     </div>
-    <button type="button" className="text-button" onClick={references}>References and exports</button>
+    <button type="button" className="button secondary small manuscript-reference-action" onClick={references}><FileDown size={16} aria-hidden="true" />References and exports</button>
     {editing && <AtlasDialog title={editing === 'remove' ? 'Remove empty section?' : editing === 'add' ? 'Add manuscript section' : 'Rename manuscript section'} onClose={() => setEditing(undefined)}>
       {editing === 'remove' ? <>
         <p>{current.title} has no draft text or linked evidence.</p>

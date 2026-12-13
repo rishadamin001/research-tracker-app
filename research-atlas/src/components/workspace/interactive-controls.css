@@ -1,0 +1,132 @@
+.journey-shell {
+  --control-fill: #176b60;
+  --control-fill-hover: #114c44;
+  --control-border: light-dark(#738d87, #62877e);
+  --control-selected: light-dark(#c9e3d9, #32544d);
+  --control-radius: .625rem;
+}
+.journey-shell :is(.button, .icon-button, .atlas-control) {
+  min-block-size: 44px;
+  border-radius: var(--control-radius);
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.journey-shell .button:not(:is(.secondary, .danger, .light)) {
+  background: var(--control-fill);
+  border-color: var(--control-fill);
+  color: #fff;
+}
+.journey-shell .button:not(:is(.secondary, .danger, .light)):hover:not(:disabled) {
+  background: var(--control-fill-hover);
+  border-color: var(--control-fill-hover);
+}
+.journey-shell .button.secondary {
+  border-color: var(--control-border);
+}
+.journey-shell .atlas-control,
+.journey-shell :is(.manuscript-format, .manuscript-outline-actions) .icon-button,
+.journey-shell .manuscript-header-tools .atlas-section-help .button.secondary,
+.journey-shell .manuscript-desk-tabs .button {
+  background: var(--ref-panel);
+  border: 1px solid var(--control-border);
+  color: var(--ref-ink);
+}
+.journey-shell .atlas-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .4rem .75rem;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.journey-shell :is(.button, .icon-button, .atlas-control) > svg {
+  flex-shrink: 0;
+}
+.journey-shell .atlas-control:hover:not(:disabled),
+.journey-shell :is(.manuscript-format, .manuscript-outline-actions) .icon-button:hover:not(:disabled),
+.journey-shell .manuscript-header-tools .atlas-section-help .button.secondary:hover {
+  background: var(--ref-soft);
+}
+.journey-shell :is(.atlas-control, .button.secondary, .icon-button):is([aria-pressed=true], [aria-current=page], [aria-expanded=true]),
+.journey-shell .manuscript-desk-tabs .button[aria-pressed=true] {
+  background: var(--control-selected);
+  border-color: var(--ref-teal);
+  color: var(--ref-ink);
+}
+.journey-shell :is(.button, .icon-button, .atlas-control):focus-visible,
+.journey-shell .manuscript-format:focus-visible {
+  outline: 2px solid var(--ref-teal);
+  outline-offset: 2px;
+}
+.journey-shell :is(.button, .icon-button, .atlas-control):active:not(:disabled) {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.journey-shell :is(.button, .icon-button, .atlas-control)[aria-busy=true] {
+  cursor: progress;
+}
+.journey-shell :is(.button, .icon-button, .atlas-control):disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+
+.journey-shell .project-tabs, .journey-shell .project-subnav { gap: .45rem; }
+.journey-shell .project-tabs .atlas-control[aria-current=page] {
+  background: var(--control-fill);
+  border-color: var(--control-fill);
+  color: #fff;
+}
+.journey-shell .project-subnav .atlas-control[aria-current=page] {
+  text-decoration: none;
+  font-weight: 750;
+}
+.journey-shell .project-empty-actions {
+  justify-content: center;
+  gap: .65rem;
+}
+.journey-shell .writing-overview .manuscript-header-tools { gap: .4rem; }
+.journey-shell .manuscript-desk-tabs .button { min-block-size: 44px; }
+.journey-shell .writing-overview .manuscript-header-tools .button { min-block-size: 44px; }
+.journey-shell .manuscript-outline-actions .icon-button { min-inline-size: 44px; }
+.journey-shell .manuscript-reference-action { width: 100%; }
+.journey-shell .manuscript-outline-actions { gap: .35rem; }
+
+.journey-shell .manuscript-format {
+  gap: .35rem;
+  padding: .35rem .55rem;
+  scroll-padding-inline: .55rem;
+}
+.manuscript-format-group {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: .2rem;
+}
+.manuscript-format-group + .manuscript-format-group {
+  border-inline-start: 1px solid var(--ref-line);
+  padding-inline-start: .35rem;
+}
+.journey-shell .manuscript-format .icon-button { min-inline-size: 44px; min-block-size: 44px; }
+.journey-shell .manuscript-format .button { white-space: nowrap; }
+.journey-shell .manuscript-format .manuscript-guide-trigger { margin: 0; }
+
+@media (max-width: 760px) {
+  .journey-shell .project-empty-actions {
+    flex-direction: column;
+    align-items: stretch;
+    inline-size: min(100%, 22rem);
+    margin-inline: auto;
+  }
+  .journey-shell .project-tabs .atlas-control { flex: 1 0 auto; }
+  .journey-shell .project-subnav .atlas-control { flex: 1 1 auto; }
+}
+@media (forced-colors: active) {
+  .journey-shell :is(.atlas-control, .button, .icon-button):is([aria-pressed=true], [aria-current=page], [aria-expanded=true]) {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-shell :is(.button, .icon-button, .atlas-control) { transition: none; }
+}

@@ -11,6 +11,7 @@ import './app/atlas-editorial.css';
 import './app/mobile.css';
 import './components/workspace/responsive-workspace.css';
 import './components/workspace/refined-academic.css';
+import './components/workspace/interactive-controls.css';
 
 initAppInstall();
 createRoot(document.getElementById('root')!).render(<Atlas />);
