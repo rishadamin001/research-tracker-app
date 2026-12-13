@@ -5,8 +5,6 @@ import { FocusHome, FocusMetrics } from './FocusHome';
 import { FocusProfileDialog } from './FocusProfileDialog';
 import { emptyFocus, focusDefaults, workspacePolicy, type FocusProfile } from '@/lib/focus-studio';
 import './focus-studio.css';
-import './responsive-workspace.css';
-import './refined-academic.css';
 import { AtlasHome } from './AtlasHome';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
