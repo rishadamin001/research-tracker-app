@@ -764,6 +764,8 @@ export default function Atlas() {
         {commandsOpen && <AtlasCommands commands={commandActions} onClose={() => setCommandsOpen(false)} />}
         {!account.loading && (profileDialog === scope || (setupOnHome && !localProfile)) && <FocusProfileDialog key={scope} profile={localProfile ?? emptyFocus}
           save={saveFocus} close={() => localProfile ? setProfileDialog(undefined) : saveFocus(emptyFocus)} />}
+        {policy.walkthroughs && ready && !inZen && isPhone && view === 'writing' && project && <SectionWalkthrough
+          key={'mobile-writing-help:' + tutorialEpoch} view="writing" automatic={false} compact externalTrigger />}
         {policy.walkthroughs && ready && !inZen && view !== 'writing' && view !== 'overview' && <SectionWalkthrough key={'walkthrough:' + view + ':' + tutorialEpoch}
           view={view} automatic={policy.automaticTours} compact={view === 'roadmap'}
           onExampleSearch={view === 'paper-search' ? query => { setDiscoverySection('search'); go('paper-search', query); } : undefined} />}
@@ -940,7 +942,7 @@ export default function Atlas() {
               <div className="button-row zen-controls">
                 <button type="button" className="text-button" aria-pressed={inZen} onClick={() => setZenWriting(value => !value)}>{inZen ? 'Exit Zen Writing' : 'Zen Writing'}</button>
               </div>
-              {policy.walkthroughs && ready && !inZen && <SectionWalkthrough key={'walkthrough:writing:' + tutorialEpoch} view="writing" automatic={!isPhone && policy.automaticTours} compact externalTrigger={isPhone} />}
+              {policy.walkthroughs && ready && !inZen && !isPhone && <SectionWalkthrough key={'walkthrough:writing:' + tutorialEpoch} view="writing" automatic={policy.automaticTours} compact />}
             </div>} /> : null}
           {view === 'writing' && !inZen && <details className="manuscript-project-nav"><summary>Project navigation</summary><ProjectShell project={project} view={view} onNavigate={go} /></details>}
           {context && guidedCompanion && view !== 'writing' && <NextAction context={context} onNavigate={go} showNavigator={preferences.showNavigator !== false} />}
