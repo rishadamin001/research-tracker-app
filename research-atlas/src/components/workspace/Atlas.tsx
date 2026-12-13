@@ -6,6 +6,7 @@ import { FocusProfileDialog } from './FocusProfileDialog';
 import { emptyFocus, focusDefaults, workspacePolicy, type FocusProfile } from '@/lib/focus-studio';
 import './focus-studio.css';
 import './responsive-workspace.css';
+import './refined-academic.css';
 import { AtlasHome } from './AtlasHome';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -671,15 +672,15 @@ export default function Atlas() {
       </a>
       <button type="button" className="mobile-close icon-button" onClick={() => setMobile(false)} aria-label="Close navigation"><X /></button>
       <nav aria-label="Main navigation">
-        {navigation.map(item => <button type="button" key={item.id} data-tour={item.id} className={`nav-item ${activeNav === item.id ? 'active' : ''}`} aria-current={activeNav === item.id ? 'page' : undefined} onClick={() => navigatePrimary(item.id)}><item.icon size={18} />{item.title}</button>)}
+        {navigation.map(item => <button type="button" key={item.id} data-tour={item.id} title={item.title} className={`nav-item ${activeNav === item.id ? 'active' : ''}`} aria-current={activeNav === item.id ? 'page' : undefined} onClick={() => navigatePrimary(item.id)}><item.icon size={18} aria-hidden="true"/><span className="atlas-rail-label">{item.title}</span></button>)}
       </nav>
       {policy.focus && <details className="fs-learning">
-        <summary>Learning &amp; help</summary>
+        <summary title="Learning and help"><BookOpen size={18} aria-hidden="true"/><span className="atlas-rail-label">Learning &amp; help</span></summary>
         <button className="nav-item" onClick={()=>go('guide')}>Academy</button>
         <button className="nav-item" onClick={()=>go('primer')}>Atlas Journey</button>
         <button className="nav-item" onClick={()=>go('support')}>Support</button>
       </details>}
-      <nav className="workspace-utility" aria-label="Workspace utilities"><button className="nav-item" onClick={() => go('projects')}><FolderOpen size={17} />My projects</button><button className="nav-item" onClick={() => go('preferences')}><Settings size={17} />Preferences</button><button className="nav-item" onClick={() => go('privacy')}><ClipboardCheck size={17} />Privacy & data</button></nav>
+      <nav className="workspace-utility" aria-label="Workspace utilities"><button className="nav-item" title="My projects" onClick={() => go('projects')}><FolderOpen size={17} aria-hidden="true"/><span className="atlas-rail-label">My projects</span></button><button className="nav-item" title="Preferences" onClick={() => go('preferences')}><Settings size={17} aria-hidden="true"/><span className="atlas-rail-label">Preferences</span></button><button className="nav-item" title="Privacy & data" onClick={() => go('privacy')}><ClipboardCheck size={17} aria-hidden="true"/><span className="atlas-rail-label">Privacy & data</span></button></nav>
       {project && <div className="journey-active">
         <span className="eyebrow">ACTIVE PROJECT</span><strong>{project.title}</strong>
         {next && <button className="text-button" onClick={() => go(next.id)}>Continue project <ArrowRight size={15} /></button>}
@@ -720,18 +721,18 @@ export default function Atlas() {
         {manuscriptEntry && <WritingLoadBoundary close={() => setManuscriptEntry(false)}><ManuscriptEntry projects={projects} close={() => setManuscriptEntry(false)}
           create={() => { setManuscriptEntry(false); requestAnimationFrame(() => openNewProjectDialog(() => go('writing'))); }}
           select={id => { setManuscriptEntry(false); selectProject(id); go('writing'); }} /></WritingLoadBoundary>}
-        {mobileSheet === 'new' && <AtlasDialog title="Start research" sheet onClose={() => setMobileSheet(undefined)}>
-          <div className="mobile-sheet-actions">
-            <button className="button" onClick={() => {
+        {mobileSheet === 'new' && <AtlasDialog title="Start research" description="Choose what to create." sheet onClose={() => setMobileSheet(undefined)}>
+          <div className="refined-create">
+            <button className="refined-create-action" aria-label="New project" onClick={() => {
               setMobileSheet(undefined);
               requestAnimationFrame(() => {
                 openNewProject();
                 if (dialog.current?.open) mobileProjectOpener.current = document.querySelector<HTMLButtonElement>(isPhone ? '.mobile-create' : '#workspace-create-menu');
               });
-            }} disabled={!ready}><Plus size={19} aria-hidden="true" />New project</button>
-            <button className="button secondary" disabled={!ready} onClick={() => { setMobileSheet(undefined); openWriting(); }}><FilePenLine size={19} aria-hidden="true" />{project ? 'Open manuscript' : 'New manuscript'}</button>
-            <button className="button secondary" onClick={() => go('primer')}><Compass size={19} aria-hidden="true" />Atlas Journey</button>
-            {project && <button className="button secondary" onClick={() => go('notebook')}><BookOpen size={19} aria-hidden="true" />Research notebook</button>}
+            }} disabled={!ready}><span className="refined-tile-icon"><Plus size={21} aria-hidden="true" /></span><span><strong>New project</strong><small>Set up a study or review</small></span><ArrowRight size={17} aria-hidden="true" /></button>
+            <button className="refined-create-action" aria-label={project ? 'Open manuscript' : 'New manuscript'} disabled={!ready} onClick={() => { setMobileSheet(undefined); openWriting(); }}><span className="refined-tile-icon"><FilePenLine size={21} aria-hidden="true" /></span><span><strong>{project ? 'Open manuscript' : 'New manuscript'}</strong><small>Write and cite in Manuscript Studio</small></span><ArrowRight size={17} aria-hidden="true" /></button>
+            <button className="refined-create-action" aria-label="Atlas Journey" onClick={() => go('primer')}><span className="refined-tile-icon"><Compass size={21} aria-hidden="true" /></span><span><strong>Atlas Journey</strong><small>Explore a research idea</small></span><ArrowRight size={17} aria-hidden="true" /></button>
+            {project && <button className="refined-create-action" onClick={() => go('notebook')}><span className="refined-tile-icon"><BookOpen size={21} aria-hidden="true" /></span><span><strong>Research notebook</strong><small>Capture a note in this project</small></span><ArrowRight size={17} aria-hidden="true" /></button>}
           </div>
         </AtlasDialog>}
         {mobileSheet === 'more' && <AtlasDialog title="More" sheet onClose={() => setMobileSheet(undefined)}>
@@ -748,6 +749,8 @@ export default function Atlas() {
             <button className="button secondary" onClick={() => go('privacy')}>Privacy &amp; data</button>
             {policy.focus && <button className="button secondary" onClick={()=>go('guide')}>Academy</button>}
             <button className="button secondary" onClick={() => go('support')}>Support</button>
+            <button className="button secondary" onClick={() => go('terms')}>Terms</button>
+            <small className="muted">Research Atlas {appVersion} beta</small>
             <button className="button secondary" data-tour="workspace-mode" onClick={() => { setMobileSheet(undefined); setWorkspaceModeOpen(true); }}>{workspaceModes.find(option => option.id === (preferences.interfaceMode ?? 'guided'))?.name}<ChevronDown size={15} aria-hidden="true" /></button>
             <button className="button secondary" onClick={() => { setMobileSheet(undefined); setCommandsOpen(true); }}><Command size={19} aria-hidden="true" />Open Command Center</button>
             </div></section>
@@ -761,8 +764,9 @@ export default function Atlas() {
         {commandsOpen && <AtlasCommands commands={commandActions} onClose={() => setCommandsOpen(false)} />}
         {!account.loading && (profileDialog === scope || (setupOnHome && !localProfile)) && <FocusProfileDialog key={scope} profile={localProfile ?? emptyFocus}
           save={saveFocus} close={() => localProfile ? setProfileDialog(undefined) : saveFocus(emptyFocus)} />}
-        {policy.walkthroughs && ready && !inZen && view !== 'writing' && <SectionWalkthrough key={'walkthrough:' + view + ':' + tutorialEpoch}
-          view={view} automatic={policy.automaticTours} />}
+        {policy.walkthroughs && ready && !inZen && view !== 'writing' && view !== 'overview' && <SectionWalkthrough key={'walkthrough:' + view + ':' + tutorialEpoch}
+          view={view} automatic={policy.automaticTours} compact={view === 'roadmap'}
+          onExampleSearch={view === 'paper-search' ? query => { setDiscoverySection('search'); go('paper-search', query); } : undefined} />}
         {['paper-search', 'library'].includes(view) && <button type="button" className="text-button" aria-pressed={policy.compact} onClick={() => changePreferences({
           compactResults: !policy.compact,
         })}>Compact results</button>}
@@ -785,9 +789,11 @@ export default function Atlas() {
 
         {view === 'overview' && policy.focus && <FocusHome profile={focus} context={context} ready={ready} go={go}
           edit={editFocus} create={openNewProject} write={openWriting} discover={()=>{setDiscoverySection('search');go('paper-search');}} />}
-        {view === 'overview' && policy.guided && <AtlasHome project={project} ready={ready} hasDraft={hasJourneyDraft()}
+        {view === 'overview' && policy.guided && <><AtlasHome project={project} ready={ready} hasDraft={hasJourneyDraft()}
           onJourney={() => go('primer')} onCreate={openNewProject} onSearch={() => go('paper-search')}
-          onResearch={() => go('roadmap')} onWriting={openWriting} />}
+          onResearch={() => go('roadmap')} onWriting={openWriting} />
+          {ready && <div className="refined-home-help"><SectionWalkthrough key={'home-help:' + tutorialEpoch} view={view} automatic={false} compact externalTrigger={isPhone} /></div>}
+        </>}
         {view === 'paper-search' && <>
           <div className="page-heading"><div><span className="eyebrow">LITERATURE</span><h1>Paper search</h1><p>Search a topic or title across scholarly databases.</p></div></div>
           <nav className="discover-tools" aria-label="Discovery tools"><button className="button secondary" aria-pressed={discoverySection === 'search'} onClick={() => setDiscoverySection('search')}>Search</button><button className="button secondary" onClick={() => go('library')}>Explore connections</button><button className="button secondary" aria-pressed={discoverySection === 'notebook'} onClick={() => setDiscoverySection('notebook')}>Search history</button><button className="text-button" onClick={() => go('explore')}>Explore disciplines</button></nav>
@@ -862,7 +868,7 @@ export default function Atlas() {
           {policy.guided && <button type="button" className="text-button" onClick={() => go('primer')}>Try the guided question builder</button>}
         </section>}
 
-        {(view === 'roadmap' || view === 'history' || view === 'notebook' || current) && view !== 'discover' && view !== 'writing' && project && <ProjectShell project={project} view={view} onNavigate={go} />}
+        {(view === 'history' || view === 'notebook' || current) && view !== 'discover' && view !== 'writing' && project && <ProjectShell project={project} view={view} onNavigate={go} />}
         {view === 'notebook' && project && <ResearchNotebook
           key={`${project.id}:${sourceSelection?.paperId ?? ''}`}
           project={project}
@@ -873,7 +879,12 @@ export default function Atlas() {
         />}
         {view === 'history' && project && <><div className="page-heading"><div><span className="eyebrow">RESEARCH TRAIL</span><h1>Project history</h1><p>Inspect how questions, sources and decisions shaped this project.</p></div></div><ProjectHistory project={project} /></>}
         {view === 'roadmap' && project && context && <>
-          <div className="page-heading"><div><h1>{project.title}</h1><p>{project.discipline}{project.goal ? ` · ${project.goal}` : ''}</p></div></div>
+          <header className="refined-project">
+            <div><h1>{project.title}</h1>{project.discipline && <p>{project.discipline}</p>}
+              {(project.question || project.goal) && <p className="refined-objective">{project.question || project.goal}</p>}
+            </div>
+            <button className="button secondary small" onClick={() => go('projects')}><FolderOpen size={17} aria-hidden="true"/>Switch project</button>
+          </header>
           {policy.focus && <FocusMetrics context={context} go={go}/>}
           <NextAction compactQueue={policy.focus} context={context} onNavigate={go} onOpenSource={(target, id) => {
             if (project.papers.filter(paper => paper.id === id).length === 1) openSource(target, id);
@@ -881,13 +892,18 @@ export default function Atlas() {
           }} explain={guidedCompanion} showNavigator={guidedCompanion && preferences.showNavigator !== false}
             postponed={new Set(postponed.filter(item => item.projectId === project.id).map(item => item.token))}
             onPostpone={token => setPostponed(items => [...items.slice(-23), { projectId: project.id, token }])} />
+          <ProjectShell project={project} view={view} onNavigate={go} />
           <CompanionOverview context={context} onNavigate={go} onOpenSource={id => screenSavedPaper(project.id, id)}
             onPractice={guidedCompanion && (!context.included.length || activity) ? startCompanionSearch : undefined} />
-          <div className="roadmap-toolbar" data-tour="project-tasks"><h2>Project tasks</h2><label className="preference-check"><input type="checkbox" checked={preferences.openTasksOnly} onChange={event => changePreferences({ openTasksOnly: event.target.checked })} /> Show unfinished tasks only</label></div>
+          <div className="roadmap-toolbar" data-tour="project-tasks"><h2>Research roadmap</h2><label className="preference-check"><input type="checkbox" checked={preferences.openTasksOnly} onChange={event => changePreferences({ openTasksOnly: event.target.checked })} /> Show unfinished tasks only</label></div>
           {!visibleTasks.length && <p className="notice">All tasks have recorded progress. Turn off the filter to see them.</p>}
-          <div className="roadmap-grid">{[...new Set(visibleTasks.map(task => task.group))].map(group => <details open className="panel roadmap-group" key={group}>
-            <summary>{group}</summary><ul>{visibleTasks.filter(task => task.group === group).map(task => <li key={task.id}><button className="task-link" onClick={() => go(task.id)}><span><strong>{task.title}</strong><small className="roadmap-task-description">{task.detail}</small></span><TaskStatusBadge status={task.status} /></button></li>)}</ul>
-          </details>)}</div>
+          <div className="roadmap-grid refined-roadmap">{[...new Set(visibleTasks.map(task => task.group))].map(group => {
+            const tasks = visibleTasks.filter(task => task.group === group);
+            const phases = {Define: ['Define', Compass], 'Gather evidence': ['Gather evidence', LibraryBig], 'Run the study': ['Conduct the study', ClipboardCheck], 'Share results': ['Write and publish', FilePenLine]} as const;
+            const [title, Icon] = phases[group as keyof typeof phases] ?? [group, Compass];
+            return <details open className="panel roadmap-group" key={group}>
+            <summary><span className="refined-phase-icon"><Icon size={18} aria-hidden="true"/></span><strong>{title}</strong><small>{tasks.filter(task => task.status === 'Complete').length}/{tasks.length} complete</small></summary><ul>{tasks.map(task => <li key={task.id}><button className="task-link" onClick={() => go(task.id)}><span><strong>{task.title}</strong><small className="roadmap-task-description">{task.detail}</small></span><TaskStatusBadge status={task.status} /></button></li>)}</ul>
+          </details>})}</div>
           <details className="panel"><summary>Project activity and backups</summary>
             <ResearchDashboard context={context} onNavigate={go} onOpenSource={id => screenSavedPaper(project.id, id)} backupDate={backupDate} />
           </details>
@@ -924,7 +940,7 @@ export default function Atlas() {
               <div className="button-row zen-controls">
                 <button type="button" className="text-button" aria-pressed={inZen} onClick={() => setZenWriting(value => !value)}>{inZen ? 'Exit Zen Writing' : 'Zen Writing'}</button>
               </div>
-              {policy.walkthroughs && ready && !inZen && <SectionWalkthrough key={'walkthrough:writing:' + tutorialEpoch} view="writing" automatic={policy.automaticTours} />}
+              {policy.walkthroughs && ready && !inZen && <SectionWalkthrough key={'walkthrough:writing:' + tutorialEpoch} view="writing" automatic={!isPhone && policy.automaticTours} compact externalTrigger={isPhone} />}
             </div>} /> : null}
           {view === 'writing' && !inZen && <details className="manuscript-project-nav"><summary>Project navigation</summary><ProjectShell project={project} view={view} onNavigate={go} /></details>}
           {context && guidedCompanion && view !== 'writing' && <NextAction context={context} onNavigate={go} showNavigator={preferences.showNavigator !== false} />}
@@ -961,7 +977,7 @@ export default function Atlas() {
         </>}
         </div>
         {view === 'projects' && <details open={!isPhone || undefined} className="project-recovery"><summary>Local recovery snapshots</summary>{recovery}</details>}
-        <footer inert={storageOperation} className="public-footer" aria-label="Research Atlas information"><a href="#privacy" onClick={event => { event.preventDefault(); go('privacy'); }}>Privacy & data</a><a href="#terms" onClick={event => { event.preventDefault(); go('terms'); }}>Terms</a><a href="#support" onClick={event => { event.preventDefault(); go('support'); }}>Support</a><span className="muted">Research Atlas {appVersion} beta · Free · Stored on your device</span></footer>
+        <footer inert={storageOperation} className={'public-footer' + (view === 'overview' ? ' refined-home-footer' : '')} aria-label="Research Atlas information"><a href="#privacy" onClick={event => { event.preventDefault(); go('privacy'); }}>Privacy & data</a><a href="#terms" onClick={event => { event.preventDefault(); go('terms'); }}>Terms</a><a href="#support" onClick={event => { event.preventDefault(); go('support'); }}>Support</a><span className="muted">Research Atlas {appVersion} beta · Free · Stored on your device</span></footer>
       </main>
     </div>
 

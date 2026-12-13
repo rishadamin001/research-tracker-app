@@ -1,5 +1,19 @@
 # Research Atlas development status
 
+## 0.29.0 Refined Academic · approved release candidate
+
+- Visual direction approved. The six preview surfaces now share application tokens with the rest of the workspace. Home and mobile writing use one tutorial entry each. Tablet portrait has a compact labeled icon rail. Academy categories open on demand and the research roadmap uses four expandable phases with real counts. Discover's first tutorial step demonstrates query selection, explains its effect and can run the example on explicit request.
+- PR #42's previous gate showed the same obsolete beginner button selector across desktop, mobile, Firefox and WebKit. The keyboard assertion remains and now targets the approved starting card. Updated Academy and writing tests exercise their new controls.
+- The approved screenshot bundle and subsequent local release captures are in the workspace outputs. Run and verify the mandatory gate on the final revision, publish through Pages, then verify the build SHA and fresh public workflows. ADB reports no connected device.
+
+## Refined Academic · visual approval checkpoint
+
+- The premium brief replaces the unfinished 0.29.0 presentation. PR [#42](https://github.com/rishadamin001/research-tracker-app/pull/42) is open as a draft. Auto-merge was off at inspection. The public baseline is 0.28.0. Local working changes sit on `codex/universal-responsive` at `375c72596aed696ea20ad54d829da288031fa1e1` and are intentionally uncommitted until approval.
+- Home has an illustrated featured path, two secondary tiles, a compact writing entry and a single contextual resume. The creation sheet uses the existing project, journey and manuscript flows. My Research puts the next action ahead of the tabs. Academy brings its progress and activities forward. Home and representative workspace tutorials are compact. The existing spotlight offers a practical illustrated example and progress. The mobile writing shell changes its presentation while keeping manuscript data, selection and export paths.
+- Reviewed rendered Chromium at 390 × 844, 768 × 1024, 1024 × 768 and 1440 × 900, plus dark mode. The scripted preview opened and skipped a tour, created a project and wrote in Manuscript Studio from New, opened Research Desk, resumed writing, read Learn and checked layout overflow. Targeted Playwright passed 9 cases with the duplicate mobile sweep intentionally skipped. Typecheck and targeted ESLint passed. Review bundle `outputs/Research-Atlas-Premium-Visual-Review.zip` includes 25 new and five prior local screenshots.
+- The named 27-page PDF and five separate screenshot attachments were unavailable. The written issue map and saved local 0.29.0 previews were used. This checkpoint does not cover the remaining workspace rollout or full release checks.
+- Next after explicit visual approval, extend the design to the remaining navigation, journey, publishing and research tools, run cross-browser and realistic-content checks, and complete the existing PR and staged Pages release process.
+
 ## Universal responsive update · implementation checkpoint
 
 - Compact Guided Home retains the three entry paths, Manuscript Studio and one project or journey resume action. New (+) uses the existing manuscript and project entry flows. More groups workspace destinations and settings. Tablet shell uses a reduced sidebar.

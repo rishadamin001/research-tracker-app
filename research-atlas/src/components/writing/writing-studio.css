@@ -67,6 +67,7 @@
 .writing-overview .manuscript-header-tools { margin-inline-start:auto; gap:.12rem .55rem; }
 .manuscript-header-tools .atlas-section-help[data-section=writing] { width:auto; display:flex; flex-wrap:wrap; gap:.25rem;
   align-items:center; margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
+.manuscript-header-tools .atlas-section-help[hidden][data-section=writing] { display:none; }
 .manuscript-header-tools .atlas-section-help .section-tour-intro { display:none; }
 .manuscript-header-tools .atlas-section-help .button { background:transparent; border:0; color:var(--green); padding-inline:.35rem; }
 .manuscript-header-tools .text-button { min-height:34px; }

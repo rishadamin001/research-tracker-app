@@ -221,7 +221,7 @@ export function ManuscriptEditor({ ref, ...props }: Props) {
     requestAnimationFrame(act);
   }
   return <>
-    {props.active !== false && <div className="manuscript-format" role="group" aria-label="Manuscript formatting" data-tour="writing-format">
+    {props.active !== false && <><div className="manuscript-format" role="group" aria-label="Manuscript formatting" tabIndex={0} data-tour="writing-format">
       {props.openSources && <button type="button" className="text-button" data-tour="writing-citation" aria-keyshortcuts="Control+Shift+K Meta+Shift+K" onClick={props.openSources}>Cite</button>}
       {formatting.map(({ name, icon: Icon, apply }, index) => <button key={name} type="button" className="icon-button"
         aria-label={name} title={name} aria-pressed={state?.active[index] ?? false} disabled={state?.table && name !== 'Bold' && name !== 'Italic'} onMouseDown={event => event.preventDefault()}
@@ -236,7 +236,8 @@ export function ManuscriptEditor({ ref, ...props }: Props) {
       <button type="button" className="icon-button" title="Insert table" aria-label="Insert table" disabled={state?.table} onClick={insertTable}><Table2 size={18} aria-hidden="true" /></button>
       <button type="button" className="icon-button" title="Writing commands" aria-label="Writing commands" data-tour="writing-commands" aria-haspopup="dialog" onClick={openCommands}><Terminal size={18} aria-hidden="true" /></button>
       {props.openGuide && <button type="button" className="text-button manuscript-guide-trigger" onClick={props.openGuide}><BookOpen size={15} aria-hidden="true" />Writing guide</button>}
-    </div>}
+    </div>
+    <small className="manuscript-format-hint">Swipe or scroll for more formatting tools <span aria-hidden="true">↔</span></small></>}
     {props.active !== false && state?.table && <div role="group" aria-label="Table editing" className="manuscript-table-actions button-row"
       onMouseDown={event => { if (event.target instanceof Element && event.target.closest('button')) event.preventDefault(); }}>
       <button type="button" className="text-button" onClick={() => editor.chain().focus().addRowAfter().run()}>Add row</button>

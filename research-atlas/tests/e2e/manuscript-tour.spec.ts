@@ -41,8 +41,11 @@ test('manuscript spotlight follows all six controls through navigation and repla
   await expect(page).toHaveURL(/#profile/);
   await page.goto('./#writing');
   const writing = page.getByRole('complementary', { name: 'Manuscript Studio walkthrough' });
+  const tutorial = (name: string | RegExp) => isMobileLayout(page)
+    ? page.getByRole('button', { name: 'Section walkthrough', exact: true })
+    : writing.getByRole('button', { name });
   if (!isMobileLayout(page)) await page.getByRole('button', { name: 'Collapse navigation' }).click();
-  await writing.getByRole('button', { name: 'Show me how on this page' }).click();
+  await tutorial('Show me how on this page').click();
   const coach = page.locator('.tour-coach');
   for (const [i, target] of targets.entries()) {
     await expect(page.locator('[data-tour="' + target + '"]')).toBeVisible();
@@ -55,7 +58,7 @@ test('manuscript spotlight follows all six controls through navigation and repla
     }
     await coach.getByRole('button', { name: i === targets.length - 1 ? 'Finish tour' : 'Next', exact: true }).click();
   }
-  const replay = writing.getByRole('button', { name: 'Replay section walkthrough' });
+  const replay = tutorial('Replay section walkthrough');
   await expect(replay).toBeFocused();
   if (info.project.name === 'desktop' && await page.evaluate(() => document.fullscreenEnabled)) {
     await replay.evaluate(button => button.addEventListener('click', () => {
@@ -67,7 +70,7 @@ test('manuscript spotlight follows all six controls through navigation and repla
     await page.evaluate(() => document.exitFullscreen());
     await coach.getByRole('button', { name: 'Close tour' }).click();
   }
-  await writing.getByRole('button', { name: /Replay section walkthrough|Show me how on this page/ }).click();
+  await tutorial(/Replay section walkthrough|Show me how on this page/).click();
   const viewport = page.viewportSize()!;
   await page.setViewportSize({ width: viewport.width - 24, height: viewport.height - 35 });
   await page.evaluate(() => window.scrollBy({ top: 15, behavior: 'instant' }));
@@ -76,7 +79,7 @@ test('manuscript spotlight follows all six controls through navigation and repla
   await expect(page.locator('.tour-target-ring')).toBeHidden();
   await expect(coach.getByText(/out of view or unavailable/)).toBeVisible();
   await coach.getByRole('button', { name: 'Skip tour' }).click();
-  await writing.getByRole('button', { name: 'Show me how on this page' }).click();
+  await tutorial('Show me how on this page').click();
   await page.goto('./#overview');
   await expect(coach).toHaveCount(0);
 });

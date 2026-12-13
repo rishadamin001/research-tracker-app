@@ -6,7 +6,7 @@ import { useMobileViewport } from '@/components/workspace/mobileViewport';
 
 const lessons = {
   overview: { title: 'Home', steps: [
-    { target: 'home-paths', title: 'Choose a starting point', icon: Compass, text: 'Start Atlas Journey, create a project from your idea, or search papers. All three paths remain available when you have an active project.' },
+    { target: 'home-journey', title: 'Choose a starting point', icon: Compass, text: 'Start Atlas Journey, create a project from your idea, or search papers. All three paths remain available when you have an active project.' },
     { target: 'workspace-mode', title: 'Choose your workspace', icon: Map, text: 'Guided Explorer offers walkthroughs and examples. Focus Studio makes research tools easier to reach. Both use the same project.' },
   ] },
   primer: { title: 'Atlas Journey', steps: [
@@ -49,7 +49,7 @@ const lessons = {
 } as const;
 
 const workedExamples: Record<string, string> = {
-  'home-paths': 'Suppose you want to study quiet campus spaces. Start a guided journey if the topic is still unclear, create a project if you have a question, or find papers if you want to see how others studied it.',
+  'home-journey': 'Interested in quiet campus spaces? In Atlas Journey, choose an interest and narrow it to a group or setting. You can change your choices before saving a project.',
   'journey-decisions': 'For a hypothetical campus study, “Which quiet spaces do commuting students use?” gives you a group and a setting. You can leave the study design open until you read relevant work.',
   'discover-query': 'For a campus study, try “commuter students study spaces”. If that returns little, keep one idea and try a synonym such as “campus learning spaces”. Record each query you actually ran.',
   'discover-filters': 'If the project covers 2020 onward, set the year limit to 2020 and record why. An open-access filter can make reading easier but may exclude relevant subscription papers.',
@@ -66,7 +66,9 @@ export function hasSectionWalkthrough(view: string) {
   return Object.hasOwn(lessons, sectionFor(view));
 }
 
-export function SectionWalkthrough({ view, automatic }: { view: string; automatic: boolean }) {
+export function SectionWalkthrough({ view, automatic, compact = false, externalTrigger = false, onExampleSearch }: {
+  view: string; automatic: boolean; compact?: boolean; externalTrigger?: boolean; onExampleSearch?: (query: string) => void;
+}) {
   const section = sectionFor(view);
   const lesson = lessons[section as keyof typeof lessons];
   const progressKey = section === 'writing' ? 'writing-021' : section;
@@ -79,13 +81,14 @@ export function SectionWalkthrough({ view, automatic }: { view: string; automati
   }, [invite, progressKey]);
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement>(null);
   function record(status: typeof state.status, step = state.step) {
     const updated = { status, step };
     setState(updated); writeSectionTour(progressKey, updated);
   }
   function close(status: typeof state.status) {
     record(status); setOpen(false);
-    requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => (opener.current?.isConnected ? opener.current : trigger.current)?.focus({ preventScroll: true }));
   }
   useEffect(() => {
     if (!open) return;
@@ -95,18 +98,19 @@ export function SectionWalkthrough({ view, automatic }: { view: string; automati
   });
   if (!lesson) return null;
   function start() {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setEligible(false);
     record('in-progress', state.status === 'in-progress' && state.step < (lesson?.steps.length ?? 0) ? state.step : 0);
     setOpen(true);
   }
   return <>
-    <aside className={'atlas-section-help' + (invite ? ' section-tour-invite' : '')} data-section={section} aria-label={lesson.title + ' walkthrough'}>
-      {invite && <div className="section-tour-intro"><Compass size={22} aria-hidden="true"/><div>
+    <aside hidden={externalTrigger} className={'atlas-section-help' + (invite && !compact ? ' section-tour-invite' : '')} data-section={section} aria-label={lesson.title + ' walkthrough'}>
+      {invite && !compact && <div className="section-tour-intro"><Compass size={22} aria-hidden="true"/><div>
         <strong>Get to know {lesson.title}</strong><p>Follow {lesson.steps.length} quick steps on this page.</p>
       </div></div>}
       <div className="button-row">
         <button type="button" data-section-walkthrough className={invite ? 'button small' : 'button secondary small'} aria-haspopup="dialog" ref={trigger} onClick={start}>
-          <CircleHelp size={17} aria-hidden="true"/>{state.status === 'completed' ? 'Replay section walkthrough' : 'Show me how on this page'}
+          <CircleHelp size={17} aria-hidden="true"/>{state.status === 'completed' ? 'Replay section walkthrough' : section === 'overview' && compact ? 'Home tutorial' : 'Show me how on this page'}
         </button>
         {invite && <button className="button secondary small" type="button" onClick={() => { setEligible(false); close('skipped'); }}>Skip this walkthrough</button>}
       </div>
@@ -116,7 +120,8 @@ export function SectionWalkthrough({ view, automatic }: { view: string; automati
       example: workedExamples[step.target],
       target: mobile && step.target === 'discover-filters' ? 'discover-mobile-filters'
         : mobile && step.target === 'workspace-mode' ? 'mobile-more' : step.target,
-    }))} sectionTitle={lesson.title} index={state.step} move={step => record('in-progress', step)}
+    }))} sectionTitle={lesson.title} index={state.step}
+      onExampleSearch={onExampleSearch && (query => { record('completed'); setOpen(false); onExampleSearch(query); })} move={step => record('in-progress', step)}
       skip={() => close('skipped')} dismiss={() => close('in-progress')} finish={() => close('completed')} />}
   </>;
 }

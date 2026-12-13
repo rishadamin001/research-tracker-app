@@ -8,6 +8,7 @@ test('primary workspace surfaces reflow across the full width matrix', async ({p
   for (const route of ['overview','guide','paper-search','library','publish-hub','preferences']) {
     await page.goto('./#'+route);
     await expect(page.locator('main h1').first()).toBeVisible();
+    if (route === 'guide') await page.getByRole('button',{name:'Research guides',exact:true}).click();
     for (const width of widths) {
       await page.setViewportSize({width,height:width<600?820:960});
       await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth - innerWidth),{
@@ -19,11 +20,11 @@ test('primary workspace surfaces reflow across the full width matrix', async ({p
         ),{message:'Learning navigation fits at '+width+' px'}).toBeLessThanOrEqual(1);
       }
       if (route === 'overview') {
-        await expect.poll(()=>page.locator('.guided-home .entry-card').evaluateAll(cards =>
-          cards.every(card => {
-            const [icon,label,arrow] = Array.from(card.children).map(child=>child.getBoundingClientRect());
-            return icon.right <= label.left && label.right <= arrow.left &&
-              Math.abs(icon.top + icon.height/2 - arrow.top - arrow.height/2) <= 1;
+        await expect.poll(()=>page.locator('.refined-home .refined-tile').evaluateAll(cards =>
+          cards.length === 2 && cards.every(card => {
+            const [,label,arrow] = Array.from(card.children).map(child=>child.getBoundingClientRect());
+            return label.right <= arrow.left &&
+              Math.abs(label.top + label.height/2 - arrow.top - arrow.height/2) <= 1;
           }),
         ),{message:'Guided card controls align at '+width+' px'}).toBe(true);
       }
@@ -53,4 +54,19 @@ test('creation menu opens Manuscript Studio and preserves its editor across layo
     await expect(draft).toHaveText('Writing stays available after a viewport change.');
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   }
+});
+
+test('the Discover tutorial turns a chosen example into a real search', async ({page}) => {
+  await page.route('https://api.openalex.org/**', route => route.fulfill({json:{meta:{count:0, next_cursor:null},results:[]}}));
+  await page.goto('./#paper-search');
+  await page.getByRole('button',{name:'Show me how on this page',exact:true}).click();
+  const lesson = page.getByRole('dialog',{name:'Search for papers'});
+  await lesson.getByText('Try a search',{exact:true}).click();
+  await lesson.getByRole('button',{name:'students',exact:true}).click();
+  await expect(lesson.getByRole('status')).toContainText('Add the group and setting');
+  await lesson.getByRole('button',{name:'commuter students campus study spaces',exact:true}).click();
+  await expect(lesson.getByRole('status')).toContainText('combines a group and setting');
+  await lesson.getByRole('button',{name:'Run example in Discover'}).click();
+  await expect(page.getByRole('textbox',{name:'Search literature'})).toHaveValue('commuter students campus study spaces');
+  await expect(lesson).toHaveCount(0);
 });

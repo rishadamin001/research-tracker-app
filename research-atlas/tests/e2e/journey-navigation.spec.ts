@@ -22,7 +22,7 @@ test('Journey follows workspace navigation, resumes the same stage and can leave
   await custom.fill('Learning interfaces');
   await custom.blur();
   await navigateWorkspace(page, 'Home');
-  await expect(page.getByRole('heading', { name: 'Make a start on your research' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Start your research' })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'What would you like to look at more closely?' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove custom answer Learning interfaces', exact: true })).toBeVisible();
@@ -59,7 +59,7 @@ test('a failed Journey save guards the sidebar and Back until the user confirms'
   await page.goBack();
   await warning.getByRole('button', { name: 'Leave journey' }).click();
   await expect(page).toHaveURL(/#overview$/);
-  await expect(page.getByRole('heading', { name: 'Make a start on your research' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Start your research' })).toBeVisible();
 });
 
 test('Publish offers a practical choice and opens the existing tool at a shareable route', async ({ page }) => {

@@ -34,7 +34,9 @@ test('a personalized manuscript keeps its outline, text and sources through prev
   await page.getByRole('heading', { name: 'Campus study spaces (imported)' }).waitFor();
   await page.goto('./#writing', { waitUntil: 'domcontentloaded' });
   const tour = page.getByRole('complementary', { name: 'Manuscript Studio walkthrough' });
-  await tour.getByRole('button', { name: 'Show me how on this page' }).click();
+  const toolbarHelp = page.getByRole('button', { name: 'Section walkthrough', exact: true });
+  if (await toolbarHelp.isVisible()) await toolbarHelp.click();
+  else await tour.getByRole('button', { name: 'Show me how on this page' }).click();
   await expect(page.locator('.tour-target-ring')).toBeVisible();
   await capture('walkthrough');
   await page.getByRole('button', { name: 'Skip tour', exact: true }).click();

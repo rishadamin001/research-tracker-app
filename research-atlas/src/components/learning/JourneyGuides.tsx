@@ -1,3 +1,4 @@
+import { AtlasArtwork } from '@/components/workspace/AtlasArtwork';
 import { ArrowRight, BookOpen, Check, Compass, FlaskConical, GitCompareArrows, LibraryBig, PenLine, Search, ShieldCheck, Target } from 'lucide-react';
 import { practiceLessons } from '@/lib/practice-lessons';
 import type { OpenSection } from './ResearchPlannerTypes';
@@ -7,17 +8,19 @@ const tones = ['violet', 'blue', 'green', 'rose', 'amber'] as const;
 const activityOrder = ['research', 'question', 'search', 'evaluate', 'interpret', 'gap', 'methods', 'writing', 'publish'];
 const activities = activityOrder.map(id => practiceLessons.find(lesson => lesson.id === id)!);
 
+export function AcademyHeader({ applied }: { applied: readonly string[] }) {
+  return <header className="atlas-navy academy-banner">
+      <div><h2>Atlas Academy</h2><p>Practice with examples, then apply the skill in your project.</p>
+        <label htmlFor="academy-progress">{applied.length} of {activities.length} activities applied</label>
+        <progress id="academy-progress" max={activities.length} value={applied.length} /></div>
+      <AtlasArtwork kind="academy" />
+    </header>;
+}
+
 export function JourneyGuides({ onStart, openSection, initialLesson, applied }: {
   onStart: () => void; openSection?: OpenSection; initialLesson?: string; applied: readonly string[];
 }) {
   return <>
-    <header className="atlas-navy academy-banner">
-      <div><BookOpen size={24} aria-hidden="true" /><h2>Atlas Academy</h2></div>
-      <div><label htmlFor="academy-progress">{applied.length} of {activities.length} activities applied</label>
-        <progress id="academy-progress" max={activities.length} value={applied.length} />
-
-      </div>
-    </header>
     <section className="atlas-guide-grid academy-activities" aria-label="Research guides">
       {activities.map((lesson, index) => {
         const Icon = icons[index];
