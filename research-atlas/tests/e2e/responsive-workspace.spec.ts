@@ -13,6 +13,15 @@ test('primary workspace surfaces reflow across the full width matrix', async ({p
       await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth - innerWidth),{
         message: route+' at '+width+' px',
       }).toBeLessThanOrEqual(1);
+      if (route === 'overview') {
+        await expect.poll(()=>page.locator('.guided-home .entry-card').evaluateAll(cards =>
+          cards.every(card => {
+            const [icon,label,arrow] = Array.from(card.children).map(child=>child.getBoundingClientRect());
+            return icon.right <= label.left && label.right <= arrow.left &&
+              Math.abs(icon.top + icon.height/2 - arrow.top - arrow.height/2) <= 1;
+          }),
+        ),{message:'Guided card controls align at '+width+' px'}).toBe(true);
+      }
     }
   }
 });
