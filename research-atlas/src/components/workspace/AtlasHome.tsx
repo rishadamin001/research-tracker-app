@@ -11,7 +11,7 @@ export function AtlasHome({ project, ready, hasDraft, onJourney, onCreate, onSea
   return <div className="refined-home">
     <header className="refined-home-heading"><h1>Start your research</h1></header>
     <section className="refined-starts" data-tour="home-paths" aria-label="Choose a starting point">
-      <button className="refined-feature" data-tour="home-journey" onClick={onJourney} aria-label="I’m new to research">
+      <button className="refined-feature" data-tour="home-journey" onClick={onJourney}>
         <span className="refined-feature-copy">
           <Compass size={24} aria-hidden="true" />
           <strong>I’m new to research</strong>
@@ -31,7 +31,7 @@ export function AtlasHome({ project, ready, hasDraft, onJourney, onCreate, onSea
       <div>
         <h2 id="manuscript-home-title">Manuscript Studio</h2>
         <button className="refined-manuscript-link" data-tour="home-manuscript" aria-haspopup={project ? undefined : 'dialog'} onClick={onWriting} disabled={!ready}
-          aria-label={writing ? 'Continue writing' : 'Open Manuscript Studio'}>{writing ? 'Continue writing' : 'Start writing'} <ArrowRight size={17} aria-hidden="true" /></button>
+          aria-label={writing ? 'Continue writing' : 'Start writing in Manuscript Studio'}>{writing ? 'Continue writing' : 'Start writing'} <ArrowRight size={17} aria-hidden="true" /></button>
       </div>
     </section>
     {!writing && (project || hasDraft) && <button className="refined-resume" onClick={project ? onResearch : onJourney}>

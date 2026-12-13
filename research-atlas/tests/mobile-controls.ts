@@ -11,7 +11,7 @@ export async function openProjectDialog(page: Page) {
 }
 
 export async function startJourney(page: Page) {
-  await page.getByRole('button', { name: 'I’m new to research', exact: true }).click();
+  await page.getByRole('button', { name: /^I’m new to research/ }).click();
 }
 
 export async function journeyOptions(page: Page) {

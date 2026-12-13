@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 test('Atlas Journey branches, restores a draft and keeps independent choices when the goal changes', async ({ page }) => {
   await page.goto('/#overview');
-  await page.getByRole('button', { name: 'I’m new to research', exact: true }).press('Enter');
+  await page.getByRole('button', { name: /^I’m new to research/ }).press('Enter');
   await page.getByRole('button', { name: /Computing & engineering/ }).click();
   const next = page.getByRole('button', { name: 'Continue', exact: true });
   await next.press('Enter');

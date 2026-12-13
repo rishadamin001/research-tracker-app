@@ -5,7 +5,7 @@ test.use({ serviceWorkers: 'block' });
 
 async function checkCard(page: Page, theme: 'light' | 'dark') {
   const card = page.getByRole('region', { name: 'Manuscript Studio', exact: true });
-  await expect(card.getByRole('button', { name: 'Open Manuscript Studio', exact: true })).toBeEnabled();
+  await expect(card.getByRole('button', { name: /^(?:Start writing in|Open) Manuscript Studio$/ })).toBeEnabled();
   await expect(page.locator('.journey-shell')).toHaveAttribute('data-theme',theme);
   const styles = await card.evaluate(element => {
     const cardStyle = getComputedStyle(element);
@@ -52,7 +52,7 @@ for (const theme of ['light', 'dark'] as const) {
     await checkCard(page, theme);
     await checkWritingIsCold(page);
 
-    await page.getByRole('button', { name: 'Open Manuscript Studio', exact: true }).click();
+    await page.getByRole('button', { name: /^(?:Start writing in|Open) Manuscript Studio$/ }).click();
     await expect(page.getByRole('heading', { name: 'Atlas Manuscript Studio', level: 1 })).toBeVisible();
     await page.goBack({ waitUntil: 'domcontentloaded' });
     await expect(page).toHaveURL(/#overview$/);
