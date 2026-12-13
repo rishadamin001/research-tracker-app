@@ -63,10 +63,6 @@
   .stage-frame:has(> .project-backup) > .project-grid { margin-block-end: .65rem; }
   .journey-shell .atlas-publish .publish-tools { margin-block: .5rem; gap: .4rem; }
   .atlas-publish .publish-tools .button { padding: .45rem .6rem; }
-  .research-planner .planner-nav {
-    display: flex; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; gap: .4rem; padding: .25rem;
-  }
-  .research-planner .planner-nav button { flex: none; min-height: 44px; padding: .45rem .6rem; }
   .journey-shell .atlas-publish .publish-choice { min-height: 54px; padding: .55rem .6rem; }
   .journey-shell .task-link { min-height: 44px; padding-block: .45rem; }
   .journey-shell .library-record { padding: .75rem; }

@@ -13,6 +13,11 @@ test('primary workspace surfaces reflow across the full width matrix', async ({p
       await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth - innerWidth),{
         message: route+' at '+width+' px',
       }).toBeLessThanOrEqual(1);
+      if (route === 'guide') {
+        await expect.poll(()=>page.getByRole('navigation',{name:'Research planner sections'}).evaluate(nav =>
+          nav.scrollWidth - nav.clientWidth,
+        ),{message:'Learning navigation fits at '+width+' px'}).toBeLessThanOrEqual(1);
+      }
       if (route === 'overview') {
         await expect.poll(()=>page.locator('.guided-home .entry-card').evaluateAll(cards =>
           cards.every(card => {
