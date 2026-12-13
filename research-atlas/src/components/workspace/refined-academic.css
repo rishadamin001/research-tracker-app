@@ -264,3 +264,7 @@
 .journey-shell :is(.atlas-reader-controls,.planner-tool-filter,.discover-tools,.manuscript-desk-tabs) button { border-radius:11px; }
 .journey-shell .atlas-reader-controls { min-inline-size:0; flex-wrap:wrap; }
 .journey-shell [data-page="data"] :is(.panel,fieldset), .journey-shell .evidence-desk :is(.panel,fieldset) { min-inline-size:0; }
+
+.tour-run-example { flex-basis:100%; justify-content:center; }
+
+.journey-shell .tour-coach[data-practice=true] > .button-row { position:static; }

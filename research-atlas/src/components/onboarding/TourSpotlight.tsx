@@ -12,16 +12,16 @@ const practiceQueries = [
   { query: 'commuter students campus study spaces', reason: 'This combines a group and setting. Scan results to see whether the terms match how researchers describe the topic.' },
 ] as const;
 
-function SearchPractice({ onSearch }: { onSearch: (query: string) => void }) {
-  const [selected, setSelected] = useState<(typeof practiceQueries)[number]>();
+type PracticeQuery = (typeof practiceQueries)[number];
+
+function SearchPractice({ selected, choose }: { selected?: PracticeQuery; choose: (query: PracticeQuery) => void }) {
   return <div className="tour-practice">
     <p>Which query would you try for a study of commuter students’ campus study spaces?</p>
     <div role="group" aria-label="Example search queries">
       {practiceQueries.map(row => <button type="button" key={row.query} className="button secondary"
-        aria-pressed={selected === row} onClick={() => setSelected(row)}>{row.query}</button>)}
+        aria-pressed={selected === row} onClick={() => choose(row)}>{row.query}</button>)}
     </div>
-    {selected && <><p role="status">{selected.reason}</p>
-      <button type="button" className="button" onClick={() => onSearch(selected.query)}>Run example in Discover <ArrowRight size={16} aria-hidden="true"/></button></>}
+    {selected && <p role="status">{selected.reason}</p>}
   </div>;
 }
 
@@ -58,6 +58,8 @@ export function TourSpotlight({ steps = tourSteps, sectionTitle, index, move, sk
   const heading = useRef<HTMLHeadingElement>(null);
   const fallback = useRef<HTMLParagraphElement>(null);
   const step: Step | undefined = steps[index];
+  const [practiceQuery, setPracticeQuery] = useState<PracticeQuery>();
+  const practiceStep = step?.target === 'discover-query' && onExampleSearch;
   useLayoutEffect(() => {
     const box = card.current!;
     const frame = ring.current!;
@@ -160,7 +162,7 @@ export function TourSpotlight({ steps = tourSteps, sectionTitle, index, move, sk
   return createPortal(<div ref={shell} className="atlas-tour journey-shell">
     <div aria-hidden="true" ref={ring} className="tour-target-ring" hidden/>
     <div aria-hidden="true" ref={arrow} className="tour-pointer" hidden><ArrowUp size={14}/></div>
-    <section role="dialog" aria-modal="false" aria-labelledby={id + '-heading'} aria-describedby={id + '-copy'} className="tour-coach" ref={card}>
+    <section role="dialog" aria-modal="false" aria-labelledby={id + '-heading'} aria-describedby={id + '-copy'} className="tour-coach" data-practice={Boolean(practiceStep)} ref={card}>
       <header><span>{step ? (sectionTitle ?? 'Workspace tour')+' · '+(index+1)+' of '+steps.length : 'Workspace tour complete'}</span><button className="icon-button" aria-label="Close tour" onClick={dismiss}><X size={18}/></button></header>
       {sectionTitle && step && <progress className="tour-lesson-progress" aria-label="Tutorial steps" max={steps.length} value={index+1} />}
       {step && <step.icon className="coach-icon" size={22}/>}
@@ -169,11 +171,13 @@ export function TourSpotlight({ steps = tourSteps, sectionTitle, index, move, sk
       {step?.example && <details key={step.target} className="tour-example">
         <summary>Worked example</summary><AtlasArtwork kind={step.target.startsWith('discover') ? 'search' : 'academy'} /><p>{step.example}</p>
       </details>}
-      {step?.target === 'discover-query' && onExampleSearch && <details className="tour-example">
-        <summary>Try a search</summary><SearchPractice onSearch={onExampleSearch} />
+      {practiceStep && <details className="tour-example">
+        <summary>Try a search</summary><SearchPractice selected={practiceQuery} choose={setPracticeQuery} />
       </details>}
       {sectionTitle && step && <p ref={fallback} hidden className="muted">This control is out of view or unavailable. You can continue to the next step.</p>}
-      {step ? <div className="button-row"><button className="button secondary" disabled={!index} onClick={()=>move(index-1)}><ArrowLeft size={15}/>Back</button><button className="button" onClick={()=>sectionTitle && index === steps.length - 1 ? finish() : move(index+1)}>{sectionTitle && index === steps.length - 1 ? 'Finish tour' : 'Next'}<ArrowRight size={15}/></button><button className="text-button" onClick={skip}>Skip tour</button></div>
+      {step ? <div className="button-row">
+        {practiceStep && practiceQuery && <button type="button" className="button secondary tour-run-example" onClick={() => practiceStep(practiceQuery.query)}>Run example in Discover</button>}
+        <button className="button secondary" disabled={!index} onClick={()=>move(index-1)}><ArrowLeft size={15}/>Back</button><button className="button" onClick={()=>sectionTitle && index === steps.length - 1 ? finish() : move(index+1)}>{sectionTitle && index === steps.length - 1 ? 'Finish tour' : 'Next'}<ArrowRight size={15}/></button><button className="text-button" onClick={skip}>Skip tour</button></div>
       : sectionTitle ? <button className="button" onClick={()=>finish()}>Finish tour</button> : <div className="button-row"><button className="button" onClick={()=>finish('project')}>Start my first research project</button><button className="button secondary" onClick={()=>finish('papers')}>Explore some papers</button><button className="text-button" onClick={()=>finish()}>Finish tour</button></div>}
     </section>
   </div>, host);
