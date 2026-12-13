@@ -69,7 +69,6 @@
   align-items:center; margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
 .manuscript-header-tools .atlas-section-help[hidden][data-section=writing] { display:none; }
 .manuscript-header-tools .atlas-section-help .section-tour-intro { display:none; }
-.manuscript-header-tools .atlas-section-help .button { background:transparent; border:0; color:var(--green); padding-inline:.35rem; }
 .manuscript-header-tools .text-button { min-height:34px; }
 .manuscript-setup-invite { margin:.45rem 0 .65rem; padding:.35rem .65rem; border-color:transparent; }
 .manuscript-setup-invite strong, .manuscript-guide-trigger { display:inline-flex; align-items:center; gap:.4rem; }
@@ -87,8 +86,6 @@
 .manuscript-section-coach span { flex:1 1 12rem; }
 .writing-studio .manuscript-section-coach .text-button { min-height:34px; color:inherit; }
 .manuscript-format { position:sticky; z-index:3; top:0; padding:.2rem .45rem; margin:0; background:var(--surface); }
-.manuscript-format .icon-button { min-width:36px; min-height:38px; border-radius:.4rem; }
-.manuscript-format .icon-button[aria-pressed=true] { background:var(--accent-soft); color:var(--green); }
 .manuscript-format .text-button { min-height:38px; }
 .manuscript-canvas .tiptap { min-height:clamp(15rem,42vh,38rem); padding:1.18rem clamp(.85rem,2.35vw,2.2rem) 1.6rem;
   font:1.04rem/1.65 Georgia,serif; white-space:break-spaces; overflow-wrap:anywhere; tab-size:4; scroll-margin:4.5rem; color:var(--ink); }
@@ -110,8 +107,7 @@
 .writing-source-pane > .panel .field { margin-block:.65rem; }
 .manuscript-desk-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.25rem; }
 .writing-studio .manuscript-desk-tabs .button { flex-direction:column; align-items:center; text-align:center; justify-content:center;
-  padding:.35rem .12rem; gap:.18rem; min-width:0; border-color:transparent; background:transparent; }
-.writing-studio .manuscript-desk-tabs .button[aria-pressed=true] { border-color:var(--line); background:var(--accent-soft); }
+  padding:.35rem .12rem; gap:.18rem; min-width:0; }
 .manuscript-source-empty .button,.manuscript-guide-keywords .button { display:flex; justify-content:flex-start; width:100%; margin-block:.35rem; text-align:left; overflow-wrap:anywhere; }
 .manuscript-project-nav { padding:.6rem 0; }
 .manuscript-project-nav .project-shell { margin-top:.5rem; }
@@ -135,7 +131,6 @@
   .writing-overview .manuscript-header-tools :is(.button,.text-button) { min-height:36px; }
   .manuscript-section-coach span { flex:1 1 8rem; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
   .manuscript-format { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; top:var(--atlas-mobile-header,0px); }
-  .manuscript-format > button { flex:0 0 auto; min-height:44px; }
   .manuscript-format .icon-button { min-width:44px; }
   .manuscript-canvas .tiptap { min-height:15rem; font-size:1rem; }
   .atlas-sheet .writing-source-pane { border:0; padding:0; }

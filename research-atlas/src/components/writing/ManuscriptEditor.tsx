@@ -32,13 +32,19 @@ type Props = {
   limitReached: () => void;
 };
 
-const formatting = [
-  { name: 'Heading', icon: Heading3, active: 'heading', apply: (ed: Editor) => ed.chain().focus().toggleHeading({ level: 3 }).run() },
-  { name: 'Bold', icon: Bold, active: 'bold', apply: (ed: Editor) => ed.chain().focus().toggleBold().run() },
-  { name: 'Italic', icon: Italic, active: 'italic', apply: (ed: Editor) => ed.chain().focus().toggleItalic().run() },
-  { name: 'Bulleted list', icon: List, active: 'bulletList', apply: (ed: Editor) => ed.chain().focus().toggleBulletList().run() },
-  { name: 'Numbered list', icon: ListOrdered, active: 'orderedList', apply: (ed: Editor) => ed.chain().focus().toggleOrderedList().run() },
-  { name: 'Quotation', icon: Quote, active: 'blockquote', apply: (ed: Editor) => ed.chain().focus().toggleBlockquote().run() },
+const formattingGroups = [
+  { label: 'Heading style', tools: [
+    { name: 'Heading', icon: Heading3, active: 'heading', apply: (ed: Editor) => ed.chain().focus().toggleHeading({ level: 3 }).run() },
+  ] },
+  { label: 'Text emphasis', tools: [
+    { name: 'Bold', icon: Bold, active: 'bold', apply: (ed: Editor) => ed.chain().focus().toggleBold().run() },
+    { name: 'Italic', icon: Italic, active: 'italic', apply: (ed: Editor) => ed.chain().focus().toggleItalic().run() },
+  ] },
+  { label: 'Paragraph structure', tools: [
+    { name: 'Bulleted list', icon: List, active: 'bulletList', apply: (ed: Editor) => ed.chain().focus().toggleBulletList().run() },
+    { name: 'Numbered list', icon: ListOrdered, active: 'orderedList', apply: (ed: Editor) => ed.chain().focus().toggleOrderedList().run() },
+    { name: 'Quotation', icon: Quote, active: 'blockquote', apply: (ed: Editor) => ed.chain().focus().toggleBlockquote().run() },
+  ] },
 ];
 const noCitations = new Set<number>();
 
@@ -155,7 +161,7 @@ export function ManuscriptEditor({ ref, ...props }: Props) {
   }), [editor]);
 
   const state = useEditorState({ editor, selector: ({ editor: current }) => current && ({
-    active: formatting.map(tool => current.isActive(tool.active)),
+    active: formattingGroups.flatMap(group => group.tools.filter(tool => current.isActive(tool.active)).map(tool => tool.name)),
     undo: current.can().undo(), redo: current.can().redo(), table: current.isActive('table'),
     alignment: (() => {
       const selected = tableSelection(current);
@@ -222,31 +228,39 @@ export function ManuscriptEditor({ ref, ...props }: Props) {
   }
   return <>
     {props.active !== false && <><div className="manuscript-format" role="group" aria-label="Manuscript formatting" tabIndex={0} data-tour="writing-format">
-      {props.openSources && <button type="button" className="text-button" data-tour="writing-citation" aria-keyshortcuts="Control+Shift+K Meta+Shift+K" onClick={props.openSources}>Cite</button>}
-      {formatting.map(({ name, icon: Icon, apply }, index) => <button key={name} type="button" className="icon-button"
-        aria-label={name} title={name} aria-pressed={state?.active[index] ?? false} disabled={state?.table && name !== 'Bold' && name !== 'Italic'} onMouseDown={event => event.preventDefault()}
-        onClick={() => {
-          editor.view.dispatch(closeHistory(editor.state.tr));
-          apply(editor);
-        }}><Icon size={18} aria-hidden="true" /></button>)}
-      <button type="button" className="icon-button" aria-label="Undo edit" title="Undo edit" disabled={!state?.undo}
-        onClick={() => editor.chain().focus().undo().run()}><Undo2 size={18} aria-hidden="true" /></button>
-      <button type="button" className="icon-button" aria-label="Redo edit" title="Redo edit" disabled={!state?.redo}
-        onClick={() => editor.chain().focus().redo().run()}><Redo2 size={18} aria-hidden="true" /></button>
-      <button type="button" className="icon-button" title="Insert table" aria-label="Insert table" disabled={state?.table} onClick={insertTable}><Table2 size={18} aria-hidden="true" /></button>
-      <button type="button" className="icon-button" title="Writing commands" aria-label="Writing commands" data-tour="writing-commands" aria-haspopup="dialog" onClick={openCommands}><Terminal size={18} aria-hidden="true" /></button>
-      {props.openGuide && <button type="button" className="text-button manuscript-guide-trigger" onClick={props.openGuide}><BookOpen size={15} aria-hidden="true" />Writing guide</button>}
+      {props.openSources && <div className="manuscript-format-group" role="group" aria-label="Citations">
+        <button type="button" className="button secondary small" data-tour="writing-citation" aria-keyshortcuts="Control+Shift+K Meta+Shift+K" onClick={props.openSources}>Cite</button>
+      </div>}
+      {formattingGroups.map(({ label, tools }) => <div key={label} className="manuscript-format-group" role="group" aria-label={label}>
+        {tools.map(({ name, icon: Icon, apply }) => <button key={name} type="button" className="icon-button"
+          aria-label={name} title={name} aria-pressed={state?.active.includes(name) ?? false} disabled={state?.table && name !== 'Bold' && name !== 'Italic'} onMouseDown={event => event.preventDefault()}
+          onClick={() => {
+            editor.view.dispatch(closeHistory(editor.state.tr));
+            apply(editor);
+          }}><Icon size={18} aria-hidden="true" /></button>)}
+      </div>)}
+      <div className="manuscript-format-group" role="group" aria-label="Edit history">
+        <button type="button" className="icon-button" aria-label="Undo edit" title="Undo edit" disabled={!state?.undo}
+          onClick={() => editor.chain().focus().undo().run()}><Undo2 size={18} aria-hidden="true" /></button>
+        <button type="button" className="icon-button" aria-label="Redo edit" title="Redo edit" disabled={!state?.redo}
+          onClick={() => editor.chain().focus().redo().run()}><Redo2 size={18} aria-hidden="true" /></button>
+      </div>
+      <div className="manuscript-format-group" role="group" aria-label="Document tools">
+        <button type="button" className="icon-button" title="Insert table" aria-label="Insert table" disabled={state?.table} onClick={insertTable}><Table2 size={18} aria-hidden="true" /></button>
+        <button type="button" className="icon-button" title="Writing commands" aria-label="Writing commands" data-tour="writing-commands" aria-haspopup="dialog" onClick={openCommands}><Terminal size={18} aria-hidden="true" /></button>
+        {props.openGuide && <button type="button" className="button secondary small manuscript-guide-trigger" onClick={props.openGuide}><BookOpen size={15} aria-hidden="true" />Writing guide</button>}
+      </div>
     </div>
     <small className="manuscript-format-hint">Swipe or scroll for more formatting tools <span aria-hidden="true">↔</span></small></>}
     {props.active !== false && state?.table && <div role="group" aria-label="Table editing" className="manuscript-table-actions button-row"
       onMouseDown={event => { if (event.target instanceof Element && event.target.closest('button')) event.preventDefault(); }}>
-      <button type="button" className="text-button" onClick={() => editor.chain().focus().addRowAfter().run()}>Add row</button>
-      <button type="button" className="text-button" onClick={() => editor.chain().focus().addColumnAfter().run()}>Add column</button>
-      <button type="button" className="text-button" onClick={addCaption}>Table caption</button>
-      <button type="button" className="text-button" onClick={writeAfterTable}>Write after table</button>
-      <button type="button" className="text-button" onClick={() => editor.chain().focus().deleteRow().run()}>Delete row</button>
-      <button type="button" className="text-button" onClick={() => editor.chain().focus().deleteColumn().run()}>Delete column</button>
-      <button type="button" className="text-button" onClick={() => editor.chain().focus().deleteTable().run()}>Delete table</button>
+      <button type="button" className="button secondary small" onClick={() => editor.chain().focus().addRowAfter().run()}>Add row</button>
+      <button type="button" className="button secondary small" onClick={() => editor.chain().focus().addColumnAfter().run()}>Add column</button>
+      <button type="button" className="button secondary small" onClick={addCaption}>Table caption</button>
+      <button type="button" className="button secondary small" onClick={writeAfterTable}>Write after table</button>
+      <button type="button" className="button secondary small" onClick={() => editor.chain().focus().deleteRow().run()}>Delete row</button>
+      <button type="button" className="button secondary small" onClick={() => editor.chain().focus().deleteColumn().run()}>Delete column</button>
+      <button type="button" className="button secondary small" onClick={() => editor.chain().focus().deleteTable().run()}>Delete table</button>
       <label>Column alignment <select value={state.alignment} onChange={event => alignColumn((event.target.value || null) as TableAlignment)}>
         <option value="">Default</option><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option>
       </select></label>

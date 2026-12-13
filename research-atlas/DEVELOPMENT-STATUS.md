@@ -1,5 +1,11 @@
 # Research Atlas development status
 
+## 0.29.1 Interactive Controls · release candidate
+
+- Continued from main at `d7c2d7b`, preserving its workspace refactors and manuscript versions. Addressed all four annotated pages with visible Journey actions, paired My Research entry actions, project navigation states, and grouped Manuscript Studio, Outline and Research Desk controls.
+- Production build, typecheck and lint passed locally. The focused Journey, project navigation, manuscript and tutorial suite passed 12 desktop/mobile cases. Responsive navigation coverage spans 320, 390, 768, 834, 1024, 1440 and 1920 CSS px. Captured public baseline and local release candidate evidence at 390, 834 and 1440 CSS px in `outputs/Research-Atlas-0.29.1-Interactive-Controls.zip`. Mobile evidence uses emulation.
+- Next action: finish candidate browser verification, require the existing GitHub release checks, merge with the Pages release commit title, and verify the deployed version, commit and the marked controls on the public site.
+
 ## 0.29.0 Refined Academic · shipped and restored
 
 - [PR #42](https://github.com/rishadamin001/research-tracker-app/pull/42) merged as `3419eafd8da5906626ac1b8a38988ae945165705`. The approved release preserves the original research data and includes the illustrated Guided Home, manuscript creation from New, a portrait-tablet rail, an expandable roadmap, a compact Academy category selector and interactive query practice in Discover.

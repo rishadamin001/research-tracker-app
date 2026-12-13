@@ -155,8 +155,8 @@ export function WritingStudio({ defaultCitation, project, update, interfaceMode 
     </section>
     {needsSetup && <div className="manuscript-setup-invite">
       <strong><Sparkles size={16} aria-hidden="true" />Start with a guided outline</strong>
-      <div className="button-row"><button className="button secondary small" aria-haspopup="dialog" onClick={() => setShowSetup(true)}>{studio.journeyDraft ? 'Resume Writing Journey' : 'Build a personalized manuscript'}</button>
-        <button className="text-button" onClick={() => { save({ writingStudio: { ...studio, setupDismissed: true } }); editor.current?.focus(); }}>Start writing freely</button></div>
+      <div className="button-row"><button className="button small" aria-haspopup="dialog" onClick={() => setShowSetup(true)}>{studio.journeyDraft ? 'Resume Writing Journey' : 'Build a personalized manuscript'}</button>
+        <button type="button" className="button secondary small" onClick={() => { save({ writingStudio: { ...studio, setupDismissed: true } }); editor.current?.focus(); }}>Start writing freely</button></div>
     </div>}
     {showSetup && <ManuscriptSetupDialog project={project} close={() => setShowSetup(false)}
       saveDraft={journeyDraft => save({ writingStudio: { ...studio, journeyDraft } })}
@@ -253,7 +253,7 @@ export function WritingStudio({ defaultCitation, project, update, interfaceMode 
             <h4>Find a paper to cite</h4>
             <p>{topicKeywords.length ? 'Start with keywords from your project. You can edit them before searching.' : 'Search for a first source, then save it to this project.'}</p>
             {topicKeywords.map(keyword => <button key={keyword} type="button" className="button secondary small" onClick={() => suggest(keyword)}><Search size={15} aria-hidden="true" />{keyword}</button>)}
-            {!topicKeywords.length && <button type="button" className="text-button" onClick={() => openDesk('search', true)}>Open paper search</button>}
+            {!topicKeywords.length && <button type="button" className="button small" onClick={() => openDesk('search', true)}><Search size={16} aria-hidden="true" />Open paper search</button>}
           </div> : <>
             <label className="field"><span>Find a source to cite</span><input type="search" value={sourceQuery} onChange={event => setSourceQuery(event.target.value)} placeholder="Title, author, DOI or journal" /></label>
             <label className="field"><span>Source filter</span><select value={sourceFilter} onChange={event => setSourceFilter(event.target.value)}>
