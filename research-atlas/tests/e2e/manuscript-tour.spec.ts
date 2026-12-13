@@ -18,7 +18,21 @@ async function geometry(page: Page, target: string) {
     const header = bar?.getBoundingClientRect();
     const safeTop = bar && header && header.top <= top && (!document.fullscreenElement || document.fullscreenElement.contains(bar))
       ? Math.max(top, header.bottom) : top;
-    const rect = [Math.max(left, b.left - 3), Math.max(safeTop, b.top - 3), Math.min(right, b.right + 3), Math.min(bottom, b.bottom + 3)];
+    let visibleLeft = left, visibleTop = safeTop, visibleRight = right, visibleBottom = bottom;
+    for (let parent = control.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+      const style = getComputedStyle(parent);
+      const bounds = parent.getBoundingClientRect();
+      if (style.overflowX !== 'visible') {
+        visibleLeft = Math.max(visibleLeft, bounds.left);
+        visibleRight = Math.min(visibleRight, bounds.right);
+      }
+      if (style.overflowY !== 'visible') {
+        visibleTop = Math.max(visibleTop, bounds.top);
+        visibleBottom = Math.min(visibleBottom, bounds.bottom);
+      }
+    }
+    const rect = [Math.max(visibleLeft, b.left - 3), Math.max(visibleTop, b.top - 3),
+      Math.min(visibleRight, b.right + 3), Math.min(visibleBottom, b.bottom + 3)];
     const error = Math.max(...[r.left, r.top, r.right, r.bottom].map((edge, index) => Math.abs(edge - rect[index])));
     const pointsAtTarget = { left: p.x > r.right - 1, right: p.right < r.left + 1, up: p.y > r.bottom - 1, down: p.bottom < r.top + 1 }[pointer.dataset.direction ?? ''];
     const clear = c.right <= r.left || c.left >= r.right || c.bottom <= r.top || c.top >= r.bottom;
