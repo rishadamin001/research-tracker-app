@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = process.env.ATLAS_TEST_PORT ?? '5174';
-const baseURL = process.env.ATLAS_LIVE_URL ?? `http://127.0.0.1:${port}/`;
+const offlinePreview = process.env.ATLAS_OFFLINE_PREVIEW === '1';
+const baseURL = offlinePreview ? 'http://127.0.0.1:4173/' : process.env.ATLAS_LIVE_URL ?? `http://127.0.0.1:${port}/`;
 export default defineConfig({
   testDir: './tests/e2e',
   workers: process.env.CI ? 2 : 1,
@@ -12,6 +13,7 @@ export default defineConfig({
     ...(process.env.ATLAS_FIREFOX === '1' ? [{ name: 'firefox', use: { ...devices['Desktop Firefox'] } }] : []),
     ...(process.env.ATLAS_WEBKIT === '1' ? [{ name: 'webkit', use: { ...devices['Desktop Safari'] } }] : []),
   ],
-  webServer: process.env.ATLAS_LIVE_URL ? undefined
+  webServer: offlinePreview ? { command: 'npm run preview', url: baseURL, reuseExistingServer: false }
+    : process.env.ATLAS_LIVE_URL ? undefined
     : { command: `npm run dev -- --port ${port}`, url: baseURL, reuseExistingServer: !process.env.CI, timeout: 120000 },
 });

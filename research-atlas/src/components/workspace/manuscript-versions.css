@@ -1,0 +1,22 @@
+.version-panel {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.version-panel form, .version-panel .button-row, .version-change {
+  margin-block: 1rem;
+}
+.version-panel :is(button, input, select) {
+  min-height: 44px;
+  max-width: 100%;
+  min-width: 0;
+}
+.version-panel form button { margin-top: .5rem; }
+.version-change { display: grid; gap: .75rem; }
+.version-change > div { min-width: 0; padding: .75rem; border-inline-start: 3px solid #c57259; }
+.version-change > div + div { border-color: #29987d; }
+.version-change p { white-space: pre-wrap; }
+.version-change mark { color: inherit; background: rgb(214 108 70 / 24%); }
+.version-change > div + div mark { background: rgb(28 181 144 / 24%); }
+@container (min-width: 26rem) {
+  .version-change { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

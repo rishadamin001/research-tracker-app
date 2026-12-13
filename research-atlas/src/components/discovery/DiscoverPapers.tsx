@@ -1,21 +1,20 @@
 'use client';
+import { usePublicationSearch, type DiscoveryProps } from './usePublicationSearch';
+import { paperResults } from './paperResults';
 import { matchingPaperTerms } from '@/lib/paper-relevance';
 import { EditableExample } from '@/components/shared/EditableExample';
 
-
 import { Plus, Search } from 'lucide-react';
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { scholarlySearchLinks, searchWebsiteUrl } from '@/lib/links';
 import { addPaper, type Paper } from '@/lib/model';
-import { PaperSearchError } from '@/lib/providers';
-import { continuePublicationSearch, runPublicationSearch, searchProviders, searchYear, searchOpenAccess } from '@/lib/search-publications';
-import { orderPapers, paperOrderLabels } from '@/lib/ranking';
-import { openAlexSearch, type SearchRun, type SearchProvider } from '@/lib/search-provenance';
+import { searchProviders, searchYear, searchOpenAccess } from '@/lib/search-publications';
+import { paperOrderLabels } from '@/lib/ranking';
+import { openAlexSearch, type SearchProvider } from '@/lib/search-provenance';
 import { officialPublicationSearchUrl, searchFilterChoices, searchOptionsFromRun, type SearchOptions } from '@/lib/search-options';
 import { External } from '@/components/shared/External';
 import { OrderSelect, PaperImpact, PaperOrderHelp, PublicationIdentity, usePaperOrder } from '@/components/shared/publication/RankingControls';
-import type { PaperSearchProps } from '@/components/evidence/evidence-workspace-types';
-import { readLocalSearches, searchHistoryKey } from './local-search-history';
+import { searchHistoryKey } from './local-search-history';
 import { SearchRunDetails } from './SearchRunDetails';
 import { PaperPreview } from './PaperPreview';
 import { PaperPublished } from './PaperPublished';
@@ -29,198 +28,29 @@ import { SearchTools, searchToolNames, type SearchTool } from './SearchTools';
 import { SearchLog } from './SearchLog';
 import './paper-search.css';
 
-function newSearchPapers(papers: Paper[], previouslySeen?: ReadonlySet<string>) {
-  const seen = new Set(previouslySeen);
-  const newPapers = papers.filter(paper => {
-    const id = `id:${paper.id}`;
-    const doi = paper.doi ? `doi:${paper.doi.toLowerCase()}` : null;
-    const duplicate = seen.has(id) || (doi !== null && seen.has(doi));
-    seen.add(id);
-    if (doi) seen.add(doi);
-    return !duplicate;
-  });
-  return { papers: newPapers, seen };
-}
-
-export function DiscoverPapers({ examples = true, defaultOpenAccess, suggestedTopic, project, update, notify, initialQuery, initialRun, openProjects, onCreateForPaper, onNote, onScreen, onSaveToLibrary, isSavedToLibrary, embedded = false, proposedKeywords }: Omit<PaperSearchProps, 'openProjects'> & { openProjects?: PaperSearchProps['openProjects']; embedded?: boolean; proposedKeywords?: { text: string; examples?: boolean } }) {
+export function DiscoverPapers(props: DiscoveryProps) {
+  const { examples = true, project, update, notify, openProjects, onCreateForPaper, onNote, onScreen, onSaveToLibrary, isSavedToLibrary, embedded = false, proposedKeywords } = props;
   const [tool, setTool] = useState<SearchTool>();
   const closeTool=useCallback(()=>setTool(undefined),[]);
   const [preview, setPreview] = useState<Paper>();
-  const [query, setQuery] = useState(initialRun?.userQuery ?? initialQuery ?? suggestedTopic ?? (embedded || openProjects ? '' : project?.searches.at(-1)?.query ?? ''));
-  const [provider, setProvider] = useState<SearchProvider>(initialRun?.provider ?? 'OpenAlex');
+  const {
+    query, setQuery, provider, setProvider, year, setYear, openAccess, setOpenAccess, documentType,
+    setDocumentType, sourceType, setSourceType, results, localSearches, newIds, latestPageIds,
+    latestOnly, setLatestOnly, pageNotice, requestKind, busy, error, searchInput, firstResult,
+    resultNotice, cancelRequest, search, loadNext, retryRun, canRetryPage, retryFailedSearch,
+    searchAlternative, failedProvider, canSwitchProvider, setFailedRun, setError, setLocalSearches,
+    setResults, recordRun
+  } = usePublicationSearch(props);
   const mobile = useMobileViewport();
-  const [year, setYear] = useState(searchYear(initialRun));
-  const [openAccess, setOpenAccess] = useState(initialRun || !defaultOpenAccess ? searchOpenAccess(initialRun) : true);
-  const [documentType, setDocumentType] = useState<SearchOptions['documentType']>(searchOptionsFromRun(initialRun).documentType);
-  const [sourceType, setSourceType] = useState<SearchOptions['sourceType']>(searchOptionsFromRun(initialRun).sourceType);
-  const [results, setResults] = useState<{ run: SearchRun; papers: Paper[]; seen: ReadonlySet<string> } | null>(null);
-  const [failedRun, setFailedRun] = useState<SearchRun>();
-  const [localSearches, setLocalSearches] = useState(readLocalSearches);
-  const [newIds, setNewIds] = useState<Set<string>>(new Set());
-  const [latestPageIds, setLatestPageIds] = useState<Set<string> | null>(null);
-  const [latestOnly, setLatestOnly] = useState(false);
-  const [pageNotice, setPageNotice] = useState('');
-  const [requestKind, setRequestKind] = useState<'search' | 'page' | null>(null);
-  const busy = requestKind !== null;
-  const [error, setError] = useState('');
   const [order, setOrder] = usePaperOrder('original');
   const [hideSaved, setHideSaved] = useState(false);
-  const request = useRef<AbortController | null>(null);
-  const searchInput = useRef<HTMLInputElement | null>(null);
-  const firstResult = useRef<HTMLHeadingElement | null>(null);
-  const resultNotice = useRef<HTMLParagraphElement | null>(null);
-
-  useEffect(() => () => {
-    request.current?.abort();
-    request.current = null;
-  }, []);
-
-  useEffect(() => {
-    if (latestPageIds) (firstResult.current ?? resultNotice.current)?.focus();
-  }, [latestPageIds]);
-
-  function cancelRequest() {
-    const controller = request.current;
-    if (!controller) return;
-    request.current = null;
-    controller.abort();
-    setRequestKind(null);
-    if (requestKind === 'page') {
-      setPageNotice('Page load canceled. You can request the same page again.');
-      resultNotice.current?.focus();
-    } else {
-      setPageNotice(results ? 'Search canceled. Your previous results are still available.' : 'Search canceled.');
-      searchInput.current?.focus();
-    }
-  }
-
-  function recordRun(run: SearchRun) {
-    const searches = project?.searches ?? localSearches;
-    const item = { query: run.executedQuery, source: run.provider, date: run.completedAt, count: run.resultIds?.length ?? run.pages.reduce((sum, page) => sum + (page.returnedCount ?? 0), 0), filters: run.filters.join(' · '), run };
-    const next = [...searches.filter(item => item.run?.id !== run.id), item];
-    if (project && update && (searches.length < 1000 || searches.some(item => item.run?.id === run.id))) update({ searches: next, gapStatus: !run.error && project.gapStatus === 'idea' ? 'search underway' : project.gapStatus });
-    if (!project) {
-      setLocalSearches(next.slice(-50));
-      try { localStorage.setItem(searchHistoryKey, JSON.stringify(next.slice(-50).map(item => item.run))); } catch { notify('Search history could not be saved on this browser. Export the search log to keep a copy.'); }
-    }
-  }
-
-  async function search(terms: string, fromYear = year, onlyOpen = openAccess, source = provider, options: SearchOptions = { documentType, sourceType }) {
-    if (project && project.searches.length >= 1000) {
-      setError('This project has reached its search-log limit. Export your work before starting a new project for additional searches.');
-      return;
-    }
-
-    request.current?.abort();
-    const controller = new AbortController();
-    request.current = controller;
-    setRequestKind('search');
-    setError('');
-    setFailedRun(undefined);
-    setPageNotice('');
-
-
-    try {
-      const { papers, run } = await runPublicationSearch(source, terms, fromYear, onlyOpen, controller.signal, options);
-      if (request.current !== controller || controller.signal.aborted) return;
-
-      const earlier = [...(project?.searches ?? localSearches)].reverse().find(item => !item.run?.error && item.run?.provider === run.provider && item.run?.executedQuery === run.executedQuery && item.run?.filters.join(',') === run.filters.join(',') && item.run.resultIds);
-      const unique = newSearchPapers(papers);
-      const earlierIds = earlier?.run?.resultIds;
-      setNewIds(new Set(earlierIds ? unique.papers.filter(paper => !earlierIds.includes(paper.id)).map(paper => paper.id) : []));
-      setLatestPageIds(null);
-      setLatestOnly(false);
-      setResults({ run, ...unique });
-      if (unique.papers.length) showResearchHint('search');
-      recordRun(run);
-    } catch (failure) {
-      if (request.current !== controller || controller.signal.aborted) return;
-      if (failure instanceof PaperSearchError) {
-        setError(failure.message);
-        if (failure.run) {
-          setFailedRun(failure.run);
-          recordRun(failure.run);
-        }
-      } else {
-        setError('The search could not be completed. Try again or use the Crossref link below.');
-      }
-    } finally {
-      if (request.current === controller) {
-        request.current = null;
-        setRequestKind(null);
-      }
-    }
-  }
-
-  async function loadNext() {
-    if (!results || busy || request.current || !results.run.nextPage) return;
-    const controller = new AbortController();
-    request.current = controller;
-    setRequestKind('page'); setError(''); setFailedRun(undefined);
-    setPageNotice(`Loading page ${results.run.nextPage}. Your ${results.papers.length} existing papers remain available.`);
-    try {
-      const next = await continuePublicationSearch(results.run, controller.signal);
-      if (request.current !== controller || controller.signal.aborted) return;
-      const added = newSearchPapers(next.papers, results.seen);
-      const papers = [...results.papers, ...added.papers];
-      setLatestPageIds(new Set(added.papers.map(paper => paper.id)));
-      setLatestOnly(true);
-      setPageNotice(added.papers.length ? `Page ${results.run.nextPage} loaded: ${added.papers.length} new records added. ${papers.length} distinct provider records are now available.` : `Page ${results.run.nextPage} returned ${next.papers.length} records and no new provider records. Earlier results are preserved.${next.run.nextPage ? ' You can request the next page or refine the search.' : ''}`);
-      setResults({ run: next.run, papers, seen: added.seen });
-      recordRun(next.run);
-    } catch (failure) {
-      if (request.current !== controller || controller.signal.aborted) return;
-      setPageNotice(`Page ${results.run.nextPage} was not added. Your ${results.papers.length} earlier papers are still available. Review the error, then retry when ready.`);
-      setError(failure instanceof Error ? failure.message : 'Could not load this page. Earlier results are still available.');
-      if (failure instanceof PaperSearchError && failure.run) { setFailedRun(failure.run); setResults({ ...results, run: failure.run }); recordRun(failure.run); }
-    } finally {
-      if (request.current === controller) { request.current = null; setRequestKind(null); }
-    }
-  }
-
-  const startTopicSearch = useEffectEvent((topic: string) => { void search(topic, initialRun ? searchYear(initialRun) : year, initialRun ? searchOpenAccess(initialRun) : openAccess, initialRun?.provider ?? provider, initialRun ? searchOptionsFromRun(initialRun) : { documentType, sourceType }); });
-  const applyProposedKeywords = useEffectEvent((text: string) => setQuery(text));
-  useEffect(() => {
-    if (initialQuery) startTopicSearch(initialQuery);
-  }, [initialQuery, initialRun]);
-  useEffect(() => {
-    if (proposedKeywords) applyProposedKeywords(proposedKeywords.text);
-  }, [proposedKeywords]);
-
-  const savedPapers = project?.papers ?? [];
-  const savedPapersById = new Map(savedPapers.map(paper => [paper.id, paper]));
-  const savedPapersByDoi = new Map(savedPapers.flatMap(paper => paper.doi ? [[paper.doi.toLowerCase(), paper] as const] : []));
-  const libraryFull = savedPapers.length >= 2000;
-  const findSavedPaper = (paper: Paper) => savedPapersById.get(paper.id) ?? (paper.doi ? savedPapersByDoi.get(paper.doi.toLowerCase()) : undefined);
-  const papersInView = results?.papers.filter(paper => !latestOnly || latestPageIds?.has(paper.id)) ?? [];
-  const visible = orderPapers(papersInView.filter(paper => !hideSaved || !findSavedPaper(paper)), order);
+  const { libraryFull, findSavedPaper, papersInView, visible, savedPapers, savedPapersById } = paperResults(project?.papers ?? [], results?.papers ?? [], latestOnly ? latestPageIds : null, hideSaved, order);
   const nextPageControls = results?.run.nextPage && results.run.stopReason !== 'user-stopped' ? <>
     <button type="button" className="button secondary" disabled={busy} onClick={() => void loadNext()}>
       {requestKind === 'page' ? 'Loading next page…' : 'Load next page'}
     </button>
     {requestKind === 'page' && <button type="button" className="text-button" onClick={cancelRequest}>Cancel page load</button>}
   </> : null;
-  const retryRun = failedRun ?? (results?.run.error ? results.run : undefined);
-  const canRetryPage = Boolean(retryRun && results && retryRun.id === results.run.id && results.papers.length && retryRun.nextPage);
-  function retryFailedSearch() {
-    if (canRetryPage) { void loadNext(); return; }
-    if (!retryRun) return;
-    const options = searchOptionsFromRun(retryRun), fromYear = searchYear(retryRun), onlyOpen = searchOpenAccess(retryRun);
-    setQuery(retryRun.userQuery); setProvider(retryRun.provider); setYear(fromYear); setOpenAccess(onlyOpen); setDocumentType(options.documentType); setSourceType(options.sourceType);
-    void search(retryRun.userQuery, fromYear, onlyOpen, retryRun.provider, options);
-  }
-
-  function searchAlternative(source: SearchProvider) {
-    const terms = (retryRun?.userQuery ?? query).trim();
-    const fromYear = retryRun ? searchYear(retryRun) : year;
-    const onlyOpen = source !== 'Crossref' && (retryRun ? searchOpenAccess(retryRun) : openAccess);
-    setQuery(terms); setProvider(source); setYear(fromYear); setOpenAccess(onlyOpen);
-    setDocumentType(undefined); setSourceType(undefined);
-    void search(terms, fromYear, onlyOpen, source, {});
-  }
-  const failedProvider = retryRun?.provider ?? provider;
-  const canSwitchProvider = (retryRun?.userQuery ?? query).trim().length >= 3;
-
   const searchSettings = <div className="search-settings">
 <label className="field"><span>Search source</span><select aria-label="Search source" data-tour="discover-filters" value={provider} disabled={busy} onChange={event => { const source = event.target.value as SearchProvider; setProvider(source); if (source === 'Crossref') setOpenAccess(false); setDocumentType(undefined); setSourceType(undefined); setFailedRun(undefined); setError(''); }}>{Object.entries(searchProviders).map(([source, value]) => <option key={source} value={source}>{value.label}</option>)}</select></label>
 <OrderSelect label="Sort papers" labels={{ ...paperOrderLabels, original: 'Relevance · provider order' }} order={order} onChange={setOrder} />
@@ -260,7 +90,6 @@ export function DiscoverPapers({ examples = true, defaultOpenAccess, suggestedTo
         {openProjects ? (
           <p>{project ? <>Searches and saved papers go to <strong>{project.title}</strong>.</> : 'Browse freely. Choose a project when you want to save papers.'}</p>
         ) : project?.question && <p><strong>Project question</strong><br />{project.question}</p>}
-
 
         {requestKind === 'search' && <button type="button" className="text-button" onClick={cancelRequest}>Cancel search</button>}
         {busy && !results && <div className="loading-paper" role="status"><strong>Retrieving papers from {provider}…</strong><i aria-hidden="true"/><i aria-hidden="true"/></div>}

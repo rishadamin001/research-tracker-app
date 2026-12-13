@@ -1,6 +1,10 @@
+# Manuscript recovery
+
+This checkout reads local workspace formats 1–7. Saving a named manuscript version uses format 7 so older tabs cannot silently discard versions. Workspaces with writing materials and no versions may use format 6. Named versions use the existing portable project backup format and count toward the 10 MB file limit. Export individual projects if a whole workspace is too large. Restore with a build that supports versions.
+
 # Library references and backups
 
-Deleting the last project linked to a paper keeps its bibliographic details in the Library. Workspaces with these records use local envelope 5 and portable backup version 4. Both JSON and encrypted workspace backups include these records. Older workspace envelopes and backups still open in the current app. Use the current app when restoring a version 4 backup.
+Deleting the last project linked to a paper keeps its bibliographic details in the Library. Workspaces with these records use local envelope 5 or later and portable backup version 4. Both JSON and encrypted workspace backups include these records. Older workspace envelopes and backups still open in the current app. Use the current app when restoring a version 4 backup.
 
 # Version 0.10 migration
 

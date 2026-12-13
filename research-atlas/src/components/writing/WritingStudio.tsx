@@ -1,11 +1,14 @@
-import { useRef, useState, useMemo, type ReactNode } from 'react';
-import { ArrowRight, BookOpen, ClipboardCheck, Download, FileText, LayoutPanelLeft, Link2, NotebookPen, PanelRight, Search, Sparkles } from 'lucide-react';
-import type { Paper, Project } from '@/lib/model';
+import { useState, useMemo, type ReactNode } from 'react';
+import { useManuscriptExports } from './useManuscriptExports';
+import { useDraftCitations } from './useDraftCitations';
+import { useDraftEditor } from './useDraftEditor';
+import { ManuscriptToolbar } from './ManuscriptToolbar';
+import { ArrowRight, BookOpen, ClipboardCheck, Download, FileText, Link2, NotebookPen, Search, Sparkles } from 'lucide-react';
+import type { Paper,Project } from '@/lib/model';
 import { download } from '@/lib/storage';
 import { exportReferences } from '@/lib/reference-exchange';
-import { styledManuscriptMarkdown, type CslBibliographyStyle } from '@/lib/csl-bibliography';
-import { manuscriptDocx } from '@/lib/writing-docx';
-import { changeWritingBody, citationSourceUrl, currentWritingStudio, draftBibliography, linkWritingEvidence, manuscriptMarkdown, manuscriptReferencePapers, prepareWritingCitationGroup, refreshWritingCitation, writingBody, writingEvidenceState, writingReviewPrompts, writingSections, type WritingSelection, type WritingSectionId, type WritingTarget } from '@/lib/writing-studio';
+import { type CslBibliographyStyle } from '@/lib/csl-bibliography';
+import { changeWritingBody, citationSourceUrl, currentWritingStudio, draftBibliography, manuscriptReferencePapers, refreshWritingCitation, writingBody, writingEvidenceState, writingReviewPrompts, writingSections, type WritingSelection } from '@/lib/writing-studio';
 import { External } from '@/components/shared/External';
 import { FormattedBibliography } from './FormattedBibliography';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
@@ -18,9 +21,9 @@ import { ManuscriptSetupDialog } from './ManuscriptSetup';
 import { ManuscriptPreview } from './ManuscriptPreview';
 import { ManuscriptGuide } from './ManuscriptGuide';
 import { ManuscriptOutline } from './ManuscriptOutline';
-import { CitationGroupDialog, type CitationChoice } from './CitationGroupDialog';
+import { CitationGroupDialog } from './CitationGroupDialog';
 import { draftCitationNumbers, readDraftCitation } from '@/lib/citation-markers';
-import { ManuscriptEditor, type ManuscriptEditorHandle } from './ManuscriptEditor';
+import { ManuscriptEditor } from './ManuscriptEditor';
 import { manuscriptWordCount } from './manuscript-editor-content';
 import { LibraryPdf } from '@/components/references/LibraryPdf';
 import { libraryIdentity } from '@/lib/atlas-library';
@@ -40,24 +43,25 @@ export function WritingStudio({ defaultCitation, project, update, interfaceMode 
   const [showOutline, setShowOutline] = useState(!mobile);
   const [sectionFocus, setSectionFocus] = useState(false);
   const [showSetup, setShowSetup] = useState(false);
-  const [preview, setPreview] = useState<string>();
   const [paperPreview, setPaperPreview] = useState<Paper>();
   const [insertNote, setInsertNote] = useState<string>();
   const [sourceFilter, setSourceFilter] = useState('all');
   const [evidenceQuery, setEvidenceQuery] = useState('');
   const [manuscriptQuery, setManuscriptQuery] = useState('');
   const [proposedKeywords, setProposedKeywords] = useState<{ text: string; examples?: boolean }>();
-  const [includeEvidenceAppendix, setIncludeEvidenceAppendix] = useState(false);
-  const [docxError, setDocxError] = useState('');
-  const [sectionId, setSectionId] = useState<WritingSectionId>('introduction');
   const [paperId, setPaperId] = useState(initialSelection?.paperId ?? '');
   const [claimId, setClaimId] = useState(initialSelection?.claimId ?? '');
   const [sourceQuery, setSourceQuery] = useState('');
   const [notice, setNotice] = useState('');
-  const [showLegacy, setShowLegacy] = useState(Boolean(project.manuscript.trim()));
-  const [showAllLinks, setShowAllLinks] = useState(false);
-  const [target, setTarget] = useState<WritingTarget>('introduction');
-  const editor = useRef<ManuscriptEditorHandle>(null), legacyEditor = useRef<ManuscriptEditorHandle>(null);
+  const draftEditor = useDraftEditor(project, update, setNotice, mobile, setShowDesk);
+  const {
+    sectionId, setSectionId, showLegacy, setShowLegacy, showAllLinks, setShowAllLinks, target, setTarget,
+    editor, legacyEditor, focusDraft, insertText, openSection
+  } = draftEditor;
+  const {
+    citationDetail, setCitationDetail, editCitation, setEditCitation, showCitationGroup,
+    setShowCitationGroup, insert, insertCitationGroup
+  } = useDraftCitations(draftEditor, project, update, setNotice, paperId, claimId);
   const studio = currentWritingStudio(project), sections = writingSections(project);
   const docxStyle = studio.citationStyle ?? defaultCitation ?? 'draft';
   const section = sections.find(item => item.id === sectionId)!;
@@ -87,10 +91,6 @@ export function WritingStudio({ defaultCitation, project, update, interfaceMode 
     .reduce((count, text) => count + manuscriptWordCount(text, citationNumbers), 0),
     [project.manuscript, studio.sections, citationNumbers]);
   const words = useMemo(() => manuscriptWordCount(body, citationNumbers), [body, citationNumbers]);
-  type CitationAnchor = { marker: string; position?: number; target: WritingTarget };
-  const [citationDetail, setCitationDetail] = useState<CitationAnchor>();
-  const [editCitation, setEditCitation] = useState<CitationAnchor>();
-  const [showCitationGroup, setShowCitationGroup] = useState(false);
   const detailParts = citationDetail ? readDraftCitation(citationDetail.marker) : [];
   const editingItems = editCitation ? readDraftCitation(editCitation.marker).flatMap(({ number, label, locator }) => {
     const reference = studio.citations.find(citation => citation.number === number);
@@ -116,86 +116,10 @@ export function WritingStudio({ defaultCitation, project, update, interfaceMode 
     setProposedKeywords({ text, examples });
     openDesk('search', true);
   }
-  function focusDraft() {
-    if (mobile) setShowDesk(false);
-    requestAnimationFrame(() => (target === 'legacy' ? legacyEditor.current : editor.current)?.focus());
-  }
-  function insertText(text: string) {
-    try {
-      const insertion = (target === 'legacy' ? legacyEditor.current : editor.current)?.prepareInsertion(text);
-      if (!insertion) return;
-      save(changeWritingBody(project, target, insertion.body));
-      insertion.apply();
-      focusDraft();
-    } catch (error) { setNotice(error instanceof Error ? error.message : 'The text could not be inserted.'); }
-  }
-  function openSection(id: WritingTarget) {
-    if (id === 'legacy') { setShowLegacy(true); setTarget('legacy'); requestAnimationFrame(() => legacyEditor.current?.focus()); }
-    else {
-      setSectionId(id); setTarget(id); setShowAllLinks(false);
-      requestAnimationFrame(() => {
-        document.getElementById('draft-' + id)?.scrollIntoView({ block: 'start' });
-        editor.current?.focus();
-      });
-    }
-  }
-  function insert(withEvidence: boolean, source = paperId, evidence = claimId) {
-    try {
-      const field = target === 'legacy' ? legacyEditor.current : editor.current;
-      let insertion: ReturnType<ManuscriptEditorHandle['prepareInsertion']>;
-      const result = linkWritingEvidence(project, target, source, withEvidence ? evidence : undefined, undefined, undefined, undefined, (text, citation) => {
-        insertion = field?.prepareInsertion(text, new Set([citation.number]));
-        if (!insertion) throw Error('Open a manuscript section before inserting a citation.');
-        return insertion.body;
-      });
-      update(result.patch);
-      insertion!.apply();
-      setNotice(withEvidence ? 'Source summary and citation inserted. The evidence location and review snapshot are linked below.' : 'Numbered citation inserted and its bibliography record saved.');
-      focusDraft();
-    } catch (error) { setNotice(error instanceof Error ? error.message : 'The insertion could not be completed.'); }
-  }
-  function insertCitationGroup(items: CitationChoice[]) {
-    const group = prepareWritingCitationGroup(project, items);
-    const destination = editCitation?.target ?? target;
-    const field = destination === 'legacy' ? legacyEditor.current : editor.current;
-    const insertion = editCitation && editCitation.position !== undefined
-      ? field?.prepareCitationEdit(editCitation.position, editCitation.marker, group.marker)
-      : field?.prepareInsertion(group.marker, group.numbers);
-    if (!insertion) throw Error('The citation position changed. Reopen the citation before editing it.');
-    const patch = changeWritingBody({ ...project, writingStudio: group.writingStudio }, destination, insertion.body);
-    update({ writingStudio: group.writingStudio, ...patch });
-    insertion.apply();
-    setShowCitationGroup(false);
-    setNotice(editCitation ? 'Citation updated.' : 'Citation group inserted. Each source retains its own bibliography record.');
-    setEditCitation(undefined);
-    focusDraft();
-  }
-  function exportMarkdown() {
-    return docxStyle === 'draft' ? manuscriptMarkdown(project, undefined, includeEvidenceAppendix) : styledManuscriptMarkdown(project, docxStyle, includeEvidenceAppendix);
-  }
-  function exportDocx() {
-    setDocxError('');
-    try {
-      const bytes = manuscriptDocx(manuscriptTitle, exportMarkdown());
-      const url = URL.createObjectURL(new Blob([bytes.slice().buffer], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = 'manuscript-draft.docx';
-      anchor.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (error) {
-      setDocxError(error instanceof Error ? error.message : 'Could not export the Word draft.');
-    }
-  }
-  function focusExports() {
-    const heading = document.getElementById('writing-exports');
-    heading?.focus();
-    heading?.scrollIntoView({ block: 'center' });
-  }
-  function openPreview() {
-    try { setPreview(exportMarkdown()); setDocxError(''); }
-    catch (error) { setDocxError(error instanceof Error ? error.message : 'Could not preview the manuscript.'); }
-  }
+  const {
+    preview, setPreview, includeEvidenceAppendix, setIncludeEvidenceAppendix, docxError, setDocxError,
+    exportMarkdown, exportDocx, focusExports, openPreview
+  } = useManuscriptExports(project, manuscriptTitle, docxStyle);
   const headings = sections.filter(item => manuscriptQuery.trim() && (item.title + ' ' + writingBody(project, item.id)).toLocaleLowerCase().includes(manuscriptQuery.trim().toLocaleLowerCase()));
   const matchesEarlier = Boolean(manuscriptQuery.trim() && project.manuscript.toLocaleLowerCase().includes(manuscriptQuery.trim().toLocaleLowerCase()));
   const documentSearch = <details className="manuscript-outline-search"><summary>Search within this manuscript</summary>
@@ -223,13 +147,7 @@ export function WritingStudio({ defaultCitation, project, update, interfaceMode 
   return <div className="writing-studio">
     <section className="writing-overview">
       <div><h1>Atlas Manuscript Studio</h1><p className="manuscript-title">{manuscriptTitle}</p></div>
-      <div className="button-row">
-        <button type="button" className="button secondary small" data-tour="writing-outline" aria-expanded={showOutline} aria-haspopup={mobile ? 'dialog' : undefined} onClick={() => setShowOutline(value => !value)}><LayoutPanelLeft size={16} aria-hidden="true" />Outline</button>
-        <button type="button" className="button secondary small" data-tour="writing-desk" aria-label="Research Desk" aria-expanded={showDesk} aria-haspopup={mobile ? 'dialog' : undefined} onClick={() => setShowDesk(value => !value)}><PanelRight size={16} aria-hidden="true" />{mobile ? 'Desk' : 'Research Desk'}</button>
-        <button type="button" className="button secondary small" data-tour="writing-preview" aria-label="Preview manuscript" aria-haspopup="dialog" onClick={openPreview}>{mobile ? 'Preview' : 'Preview manuscript'}</button>
-        <button type="button" className="button secondary small" aria-pressed={sectionFocus} onClick={() => setSectionFocus(value => !value)}>Section focus</button>
-        <button type="button" className="button small" onClick={focusExports}>Export</button>
-      </div>
+      <ManuscriptToolbar {...{ mobile, showOutline, showDesk, sectionFocus, setShowOutline, setShowDesk, setSectionFocus, openPreview, focusExports }} />
       <div className="manuscript-utilities">
         {interfaceMode === 'guided' && !needsSetup && <button className="text-button manuscript-personalize" aria-haspopup="dialog" onClick={() => setShowSetup(true)}>{studio.journeyDraft ? 'Resume Writing Journey' : 'Personalize manuscript'}</button>}
         {headerTools}

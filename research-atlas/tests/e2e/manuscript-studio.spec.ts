@@ -86,7 +86,9 @@ test('a personalized manuscript keeps its outline, text and sources through prev
   await expect.poll(() => page.evaluate(() => window.getSelection()?.toString().trim())).toBe('A clear research objective');
   await page.getByRole('button', { name: 'Italic', exact: true }).click();
   await expect(draft.locator('strong em, em strong')).toHaveText('A clear research objective');
-  await draft.press('End');
+  // Collapse the selection after formatting. End can scroll on macOS.
+  await draft.press('ArrowRight');
+  await expect.poll(() => page.evaluate(() => window.getSelection()?.isCollapsed)).toBe(true);
   await capture('workspace');
   await page.getByRole('button', { name: 'Writing guide', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Section writing guide' })).toContainText('Research gap');

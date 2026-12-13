@@ -4,7 +4,7 @@
 
 A free, browser-local academic research workspace for students and early-career researchers. Research Atlas connects paper discovery, literature screening, study planning, writing, and publication checks in one guided workflow.
 
-**[Open Research Atlas](https://rishadamin001.github.io/research-tracker-app/)** · [App guide](research-atlas/README.md) · [0.10 consolidated update](research-atlas/docs/CONSOLIDATED-010.md) · [Report an issue](https://github.com/rishadamin001/research-tracker-app/issues)
+**[Open Research Atlas](https://rishadamin001.github.io/research-tracker-app/)** · [App guide](research-atlas/README.md) · [Release status](research-atlas/DEVELOPMENT-STATUS.md) · [Report an issue](https://github.com/rishadamin001/research-tracker-app/issues)
 
 ## What you can do
 
@@ -16,11 +16,11 @@ Research Atlas includes Guided Explorer, Focus Studio, Manuscript Studio, and th
 | **Literature & evidence** | Inspect, screen and record located findings in Evidence Desk, compare sources, review duplicate candidates and connect claims to writing. Exchange RIS/BibTeX references. |
 | **Research planner** | Develop an autosaved question draft and explicitly save revisions; choose a reversible research pathway, review conditional designs, build a data management plan, and plan deadlines, budgets, submissions and reviewer replies. |
 | **Researcher’s Notebook** | Record source-linked interpretations and next actions alongside located findings. Search and export notebook entries. |
-| **Writing Studio** | Draft sections with deliberate numbered citations and located evidence links; export Markdown, minimal DOCX or cited references. Review recorded-completeness prompts and export a Research Passport. |
+| **Manuscript Studio** | Draft with citations and linked evidence. Compare saved versions and restore a draft as a new project. Export Markdown, DOCX or cited references. Review recorded-completeness prompts and export a Research Passport. |
 | **Journal Match** | Find related publications, inspect supporting articles and ISSNs, and retain journal suggestions with query provenance. Unknown fees stay explicit. |
 | **Conferences** | Distinguish curated events from external directories, save unverified personal leads, track dates and export calendar entries. |
 | **Atlas Library** | Browse references across projects with quartiles, tags and reading states; link bibliography to another project while keeping project judgments separate. |
-| **Your workspace** | Use Step-by-step guidance or Focus workspace with the same saved fields, a returning dashboard and project tabs. Follow explicit question versions and bounded history; recover local snapshots and download versioned backups. |
+| **Your workspace** | Use Guided Explorer or Focus Studio with the same saved fields, a returning dashboard and project tabs. Follow explicit question versions and bounded history; recover local snapshots and download versioned backups. |
 
 ## Start using the app
 
@@ -70,7 +70,7 @@ supabase/            Research Atlas profile migrations and isolation tests
 | Read this | For |
 | --- | --- |
 | [App overview](research-atlas/README.md) | Features, preferences, and everyday use |
-| [Consolidated update](research-atlas/docs/CONSOLIDATED-010.md) | Version 0.10 changes and validation |
+| [Recovery checks](research-atlas/docs/MANUSCRIPT-RECOVERY.md) | Offline reload, large projects and physical devices |
 | [Guidance and pathways](research-atlas/docs/GUIDANCE-WORKSPACE.md) | Task groups, mode changes and explicit question commits |
 | [Evidence Desk](research-atlas/docs/EVIDENCE-DESK.md) | Source work, completeness review and Research Passport |
 | [Writing Studio](research-atlas/docs/WRITING-STUDIO.md) | Section drafts, evidence links and local exports |
@@ -96,8 +96,8 @@ supabase/            Research Atlas profile migrations and isolation tests
 - **Costs:** reading access and author publishing fees are separate. Missing prices remain unavailable rather than being treated as zero.
 - **Conference dates:** source links and check dates help you verify listings. Calendar exports are copies and do not automatically update.
 - **Library:** the unified Library currently derives its view from project references. When you delete a project, papers with no remaining project links stay in the Library with their bibliographic details. Attach local PDFs from the Library and open them at a recorded evidence page. Download PDF files separately when moving to another browser.
-- **Storage:** browser storage can be cleared. The app reads local workspace envelopes 1 through 5 and imports backup versions 1 through 4. Workspace backups that include independent Library references use backup version 4. Reload all older tabs after updating and avoid importing newer backups into older app versions, whose parsers may omit new fields. Keep downloaded backups. Standalone search history is local and exported separately; Research Passport is not a restore backup.
-- **Coverage:** each provider is bounded to five manually requested pages and does not prove exhaustive coverage. Methods suggestions and completeness prompts do not certify scientific quality. The [0.10 consolidated update](research-atlas/docs/CONSOLIDATED-010.md) records remaining human, device and content review. Completed release checks belong in [Testing](research-atlas/TESTING.md).
+- **Storage:** browser storage can be cleared. The app reads local workspace envelopes 1 through 7 and imports backup versions 1 through 4. Workspace backups that include independent Library references use backup version 4. Reload all older tabs after updating and avoid importing newer backups into older app versions, whose parsers may omit new fields. Keep downloaded backups. Standalone search history is local and exported separately; Research Passport is not a restore backup.
+- **Coverage:** each provider is bounded to five manually requested pages and does not prove exhaustive coverage. Methods suggestions and completeness prompts do not certify scientific quality. The [Release status](research-atlas/DEVELOPMENT-STATUS.md) records remaining human, device and content review. Completed release checks belong in [Testing](research-atlas/TESTING.md).
 
 ## Development checks
 

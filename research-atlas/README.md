@@ -2,15 +2,19 @@
 
 A browser-local research workspace for students and early-career researchers. A project roadmap connects research planning, literature, study records, writing, and publication checks. Short examples and guidance appear beside each activity.
 
-Version 0.10 uses six destinations: **Home, My Research, Discover, Library, Learn and Publish**. Returning Home shows your current question and pending work. Each project shares Overview, Question, Literature, Study, Evidence, Notebook, Write and Publish tabs. Choose **Step-by-step guidance** for smaller tasks or **Focus workspace** to see all grouped fields. Both preserve the same answers. Open **Overview → My plan** for deadlines, budget and submission materials.
+The [0.29.0 release](DEVELOPMENT-STATUS.md) includes Guided Explorer for step-by-step help and Focus Studio for direct access to work in progress. Both use the same local projects. Home resumes a manuscript or a research task. Discover searches publications, Atlas Library groups references across projects, and the Reader opens local PDFs.
 
-The [professional standards audit status](docs/PROFESSIONAL-AUDIT-STATUS.md) describes the 0.8 scope and remaining review. [Atlas Library](docs/ATLAS-LIBRARY.md) groups references across projects; [Project history](docs/RESEARCH-TRAIL.md) records explicitly committed question versions and research changes. The unified Library is currently a view over project records, with a canonical reference database still planned.
+## Manuscript versions in this checkout
 
-New in 0.10: record interpretations and next actions in the Researcher’s Notebook, practice six research skills in Learn, and exchange selected references with RIS and BibTeX. See [the consolidated update](docs/CONSOLIDATED-010.md).
+Open **Manuscript Studio → Manuscript versions** or **Project history → Manuscript versions**. Name a draft and choose **Save version**. Each project holds up to five versions. To free a slot, remove a version and confirm. Autosave still saves ordinary edits independently.
+
+Select a version to compare section headings and text with the current draft. Highlighting spans the first through last difference in each section. **Restore as new project** copies the saved manuscript, outline, setup, citations and evidence links alongside current project data. Review references if your Library changed since saving. The original keeps its draft and version history. The new project starts without named versions and needs a free project slot.
+
+Versions travel with project backups and online copies. They can contain earlier private text and increase backup size. Keep an external backup before clearing browser data. See [recovery tests](docs/MANUSCRIPT-RECOVERY.md).
 
 ## Run
 
-The 0.14 branch adds optional local account storage. Start both services with the [Windows development guide](docs/LOCAL-DEVELOPMENT.md). [Google sign-in setup](docs/GOOGLE-AUTH-SETUP.md) and [project backup and restore](docs/CLOUD-PROJECT-STORAGE.md) cover the owner setup and user workflow.
+The optional full-stack build supports private online project copies. Start both services with the [Windows development guide](docs/LOCAL-DEVELOPMENT.md). [Google sign-in setup](docs/GOOGLE-AUTH-SETUP.md) and [project backup and restore](docs/CLOUD-PROJECT-STORAGE.md) cover the owner setup and user workflow.
 
 Open [Research Atlas on GitHub Pages](https://rishadamin001.github.io/research-tracker-app/). To install it, open **Preferences → Install app** in a supported browser. On iPhone or iPad, use Safari’s **Share → Add to Home Screen**.
 
@@ -22,7 +26,7 @@ For local development, use Node.js 24. Run `npm ci` and `npm run dev`, then open
 - Search OpenAlex, Europe PMC or Crossref, save each source once, then inspect, screen and record findings in the connected Evidence Desk. Review possible duplicates side by side and explore bounded OpenAlex citation/reference suggestions beyond the saved-library citation view.
 - Choose an optional research pathway, plan methods and ethics, and record data management and analysis. Build section drafts in Writing Studio with deliberate citations and located evidence links; export Markdown, DOCX or cited references for further editing.
 - Shortlist journals, document checks and fees, and look up DOI metadata and open-access locations. Task status records progress through the workspace.
-- Download backups from My projects. Import restores copies, and new exports use backup v3 with source origin and integrity checksum. Backups v1 and v2 remain supported. Version 0.10 reads workspace envelopes 1 through 4 and writes envelope 4 on a changed save; project schema and IndexedDB version remain 1. Reload all older tabs after updating and avoid importing newer backups into older app versions. Revision checks and bounded local snapshots protect updated clients on the same device. Data is scoped to the browser origin, so export and import when moving from the local preview to Pages.
+- Download backups from My projects. Import restores separate copies. Portable backup versions 1–4 are supported. Exports use version 4 with independent Library references and version 3 otherwise. Use the current build to restore named versions. Reload older tabs before continuing. See [backup and migration](docs/BACKUP-MIGRATION.md).
 
 See [Workflow specification](WORKFLOW.md), [Architecture](ARCHITECTURE.md), and [Deployment](DEPLOYMENT.md). Search uses public [OpenAlex](https://help.openalex.org/api/authentication/), [Europe PMC](https://europepmc.org/RestfulWebService) and [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) metadata. No paid subscription, personal API key or billing account is required by this app.
 
