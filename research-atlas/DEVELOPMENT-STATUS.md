@@ -1,11 +1,11 @@
 # Research Atlas development status
 
-## 0.29.1 Interactive Controls · release candidate
+## 0.29.1 Interactive Controls · shipped
 
-- Continued from main at `d7c2d7b`, preserving its workspace refactors and manuscript versions. Addressed all four annotated pages with visible Journey actions, paired My Research entry actions, project navigation states, and grouped Manuscript Studio, Outline and Research Desk controls.
-- Production build, typecheck and lint passed locally. The focused Journey, project navigation, manuscript and tutorial suite passed 12 desktop/mobile cases. Responsive navigation coverage spans 320, 390, 768, 834, 1024, 1440 and 1920 CSS px. Captured public baseline and local release candidate evidence at 390, 834 and 1440 CSS px in `outputs/Research-Atlas-0.29.1-Interactive-Controls.zip`. Mobile evidence uses emulation.
-- Four focused production browser checks passed, covering project navigation, dark-mode formatting, and in-place paper search. The provider job hit a 403 fetching the Ubuntu 26.04 Microsoft package index. It now uses the same Ubuntu 24.04 runner as the release gate.
-- Next action: require the existing GitHub release checks on PR #43, merge with the Pages release commit title, and verify the deployed version, commit and the marked controls on the public site.
+- [PR #43](https://github.com/rishadamin001/research-tracker-app/pull/43) merged as `780c59d9d8bb239fde66cba918ad542cbc4a4404`. Refined the marked Journey actions, project entry and navigation, Manuscript Studio controls, formatting groups, Outline and Research Desk. Continued from main at `d7c2d7b`, including recoverable manuscript versions.
+- Both [release checks](https://github.com/rishadamin001/research-tracker-app/actions/runs/49175329781) and [Pages verification and deployment](https://github.com/rishadamin001/research-tracker-app/actions/runs/49177476281) passed 527 browser cases, 156 frontend and 10 backend tests, plus four account cases. One duplicate mobile sweep was intentionally skipped. [Pre-merge](https://github.com/rishadamin001/research-tracker-app/actions/runs/49175329763) and [post-merge provider checks](https://github.com/rishadamin001/research-tracker-app/actions/runs/49177476263) also passed after pinning the provider job to Ubuntu 24.04 to avoid a 403 from the Ubuntu 26.04 package index.
+- Verified [public 0.29.1](https://rishadamin001.github.io/research-tracker-app/#overview) on 14 December 2026. Fresh browser contexts confirmed the exact version and commit at 390, 834 and 1440 CSS px with no runtime or asset errors. Four additional public browser cases passed, covering navigation at 320–1920 CSS px, keyboard interaction, dark-mode formatting and in-place paper search. Mobile testing used emulation. The 42 paired public before-and-after screenshots are in `outputs/Research-Atlas-0.29.1-Interactive-Controls.zip`.
+- Next action: resume Focus Studio Milestone B from main when requested, using the opt-in literature Radar, saved searches and reusable views checkpoint below.
 
 ## 0.29.0 Refined Academic · shipped and restored
 
