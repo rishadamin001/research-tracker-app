@@ -4,7 +4,8 @@
 
 - Continued from main at `d7c2d7b`, preserving its workspace refactors and manuscript versions. Addressed all four annotated pages with visible Journey actions, paired My Research entry actions, project navigation states, and grouped Manuscript Studio, Outline and Research Desk controls.
 - Production build, typecheck and lint passed locally. The focused Journey, project navigation, manuscript and tutorial suite passed 12 desktop/mobile cases. Responsive navigation coverage spans 320, 390, 768, 834, 1024, 1440 and 1920 CSS px. Captured public baseline and local release candidate evidence at 390, 834 and 1440 CSS px in `outputs/Research-Atlas-0.29.1-Interactive-Controls.zip`. Mobile evidence uses emulation.
-- Next action: finish candidate browser verification, require the existing GitHub release checks, merge with the Pages release commit title, and verify the deployed version, commit and the marked controls on the public site.
+- Four focused production browser checks passed, covering project navigation, dark-mode formatting, and in-place paper search. The provider job hit a 403 fetching the Ubuntu 26.04 Microsoft package index. It now uses the same Ubuntu 24.04 runner as the release gate.
+- Next action: require the existing GitHub release checks on PR #43, merge with the Pages release commit title, and verify the deployed version, commit and the marked controls on the public site.
 
 ## 0.29.0 Refined Academic · shipped and restored
 
