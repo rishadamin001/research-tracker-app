@@ -18,14 +18,14 @@ test('Focus profile, active projects and catalogue share one workspace', async (
     await expect(home).toBeVisible();
   };
   await page.goto('./#overview');
-  await expect(page.locator('.intent-grid .entry-card')).toHaveCount(3);
-  await expect(page.getByRole('heading',{name:'Make a start on your research'})).toBeVisible();
+  await expect(page.locator('.refined-starts button')).toHaveCount(3);
+  await expect(page.getByRole('heading',{name:'Start your research'})).toBeVisible();
   await capture('guided');
   await setWorkspaceMode(page,'expert',false);
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button',{name:'Skip for now'}).click();
   await expect(home.locator('.fs-primary strong')).toHaveText(['New Research Project','Discover Literature','Conference Finder']);
-  await expect(page.locator('.atlas-home,.intent-grid,[data-section-walkthrough],.mobile-help[aria-label="Section walkthrough"],.tour-coach')).toHaveCount(0);
+  await expect(page.locator('.refined-home,[data-section-walkthrough],.mobile-help[aria-label="Section walkthrough"],.tour-coach')).toHaveCount(0);
   await capture('empty');
   await home.getByText('Research preferences').click();
   await dialog.getByText('Computing & engineering',{exact:true}).click();
@@ -84,7 +84,7 @@ test('Focus profile, active projects and catalogue share one workspace', async (
   await expect(home.locator('.fs-event').first()).toBeVisible();
   await capture('dark');
   await setWorkspaceMode(page,'guided');
-  await expect(page.locator('.intent-grid .entry-card')).toHaveCount(3);
+  await expect(page.locator('.refined-starts button')).toHaveCount(3);
   await setWorkspaceMode(page,'expert',false);
   await expect(dialog).toHaveCount(0);
   await expect(home.getByText('Resume manuscript')).toBeVisible();

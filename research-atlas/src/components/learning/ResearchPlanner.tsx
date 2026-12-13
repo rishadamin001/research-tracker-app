@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react';
 import { BookOpen, Compass, FlaskConical, Wrench, ShieldCheck, ListChecks, ArrowRight, Search, FileText } from 'lucide-react';
-import { JourneyGuides } from './JourneyGuides';
+import { AcademyHeader, JourneyGuides } from './JourneyGuides';
 import { ResearchGuide } from './ResearchGuide';
 import type { OpenSection } from './ResearchPlannerTypes';
 import { ResearchPlannerJourney } from './ResearchPlannerJourney';
@@ -19,7 +19,7 @@ const sections = [
   { id: 'plan', label: 'My plan', icon: ListChecks },
 ] as const;
 
-export function ResearchPlanner({ onStart, onConferences, openSection, workbench, initialLesson, applied, contextualActivity, guided = true }: {
+export function ResearchPlanner({ onStart, onConferences, openSection, workbench, initialLesson, applied, contextualActivity }: {
   onStart: () => void;
   onConferences: () => void;
   openSection?: OpenSection;
@@ -27,13 +27,14 @@ export function ResearchPlanner({ onStart, onConferences, openSection, workbench
   contextualActivity?: ReactNode;
   initialLesson?: string;
   applied: readonly string[];
-  guided?: boolean;
 }) {
   const [section, setSection] = useState<typeof sections[number]['id']>('practice');
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const activeCategory = sections.find(entry => entry.id === section)!;
   const [showIntroduction, setShowIntroduction] = useState(false);
-  function chooseSection(id: typeof section) { setSection(id); setShowIntroduction(false); }
+  function chooseSection(id: typeof section) { setSection(id); setShowIntroduction(false); setCategoriesOpen(false); }
   return <div className="research-planner">
-    <div className="page-heading"><div><h1>Learn by doing</h1>{guided && <p>Explore research decisions through worked examples and practical templates.</p>}</div><button type="button" className="text-button" aria-expanded={showIntroduction} onClick={() => setShowIntroduction(!showIntroduction)}>{showIntroduction ? 'Hide introduction' : 'Show introduction'}</button></div>
+    <div className="page-heading learn-heading"><h1>Learn by doing</h1><button type="button" className="button secondary" aria-expanded={showIntroduction} onClick={() => setShowIntroduction(!showIntroduction)}>{showIntroduction ? 'Close tutorial' : 'Tutorial'}</button></div>
     {showIntroduction && <header className="planner-hero">
       <div>
         <h2>Plan and develop a research paper</h2>
@@ -49,11 +50,17 @@ export function ResearchPlanner({ onStart, onConferences, openSection, workbench
         <li><FileText size={18} aria-hidden="true" /><span><small>03 · SHARE</small><strong>Write and revise</strong></span></li>
       </ol>
     </header>}
-    <nav className="planner-nav" aria-label="Research planner sections">
+    {section === 'practice' && <AcademyHeader applied={applied} />}
+    <div className="atlas-learning-selector">
+      <button className="button secondary" aria-expanded={categoriesOpen} aria-controls="academy-categories" onClick={() => setCategoriesOpen(open => !open)}>
+        <activeCategory.icon size={18} aria-hidden="true"/>{activeCategory.label}<span aria-hidden="true">⌄</span>
+      </button>
+      <nav id="academy-categories" className="planner-nav" aria-label="Research planner sections" hidden={!categoriesOpen}>
       {sections.filter(item => item.id !== 'plan' || workbench).map(({ id, label, icon: Icon }) =>
         <button key={id} type="button" aria-pressed={section === id} onClick={() => chooseSection(id)}><Icon size={17} aria-hidden="true" />{label}</button>
       )}
-    </nav>
+      </nav>
+    </div>
     {section === 'practice' && contextualActivity}
     {section === 'practice' && <JourneyGuides applied={applied} onStart={onStart} openSection={openSection} initialLesson={initialLesson} />}
     {section === 'journey' && <ResearchPlannerJourney openSection={openSection} />}

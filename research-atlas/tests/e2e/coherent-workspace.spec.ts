@@ -21,7 +21,7 @@ test('seven destinations, project tabs, guided mode and returning home stay conn
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
   await page.getByRole('button', { name: 'Back to roadmap', exact: true }).click();
   await navigateWorkspace(page, 'Home');
-  await expect(page.getByRole('heading', { name: 'Make a start on your research', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Start your research', exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Your next action' })).toHaveCount(0);
   await navigateWorkspace(page, 'My Research');
   await expect(page.getByRole('region', { name: 'Your next action' })).toContainText('Find evidence');

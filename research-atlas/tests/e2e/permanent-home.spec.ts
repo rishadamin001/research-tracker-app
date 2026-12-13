@@ -28,7 +28,7 @@ test('Home, projects and Atlas Journey remain independent through switching and 
   await page.getByRole('button', { name: /Continue Research/ }).click();
   await expect(page.getByRole('heading', { name: 'Original research project', exact: true })).toBeVisible();
   await navigate('Home');
-  await page.getByRole('button', { name: 'Resume Atlas Journey', exact: true }).click();
+  await navigate('Atlas Journey');
   await expect(page.getByRole('heading', { name: 'What would you like to look at more closely?' })).toBeVisible();
   await journeyOptions(page);
   await page.getByRole('button', { name: 'Start a fresh draft' }).click();
@@ -38,7 +38,8 @@ test('Home, projects and Atlas Journey remain independent through switching and 
   await expect(page.getByRole('heading', { name: 'Original research project', exact: true })).toBeVisible();
   await create('Second research project');
   await navigate('Home');
-  await page.getByRole('button', { name: 'Open saved projects' }).click();
+  if (isMobileLayout(page)) await navigate('My projects');
+  else await page.getByRole('navigation', { name: 'Workspace utilities' }).getByRole('button', { name: 'My projects' }).click();
   const original = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Original research project', exact: true }) });
   await original.getByRole('button', { name: 'Open roadmap' }).click();
   await expect(page.getByRole('heading', { name: 'Original research project', exact: true })).toBeVisible();

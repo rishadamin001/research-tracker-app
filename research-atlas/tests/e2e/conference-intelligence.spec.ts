@@ -33,7 +33,7 @@ test('conference catalogue, edition evidence and future calendar',async({page},i
 test('project suggestions are optional and explain their match',async({page})=>{
   await page.clock.setFixedTime(new Date('2026-12-12T06:00:00Z'));
   await page.goto('./#overview');
-  await page.getByRole('button',{name:'Open Manuscript Studio',exact:true}).click();
+  await page.getByRole('button',{name:/^(?:Start writing in|Open) Manuscript Studio$/}).click();
   await page.getByRole('button',{name:'Create a project',exact:true}).click();
   await page.getByLabel('Working title').fill('Environmental fieldwork');
   await page.getByRole('button',{name:'Create project',exact:true}).click();

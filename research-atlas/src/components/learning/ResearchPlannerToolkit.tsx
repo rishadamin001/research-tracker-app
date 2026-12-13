@@ -11,7 +11,7 @@ export function ResearchPlannerToolkit() {
   const [group, setGroup] = useState<typeof toolGroups[number]['id']>('find');
   return <section className="planner-view" aria-labelledby="planner-toolkit">
     <h2 id="planner-toolkit">Pick a tool for your next task</h2>
-    <p className="planner-intro">Start with the task you need to finish. Some tools are free, while others may be available through your institution. Check its data rules before uploading a manuscript or participant information.</p>
+    <p className="planner-intro">Check a tool’s data rules before uploading a manuscript or participant information.</p>
     <div className="planner-tool-filter" role="group" aria-label="Tool categories">
       {toolGroups.map(({ id, label }) => <button key={id} type="button" aria-pressed={group === id} onClick={() => setGroup(id)}>{label}</button>)}
     </div>
@@ -24,7 +24,7 @@ export function ResearchPlannerToolkit() {
             </span>
             <div><h3>{tool.name}</h3><small>{tool.access}</small></div>
           </div>
-          <p>{tool.note}</p>
+          <details><summary>What it does</summary><p>{tool.note}</p></details>
           <External href={tool.href}>Open {tool.name}</External>
         </article>;
       })}

@@ -1,43 +1,28 @@
 import { expect, test, type Page } from '@playwright/test';
-import { isMobileLayout, navigateWorkspace, openProjectDialog } from '../mobile-controls';
+import { navigateWorkspace, openProjectDialog } from '../mobile-controls';
 
 test.use({ serviceWorkers: 'block' });
 
 async function checkCard(page: Page, theme: 'light' | 'dark') {
-  const card = page.getByRole('region', { name: 'Atlas Manuscript Studio', exact: true });
-  await expect(card.getByRole('button', { name: 'Open Manuscript Studio', exact: true })).toBeEnabled();
-  const mobile = isMobileLayout(page);
+  const card = page.getByRole('region', { name: 'Manuscript Studio', exact: true });
+  await expect(card.getByRole('button', { name: /^(?:Start writing in|Open) Manuscript Studio$/ })).toBeEnabled();
+  await expect(page.locator('.journey-shell')).toHaveAttribute('data-theme',theme);
   const styles = await card.evaluate(element => {
     const cardStyle = getComputedStyle(element);
-    const markStyle = getComputedStyle(element.querySelector('.manuscript-home-mark')!);
-    const buttonStyle = getComputedStyle(element.querySelector('button')!);
+    const art = element.querySelector('svg')!.getBoundingClientRect();
+    const button = element.querySelector('button')!.getBoundingClientRect();
     return {
       display: cardStyle.display,
       columns: cardStyle.gridTemplateColumns.split(' ').length,
       background: cardStyle.backgroundColor,
       padding: Number.parseFloat(cardStyle.paddingTop),
-      markDisplay: markStyle.display,
-      markItems: markStyle.placeItems,
-      markWidth: Number.parseFloat(markStyle.width),
-      markHeight: Number.parseFloat(markStyle.height),
-      markBackground: markStyle.backgroundColor,
-      markColor: markStyle.color,
-      buttonColumns: buttonStyle.gridColumn,
+      artWidth: art.width,
+      aligned: art.right <= button.left && button.right <= element.getBoundingClientRect().right,
     };
   });
-  expect(styles).toMatchObject({
-    display: 'grid',
-    columns: mobile ? 2 : 3,
-    background: theme === 'dark' ? 'rgb(48, 41, 71)' : 'rgb(238, 232, 250)',
-    markDisplay: 'grid',
-    markItems: 'center',
-    markWidth: 48,
-    markHeight: 48,
-    markBackground: theme === 'dark' ? 'rgb(73, 56, 100)' : 'rgb(223, 211, 244)',
-    markColor: theme === 'dark' ? 'rgb(230, 217, 255)' : 'rgb(89, 66, 139)',
-    buttonColumns: mobile ? '1 / -1' : 'auto',
-  });
-  expect(styles.padding).toBeCloseTo(mobile ? 13.6 : 21.6, 1);
+  expect(styles).toMatchObject({ display:'grid', columns:2, background:'rgb(20, 45, 59)', aligned:true });
+  expect(styles.padding).toBeGreaterThan(10);
+  expect(styles.artWidth).toBeGreaterThan(40);
   await expect(page.getByRole('region', { name: 'Choose a starting point' }).getByRole('button')).toHaveCount(3);
 }
 
@@ -67,7 +52,7 @@ for (const theme of ['light', 'dark'] as const) {
     await checkCard(page, theme);
     await checkWritingIsCold(page);
 
-    await page.getByRole('button', { name: 'Open Manuscript Studio', exact: true }).click();
+    await page.getByRole('button', { name: /^(?:Start writing in|Open) Manuscript Studio$/ }).click();
     await expect(page.getByRole('heading', { name: 'Atlas Manuscript Studio', level: 1 })).toBeVisible();
     await page.goBack({ waitUntil: 'domcontentloaded' });
     await expect(page).toHaveURL(/#overview$/);

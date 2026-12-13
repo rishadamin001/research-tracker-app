@@ -9,6 +9,8 @@ import './components/workspace/beginner-entry.css';
 import './app/interface.css';
 import './app/atlas-editorial.css';
 import './app/mobile.css';
+import './components/workspace/responsive-workspace.css';
+import './components/workspace/refined-academic.css';
 
 initAppInstall();
 createRoot(document.getElementById('root')!).render(<Atlas />);

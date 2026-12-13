@@ -1,0 +1,54 @@
+
+.journey-shell {
+  --workspace-gutter: clamp(1rem, 3vw, 2.65rem);
+  --workspace-heading: clamp(1.65rem, 1.25rem + 1.35vw, 2.35rem);
+  --workspace-touch: 44px;
+}
+.journey-shell > .main-shell { min-inline-size: 0; }
+.journey-shell main > *, .journey-shell .page-heading > :first-child { min-inline-size: 0; }
+.journey-shell .page-heading { flex-wrap: wrap; }
+.journey-shell .page-heading h1 { overflow-wrap: anywhere; }
+.journey-shell :is(.button,.nav-item,.text-button) > svg { flex-shrink: 0; }
+.journey-shell main :is(.button,.nav-item,summary) { overflow-wrap: normal; }
+.more-groups { display: grid; gap: 1rem; }
+.more-groups h3 { margin-block: .6rem .4rem; }
+.more-groups .mobile-sheet-actions { margin-block: 0; }
+.journey-shell .learn-heading { gap: .75rem; }
+.journey-shell .learn-heading > button { flex-shrink: 0; }
+.journey-shell .planner-nav { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap: .45rem; }
+.journey-shell .planner-nav button { text-align: start; justify-content: flex-start; min-height: var(--workspace-touch); line-height: 1.25; }
+.journey-shell .academy-banner { padding: 1rem; gap: .75rem; }
+.journey-shell .academy-activities { grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); }
+.journey-shell .desk-comparison { max-inline-size: 100%; }
+.journey-shell .desk-comparison table { min-inline-size: 58rem; table-layout: fixed; }
+.journey-shell .desk-comparison :is(th,td) { word-break: normal; }
+.journey-shell .desk-comparison thead th { overflow-wrap: normal; }
+.journey-shell .desk-comparison tbody th { inline-size: 11rem; }
+.journey-shell .manuscript-page { min-inline-size: 0; }
+.journey-shell :is(.manuscript-page, .manuscript-canvas .tableWrapper) { overflow-wrap: anywhere; }
+@media (min-width:761px) and (max-width:1023px) {
+  .journey-shell { --workspace-sidebar: 11rem; }
+  .journey-shell > .journey-sidebar { width: var(--workspace-sidebar); padding-inline: .7rem; overflow-y: auto; }
+  .journey-shell > .main-shell { margin-inline-start: var(--workspace-sidebar); width: calc(100% - var(--workspace-sidebar)); }
+  .journey-shell .journey-topbar { padding-inline: var(--workspace-gutter); gap: .55rem; }
+  .journey-shell .journey-sidebar .nav-item { padding-inline: .5rem; }
+  .journey-shell .journey-sidebar .brand { font-size: 1rem; }
+  .journey-shell[data-zen="true"] > .main-shell,
+  .journey-shell[data-immersive="true"] > .main-shell,
+  .journey-shell[data-writing-nav-collapsed="true"] > .main-shell { width: 100%; margin-inline-start: 0; }
+}
+@media (max-width:760px) {
+  .journey-shell .planner-nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-height:570px) and (max-width:760px) {
+  .journey-shell .atlas-sheet { max-block-size: calc(100dvh - .5rem); }
+}
+
+.journey-shell .roadmap-group > summary { padding-block: .35rem; font-size: 1rem; font-weight: 700; }
+.journey-shell [data-interface="guided"] .roadmap-task-description { display: none; }
+.journey-shell .project-shell:has(.project-tabs [aria-current="page"]:first-child) .project-shell-heading:has(> button:only-child) { justify-content: flex-end; }
+
+.journey-shell .publishing-check { align-self: start; }
+.journey-shell .publishing-check summary { display: flex; gap: .6rem; min-height: 44px; align-items: center; }
+.journey-shell .publishing-check summary::after { content: '+'; margin-inline-start: auto; }
+.journey-shell .publishing-check[open] summary::after { content: '−'; }

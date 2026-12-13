@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('continuous editing and section focus share the saved manuscript', async ({ page }, info) => {
   await page.goto('./#overview');
-  await page.getByRole('button', { name: 'Open Manuscript Studio', exact: true }).click();
+  await page.getByRole('button', { name: /^(?:Start writing in|Open) Manuscript Studio$/ }).click();
   await page.getByRole('button', { name: 'Create a project', exact: true }).click();
   await page.getByLabel('Working title').fill('Campus archives');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();

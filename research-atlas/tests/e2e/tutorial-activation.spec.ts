@@ -1,3 +1,4 @@
+import { isMobileLayout } from '../mobile-controls';
 
 import { expect, test } from '@playwright/test';
 import { createProject } from '../../src/lib/model';
@@ -74,7 +75,12 @@ test('a returning Focus user can activate Guided Explorer, skip invitations and 
   await go('overview');
   await welcome.getByRole('button', { name: 'Skip', exact: true }).click();
   await reload();
-  await expect(page.getByRole('button', { name: 'Show me how on this page' })).toBeVisible();
+  const homeTutorial = page.getByRole('button', { name: isMobileLayout(page) ? 'Section walkthrough' : 'Home tutorial', exact: true });
+  await expect(homeTutorial).toBeVisible();
+  await homeTutorial.click();
+  await expect(page.getByRole('dialog', { name: 'Choose a starting point' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(homeTutorial).toBeFocused();
   await expect(welcome).toHaveCount(0);
   await go('projects');
   await expect(page.getByRole('heading', { name: 'Returning research project (imported)', exact: true })).toBeVisible();

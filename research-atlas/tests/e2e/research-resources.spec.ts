@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test';
 test('the visual guide leads into upcoming conferences', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-06T06:00:00Z'));
   await page.goto('/#guide');
-  await page.getByRole('button', { name: 'Research basics', exact: true }).click();
+  await page.getByRole('button', { name: 'Research guides', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Research planner sections' }).getByRole('button', { name: 'Research basics', exact: true }).click();
   const chapter = page.locator('.mobile-chapters select');
   if (await chapter.isVisible()) await chapter.selectOption('read');
   else await page.getByRole('button', { name: 'Read a paper', exact: true }).click();
@@ -23,11 +24,13 @@ test('the visual guide leads into upcoming conferences', async ({ page }) => {
 test('the beginner planner connects research steps, data choices, and tools', async ({ page }) => {
   await page.goto('/#guide');
   await expect(page.getByRole('heading', { name: 'Learn by doing', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Your research journey', exact: true }).click();
+  await page.getByRole('button', { name: 'Research guides', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Research planner sections' }).getByRole('button', { name: 'Your research journey', exact: true }).click();
   await page.getByRole('button', { name: /Respond to review/ }).click();
   await expect(page.getByText(/A revised manuscript and a point-by-point response/)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Data, surveys & analysis', exact: true }).click();
+  await page.getByRole('button', { name: 'Your research journey', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Research planner sections' }).getByRole('button', { name: 'Data, surveys & analysis', exact: true }).click();
   const qualitative = page.getByRole('button', { name: /Qualitative/ });
   await qualitative.click();
   await expect(qualitative).toHaveAttribute('aria-pressed', 'true');
@@ -35,7 +38,8 @@ test('the beginner planner connects research steps, data choices, and tools', as
   await page.getByRole('button', { name: /Pilot the questions/ }).click();
   await expect(page.getByText(/A revised instrument and a record of pilot changes/)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Toolkit', exact: true }).click();
+  await page.getByRole('button', { name: 'Data, surveys & analysis', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Research planner sections' }).getByRole('button', { name: 'Toolkit', exact: true }).click();
   await page.getByRole('button', { name: 'Cite and write', exact: true }).click();
   const zotero = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Zotero', exact: true }) });
   await expect(zotero.getByRole('link', { name: 'Open Zotero' })).toHaveAttribute('href', /zotero\.org/);
