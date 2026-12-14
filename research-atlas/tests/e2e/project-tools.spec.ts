@@ -13,6 +13,10 @@ test('daily plan, views, evidence, library and publication tools persist', async
   }));
   const go = async (hash:string) => { await page.goto('./#'+hash); };
   const button = (name:string) => page.getByRole('button',{name,exact:true});
+  const dailyPlan = page.locator('section[aria-label="Today"]');
+  await go('overview');
+  await expect(page.getByRole('heading', { name: 'Start your research' })).toBeVisible();
+  await expect(dailyPlan).toHaveCount(0);
   await go('projects');
   await showBackups(page);
   await page.getByLabel('Import backup',{exact:true}).setInputFiles({
@@ -21,10 +25,23 @@ test('daily plan, views, evidence, library and publication tools persist', async
   await button('Import as new copies').click();
   await page.getByRole('heading',{name:'Urban studies (imported)'}).waitFor();
   await go('overview');
-  await page.getByLabel(/Objective for Urban/).fill('Check sample');
-  await button('Add objective').click();
-  await page.getByLabel('Check sample').check();
+  await expect(page.getByRole('button', { name: /Continue Research.*Urban studies/ })).toBeVisible();
+  await expect(dailyPlan).toHaveCount(0);
+  await go('roadmap');
+  await page.getByText('My plan — timeline, budget & submission', { exact: true }).click();
+  await expect(dailyPlan.getByText('Upcoming deadlines', { exact: true })).toBeVisible();
+  await expect(dailyPlan.getByText('Recent activity', { exact: true })).toBeVisible();
+  await dailyPlan.getByLabel(/Objective for Urban/).fill('Check sample');
+  await dailyPlan.getByRole('button', { name: 'Add objective' }).click();
+  await dailyPlan.getByLabel('Check sample').check();
+  await go('overview');
   await setWorkspaceMode(page,'expert');
+  await expect(dailyPlan.getByLabel('Check sample')).toBeChecked();
+  await setWorkspaceMode(page,'guided');
+  await expect(dailyPlan).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Continue Research.*Urban studies/ })).toBeVisible();
+  await setWorkspaceMode(page,'expert');
+  await expect(dailyPlan.getByLabel('Check sample')).toBeChecked();
   await page.getByText('Customize workspace',{exact:true}).click();
   await page.getByLabel('Pin Open Evidence Desk').check();
   await page.getByLabel('View name').fill('Synthesis');
