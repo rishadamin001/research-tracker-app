@@ -5,9 +5,9 @@ import { tourSteps } from './tourSteps';
 import { TourSpotlight } from './TourSpotlight';
 import { WelcomeDialog } from './WelcomeDialog';
 
-type Props = { view: string; guided: boolean; automaticTours: boolean; activationRequested: boolean; openMenu: (open: boolean) => void; startProject: () => void; papers: () => void };
+type Props = { view: string; guided: boolean; automaticTours: boolean; activationRequested: boolean; openMenu: (open: boolean) => void; startJourney: () => void; shapeIdea: () => void; papers: () => void };
 
-export function WorkspaceOrientation({ view, guided, automaticTours, activationRequested, openMenu, startProject, papers }: Props) {
+export function WorkspaceOrientation({ view, guided, automaticTours, activationRequested, openMenu, startJourney, shapeIdea, papers }: Props) {
   const [state, setState] = useState(readTour);
   const [active, setActive] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -33,10 +33,12 @@ export function WorkspaceOrientation({ view, guided, automaticTours, activationR
   useEffect(() => {
     if (!visible) return;
     const media = matchMedia('(max-width: 900px)');
-    const adjust = () => openMenu(media.matches && !!tourSteps[state.step] && tourSteps[state.step].target !== 'new-project');
+    const step = tourSteps[state.step];
+    const showsHomePaths = step?.target === 'home-paths' && view === 'overview' && guided;
+    const adjust = () => openMenu(media.matches && Boolean(step) && !showsHomePaths);
     adjust(); media.addEventListener('change',adjust);
     return () => media.removeEventListener('change',adjust);
-  }, [openMenu, state.step, visible, view]);
+  }, [guided, openMenu, state.step, visible, view]);
   useEffect(() => () => { if (active) openMenu(false); },[active,openMenu]);
   useEffect(() => {
     if (!visible) return;
@@ -56,7 +58,8 @@ export function WorkspaceOrientation({ view, guided, automaticTours, activationR
   />;
   if (visible) return <TourSpotlight index={state.step} move={step=>remember('in-progress',step)} skip={()=>close('skipped')} dismiss={()=>close('in-progress')} finish={action=>{
     close('completed',!action);
-    if(action==='project') startProject();
+    if(action==='journey') startJourney();
+    if(action==='idea') shapeIdea();
     if(action==='papers') papers();
   }}/>;
   const resume = state.status === 'in-progress' || state.status === 'replay-requested';

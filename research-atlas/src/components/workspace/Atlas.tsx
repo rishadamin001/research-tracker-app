@@ -247,6 +247,23 @@ export default function Atlas() {
     }));
   }
 
+  function startGuidedResearch() {
+    go('primer');
+  }
+
+  function openIdeaLab() {
+    if (view !== 'overview') {
+      go('overview');
+      if (window.location.hash !== '#overview') return;
+    }
+    setIdeaOpen(true);
+  }
+
+  function openDiscover() {
+    setDiscoverySection('search');
+    go('paper-search');
+  }
+
   function openNewProject() {
     openNewProjectDialog();
   }
@@ -621,7 +638,7 @@ export default function Atlas() {
         })}>Compact results</button>}
         {ready && !inZen && view !== 'writing' && policy.contextual && <ContextualGuidance key={'hints:' + view} openLibrary={()=>go('library')}/>}
         {notice && <div className="notice" role="status">{notice}<button className="icon-button" onClick={() => setNotice('')} aria-label="Dismiss notice"><X size={16} /></button></div>}
-        {(policy.guided || view === 'preferences') && ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={'orientation:' + tutorialEpoch + ':' + preferences.interfaceMode} view={view} guided={policy.guided} automaticTours={preferences.autoTours !== false} activationRequested={guidedActivationRequested} openMenu={setMobile} startProject={openNewProject} papers={()=>go('paper-search')} />}
+        {(policy.guided || view === 'preferences') && ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={'orientation:' + tutorialEpoch + ':' + preferences.interfaceMode} view={view} guided={policy.guided} automaticTours={preferences.autoTours !== false} activationRequested={guidedActivationRequested} openMenu={setMobile} startJourney={startGuidedResearch} shapeIdea={openIdeaLab} papers={openDiscover} />}
         {pendingJourneyExit && <AtlasDialog title="Leave this draft?" description="Atlas could not save your latest journey decisions in this browser." onClose={() => setPendingJourneyExit(undefined)}>
           <div className="button-row"><button className="button secondary" data-initial-focus onClick={() => setPendingJourneyExit(undefined)}>Keep this draft</button><button className="button danger" onClick={() => {
             setPendingJourneyExit(undefined); pendingJourneyExit.proceed();
@@ -640,15 +657,15 @@ export default function Atlas() {
           edit={editFocus} create={openNewProject} write={openWriting} discover={()=>{setDiscoverySection('search');go('paper-search');}} />}
         {view === 'overview' && policy.guided && <><AtlasHome project={project} ready={ready} hasDraft={hasJourneyDraft()}
           ideaDraft={idea?.topic.trim() || idea?.subject} animateRecommendation={preferences.autoTours !== false}
-          onJourney={() => go('primer')} onCreate={() => setIdeaOpen(true)} onSearch={() => { setDiscoverySection('search'); go('paper-search'); }}
+          onJourney={startGuidedResearch} onCreate={openIdeaLab} onSearch={openDiscover}
           onResearch={() => go('roadmap')} onWriting={openWriting} />
-          {ideaOpen && <IdeaLab draft={idea ?? freshIdea()} suggestedSubject={focus.disciplines.length === 1 ? focus.disciplines[0] : undefined}
+          {ready && <div className="refined-home-help"><SectionWalkthrough key={'home-help:' + tutorialEpoch} view={view} automatic={false} compact externalTrigger={isPhone} /></div>}
+        </>}
+        {view === 'overview' && ideaOpen && <IdeaLab draft={idea ?? freshIdea()} suggestedSubject={focus.disciplines.length === 1 ? focus.disciplines[0] : undefined}
             existingJourney={hasJourneyDraft()} change={changeIdea} close={() => setIdeaOpen(false)}
             direct={() => { setIdeaOpen(false); requestAnimationFrame(() => openNewProject()); }}
             search={query => { setIdeaOpen(false); setDiscoverySection('search'); go('paper-search', query); }}
             create={createFromIdea} journey={openJourneyFromIdea} />}
-          {ready && <div className="refined-home-help"><SectionWalkthrough key={'home-help:' + tutorialEpoch} view={view} automatic={false} compact externalTrigger={isPhone} /></div>}
-        </>}
         {view === 'overview' && ready && (project || policy.focus) && <Today key={scope + active} preferences={views} project={project} update={update} commands={commandActions} focus={policy.focus} />}
         {view === 'guide' && <PracticePaths />}
         {view === 'paper-search' && <>

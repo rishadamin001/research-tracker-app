@@ -52,10 +52,10 @@ test('existing users keep their lessons and can dismiss the new intro and replay
   await page.getByRole('button',{name:'Replay workspace tour'}).click();
   const coach=page.locator('.tour-coach');
   await expect(coach).toBeVisible();
-  // Simulate a feature hidden from this version of the navigation.
-  await page.locator('[data-tour="new-project"]:visible').evaluate(el=>el.removeAttribute('data-tour'));
+  // During replay away from Home, the starting choices point to its navigation button.
+  await page.locator('[data-tour="overview"]').evaluateAll(nodes=>nodes.forEach(node=>node.removeAttribute('data-tour')));
   await coach.getByRole('button',{name:'Next',exact:true}).click();
-  await expect(coach.getByRole('heading',{name:'Start a project'})).toBeFocused();
+  await expect(coach.getByRole('heading',{name:'Choose how to start'})).toBeFocused();
   await expect(page.locator('.tour-target-ring')).toBeHidden();
   await coach.getByRole('button',{name:'Skip tour'}).click();
   await expect(page.locator('.atlas-tour')).toHaveCount(0);
@@ -93,7 +93,7 @@ test('spotlight fits the viewport and respects reduced motion at every stop',asy
     expect(await page.locator('.tour-target-ring').evaluate(el=>parseFloat(getComputedStyle(el).transitionDuration))).toBeLessThan(0.001);
     await coach.getByRole('button',{name:'Next',exact:true}).press('Enter');
   }
-  await coach.getByRole('button',{name:'Explore some papers'}).click();
+  await coach.getByRole('button',{name:'Find papers'}).click();
   await expect(page.getByRole('search')).toBeVisible();
   await expect(coach).toHaveCount(0);
 });
