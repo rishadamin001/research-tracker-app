@@ -13,6 +13,8 @@ import { FocusProfileDialog } from './FocusProfileDialog';
 import { emptyFocus, focusDefaults, workspacePolicy, type FocusProfile } from '@/lib/focus-studio';
 import './focus-studio.css';
 import { AtlasHome } from './AtlasHome';
+import { IdeaLab } from './IdeaLab';
+import { freshIdea, ideaJourney, ideaKey, ideaSummary, intents, readIdea, type IdeaDraft } from '@/lib/idea-lab';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AtlasCommands, type AtlasCommand } from './AtlasCommands';
@@ -24,7 +26,7 @@ import { FocusStudioGuide } from '@/components/onboarding/FocusStudioGuide';
 import { hasSectionWalkthrough, SectionWalkthrough } from '@/components/onboarding/SectionWalkthrough';
 import './workspace-modes.css';
 import { ArrowDownToLine, ArrowRight, BookOpen, Check, ChevronDown, ClipboardCheck, Command, Compass, FolderOpen, LibraryBig, Maximize2, Menu, Minimize2, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, X } from 'lucide-react';
-import { createProject, matrixCsv, protocolMarkdown, addPaper, type Project } from '@/lib/model';
+import { createProject, projectSchema, matrixCsv, protocolMarkdown, addPaper, type Project } from '@/lib/model';
 import { appVersion, backupLimitBytes, createBackup, parseBackupFile, type BackupManifest, type ImportedBackup } from '@/lib/backup';
 import { libraryIdentity, libraryPaper, mergeRetainedReferences, retainDeletedProjectReferences, type RetainedReference } from '@/lib/atlas-library';
 import { download } from '@/lib/storage';
@@ -69,7 +71,7 @@ import { ContextualGuidance } from '@/components/onboarding/ContextualGuidance';
 import { showResearchHint } from '@/components/onboarding/researchHints';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { WorkspaceOrientation } from '@/components/onboarding/WorkspaceOrientation';
-import { hasJourneyDraft, journeySeed, mergeJourneyProject, readJourney, type JourneyDraft } from '@/lib/atlas-journey';
+import { hasJourneyDraft, journeyKey, journeySeed, mergeJourneyProject, readJourney, type JourneyDraft } from '@/lib/atlas-journey';
 import { PublishHub } from '@/components/publishing/PublishHub';
 import { ResearchReadiness } from '@/components/planning/ResearchReadiness';
 import { ResearchNotebook } from '@/components/evidence/ResearchNotebook';
@@ -118,6 +120,20 @@ export default function Atlas() {
   const [backupOpen, setBackupOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [manuscriptEntry, setManuscriptEntry] = useState(false);
+  const [idea, setIdea] = useState(readIdea);
+  const [ideaOpen, setIdeaOpen] = useState(false);
+  const [createdIdea, setCreatedIdea] = useState<string>();
+  useEffect(() => {
+    if (view !== 'overview') setIdeaOpen(false);
+  }, [view]);
+  useEffect(() => {
+    if (!createdIdea || saveState !== 'Saved on this device' || !projects.some(item => item.id === createdIdea)) return;
+    try {
+      localStorage.removeItem(ideaKey);
+      setIdea(undefined);
+    } catch { /* Keep the draft if device storage is unavailable. */ }
+    setCreatedIdea(undefined);
+  }, [createdIdea, projects, saveState]);
   const [newDiscipline, setNewDiscipline] = useState('');
   const [newGoal, setNewGoal] = useState('');
   const [newExperience, setNewExperience] = useState('');
@@ -270,14 +286,59 @@ export default function Atlas() {
     return undefined;
   }
 
+  function changeIdea(draft: IdeaDraft) {
+    setIdea(draft);
+    try {
+      localStorage.setItem(ideaKey, JSON.stringify(draft));
+      return true;
+    } catch { return false; }
+  }
+
+  function createFromIdea(draft: IdeaDraft) {
+    if (!ready || loadFailed.current || writeBlocked.current || storageOperation || evidenceEditingRef.current) {
+      return 'Resolve the open workspace or storage issue before creating a project.';
+    }
+    if (!draft.topic.trim()) return 'Choose a topic before creating your project.';
+    if (projects.length >= 100) return 'Back up and remove an old project before adding another.';
+    const summary = ideaSummary(draft);
+    const item = projectSchema.safeParse({
+      ...createProject(summary.title), discipline: draft.subject, domain: draft.topic.trim(), topic: draft.topic.trim(),
+      purpose: intents[draft.intent].purpose, goal: draft.intent === 'unsure' ? '' : intents[draft.intent].goal,
+      setting: draft.context.trim(), questionDraft: summary.question,
+    });
+    if (!item.success) return 'Some details could not be saved. Check your title and question.';
+    setCreatedIdea(item.data.id);
+    addCreatedProject(item.data);
+    setIdeaOpen(false);
+    setNotice('Project created. Review your provisional question or explore related papers from your roadmap.');
+    go('roadmap');
+    return undefined;
+  }
+
+  function openJourneyFromIdea(draft: IdeaDraft) {
+    if (!hasJourneyDraft()) {
+      try { localStorage.setItem(journeyKey, JSON.stringify(ideaJourney(draft))); }
+      catch { return 'Could not prepare Atlas Journey on this device. Your idea is still here.'; }
+      try { localStorage.removeItem(ideaKey); setIdea(undefined); }
+      catch { /* The existing Journey is now the canonical draft. */ }
+    }
+    setIdeaOpen(false);
+    go('primer');
+    return undefined;
+  }
+
+  function addCreatedProject(item: Project) {
+    markDirty();
+    setProjects(items => [item, ...items]);
+    selectProject(item.id);
+  }
+
   function create() {
     const item = createProject(newTitle.trim() || 'Untitled research project');
     item.discipline = newDiscipline;
     item.goal = newGoal;
     item.experience = newExperience;
-    markDirty();
-    setProjects(items => [item, ...items]);
-    selectProject(item.id);
+    addCreatedProject(item);
     setNewTitle(''); setNewGoal(''); setNewDiscipline(''); setNewExperience('');
     const onCreated = onProjectCreated.current;
     onProjectCreated.current = undefined;
@@ -578,8 +639,14 @@ export default function Atlas() {
         {view === 'overview' && policy.focus && <FocusHome profile={focus} context={context} ready={ready} go={go}
           edit={editFocus} create={openNewProject} write={openWriting} discover={()=>{setDiscoverySection('search');go('paper-search');}} />}
         {view === 'overview' && policy.guided && <><AtlasHome project={project} ready={ready} hasDraft={hasJourneyDraft()}
-          onJourney={() => go('primer')} onCreate={openNewProject} onSearch={() => go('paper-search')}
+          ideaDraft={idea?.topic.trim() || idea?.subject} animateRecommendation={preferences.autoTours !== false}
+          onJourney={() => go('primer')} onCreate={() => setIdeaOpen(true)} onSearch={() => { setDiscoverySection('search'); go('paper-search'); }}
           onResearch={() => go('roadmap')} onWriting={openWriting} />
+          {ideaOpen && <IdeaLab draft={idea ?? freshIdea()} suggestedSubject={focus.disciplines.length === 1 ? focus.disciplines[0] : undefined}
+            existingJourney={hasJourneyDraft()} change={changeIdea} close={() => setIdeaOpen(false)}
+            direct={() => { setIdeaOpen(false); requestAnimationFrame(() => openNewProject()); }}
+            search={query => { setIdeaOpen(false); setDiscoverySection('search'); go('paper-search', query); }}
+            create={createFromIdea} journey={openJourneyFromIdea} />}
           {ready && <div className="refined-home-help"><SectionWalkthrough key={'home-help:' + tutorialEpoch} view={view} automatic={false} compact externalTrigger={isPhone} /></div>}
         </>}
         {view === 'overview' && ready && (project || policy.focus) && <Today key={scope + active} preferences={views} project={project} update={update} commands={commandActions} focus={policy.focus} />}

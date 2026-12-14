@@ -1,5 +1,12 @@
 # Research Atlas development status
 
+## 0.30.0 Atlas Idea Lab · release candidate
+
+- Based on main at da798196d7aa754a7dae658d52f5078db56b05d9. Guided Home keeps its three starting paths and Manuscript Studio. The beginner CTA is prominent and Idea Lab replaces the Home idea form. The global New action and Focus Studio retain direct creation.
+- Idea Lab saves an unfinished idea on this device. Conditional choices build a provisional question and title. The existing project model saves confirmed projects. Optional keyword search opens Discover. Journey handoff starts at literature and leaves an existing Journey draft intact.
+- TypeScript, focused ESLint, production build and all 10 desktop/mobile Playwright cases passed. The production visual check covered 320, 390, 430, 768, 834, 1024, 1440 and 1920 CSS px. Preview screenshots are in the workspace's outputs/atlas-idea-lab folder. Mobile testing was emulated.
+- Visual approval received for [PR #44](https://github.com/rishadamin001/research-tracker-app/pull/44). Kept the title first in the beginner path’s accessible name while retaining the visible recommendation badge and passing the overview accessibility scan. The independent provider workflow reported OpenAlex HTTP 429 and intermittent Europe PMC network failures. OpenAlex also returned 429 in an independent baseline check of published 0.29.1. The deterministic browser suite remains the release gate. Next action: verify the corrected candidate, merge through the Pages release workflow and verify the exact public build.
+
 ## 0.29.1 Interactive Controls · shipped
 
 - [PR #43](https://github.com/rishadamin001/research-tracker-app/pull/43) merged as `780c59d9d8bb239fde66cba918ad542cbc4a4404`. Refined the marked Journey actions, project entry and navigation, Manuscript Studio controls, formatting groups, Outline and Research Desk. Continued from main at `d7c2d7b`, including recoverable manuscript versions.
