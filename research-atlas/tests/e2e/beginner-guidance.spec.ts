@@ -44,7 +44,7 @@ test.describe('first visit and workspace orientation', () => {
     const coach=page.locator('.tour-coach');
     await expect(coach.getByRole('heading',{name:'Your starting point'})).toBeFocused();
     await coach.getByRole('button',{name:'Next',exact:true}).press('Enter');
-    await expect(coach.getByRole('heading',{name:'Start a project'})).toBeFocused();
+    await expect(coach.getByRole('heading',{name:'Choose how to start'})).toBeFocused();
     await coach.getByRole('button',{name:'Back',exact:true}).press('Enter');
     await expect(coach.getByRole('heading',{name:'Your starting point'})).toBeFocused();
     await coach.getByRole('button',{name:'Next',exact:true}).press('Enter');
@@ -52,7 +52,7 @@ test.describe('first visit and workspace orientation', () => {
     await expect(page.getByRole('button',{name:'Resume tour'})).toBeFocused();
     await page.reload();
     await page.getByRole('button',{name:'Resume tour'}).click();
-    await expect(coach.getByRole('heading',{name:'Start a project'})).toBeVisible();
+    await expect(coach.getByRole('heading',{name:'Choose how to start'})).toBeVisible();
     await coach.getByRole('button',{name:'Skip tour'}).press('Enter');
     await expect(page.getByRole('main')).toBeFocused();
     await page.reload();
@@ -60,7 +60,7 @@ test.describe('first visit and workspace orientation', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.goto('/#preferences');
     await page.getByRole('button',{name:'Replay workspace tour'}).click();
-    for(const title of ['Your starting point','Start a project','Discover papers','Keep your sources','Do the research','Learn by doing','Explore where to publish']){
+    for(const title of ['Your starting point','Choose how to start','Discover papers','Keep your sources','Do the research','Learn by doing','Explore where to publish']){
       await expect(coach.getByRole('heading',{name:title,exact:true})).toBeFocused();
       await expect(page.locator('.tour-target-ring')).toBeVisible();
       await coach.getByRole('button',{name:'Next',exact:true}).press('Enter');

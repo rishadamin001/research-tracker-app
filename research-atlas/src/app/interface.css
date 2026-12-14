@@ -46,6 +46,11 @@ body:has(dialog[open]){overflow:hidden}
 .tour-coach .button-row{position:sticky;bottom:0;background:var(--surface);padding-block:.25rem}
 .coach-icon{color:var(--action);margin:.3rem 0}
 .tour-coach h2:focus{outline:0}
+.tour-start-actions{display:grid;gap:.45rem}
+.tour-start-actions button{min-height:44px;justify-content:flex-start;text-align:start;white-space:normal}
+.tour-start-actions .tour-start-primary{align-items:center;padding-block:.65rem}
+.tour-coach .tour-start-primary small{display:block;color:inherit;font-size:.75rem;font-weight:500;margin-block-start:.15rem}
+.tour-start-actions .text-button{justify-self:start}
 .search-tools{margin-block:var(--space);gap:.5rem}
 .search-activity{margin:.5rem 0}
 .filter-count,.filter-chip{color:var(--action);border-radius:1rem;font-size:.78rem;background:var(--accent-soft);padding:.1rem .45rem}

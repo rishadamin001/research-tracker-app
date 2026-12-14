@@ -1,5 +1,13 @@
 # Research Atlas development status
 
+## 0.30.1 First-visit onboarding · release candidate
+
+- Reuse the existing workspace tour completion dialog. Its actions open Atlas Journey, Idea Lab or Discover, or finish the tour in place. The second stop highlights the starting cards on Home and points to Home during replay elsewhere.
+- Preferences replay opens the existing Idea Lab draft on Home and keeps the active workspace mode. Focus Studio and the global New action still offer direct project creation.
+- Home keeps its existing starting actions and contextual resume in both modes. Daily objectives, deadlines and recent activity are available in the project’s My plan panel. Focus mode still has saved views and tool pins there.
+- The dark filter accessibility check waits for the drawer animation to finish. The full verification job has a 35-minute ceiling to allow all browser checks and artifact upload to finish.
+- Next action: run the full PR and Pages gates, then confirm the exact public build and the two guided handoffs in fresh browser sessions.
+
 ## 0.30.0 Atlas Idea Lab · shipped
 
 - [PR #44](https://github.com/rishadamin001/research-tracker-app/pull/44) merged as 6e16fbff68faeac2c9cf0c7f563f5a3055b042b9. Guided Home keeps its three starting paths and Manuscript Studio. The beginner action now has a visible recommendation. Idea Lab supports conditional choices, editable provisional wording, local draft resumption, optional Discover search and Atlas Journey handoff. Focus Studio and global New retain direct creation.

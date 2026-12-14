@@ -247,6 +247,23 @@ export default function Atlas() {
     }));
   }
 
+  function startGuidedResearch() {
+    go('primer');
+  }
+
+  function openIdeaLab() {
+    if (view !== 'overview') {
+      go('overview');
+      if (window.location.hash !== '#overview') return;
+    }
+    setIdeaOpen(true);
+  }
+
+  function openDiscover() {
+    setDiscoverySection('search');
+    go('paper-search');
+  }
+
   function openNewProject() {
     openNewProjectDialog();
   }
@@ -621,7 +638,7 @@ export default function Atlas() {
         })}>Compact results</button>}
         {ready && !inZen && view !== 'writing' && policy.contextual && <ContextualGuidance key={'hints:' + view} openLibrary={()=>go('library')}/>}
         {notice && <div className="notice" role="status">{notice}<button className="icon-button" onClick={() => setNotice('')} aria-label="Dismiss notice"><X size={16} /></button></div>}
-        {(policy.guided || view === 'preferences') && ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={'orientation:' + tutorialEpoch + ':' + preferences.interfaceMode} view={view} guided={policy.guided} automaticTours={preferences.autoTours !== false} activationRequested={guidedActivationRequested} openMenu={setMobile} startProject={openNewProject} papers={()=>go('paper-search')} />}
+        {(policy.guided || view === 'preferences') && ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={'orientation:' + tutorialEpoch + ':' + preferences.interfaceMode} view={view} guided={policy.guided} automaticTours={preferences.autoTours !== false} activationRequested={guidedActivationRequested} openMenu={setMobile} startJourney={startGuidedResearch} shapeIdea={openIdeaLab} papers={openDiscover} />}
         {pendingJourneyExit && <AtlasDialog title="Leave this draft?" description="Atlas could not save your latest journey decisions in this browser." onClose={() => setPendingJourneyExit(undefined)}>
           <div className="button-row"><button className="button secondary" data-initial-focus onClick={() => setPendingJourneyExit(undefined)}>Keep this draft</button><button className="button danger" onClick={() => {
             setPendingJourneyExit(undefined); pendingJourneyExit.proceed();
@@ -640,16 +657,15 @@ export default function Atlas() {
           edit={editFocus} create={openNewProject} write={openWriting} discover={()=>{setDiscoverySection('search');go('paper-search');}} />}
         {view === 'overview' && policy.guided && <><AtlasHome project={project} ready={ready} hasDraft={hasJourneyDraft()}
           ideaDraft={idea?.topic.trim() || idea?.subject} animateRecommendation={preferences.autoTours !== false}
-          onJourney={() => go('primer')} onCreate={() => setIdeaOpen(true)} onSearch={() => { setDiscoverySection('search'); go('paper-search'); }}
+          onJourney={startGuidedResearch} onCreate={openIdeaLab} onSearch={openDiscover}
           onResearch={() => go('roadmap')} onWriting={openWriting} />
-          {ideaOpen && <IdeaLab draft={idea ?? freshIdea()} suggestedSubject={focus.disciplines.length === 1 ? focus.disciplines[0] : undefined}
+          {ready && <div className="refined-home-help"><SectionWalkthrough key={'home-help:' + tutorialEpoch} view={view} automatic={false} compact externalTrigger={isPhone} /></div>}
+        </>}
+        {view === 'overview' && ideaOpen && <IdeaLab draft={idea ?? freshIdea()} suggestedSubject={focus.disciplines.length === 1 ? focus.disciplines[0] : undefined}
             existingJourney={hasJourneyDraft()} change={changeIdea} close={() => setIdeaOpen(false)}
             direct={() => { setIdeaOpen(false); requestAnimationFrame(() => openNewProject()); }}
             search={query => { setIdeaOpen(false); setDiscoverySection('search'); go('paper-search', query); }}
             create={createFromIdea} journey={openJourneyFromIdea} />}
-          {ready && <div className="refined-home-help"><SectionWalkthrough key={'home-help:' + tutorialEpoch} view={view} automatic={false} compact externalTrigger={isPhone} /></div>}
-        </>}
-        {view === 'overview' && ready && (project || policy.focus) && <Today key={scope + active} preferences={views} project={project} update={update} commands={commandActions} focus={policy.focus} />}
         {view === 'guide' && <PracticePaths />}
         {view === 'paper-search' && <>
           <div className="page-heading"><div><span className="eyebrow">LITERATURE</span><h1>Paper search</h1><p>Search a topic or title across scholarly databases.</p></div></div>
@@ -771,7 +787,10 @@ export default function Atlas() {
             <button className="button secondary" onClick={() => go('history')}>Project history</button>
             <button className="button secondary" onClick={() => go('projects')}>Switch or back up projects</button>
           </div></details>
-          <details className="panel"><summary>My plan — timeline, budget & submission</summary><PlannerWorkbench project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} /></details>
+          <details className="panel"><summary>My plan — timeline, budget & submission</summary>
+            <Today key={scope + active} preferences={views} project={project} update={update} commands={commandActions} focus={policy.focus} />
+            <PlannerWorkbench project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} />
+          </details>
           <ResearchReadiness project={project} onNavigate={go} />
           <details className="panel"><summary>Decision log</summary><p>Keep a record of changes and why you made them.</p>
             <form className="decision-form" onSubmit={event => { event.preventDefault(); if (!decision.trim()) return; update({ decisions: [...project.decisions.slice(-299), { at: new Date().toISOString(), note: decision.trim() }] }); setDecision(''); }}>

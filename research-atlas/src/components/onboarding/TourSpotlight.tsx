@@ -1,11 +1,11 @@
 import { AtlasArtwork } from '@/components/workspace/AtlasArtwork';
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, ArrowUp, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUp, Compass, Lightbulb, Search, X, type LucideIcon } from 'lucide-react';
 import { tourSteps } from './tourSteps';
 
-type Step = { target: string; title: string; text: string; icon: LucideIcon; example?: string };
-type Props = { onExampleSearch?: (query: string) => void; steps?: readonly Step[]; sectionTitle?: string; index: number; move: (step: number) => void; skip: () => void; dismiss: () => void; finish: (action?: 'project' | 'papers') => void };
+type Step = { target: string; fallbackTarget?: string; title: string; text: string; icon: LucideIcon; example?: string };
+type Props = { onExampleSearch?: (query: string) => void; steps?: readonly Step[]; sectionTitle?: string; index: number; move: (step: number) => void; skip: () => void; dismiss: () => void; finish: (action?: 'journey' | 'idea' | 'papers') => void };
 
 const practiceQueries = [
   { query: 'students', reason: 'A broad search mixes many topics. Add the group and setting to narrow it.' },
@@ -81,8 +81,11 @@ export function TourSpotlight({ steps = tourSteps, sectionTitle, index, move, sk
         if (shell.current.dataset.theme !== theme) shell.current.dataset.theme = theme;
         if (shell.current.dataset.motion !== motion) shell.current.dataset.motion = motion;
       }
-      const target = step && Array.from(document.querySelectorAll<HTMLElement>('[data-tour="' + step.target + '"]')).find(el =>
-        host.contains(el) && el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible' && !el.closest('[inert]'));
+      function findTarget(name: string) {
+        return Array.from(document.querySelectorAll<HTMLElement>('[data-tour="' + name + '"]')).find(el =>
+          host.contains(el) && el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible' && !el.closest('[inert]'));
+      }
+      const target = step && (findTarget(step.target) ?? (step.fallbackTarget ? findTarget(step.fallbackTarget) : undefined));
       if (target && observed !== target) {
         if (observed) resize.unobserve(observed);
         observed = target;
@@ -166,8 +169,8 @@ export function TourSpotlight({ steps = tourSteps, sectionTitle, index, move, sk
       <header><span>{step ? (sectionTitle ?? 'Workspace tour')+' · '+(index+1)+' of '+steps.length : 'Workspace tour complete'}</span><button className="icon-button" aria-label="Close tour" onClick={dismiss}><X size={18}/></button></header>
       {sectionTitle && step && <progress className="tour-lesson-progress" aria-label="Tutorial steps" max={steps.length} value={index+1} />}
       {step && <step.icon className="coach-icon" size={22}/>}
-      <h2 ref={heading} tabIndex={-1} id={id + '-heading'}>{step?.title ?? 'Ready to begin?'}</h2>
-      <p id={id + '-copy'}>{step?.text ?? 'Choose a starting point. You can revisit the tour from Preferences.'}</p>
+      <h2 ref={heading} tabIndex={-1} id={id + '-heading'}>{step?.title ?? 'Ready to begin your research?'}</h2>
+      <p id={id + '-copy'}>{step?.text ?? 'Choose a starting point for your next step.'}</p>
       {step?.example && <details key={step.target} className="tour-example">
         <summary>Worked example</summary><AtlasArtwork kind={step.target.startsWith('discover') ? 'search' : 'academy'} /><p>{step.example}</p>
       </details>}
@@ -178,7 +181,15 @@ export function TourSpotlight({ steps = tourSteps, sectionTitle, index, move, sk
       {step ? <div className="button-row">
         {practiceStep && practiceQuery && <button type="button" className="button secondary tour-run-example" onClick={() => practiceStep(practiceQuery.query)}>Run example in Discover</button>}
         <button className="button secondary" disabled={!index} onClick={()=>move(index-1)}><ArrowLeft size={15}/>Back</button><button className="button" onClick={()=>sectionTitle && index === steps.length - 1 ? finish() : move(index+1)}>{sectionTitle && index === steps.length - 1 ? 'Finish tour' : 'Next'}<ArrowRight size={15}/></button><button className="text-button" onClick={skip}>Skip tour</button></div>
-      : sectionTitle ? <button className="button" onClick={()=>finish()}>Finish tour</button> : <div className="button-row"><button className="button" onClick={()=>finish('project')}>Start my first research project</button><button className="button secondary" onClick={()=>finish('papers')}>Explore some papers</button><button className="text-button" onClick={()=>finish()}>Finish tour</button></div>}
+      : sectionTitle ? <button className="button" onClick={()=>finish()}>Finish tour</button> : <div className="tour-start-actions">
+        <button type="button" className="button tour-start-primary" onClick={()=>finish('journey')}>
+          <Compass size={18} aria-hidden="true" />
+          <span>Start guided research<small>Recommended for beginners</small></span>
+        </button>
+        <button type="button" className="button secondary" onClick={()=>finish('idea')}><Lightbulb size={17} aria-hidden="true" />Shape my idea</button>
+        <button type="button" className="button secondary" onClick={()=>finish('papers')}><Search size={17} aria-hidden="true" />Find papers</button>
+        <button type="button" className="text-button" onClick={()=>finish()}>Finish tour</button>
+      </div>}
     </section>
   </div>, host);
 }

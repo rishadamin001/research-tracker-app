@@ -34,7 +34,11 @@ test('dark filter drawer keeps its field labels readable', async ({ page }) => {
   await page.getByRole('button', { name: /^Filters/ }).click();
   const panel = page.getByRole('dialog', { name: 'Filters', exact: true });
   await expect(panel.getByLabel('Document type')).toBeVisible();
+  // Check the rendered colors after the drawer's entrance animation settles.
+  await panel.evaluate(async drawer => {
+    await Promise.allSettled(drawer.getAnimations().map(animation => animation.finished));
+  });
   const { violations } = await new AxeBuilder({ page }).include('dialog[open]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  expect(violations.map(({ id }) => id)).toEqual([]);
+  expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }))).toEqual([]);
 });
