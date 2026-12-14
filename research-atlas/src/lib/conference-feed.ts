@@ -1,12 +1,23 @@
 import { z } from 'zod';
-import { acceptConferenceCatalogue, conferences, conferenceSchema, safeConferenceUrl } from './conferences';
+import { acceptConferenceCatalogue, conferences, conferenceSchema, disciplines, safeConferenceUrl, type Conference } from './conferences';
 
 const dateTime = z.iso.datetime({ offset: true });
+const sourceLink = z.string().refine(value => Boolean(safeConferenceUrl(value)));
+const pendingConference = z.object({
+  id: z.string().max(100), title: z.string().max(200), edition: z.number().int(),
+  region: z.enum(['bangladesh','international']), field: z.string().max(100), organizer: z.string().max(200),
+  country: z.string().max(80).optional(), city: z.string().max(100).optional(),
+  countryCode: z.string().regex(/^[A-Z]{2}$/).optional(),
+  disciplines: z.array(z.enum(disciplines)).max(disciplines.length).optional(),
+  reason: z.string().max(400), url: sourceLink,
+});
+export type PendingConference = z.infer<typeof pendingConference>;
 const partition = z.object({
-  broad: z.boolean().optional(), organization: z.string().max(200), url: z.string().refine(value => Boolean(safeConferenceUrl(value))),
+  broad: z.boolean().optional(), organization: z.string().max(200), url: sourceLink,
   method: z.string().max(80), status: z.string().max(160), success: dateTime.optional(), attempted: dateTime,
-  pending: z.array(z.object({id:z.string().max(100),title:z.string().max(200),edition:z.number().int(),region:z.enum(['bangladesh','international']),field:z.string().max(100),organizer:z.string().max(200),reason:z.string().max(400),url:z.string().refine(value=>Boolean(safeConferenceUrl(value)))})).max(100).default([]),
-  events: z.array(conferenceSchema).max(2000),
+  area: z.string().max(100).optional(), discipline: z.string().max(100).optional(), frequency: z.string().max(80).optional(),
+  access: z.string().max(200).optional(), verification: z.string().max(200).optional(),
+  pending: z.array(pendingConference).max(100).default([]), events: z.array(conferenceSchema).max(2000),
 });
 const registry = z.record(z.string().regex(/^[a-z][a-z0-9-]{0,39}$/), partition)
   .refine(sources => Object.keys(sources).length > 0 && Object.keys(sources).length <= 64);
@@ -15,13 +26,28 @@ const feed = z.object({version: z.literal(1), attempted: dateTime, sources: regi
 // Confirmed identities take precedence over lower-tier calendars. Only reviewed
 // aliases are reconciled when event URLs and titles both differ.
 const aliases = new Map([['ccf-aaai27','aaai-2027'], ['ccf-chi27','chi-2027'], ['ccf-icml27','icml-2027']]);
+const normalizedIdentity = (value: string) => value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function identityKeys(event: Conference) {
+  const url = new URL(event.url);
+  url.hash = '';
+  for (const key of [...url.searchParams.keys()]) if (/^utm_/i.test(key)) url.searchParams.delete(key);
+  url.searchParams.sort();
+  const time = [event.start, event.end, normalizedIdentity(event.title)].join('|');
+  const place = normalizedIdentity(event.city || event.location);
+  return [url.href.replace(/\/$/, '') + '|' + time,
+    ...(event.countryCode && place ? [event.countryCode + '|' + place + '|' + time] : [])];
+}
+
+function evidenceRank(event: Conference) {
+  return (event.provenance ?? 'organizer') === 'organizer' ? 2 : event.provenance === 'society calendar' ? 1 : 0;
+}
+
 export function parseFeed(raw: unknown) {
   const parsed = feed.parse(raw);
   const sources = Object.values(parsed.sources);
   if (!sources.some(source => source.success && source.events.length)) throw Error('No usable dated source');
   const merged = new Map(conferences.map(event => [event.id, event]));
-  const key = (event: typeof conferences[number]) => [event.url.replace(/\/$/,''), event.start, event.end, event.title.toLowerCase()].join('|');
-  const identities = new Map(conferences.map(event=>[key(event),event.id]));
+  const identities = new Map(conferences.flatMap(event => identityKeys(event).map(key => [key, event.id] as const)));
   let duplicates = 0;
   for (const source of sources) {
     if (!source.events.length && !source.pending.length && source.success) throw Error('Empty successful source');
@@ -29,7 +55,8 @@ export function parseFeed(raw: unknown) {
     const checked = acceptConferenceCatalogue(source.events);
     if (!checked.accepted || checked.events.length !== source.events.length) throw Error('Invalid source partition');
     for (const event of checked.events) {
-      const id = aliases.get(event.id) ?? identities.get(key(event)) ?? event.id;
+      const keys = identityKeys(event);
+      const id = aliases.get(event.id) ?? (merged.has(event.id) ? event.id : keys.map(key => identities.get(key)).find(Boolean)) ?? event.id;
       const old = merged.get(id);
       if (id === 'ccf-cvpr27' && event.url === 'https://cvpr.thecvf.com/Conferences/2027') {
         event.indexing = [{ database:'DBLP', status:'previous edition', checked:'2026-12-12',
@@ -40,18 +67,24 @@ export function parseFeed(raw: unknown) {
           role:'historical proceedings', checked:'2026-12-12', conditions:'Previous edition only. The 2027 publisher is unverified.',
           evidence:'https://conferences.miccai.org/2025/files/downloads/MICCAI2025-Program-Book.pdf#page=4' }];
       }
-      if (old) {
-        duplicates++;
-        if (event.provenance === 'discovery lead' || event.checked! < old.checked!) continue;
+      for (const key of keys) identities.set(key, id);
+      if (!old) { merged.set(id, { ...event, id }); continue; }
+      duplicates++;
+      const preferred = evidenceRank(event) > evidenceRank(old) ||
+        (evidenceRank(event) === evidenceRank(old) && (event.checked ?? '') >= (old.checked ?? '')) ? event : old;
+      const alternative = preferred === event ? old : event;
+      const sameDates = preferred.start === alternative.start && preferred.end === alternative.end;
+      const preserveDetails = sameDates && evidenceRank(preferred) === evidenceRank(alternative) && event.id === old.id;
+      const deadlines = [...preferred.deadlines];
+      if (preserveDetails) for (const prior of alternative.deadlines) {
+        if (deadlines.length < 8 && !deadlines.some(item => item.label === prior.label && item.track === prior.track)) deadlines.push(prior);
       }
-      identities.set(key(event), id);
-      const deadlines = [...event.deadlines];
-      for (const prior of old?.deadlines ?? []) {
-        if (!deadlines.some(item => item.label === prior.label && item.track === prior.track)) deadlines.push(prior);
-      }
-      if (deadlines.length > 8) throw Error('Too many merged deadlines');
-      merged.set(id, {...old, ...event, id, deadlines,
-        disciplines: [...new Set([...(old?.disciplines ?? []), ...(event.disciplines ?? [])])]});
+      const sourceEvidence = [...new Set([preferred.source || preferred.url, alternative.source || alternative.url,
+        ...(preferred.sourceEvidence ?? []), ...(alternative.sourceEvidence ?? [])])].slice(0, 12);
+      merged.set(id, {
+        ...(preserveDetails ? alternative : undefined), ...preferred, id, deadlines, ...(sourceEvidence.length > 1 ? { sourceEvidence } : {}),
+        disciplines: preserveDetails ? [...new Set([...(preferred.disciplines ?? []), ...(alternative.disciplines ?? [])])] : preferred.disciplines,
+      });
     }
   }
   return {events: [...merged.values()], sources, attempted: parsed.attempted, duplicates};

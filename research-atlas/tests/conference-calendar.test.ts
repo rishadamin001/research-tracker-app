@@ -2,7 +2,7 @@ import { parseFeed } from '../src/lib/conference-feed';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { acceptConferenceCatalogue, calendarIcs, calendarSlots, conferences, googleCalendarUrl } from '../src/lib/conferences';
-import { catalogueCountries, emptyConferenceFilters, filterConferences, updateTrackedConference } from '../src/lib/conference-filters';
+import { catalogueCountries, emptyConferenceFilters, filterConferences, filterPendingConferences, updateTrackedConference } from '../src/lib/conference-filters';
 
 test('reviewed catalogue validates URLs and preserves the previous catalogue on rejected imports', () => {
   const event = conferences.find(item => item.id === 'idaa-2027')!;
@@ -63,4 +63,34 @@ test('new source partitions cannot replace organizer editions with leads or publ
   assert.ok(!events.some(e => e.id === lead.id));
   assert.throws(() => parseFeed({...raw, sources: {directory: {...source, events: []}}}));
   assert.throws(() => parseFeed({...raw, sources: {'name/path': source}}));
+});
+
+test('international pending editions filter without inventing dated matches', () => {
+  const pending = { id: 'test-pending', edition: 2027, title: 'Test socio-legal conference', organizer: 'Example University',
+    region: 'international' as const, field: 'Law', country: 'Pakistan', countryCode: 'PK',
+    reason: 'Dates conflict', url: 'https://example.org/edition' };
+  const filters = { ...emptyConferenceFilters, country: 'PK', discipline: 'Law', query: 'socio legal' };
+  assert.deepEqual(filterPendingConferences([pending], filters, 'all'), [pending]);
+  assert.deepEqual(filterPendingConferences([pending], { ...filters, country: 'BD' }, 'all'), []);
+  assert.deepEqual(filterPendingConferences([pending], { ...filters, from: '2027-01-01' }, 'all'), []);
+  assert.deepEqual(filterPendingConferences([pending], { ...filters, submission: 'open' }, 'all'), []);
+});
+
+test('same-edition duplicates retain evidence and distinct co-located events', () => {
+  const attempted = '2026-12-15T10:00:00Z';
+  const first = { ...conferences[0], id: 'test-law-edition', title: 'Sample Academic Law Congress', city:'Sample City',
+    start: '2027-11-01', end: '2027-11-02', country: 'Thailand', countryCode: 'TH', region: 'international',
+    provenance: 'organizer', checked: '2026-12-15', url: 'https://example.org/law', source: 'https://example.org/organizer', deadlines: [] };
+  const copy = { ...first, id: 'test-law-listing', title: 'Sample academic law congress', provenance:'discovery lead',
+    url: 'https://example.org/updated-law-link', source: 'https://example.org/listing' };
+  const adjacent = { ...first, id:'test-arts', title:'Sample Academic Arts Congress' };
+  const next = { ...first, id:'test-law-next', start:'2028-11-01', end:'2028-11-02' };
+  const partition = (events: unknown[]) => ({ organization:'Example', url:first.url, method:'Calendar', status:'ok', attempted, success:attempted, events });
+  const feed = parseFeed({ version:1, attempted, sources: {
+    official:partition([first, adjacent, next]), directory:partition([copy]),
+  }});
+  assert.equal(feed.duplicates, 1);
+  assert.deepEqual(feed.events.find(event => event.id === first.id)?.sourceEvidence, [first.source, copy.source]);
+  assert.ok(feed.events.some(event => event.id === adjacent.id));
+  assert.ok(feed.events.some(event => event.id === next.id));
 });

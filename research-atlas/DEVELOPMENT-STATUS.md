@@ -1,5 +1,11 @@
 # Research Atlas development status
 
+## 0.31.0 Global Conference Intelligence · release candidate
+
+- The 15 December snapshot has 331 upcoming or ongoing events, up from 277. Organizer-sourced records rose from 35 to 89. Thailand rose from 1 to 11, Bangladesh from 19 to 22, law from 1 to 9, humanities and arts from 1 to 18, and multidisciplinary research from 2 to 7.
+- Added scheduled IAFOR monitoring and a reviewed-edition ledger. Source partitions preserve earlier data during outages. Country and discipline counts, international pending editions, submission filters and saved-event comparison use actual catalogue records. See [coverage and source limitations](docs/CONFERENCE-COVERAGE.md).
+- Next action: pass the PR and Pages release gates, then verify the exact public version, Thailand and discipline filters, and tracker behavior.
+
 ## 0.30.1 First-visit onboarding and Home cleanup · shipped
 
 - [PR #45](https://github.com/rishadamin001/research-tracker-app/pull/45) merged as 3549102df634b6c9d1d3b57022314d3c40d5c7d4. The seven-step tour ends with Atlas Journey, Idea Lab, Discover and Finish tour. Preferences replay opens Idea Lab on Home and preserves the current mode and local drafts. Direct creation remains available.
