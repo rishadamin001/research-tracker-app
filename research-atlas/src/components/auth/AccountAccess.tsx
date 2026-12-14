@@ -14,13 +14,14 @@ type State =
 export type AccountAccessProps = {
   projects: Project[];
   canRestore: boolean;
+  applySync?: (before: Project, after: Project) => Promise<void>;
   restore: (p: Project) => Project;
   onClose: () => void;
   open: boolean;
   onOpen: () => void;
 };
 
-export function AccountAccess({ projects, canRestore, restore, onClose, open, onOpen }: AccountAccessProps) {
+export function AccountAccess({ projects, canRestore, applySync, restore, onClose, open, onOpen }: AccountAccessProps) {
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [notice, setNotice] = useState('');
   const channel = useRef<BroadcastChannel | null>(null);
@@ -162,6 +163,7 @@ export function AccountAccess({ projects, canRestore, restore, onClose, open, on
                 user={state.user}
                 csrf={state.csrf}
                 projects={projects}
+                applySync={applySync}
                 canRestore={canRestore}
                 restore={restore}
                 onUser={(user) =>

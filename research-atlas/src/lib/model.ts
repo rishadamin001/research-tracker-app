@@ -1,3 +1,4 @@
+import { projectTools } from './project-tools';
 import { z } from 'zod';
 import { researchPlanSchema } from './research-plan';
 import { evidenceClaimLimit, evidenceClaimSchema, findingSummary, screeningCriterionLimit, screeningCriterionSchema, screeningDecisionSchema, screeningDraftSchema, screeningEventLimit, screeningEventSchema } from './evidence-ledger';
@@ -88,6 +89,7 @@ export const projectSchema=z.object({id:z.string(),title:text,discipline:text,do
   researchPlan: researchPlanSchema.prefault({}),
   studyType: z.enum(['quantitative', 'qualitative', 'mixed', 'literature']).optional(),
   writingStudio: writingStudioSchema.optional(),
+  ...projectTools,
   manuscriptVersions: z.array(manuscriptVersion).max(versionLimit)
     .refine(items => new Set(items.map(item => item.id)).size === items.length).optional(),
   methodContext: methodContextSchema.optional(),

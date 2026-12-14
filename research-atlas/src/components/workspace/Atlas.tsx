@@ -1,4 +1,8 @@
 'use client';
+import './project-tools.css';
+import { Today, useToolViews } from './Today';
+import { Synthesis } from '../evidence/Synthesis';
+import { PracticePaths } from '../learning/PracticePaths';
 import { useAtlasNavigation, mainNav, professionalNav, type View } from './useAtlasNavigation';
 import { ManuscriptVersions } from './ManuscriptVersions';
 import { useWorkspaceStorage } from './useWorkspaceStorage';
@@ -103,7 +107,7 @@ export default function Atlas() {
     projects, setProjects, retained, setRetained, active, ready, saveState, setSaveState,
     storageConflict, setStorageConflict, storageOperation, setStorageOperation, recoveryRaw,
     setRecoveryRaw, loadFailed, saveRevision, diskRevision, savedLocalRevision, writeBlocked,
-    selectProject, markDirty
+    selectProject, markDirty, applySync
   } = useWorkspaceStorage(evidenceEditingRef, setNotice);
   const [postponed, setPostponed] = useState<{ projectId: string; token: string }[]>([]);
   const [searchActivity, setSearchActivity] = useState<{ projectId: string; paperIds: ReadonlySet<string> }>();
@@ -136,6 +140,7 @@ export default function Atlas() {
   const navigation = policy.focus ? professionalNav : mainNav;
   const activeNav = policy.focus && (view === 'writing' || view === 'extract') ? view : primaryDestination(view);
   const scope = account.user?.id ?? 'guest';
+  const views = useToolViews(scope);
   const storedProfile = useMemo(() => readFocusProfile(scope), [scope]);
   const [editedProfile,setEditedProfile] = useState<{scope:string; profile:FocusProfile}>();
   const [profileDialog,setProfileDialog] = useState<string>();
@@ -399,6 +404,9 @@ export default function Atlas() {
     return activePapers?.find(paper => (paper.decision === 'unreviewed' || paper.decision === 'maybe') && paper.id && ids.get(paper.id) === 1);
   }, [activePapers]);
   const commandActions: AtlasCommand[] = [
+    { label: 'Practice in Academy', run: () => go('guide') },
+    { label: 'Open submission tracker', run: () => go('publish-hub', undefined, undefined, 'submission'), unavailable: requireProject },
+    { label: 'Open project history and versions', run: () => go('history'), unavailable: requireProject },
     { label: 'Open Home', run: () => go('overview') },
     { label: 'Open Atlas Journey', run: () => go('primer') },
     { label: 'Open active project', run: () => go('roadmap'), unavailable: requireProject },
@@ -473,6 +481,8 @@ export default function Atlas() {
         {isPhone && (evidenceEditing || view === 'writing') && <MobileToolbarMore onClick={() => setMobileSheet('more')} />}
         {supabaseAccounts && <SupabaseAccount {...account} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)} navigate={go}/>}
         {accountsAvailable && !supabaseAccounts && <AccountAccess projects={projects} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)}
+          applySync={ready && !storageOperation && !storageConflict && !recoveryRaw && !evidenceEditing && saveState === 'Saved on this device'
+            ? applySync : undefined}
           canRestore={ready && !storageOperation && !storageConflict && !recoveryRaw && projects.length<100}
           restore={item=>{
             if (!ready || writeBlocked.current || storageOperation || projects.length>=100) throw new Error('Resolve local storage issues or free a project slot before restoring.');
@@ -534,7 +544,10 @@ export default function Atlas() {
         {workspaceModeOpen && !commandsOpen && <WorkspaceModeDialog mode={preferences.interfaceMode ?? 'guided'} onClose={() => setWorkspaceModeOpen(false)} onChoose={interfaceMode => {
           changePreferences({ interfaceMode }); setWorkspaceModeOpen(false);
         }} />}
-        {commandsOpen && <AtlasCommands commands={commandActions} onClose={() => setCommandsOpen(false)} />}
+        {commandsOpen && <AtlasCommands commands={policy.focus ? [
+          ...views[0].views.map(v => ({label:'Load view · ' + v.name, run: () => { views[1]({...views[0], pins:v.pins, activity:v.activity, deadlines:v.deadlines}); go('overview'); }})),
+          ...commandActions.slice().sort((a,b) => Number(views[0].pins.includes(b.label))-Number(views[0].pins.includes(a.label)))
+        ] : commandActions} onClose={() => setCommandsOpen(false)} />}
         {!account.loading && (profileDialog === scope || (setupOnHome && !localProfile)) && <FocusProfileDialog key={scope} profile={localProfile ?? emptyFocus}
           save={saveFocus} close={() => localProfile ? setProfileDialog(undefined) : saveFocus(emptyFocus)} />}
         {policy.walkthroughs && ready && !inZen && isPhone && view === 'writing' && project && <SectionWalkthrough
@@ -569,6 +582,8 @@ export default function Atlas() {
           onResearch={() => go('roadmap')} onWriting={openWriting} />
           {ready && <div className="refined-home-help"><SectionWalkthrough key={'home-help:' + tutorialEpoch} view={view} automatic={false} compact externalTrigger={isPhone} /></div>}
         </>}
+        {view === 'overview' && ready && (project || policy.focus) && <Today key={scope + active} preferences={views} project={project} update={update} commands={commandActions} focus={policy.focus} />}
+        {view === 'guide' && <PracticePaths />}
         {view === 'paper-search' && <>
           <div className="page-heading"><div><span className="eyebrow">LITERATURE</span><h1>Paper search</h1><p>Search a topic or title across scholarly databases.</p></div></div>
           <nav className="discover-tools" aria-label="Discovery tools"><button className="button secondary" aria-pressed={discoverySection === 'search'} onClick={() => setDiscoverySection('search')}>Search</button><button className="button secondary" onClick={() => go('library')}>Explore connections</button><button className="button secondary" aria-pressed={discoverySection === 'notebook'} onClick={() => setDiscoverySection('notebook')}>Search history</button><button className="text-button" onClick={() => go('explore')}>Explore disciplines</button></nav>
@@ -707,6 +722,7 @@ export default function Atlas() {
           {view === 'profile' || view === 'topic' || view === 'question' || view === 'methods' ? <PlanningWorkspace key={`${project.id}-${view}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} saveState={saveState} update={update} next={advance} /> : null}
           {view === 'screen' && project.papers.length > 0 && <BulkScreening key={project.id} project={project} update={update} />}
           {(view === 'screen' || view === 'extract') && <nav className="button-row" aria-label="Literature workspace layout"><button type="button" className="button secondary" aria-pressed={literatureLayout === 'desk'} onClick={() => setLiteratureLayout('desk')}>Evidence Desk</button><button type="button" className="button secondary" aria-pressed={literatureLayout === 'cards'} disabled={evidenceEditing} onClick={() => setLiteratureLayout('cards')}>Cards & matrix</button></nav>}
+          {(view === 'screen' || view === 'extract') && <Synthesis key={'matrix-' + project.id} project={project} update={update} />}
           {(view === 'screen' || view === 'extract') && literatureLayout === 'desk' && <EvidenceDesk key={`${project.id}-${view}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} initialPaperId={sourceSelection?.paperId} update={update} onWrite={(paperId, claimId) => openSource('writing', paperId, claimId)} onNote={openNote} onEditingChange={setOpenEdits} onSelectionChange={paperId => { if (!paperId || project.papers.filter(paper => paper.id === paperId).length !== 1) return; setSourceSelection({ paperId }); window.history.replaceState(window.history.state, '', `#${view}?${new URLSearchParams({ paper: paperId })}`); currentRoute.current = window.location.hash; }} />}
           {guidedCompanion && view === 'discover' && activity && <CompanionActivity project={project} done={activityDone} searching onSearch={() => go('discover')} onReturn={leaveCompanionSearch} />}
           {view === 'discover' || (view === 'screen' || view === 'extract') && literatureLayout === 'cards' ? <EvidenceWorkspace key={`${project.id}-${view}-${searchTopic ?? ''}`} project={project} mode={view} update={update} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} initialQuery={view === 'discover' ? searchTopic : undefined} proposedKeywords={activityKeywords} /> : null}

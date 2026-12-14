@@ -17,3 +17,8 @@
 @media (pointer: coarse) {
   .reader-note-form .button-row > button { min-block-size: 44px; }
 }
+.reader-spread { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; }
+.reader-spread > * { min-width:0; }
+.reader-spread[data-split=true] { grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:.8rem; }
+.atlas-dialog:has(.reader-spread[data-split=true]) { width:min(96vw, 72rem); }
+.reader-spread .atlas-reader-text { user-select:text; }

@@ -20,12 +20,18 @@ test('conference planner exports the selected deadline and keeps edited events',
   await listing.getByRole('button', { name: 'Save to tracker' }).click();
   await expect(listing.getByRole('button', { name: 'Saved', exact: true })).toBeDisabled();
   await page.getByRole('button', { name: 'My tracker (1)' }).click();
+  await page.getByText(/Compare registration fees/).click();
+  await page.getByLabel('Registration fee', {exact:true}).fill('150');
+  await page.getByLabel('Abstract ready').check();
   await page.getByRole('button', { name: 'Edit tracker entry' }).click();
   await page.getByLabel('Private tracker notes').fill('Prepare questions about flood resilience.');
   await page.getByRole('button', { name: 'Save event' }).click();
   await page.reload();
   await page.getByRole('button', { name: 'My tracker (1)' }).click();
   await expect(page.getByText('Prepare questions about flood resilience.')).toBeVisible();
+  await page.getByText(/Compare registration fees/).click();
+  await expect(page.getByLabel('Registration fee', {exact:true})).toHaveValue('150');
+  await expect(page.getByLabel('Abstract ready')).toBeChecked();
   await page.clock.setFixedTime(new Date('2027-01-01T12:00:00Z'));
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(listing).toHaveCount(0);

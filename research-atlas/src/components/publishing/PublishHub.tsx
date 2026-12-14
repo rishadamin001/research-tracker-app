@@ -1,3 +1,4 @@
+import { SubmissionTimeline } from './SubmissionTimeline';
 import { useState } from 'react';
 import { ArrowRight, BookOpen, CalendarDays, ClipboardCheck, Compass, FileCheck2, LibraryBig, Search } from 'lucide-react';
 import { ConferencePlanner } from '@/components/conferences/ConferencePlanner';
@@ -70,6 +71,7 @@ export function PublishHub({ tool, onTool, project, update, onStart, onProjects,
         <p role="status">{checks[check].advice}</p>
       </section>
     </>}
+    {tool === 'submission' && project && <SubmissionTimeline key={project.id} project={project} update={update} />}
     {tool === 'match' && <JournalMatch key={project?.id ?? 'standalone'} project={project} update={update} onProjects={onProjects} />}
     {tool === 'conferences' && <ConferencePlanner project={project} key={project?.id} />}
     {(tool === 'venues' || tool === 'submission') && (project ?

@@ -6,6 +6,8 @@ A free, browser-local academic research workspace for students and early-career 
 
 **[Open Research Atlas](https://rishadamin001.github.io/research-tracker-app/)** · [App guide](research-atlas/README.md) · [Release status](research-atlas/DEVELOPMENT-STATUS.md) · [Report an issue](https://github.com/rishadamin001/research-tracker-app/issues)
 
+See the [workspace tools guide](research-atlas/README.md#workspace-tools) for saved searches, reading and project synchronization.
+
 ## What you can do
 
 Research Atlas includes Guided Explorer, Focus Studio, Manuscript Studio, and the local PDF Reader. The public app supports optional Google sign-in for a private profile. Research projects stay in the browser. The optional local full-stack build also supports private online project copies. [Run the full stack on Windows](research-atlas/docs/LOCAL-DEVELOPMENT.md) · [Account architecture](research-atlas/docs/BACKEND-ARCHITECTURE.md)
@@ -96,7 +98,7 @@ supabase/            Research Atlas profile migrations and isolation tests
 - **Costs:** reading access and author publishing fees are separate. Missing prices remain unavailable rather than being treated as zero.
 - **Conference dates:** source links and check dates help you verify listings. Calendar exports are copies and do not automatically update.
 - **Library:** the unified Library currently derives its view from project references. When you delete a project, papers with no remaining project links stay in the Library with their bibliographic details. Attach local PDFs from the Library and open them at a recorded evidence page. Download PDF files separately when moving to another browser.
-- **Storage:** browser storage can be cleared. The app reads local workspace envelopes 1 through 7 and imports backup versions 1 through 4. Workspace backups that include independent Library references use backup version 4. Reload all older tabs after updating and avoid importing newer backups into older app versions, whose parsers may omit new fields. Keep downloaded backups. Standalone search history is local and exported separately; Research Passport is not a restore backup.
+- **Storage:** browser storage can be cleared. The app reads local workspace envelopes 1 through 8 and imports backup versions 1 through 4. Workspace backups that include independent Library references use backup version 4. Reload all older tabs after updating and avoid importing newer backups into older app versions, whose parsers may omit new fields. Keep downloaded backups. Standalone search history is local and exported separately; Research Passport is not a restore backup.
 - **Coverage:** each provider is bounded to five manually requested pages and does not prove exhaustive coverage. Methods suggestions and completeness prompts do not certify scientific quality. The [Release status](research-atlas/DEVELOPMENT-STATUS.md) records remaining human, device and content review. Completed release checks belong in [Testing](research-atlas/TESTING.md).
 
 ## Development checks

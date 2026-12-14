@@ -1,3 +1,4 @@
+import { SyncReview } from './SyncReview';
 import { useCloudProjects, type Props } from './useCloudProjects';
 import { z } from 'zod';
 import { accountExport, api, cloudRecord, userSchema } from '@/lib/api/client';
@@ -7,12 +8,13 @@ import './account-storage.css';
 import { LocalSaveStatus, projectFingerprint } from './LocalSaveStatus';
 
 export function CloudWorkspace(props: Props) {
+  const sync = useCloudProjects(props);
   const { user, csrf, projects, canRestore, restore, onUser } = props;
   const {
     list, selected, setSelected, review, setReview, consent, setConsent, links, message, setMessage,
     busy, remove, setRemove, conflict, setConflict, verifiedList, owner, refresh, remember, act,
     reviewSelection, upload, update
-  } = useCloudProjects(props);
+  } = sync;
   return (
     <section aria-label="Online project storage" className="account-storage">
       <h3>Online storage</h3>
@@ -119,6 +121,7 @@ export function CloudWorkspace(props: Props) {
                 Revision {row.revision} · {row.paperCount} papers · Saved{' '}
                 {new Date(row.updatedAt).toLocaleString()}
               </p>
+              {props.applySync && linked.map(local => <SyncReview key={local.id} sync={sync} local={local} apply={props.applySync!} />)}
               {linked.map((local) => (
                 <LocalSaveStatus
                   key={local.id}

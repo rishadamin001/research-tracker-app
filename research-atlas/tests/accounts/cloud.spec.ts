@@ -91,11 +91,14 @@ test('explicit migration, revision conflict, restore, account export and account
   const challenge = (await (await page.request.get('/api/v1/auth/csrf')).json()).data;
   const otherWrite = await page.request.put(path, {
     headers: { origin: 'http://127.0.0.1:5814', 'x-atlas-csrf': challenge.csrf },
-    data: { project: record.data, expectedRevision: 1 },
+    data: { project: {...record.data, topic: "Updated from another device"}, expectedRevision: 1 },
   });
   expect(otherWrite.status()).toBe(200);
   await row.getByRole('button', { name: 'Save local edits online' }).click();
   await expect(panel.getByRole('button', { name: 'Review local edits as a separate copy' })).toBeVisible();
+  await row.getByRole('button', {name:/Check updates for/}).click();
+  await row.getByRole('button', {name:'Apply online revision 2'}).click();
+  await expect(row.getByText('Matches the last verified online save.')).toBeVisible();
   await row.getByRole('button', { name: 'Restore as a new local copy' }).click();
   await expect(panel.getByText(/Restored as a new local project/)).toBeVisible();
   const downloading = page.waitForEvent('download');

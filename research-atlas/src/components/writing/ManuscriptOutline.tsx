@@ -14,7 +14,7 @@ export function ManuscriptOutline({ project, active, open, apply, references, se
   const current = outline[index];
   const [editing, setEditing] = useState<'add' | 'rename' | 'remove'>();
   const [title, setTitle] = useState('');
-  const removable = active.startsWith('custom-') && !writingBody(project, active).trim() && !studio.evidenceLinks.some(link => link.sectionId === active);
+  const removable = !studio.comments?.some(c => c.section === active) && active.startsWith('custom-') && !writingBody(project, active).trim() && !studio.evidenceLinks.some(link => link.sectionId === active);
   function move(offset: number) {
     const updated = [...outline];
     [updated[index], updated[index + offset]] = [updated[index + offset], updated[index]];

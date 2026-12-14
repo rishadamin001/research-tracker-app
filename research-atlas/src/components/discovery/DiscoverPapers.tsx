@@ -1,4 +1,5 @@
 'use client';
+import { SearchRadar } from './SearchRadar';
 import { usePublicationSearch, type DiscoveryProps } from './usePublicationSearch';
 import { paperResults } from './paperResults';
 import { matchingPaperTerms } from '@/lib/paper-relevance';
@@ -60,7 +61,14 @@ export function DiscoverPapers(props: DiscoveryProps) {
     <>
       <section className="panel search-panel">
         <h2>{openProjects ? 'Find papers by topic, title, or keyword' : 'Find literature for your question'}</h2>
-        <form role="search" aria-label="Search for research papers" onSubmit={event => { event.preventDefault(); void search(query); }}>
+        {!embedded && <SearchRadar key={project?.id ?? 'guest'} storageKey={'atlas-radar:' + (project?.id ?? 'guest')}
+          current={results?.run} apply={text => { setQuery(text); searchInput.current?.focus(); }} rerun={run => {
+            const options = searchOptionsFromRun(run), from = searchYear(run), open = searchOpenAccess(run);
+            setQuery(run.userQuery); setProvider(run.provider); setYear(from); setOpenAccess(open);
+            setDocumentType(options.documentType); setSourceType(options.sourceType);
+            void search(run.userQuery, from, open, run.provider, options);
+          }} />}
+        <form role="search"  aria-label="Search for research papers" onSubmit={event => { event.preventDefault(); void search(query); }}>
           <div className="search-row">
             <Search size={21} aria-hidden="true" />
             <input

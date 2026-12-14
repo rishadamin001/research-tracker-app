@@ -1,6 +1,6 @@
 # Manuscript recovery
 
-This checkout reads local workspace formats 1–7. Saving a named manuscript version uses format 7 so older tabs cannot silently discard versions. Workspaces with writing materials and no versions may use format 6. Named versions use the existing portable project backup format and count toward the 10 MB file limit. Export individual projects if a whole workspace is too large. Restore with a build that supports versions.
+This checkout reads local workspace formats 1–8. Format 8 protects daily objectives, contradiction records, submission status history and section comments, including comments inside manuscript versions. Saving a named manuscript version uses format 7 so older tabs cannot silently discard versions. Workspaces with writing materials and no versions may use format 6. Named versions use the existing portable project backup format and count toward the 10 MB file limit. Export individual projects if a whole workspace is too large. Restore with a build that supports versions.
 
 # Library references and backups
 

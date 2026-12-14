@@ -2,7 +2,22 @@
 
 A browser-local research workspace for students and early-career researchers. A project roadmap connects research planning, literature, study records, writing, and publication checks. Short examples and guidance appear beside each activity.
 
-The [0.29.0 release](DEVELOPMENT-STATUS.md) includes Guided Explorer for step-by-step help and Focus Studio for direct access to work in progress. Both use the same local projects. Home resumes a manuscript or a research task. Discover searches publications, Atlas Library groups references across projects, and the Reader opens local PDFs.
+The [0.29.1 release](DEVELOPMENT-STATUS.md) includes Guided Explorer for step-by-step help and Focus Studio for direct access to work in progress. Both use the same local projects. Home resumes a manuscript or a research task. Discover searches publications, Atlas Library groups references across projects, and the Reader opens local PDFs.
+
+## Workspace tools
+
+- **Home** shows daily objectives for the active project, recent activity and upcoming project and conference dates. Home displays the current day and keeps the latest 365 objective entries per project.
+- **Focus Studio** offers **Customize workspace** on Home. Pin commands, toggle activity and deadlines, and save up to ten named layouts. Press Ctrl or Command + K to load a layout.
+- **Discover** accepts required terms in the advanced builder. Add alternatives, an exact phrase or an exclusion to filter retrieved titles and abstracts locally. The provider sees the required terms. The filters apply to each retrieved page, so missing abstracts may hide relevant matches. Save up to 15 completed searches per project on this device. Enabling alerts for up to three searches sends their terms to the chosen providers on opening Discover. Alerts compare the first page against previously saved IDs. Save again to update the baseline.
+- **Library** uses a Favorite tag with a Favorites smart collection. Batch correction updates journal or year across all project copies of selected references on the displayed page. Check citation snapshots separately.
+- **Reader** supports highlights and annotations in Page text, up to 30,000 extracted characters per page. Split reading places text beside the PDF when space allows. Highlights are local to this browser, reference, PDF fingerprint and page. Remove them before deleting the attachment if you want to erase them. Scans need embedded text.
+- **Evidence Desk** shows a synthesis matrix under Screen and Extract. Select two studies to record a disagreement, then mark it resolved when reviewed.
+- **Manuscript Studio** supports a nested heading level with Word export, editable plain-text equations and captions, and section comments. Comments stay out of manuscript exports.
+- **Academy** includes four practice paths with Bangla explanations. **Conferences** compares user-entered registration quotes within each currency and keeps submission checklists. Desktop reminders require permission and run while the conference screen is open. Use calendar export for reminders after closing the app.
+- **Publish** connects Journal Match and the shortlist to the submission timeline. Track status updates and use Reviewer replies in the project planner.
+- **Online storage** in the optional full-stack build supports manual two-way project sync. On the second device, restore the online project once. Use **Save local edits online** to publish changes and **Check updates** on the other device to review and apply a newer revision. If both changed, restore the online revision separately and reconcile the copies before saving. This needs the same account and backend on both devices. Public Pages profile sign-in alone does not sync projects.
+
+Project backups include daily objectives, contradictions, section comments and submission updates. Focus layouts, saved search alerts, PDF highlights and conference preferences stay on the device. Anyone using that browser profile may have access to local data.
 
 ## Manuscript versions in this checkout
 

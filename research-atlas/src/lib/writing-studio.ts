@@ -46,6 +46,7 @@ const evidenceLinkSchema = z.object({
   reviewStatus: z.enum(['draft', 'reviewed', 'needs_review']), claimCreatedAt: z.iso.datetime(), linkedAt: z.iso.datetime(),
 });
 export const writingStudioSchema = z.object({
+  comments: z.array(z.object({ id: z.uuid(), section: targetSchema, text: z.string().max(2000), resolved: z.boolean() })).max(200).optional(),
   sections: z.array(sectionSchema).max(30),
   citations: z.array(writingCitationSchema).max(300), evidenceLinks: z.array(evidenceLinkSchema).max(400),
   outline: z.array(outlineEntry).min(writingSectionIds.length).max(30).optional(),

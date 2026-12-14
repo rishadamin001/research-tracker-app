@@ -1,3 +1,4 @@
+import { BatchCorrections } from './BatchCorrections';
 import { useMemo, useState } from 'react';
 import { BookOpen, Search } from 'lucide-react';
 import { collectLibrary, filterLibrary } from '@/lib/atlas-library';
@@ -50,6 +51,7 @@ export function AtlasLibrary(props: Props) {
     {!empty && <section className="panel"><h2>All your references</h2><p role="status">{entries.length} unique reference{entries.length === 1 ? '' : 's'} in your Library.</p>
       <label className="field"><span><Search size={15} aria-hidden="true" />Search your Library</span><input value={query} maxLength={300} onChange={event => { setQuery(event.target.value); setPage(0); }} data-tour="library-search" placeholder="Title, author, DOI, journal, or tag" /></label>
       <div className="two-col"><label className="field"><span>Filter by project</span><select value={projectFilter} onChange={event => { setProjectFilter(event.target.value); setPage(0); }}><option value="">All projects</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}</option>)}</select></label><label className="field"><span>Filter by reading status</span><select value={readingFilter} onChange={event => { setReadingFilter(event.target.value as SavedCollection['reading']); setPage(0); }}><option value="">Any reading status</option><option value="unread">Unread</option><option value="reading">Reading</option><option value="read">Read</option></select></label></div>
+      <BatchCorrections shown={shown} projects={projects} onChangeProjects={onChangeProjects} notify={props.notify} />
       <LibraryCollections filters={{ query, project: projectFilter, reading: readingFilter, kind, year }} onChange={filters => {
         setQuery(filters.query); setProjectFilter(filters.project); setReadingFilter(filters.reading); setKind(filters.kind); setYear(filters.year); setPage(0);
       }} />

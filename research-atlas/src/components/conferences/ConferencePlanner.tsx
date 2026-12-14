@@ -1,3 +1,4 @@
+import { ConferencePrep } from './ConferencePrep';
 import { useEffect, useState } from 'react';
 import { CalendarDays, Plus, ShieldCheck } from 'lucide-react';
 import { External } from '@/components/shared/External';
@@ -115,6 +116,7 @@ export function ConferencePlanner({project,initialQuery = ''}: {project?: Projec
       <div className="conference-tabs" role="group" aria-label="Conference region or tracker">{views.map(item => <button key={item.value} type="button" aria-pressed={view === item.value} onClick={() => { setView(item.value); resetFilters(); setEditor(null); }}>{item.label}{item.value === 'saved' ? ` (${saved.length})` : ''}</button>)}</div>
       {view === 'saved' && <button type="button" className="button" onClick={() => setEditor('new')}><Plus size={17} aria-hidden="true" /> Add my event</button>}
     </div>
+    {saved.length > 0 && <ConferencePrep events={saved.map(e => updateTrackedConference(e, catalogueById.get(e.id)))} today={today} />}
     {message && <p role="status" className="conference-status">{message}</p>}
     {view === 'saved' && !tracker.readable && <p role="alert">This browser could not read your saved tracker. Saving is disabled to protect its contents.</p>}
     {view === 'saved' && editor && <ConferenceEventEditor key={editor === 'new' ? 'new' : editor.id} event={editor === 'new' ? undefined : editor} today={today}

@@ -86,6 +86,27 @@ export function useWorkspaceStorage(evidenceEditingRef: React.RefObject<boolean>
     try { sessionStorage.setItem('atlas-active', id); } catch { /* Session selection is optional. */ }
   }
 
+  async function applySync(before: Project, after: Project) {
+    if (writeBlocked.current || loadFailed.current || saveRevision.current !== savedLocalRevision.current ||
+        !projects.includes(before) || before.id !== after.id || evidenceEditingRef.current) {
+      throw Error('Finish your local changes and check for updates again.');
+    }
+    const next = projects.map(item => item === before ? after : item);
+    setStorageOperation(true);
+    try {
+      // Advance the account link only after the IndexedDB transaction commits.
+      diskRevision.current = await saveWorkspace(next, diskRevision.current, retained);
+      setProjects(next);
+    } catch (error) {
+      if (error instanceof WorkspaceConflictError) {
+        writeBlocked.current = true;
+        setStorageConflict(true);
+        setSaveState('Another tab saved changes — saving paused');
+      }
+      throw error;
+    } finally { setStorageOperation(false); }
+  }
+
   function markDirty() {
     ++saveRevision.current;
     setSaveState(writeBlocked.current ? 'Saving paused — keep a recovery backup' : loadFailed.current ? 'Local storage unavailable' : 'Saving…');
@@ -95,6 +116,6 @@ export function useWorkspaceStorage(evidenceEditingRef: React.RefObject<boolean>
     projects, setProjects, retained, setRetained, active, ready, saveState, setSaveState,
     storageConflict, setStorageConflict, storageOperation, setStorageOperation, recoveryRaw,
     setRecoveryRaw, loadFailed, saveRevision, diskRevision, savedLocalRevision, writeBlocked,
-    selectProject, markDirty
+    selectProject, markDirty, applySync
   };
 }

@@ -15,7 +15,8 @@ test('new workspace envelopes preserve structured writing and refuse unknown fut
   project.studyType = 'literature';
   project.writingStudio = { sections: [{ id: 'introduction', body: 'A traceable structured draft.' }], citations: [], evidenceLinks: [] };
   const loaded = decodeWorkspace({ schemaVersion: workspaceFormatVersion, revision: 4, projects: [project] });
-  assert.equal(workspaceFormatVersion, 7);
+  assert.equal(workspaceFormatVersion, 8);
+  assert.deepEqual(decodeWorkspace({ schemaVersion: 7, projects: [project] }).projects, [project]);
   assert.deepEqual(decodeWorkspace({ schemaVersion: 6, projects: [project] }).projects, [project]);
   assert.equal(decodeWorkspace({ schemaVersion: 5, projects: [project] }).projects[0].id, project.id);
   assert.deepEqual(decodeWorkspace({ schemaVersion: 4, revision: 4, projects: [project] }).projects, [project]);

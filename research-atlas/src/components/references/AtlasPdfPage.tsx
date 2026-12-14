@@ -1,3 +1,4 @@
+import { ReaderHighlights } from './ReaderHighlights';
 import { useEffect, useRef, useState } from 'react';
 import { AnnotationMode, getDocument, GlobalWorkerOptions, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url&no-inline';
@@ -14,6 +15,7 @@ export default function AtlasPdfPage({ file, referenceKey, initialPage }: { file
   const [digest, setDigest] = useState<string>();
   const [notePage, setNotePage] = useState<number>();
   const [requested, setRequested] = useState(initialPage ?? 1);
+  const [split, setSplit] = useState(false);
   const [zoom, setZoom] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [rendered, setRendered] = useState<{ page: number; text?: string; error?: string }>();
@@ -98,14 +100,19 @@ export default function AtlasPdfPage({ file, referenceKey, initialPage }: { file
       <button type="button" className="button secondary small" disabled={pageNumber >= total} onClick={() => goToPage(pageNumber + 1)}>Next</button>
       <button type="button" className="button secondary small" disabled={!pageReady || !digest} aria-haspopup="dialog"
         onClick={() => setNotePage(pageNumber)}>Page note</button>
-      <button type="button" className="button secondary small" aria-label="Zoom PDF" aria-pressed={zoom} onClick={() => setZoom(value => !value)}>Zoom</button>
+      <button type="button" className="button secondary small" aria-pressed={split} onClick={() => setSplit(!split)}>Split reading</button>
+      <button type="button" className="button secondary small" aria-label="Zoom PDF"  aria-pressed={zoom} onClick={() => setZoom(value => !value)}>Zoom</button>
     </div>}
     {total > 0 && initialPage && initialPage > total && <p className="muted">Page {initialPage} is outside this PDF. The last available page is shown.</p>}
+    <div className="reader-spread" data-split={split}>
     <div ref={surface} className="atlas-reader-page" data-zoom={zoom} hidden={!pageReady} tabIndex={zoom && pageReady ? 0 : undefined} role="img" aria-label={'PDF page ' + pageNumber} />
+    {pageReady && rendered.text && digest && <ReaderHighlights key={digest + ':' + pageNumber} text={rendered.text}
+      split={split} storageKey={'atlas-highlight:' + referenceKey + ':' + digest + ':' + pageNumber} />}
+    </div>
     {digest === '' && <p className="muted">Page notes are unavailable because the file could not be identified.</p>}
     {rendered?.error ? <p role="alert">{rendered.error}</p> : !pageReady && <p role="status">{total ? 'Rendering PDF page…' : 'Opening PDF…'}</p>}
     {notePage !== undefined && digest && <ReaderPageNoteDialog referenceKey={referenceKey} digest={digest}
       page={notePage} fileName={file.name} close={() => setNotePage(undefined)} />}
-    {pageReady && <details key={pageNumber}><summary>Page text</summary>{rendered.text ? <p className="atlas-reader-text">{rendered.text}</p> : <p className="muted">{rendered.text === undefined ? 'Loading page text…' : 'No selectable text available on this page.'}</p>}</details>}
+    {pageReady && (!rendered.text || !digest) && <details key={pageNumber}><summary>Page text</summary>{rendered.text ? <p className="atlas-reader-text">{rendered.text}</p> : <p className="muted">{rendered.text === undefined ? 'Loading page text…' : 'No selectable text available on this page.'}</p>}</details>}
   </>;
 }

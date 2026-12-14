@@ -44,6 +44,9 @@ export function LibraryRecord({ entry, projects, retained, onChangeRetained, onS
     metadataSummary.current?.focus();
   }
   return <article data-tour="library-entry" className="panel library-record" aria-label={`Library reference: ${entry.paper.title}`}>
+    <button className="text-button" aria-pressed={entry.tags.includes('Favorite')} onClick={() => apply({
+      tags: entry.tags.includes('Favorite') ? entry.tags.filter(tag => tag !== 'Favorite') : [...entry.tags, 'Favorite']
+    })}>{entry.tags.includes('Favorite') ? '★ Favorited' : '☆ Favorite'}</button>
     <div className="library-record-heading"><div><span className="eyebrow">{entry.paper.publicationDate ?? entry.paper.year ?? 'DATE UNKNOWN'}</span><h2>{entry.paper.title}</h2><p>{entry.paper.authors || 'Authors unavailable'}</p></div><span className="tag">{linkedIds.size} project{linkedIds.size === 1 ? '' : 's'}</span></div>
     <PublicationIdentity title={entry.paper.journal} publisher={entry.paper.publisher} type={entry.paper.venueType} />
     <PaperImpact paper={entry.paper} />

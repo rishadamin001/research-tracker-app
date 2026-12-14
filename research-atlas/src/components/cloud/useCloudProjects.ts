@@ -25,6 +25,7 @@ export type Props = {
   csrf: string;
   projects: Project[];
   canRestore: boolean;
+  applySync?: (before: Project, after: Project) => Promise<void>;
   restore: (p: Project) => Project;
   onUser: (p: Account) => void;
   onExpired: () => void;

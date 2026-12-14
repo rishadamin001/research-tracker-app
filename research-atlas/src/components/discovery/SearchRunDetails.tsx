@@ -19,7 +19,7 @@ export function SearchRunDetails({ run }: { run: SearchRun }) {
     {run.quota?.retryAfterUntil && <p>Provider asks you to wait until <time dateTime={run.quota.retryAfterUntil}>{new Date(run.quota.retryAfterUntil).toLocaleString()}</time></p>}
     <p>This is a bounded discovery search, not an exhaustive review. {run.provider === 'OpenAlex' ? 'OpenAlex cursor continuation requires a key; Atlas uses documented basic paging without one.' : run.provider === 'Europe PMC' ? 'Europe PMC provides public cursor continuation without an API key.' : 'Crossref results here are journal article DOI metadata, using public offset paging.'}</p>
     {run.parserVersion && <p>Atlas parser {run.parserVersion} · provider default relevance order.</p>}
-    {run.unsupportedOperators.length > 0 && <p>Atlas rejects {run.unsupportedOperators.join(', ')} for this provider.</p>}
+    {run.supportedOperators.includes('local metadata filter') ? <p>Atlas filtered retrieved titles and abstracts on this device. Provider counts are before filtering.</p> : run.unsupportedOperators.length > 0 && <p>Atlas rejects {run.unsupportedOperators.join(', ')} for this provider.</p>}
     <p>Provider documentation checked <time dateTime={run.providerDocsDate}>{run.providerDocsDate}</time>.</p>
   </details>;
 }

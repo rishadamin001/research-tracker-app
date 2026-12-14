@@ -64,6 +64,17 @@ test('Atlas Reader opens a saved source beside a draft and at a recorded evidenc
   await expect(desk.getByRole('img', { name: 'PDF page 2' })).toBeVisible();
   await desk.getByText('Page text', { exact: true }).click();
   await expect(desk.getByText('Reader second page', { exact: true })).toBeVisible();
+  await desk.locator('.atlas-reader-text').evaluate(el => {
+    const range = document.createRange();
+    range.setStart(el.firstChild!, 7);
+    range.setEnd(el.firstChild!, 13);
+    window.getSelection()!.removeAllRanges();
+    window.getSelection()!.addRange(range);
+  });
+  await desk.getByRole('button', {name:'Highlight selection'}).click();
+  await expect(desk.locator('.atlas-reader-text mark')).toHaveText('second');
+  await desk.getByLabel('Annotation', {exact:true}).fill('Saved excerpt');
+  await desk.getByRole('button', {name:'Save annotation'}).click();
   await desk.getByRole('button', { name: 'Page note', exact: true }).click();
   const note = page.getByRole('dialog', { name: 'Page 2 note', exact: true });
   await note.getByRole('textbox', { name: 'Note for page 2' }).fill('Revisit the assumptions.');
@@ -93,6 +104,8 @@ test('Atlas Reader opens a saved source beside a draft and at a recorded evidenc
   await open.click();
   const dialog = page.getByRole('dialog', { name: 'Atlas Reader' });
   await expect(dialog.getByRole('img', { name: 'PDF page 2' })).toBeVisible();
+  await dialog.getByRole('button', {name:'Split reading'}).click();
+  await expect(dialog.getByText('Saved excerpt')).toBeVisible();
   await dialog.getByRole('button', { name: 'Page note', exact: true }).click();
   await expect(note.getByRole('textbox', { name: 'Note for page 2' })).toHaveValue('Revisit the assumptions.');
   await note.getByRole('button', { name: 'Close Page 2 note' }).click();

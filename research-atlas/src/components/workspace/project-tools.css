@@ -1,0 +1,23 @@
+.atlas-tools {
+  container-type: inline-size;
+  margin-block: .8rem;
+  padding: .85rem 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 14px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.atlas-tools summary { cursor: pointer; font-weight: 650; padding-block: .65rem; }
+.atlas-tools :is(button, select, input:not([type=checkbox]), summary) { min-height: 44px; max-width: 100%; }
+.atlas-tools :is(form, .button-row, article, .field) { margin-block: .55rem; }
+.atlas-tools :is(input, select, textarea) { min-width: 0; }
+.atlas-tools label:has(input[type=checkbox]) { display:flex; align-items:center; gap:.55rem; min-height:44px; }
+.atlas-tools input[type=checkbox] { width:1.1rem; flex:none; }
+.atlas-tools article { border-inline-start: 3px solid #379787; padding-inline-start: .75rem; }
+.tool-grid { display:grid; gap:.8rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
+.tool-grid > * { min-width:0; }
+.tool-scroll { overflow:auto; max-height:60vh; }
+.tool-scroll table { border-collapse: collapse; width:100%; text-align:start; }
+.tool-scroll :is(th,td) { vertical-align:top; min-width:12rem; padding:.7rem; border-bottom:1px solid currentColor; white-space:pre-wrap; }
+.tool-scroll th { text-align:start; }

@@ -5,7 +5,7 @@ import { Slice } from '@tiptap/pm/model';
 import { Plugin, Selection, TextSelection, type Transaction } from '@tiptap/pm/state';
 import { closeHistory } from '@tiptap/pm/history';
 import { Extension, type Editor } from '@tiptap/core';
-import { Bold, BookOpen, Heading3, Italic, List, ListOrdered, Quote, Redo2, Table2, Terminal, Undo2 } from 'lucide-react';
+import { Bold, BookOpen, Heading3, Heading4, Italic, List, ListOrdered, Quote, Redo2, Table2, Terminal, Undo2 } from 'lucide-react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { manuscriptContent, manuscriptExtensions, manuscriptSource } from './manuscript-editor-content';
 import type { TableAlignment } from '@/lib/manuscript-table';
@@ -34,6 +34,7 @@ type Props = {
 
 const formattingGroups = [
   { label: 'Heading style', tools: [
+    { name: 'Nested heading', icon: Heading4, active: 'heading', apply: (ed: Editor) => ed.chain().focus().toggleHeading({level: 4}).run() },
     { name: 'Heading', icon: Heading3, active: 'heading', apply: (ed: Editor) => ed.chain().focus().toggleHeading({ level: 3 }).run() },
   ] },
   { label: 'Text emphasis', tools: [
@@ -161,7 +162,7 @@ export function ManuscriptEditor({ ref, ...props }: Props) {
   }), [editor]);
 
   const state = useEditorState({ editor, selector: ({ editor: current }) => current && ({
-    active: formattingGroups.flatMap(group => group.tools.filter(tool => current.isActive(tool.active)).map(tool => tool.name)),
+    active: formattingGroups.flatMap(group => group.tools.filter(tool => tool.active === 'heading' ? current.isActive('heading', { level: tool.name === 'Heading' ? 3 : 4 }) : current.isActive(tool.active)).map(tool => tool.name)),
     undo: current.can().undo(), redo: current.can().redo(), table: current.isActive('table'),
     alignment: (() => {
       const selected = tableSelection(current);

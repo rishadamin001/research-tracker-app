@@ -1,3 +1,4 @@
+import { SectionTools } from './SectionTools';
 import { useState, useMemo, type ReactNode } from 'react';
 import { useManuscriptExports } from './useManuscriptExports';
 import { useDraftCitations } from './useDraftCitations';
@@ -203,6 +204,7 @@ export function WritingStudio({ defaultCitation, project, update, interfaceMode 
     <div className="writing-workspace-grid" data-outline={!mobile && showOutline} data-desk={!mobile && showDesk}>
       {showOutline && (mobile ? <AtlasDialog title="Manuscript outline" sheet onClose={() => setShowOutline(false)}>{outline}</AtlasDialog> : outline)}
       <div>
+        <SectionTools key={target} section={target} studio={studio} insert={insertText} save={writingStudio => save({writingStudio})} />
         <div className="writing-editor manuscript-document" data-focused={sectionFocus}>
           {sections.map(item => <section
             key={item.id} hidden={sectionFocus && item.id !== sectionId} id={'draft-' + item.id} className="document-section" aria-label={item.title}>

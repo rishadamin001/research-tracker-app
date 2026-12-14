@@ -98,7 +98,7 @@ export function usePublicationSearch({ suggestedTopic, embedded, openProjects, p
       const { papers, run } = await runPublicationSearch(source, terms, fromYear, onlyOpen, controller.signal, options);
       if (request.current !== controller || controller.signal.aborted) return;
 
-      const earlier = [...(project?.searches ?? localSearches)].reverse().find(item => !item.run?.error && item.run?.provider === run.provider && item.run?.executedQuery === run.executedQuery && item.run?.filters.join(',') === run.filters.join(',') && item.run.resultIds);
+      const earlier = [...(project?.searches ?? localSearches)].reverse().find(item => !item.run?.error && item.run?.provider === run.provider && item.run?.userQuery === run.userQuery && item.run.executedQuery === run.executedQuery && item.run?.filters.join(',') === run.filters.join(',') && item.run.resultIds);
       const unique = newSearchPapers(papers);
       const earlierIds = earlier?.run?.resultIds;
       setNewIds(new Set(earlierIds ? unique.papers.filter(paper => !earlierIds.includes(paper.id)).map(paper => paper.id) : []));
