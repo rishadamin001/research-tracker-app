@@ -1,12 +1,12 @@
 # Research Atlas development status
 
-## 0.30.1 First-visit onboarding · release candidate
+## 0.30.1 First-visit onboarding and Home cleanup · shipped
 
-- Reuse the existing workspace tour completion dialog. Its actions open Atlas Journey, Idea Lab or Discover, or finish the tour in place. The second stop highlights the starting cards on Home and points to Home during replay elsewhere.
-- Preferences replay opens the existing Idea Lab draft on Home and keeps the active workspace mode. Focus Studio and the global New action still offer direct project creation.
-- Home keeps its existing starting actions and contextual resume in both modes. Daily objectives, deadlines and recent activity are available in the project’s My plan panel. Focus mode still has saved views and tool pins there.
-- The dark filter accessibility check waits for the drawer animation to finish. The full verification job has a 35-minute ceiling to allow all browser checks and artifact upload to finish.
-- Next action: run the full PR and Pages gates, then confirm the exact public build and the two guided handoffs in fresh browser sessions.
+- [PR #45](https://github.com/rishadamin001/research-tracker-app/pull/45) merged as 3549102df634b6c9d1d3b57022314d3c40d5c7d4. The seven-step tour ends with Atlas Journey, Idea Lab, Discover and Finish tour. Preferences replay opens Idea Lab on Home and preserves the current mode and local drafts. Direct creation remains available.
+- Neither Home mode renders the daily dashboard. My Research → My plan holds daily objectives, deadlines and recent activity. Focus mode keeps saved views and tool pins in that panel.
+- All 52 focused onboarding cases passed after retesting the updated contrast styling and rerunning local timeouts. Four browser cases verified planning in both modes with and without a project. The [PR gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49278582377) and [Pages release](https://github.com/rishadamin001/research-tracker-app/actions/runs/49286637520/attempts/2) each passed 567 browser cases, 159 frontend tests, 10 backend tests and 4 account cases, with one duplicate mobile sweep skipped. The first Pages attempt reported one Firefox contrast failure. That case passed four focused runs and the unchanged Pages retry.
+- On 14 December 2026, fresh desktop and Pixel 7 emulation confirmed version 0.30.1 and the exact commit on the [public site](https://rishadamin001.github.io/research-tracker-app/#overview). Desktop completed the tour and entered Atlas Journey. Mobile completed the tour, used Idea Lab to create a project without typing, confirmed both Home modes were clear and opened daily planning in My Research. Neither session had horizontal overflow or a page error. Public completion and handoff screenshots are in the workspace's outputs/atlas-first-visit folder.
+- Next action: continue the existing roadmap when requested. Independent literature-provider availability remains tracked in the previous release entry.
 
 ## 0.30.0 Atlas Idea Lab · shipped
 
