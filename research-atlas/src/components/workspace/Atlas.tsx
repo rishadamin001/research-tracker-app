@@ -666,7 +666,6 @@ export default function Atlas() {
             direct={() => { setIdeaOpen(false); requestAnimationFrame(() => openNewProject()); }}
             search={query => { setIdeaOpen(false); setDiscoverySection('search'); go('paper-search', query); }}
             create={createFromIdea} journey={openJourneyFromIdea} />}
-        {view === 'overview' && ready && policy.focus && <Today key={scope + active} preferences={views} project={project} update={update} commands={commandActions} focus />}
         {view === 'guide' && <PracticePaths />}
         {view === 'paper-search' && <>
           <div className="page-heading"><div><span className="eyebrow">LITERATURE</span><h1>Paper search</h1><p>Search a topic or title across scholarly databases.</p></div></div>
@@ -789,7 +788,7 @@ export default function Atlas() {
             <button className="button secondary" onClick={() => go('projects')}>Switch or back up projects</button>
           </div></details>
           <details className="panel"><summary>My plan — timeline, budget & submission</summary>
-            <Today key={scope + active} preferences={views} project={project} update={update} commands={commandActions} focus={false} />
+            <Today key={scope + active} preferences={views} project={project} update={update} commands={commandActions} focus={policy.focus} />
             <PlannerWorkbench project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} />
           </details>
           <ResearchReadiness project={project} onNavigate={go} />

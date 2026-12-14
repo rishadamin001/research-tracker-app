@@ -4,7 +4,7 @@
 
 - Reuse the existing workspace tour completion dialog. Its actions open Atlas Journey, Idea Lab or Discover, or finish the tour in place. The second stop highlights the starting cards on Home and points to Home during replay elsewhere.
 - Preferences replay opens the existing Idea Lab draft on Home and keeps the active workspace mode. Focus Studio and the global New action still offer direct project creation.
-- Guided Home keeps its starting actions and contextual resume. Daily objectives, deadlines and recent activity remain in Focus Studio and the project’s My plan panel.
+- Home keeps its existing starting actions and contextual resume in both modes. Daily objectives, deadlines and recent activity are available in the project’s My plan panel. Focus mode still has saved views and tool pins there.
 - Next action: run the full PR and Pages gates, then confirm the exact public build and the two guided handoffs in fresh browser sessions.
 
 ## 0.30.0 Atlas Idea Lab · shipped

@@ -11,12 +11,16 @@ test('daily plan, views, evidence, library and publication tools persist', async
   project.papers = ['Commuters','Residents'].map(title => paperSchema.parse({
     id:title, title, authors:'Example', journal:'Original', year:2024, url:'https://example.org', source:'RIS', doi:null, oa:null,
   }));
-  const go = async (hash:string) => { await page.goto('./#'+hash); };
+  const go = async (hash:string) => { await page.goto('./#'+hash, { waitUntil: 'domcontentloaded' }); };
   const button = (name:string) => page.getByRole('button',{name,exact:true});
   const dailyPlan = page.locator('section[aria-label="Today"]');
   await go('overview');
   await expect(page.getByRole('heading', { name: 'Start your research' })).toBeVisible();
   await expect(dailyPlan).toHaveCount(0);
+  await setWorkspaceMode(page,'expert');
+  await expect(page.getByRole('heading', { name: 'Research workspace' })).toBeVisible();
+  await expect(dailyPlan).toHaveCount(0);
+  await setWorkspaceMode(page,'guided');
   await go('projects');
   await showBackups(page);
   await page.getByLabel('Import backup',{exact:true}).setInputFiles({
@@ -36,17 +40,23 @@ test('daily plan, views, evidence, library and publication tools persist', async
   await dailyPlan.getByLabel('Check sample').check();
   await go('overview');
   await setWorkspaceMode(page,'expert');
-  await expect(dailyPlan.getByLabel('Check sample')).toBeChecked();
+  await expect(page.getByRole('heading', { name: 'Urban studies (imported)', exact: true })).toBeVisible();
+  await expect(dailyPlan).toHaveCount(0);
   await setWorkspaceMode(page,'guided');
   await expect(dailyPlan).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Continue Research.*Urban studies/ })).toBeVisible();
   await setWorkspaceMode(page,'expert');
+  await expect(dailyPlan).toHaveCount(0);
+  await go('roadmap');
+  const plan = page.getByText('My plan — timeline, budget & submission', { exact: true });
+  await plan.click();
   await expect(dailyPlan.getByLabel('Check sample')).toBeChecked();
   await page.getByText('Customize workspace',{exact:true}).click();
   await page.getByLabel('Pin Open Evidence Desk').check();
   await page.getByLabel('View name').fill('Synthesis');
   await button('Save view').click();
   await page.reload();
+  await plan.click();
   await expect(page.getByLabel('Check sample')).toBeChecked();
   await page.getByRole('region',{name:'Today'}).getByRole('button',{name:'Open Evidence Desk'}).click();
   await page.getByText(/Synthesis matrix ·/).click();
