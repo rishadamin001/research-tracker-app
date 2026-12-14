@@ -19,11 +19,11 @@ export function AtlasHome({ project, ready, hasDraft, ideaDraft, animateRecommen
   return <div className="refined-home">
     <header className="refined-home-heading"><h1>Start your research</h1></header>
     <section className="refined-starts" data-tour="home-paths" aria-label="Choose a starting point">
-      <button className="refined-feature" data-tour="home-journey" aria-labelledby="guided-home-title guided-home-action" aria-describedby="guided-home-badge" onClick={onJourney}>
+      <button className="refined-feature" data-tour="home-journey" onClick={onJourney}>
         <span className="refined-feature-copy">
-          <span id="guided-home-badge" className="refined-feature-badge">Recommended for beginners</span>
-          <strong id="guided-home-title">I’m new to research</strong>
-          <span id="guided-home-action" className="refined-feature-action" data-intro={animateRecommendation && firstRecommendation}>Start guided research <ArrowRight size={17} aria-hidden="true" /></span>
+          <strong>I’m new to research</strong>
+          <span className="refined-feature-badge">Recommended for beginners</span>
+          <span className="refined-feature-action" data-intro={animateRecommendation && firstRecommendation}>Start guided research <ArrowRight size={17} aria-hidden="true" /></span>
         </span>
         <AtlasArtwork kind="compass" />
       </button>
