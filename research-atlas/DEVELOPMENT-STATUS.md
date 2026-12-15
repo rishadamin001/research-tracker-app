@@ -1,5 +1,10 @@
 # Research Atlas development status
 
+## 0.33.0 conference interface refinement · pending verification
+
+- Owner requested a quieter conference search screen. Advanced/date/publication filters, local project suggestions, pending editions, source diagnostics and search guidance now open through compact icon controls. One results count remains; source data, warnings, pagination, calendar and tracker are retained. Updated focused browser cases for the new interaction.
+- This is a follow-up on draft PR #50. Run typecheck, lint, targeted conference and responsive cases, inspect actual desktop/mobile screenshots, and run required release checks before merging. The earlier 599-case result applies to the previous revision, not this change. Do not merge Play PR #48 or claim OnePlus 10T hardware verification.
+
 ## 0.33.0 Bangladesh-first discovery and mobile stabilization · review candidate
 
 - The independent mobile patch starts from public main. A synthetic authenticated session reproduced an account menu clipped in compact landscape at enlarged text. Bounds and scrolling are corrected. ADB detected no phone, so the reported OnePlus 10T font blur remains unconfirmed on hardware.

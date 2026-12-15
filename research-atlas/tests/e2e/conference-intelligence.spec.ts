@@ -3,8 +3,15 @@ import {test,expect} from '@playwright/test';
 test('conference catalogue, edition evidence and future calendar',async({page},info)=>{
   await page.goto('./#conferences');
   const capture=async(name:string)=>{if(process.env.ATLAS_CONFERENCE_CAPTURE) await page.screenshot({path:`${process.env.ATLAS_CONFERENCE_CAPTURE}/${info.project.name}-${name}.png`});};
-  await expect(page.getByText(/Catalogue sources · \d+ monitored/)).toBeVisible();
+  await expect(page.getByText(/Catalogue sources · \d+ monitored/)).toHaveCount(0);
+  await expect(page.getByText('Advanced filters',{exact:true})).toHaveCount(0);
   await capture('list');
+  await page.getByRole('button',{name:'Sources',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'Conference sources'}).getByText(/Catalogue sources · \d+ monitored/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Search tips',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'Search tips'}).getByRole('heading',{name:'Check before you pay or submit'})).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Bangladesh',exact:true}).click();
   await capture('bangladesh');
   const search=page.getByLabel('Search conferences');
@@ -40,7 +47,7 @@ test('project suggestions are optional and explain their match',async({page})=>{
   await expect(page.locator('.manuscript-document')).toBeVisible();
   await page.goto('./#conferences');
   await page.getByRole('button', { name: 'All events', exact: true }).click();
-  await page.getByText('Suggestions for Environmental fieldwork',{exact:true}).click();
+  await page.getByRole('button',{name:'For my project',exact:true}).click();
   const enabled=page.getByLabel('Match my project locally');
   await enabled.check();
   await expect(page.getByText(/Matches “environmental”/).first()).toBeVisible();
@@ -48,5 +55,6 @@ test('project suggestions are optional and explain their match',async({page})=>{
   await expect(page.getByText('· Matches “geosciences”',{exact:false}).first()).toBeVisible();
   await enabled.uncheck();
   await expect(page.getByLabel('Matching terms')).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await expect(page.locator('.conference-card').first()).toBeVisible();
 });

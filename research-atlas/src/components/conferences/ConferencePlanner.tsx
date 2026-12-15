@@ -1,6 +1,6 @@
 import { ConferencePrep } from './ConferencePrep';
 import { useEffect, useState } from 'react';
-import { CalendarDays, Plus, ShieldCheck } from 'lucide-react';
+import { CalendarDays, CircleHelp, Clock, Globe, List, Plus, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { External } from '@/components/shared/External';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import type { Project } from '@/lib/model';
@@ -45,11 +45,12 @@ function readTracker() {
   } catch { return { items: [], original: null, readable: false }; }
 }
 
-export function ConferencePlanner({project,initialQuery = '', focus = false}: {project?: Project; initialQuery?: string; focus?: boolean}) {
+export function ConferencePlanner({project,initialQuery = ''}: {project?: Project; initialQuery?: string; focus?: boolean}) {
   const {feed, warning} = useConferenceFeed();
   const catalogue = feed?.events ?? conferences;
   const catalogueById = new Map(catalogue.map(event => [event.id,event]));
   const [layout,setLayout] = useState('List');
+  const [tool, setTool] = useState<'filters' | 'project' | 'sources' | 'tips' | null>(null);
   const [comparison,setComparison] = useState(false);
   const [selected,setSelected] = useState<Conference>();
   const [personal,setPersonal] = useState(false);
@@ -110,6 +111,7 @@ export function ConferencePlanner({project,initialQuery = '', focus = false}: {p
   }
   countryChoices.sort((a, b) => a[1].localeCompare(b[1]));
   const filterError = conferenceFilterError(filters);
+  const activeFilterCount = Object.entries(filters).filter(([key, value]) => key !== 'query' && value !== emptyConferenceFilters[key as keyof ConferenceFilters]).length;
   const latestCheck = catalogue.reduce((latest, event) => (event.checked ?? '') > latest ? event.checked! : latest, '');
   const updated = view === 'saved' ? new Set(records.filter((event, index) => conferenceScheduleChanged(saved[index], event)).map(event => event.id)) : new Set<string>();
   function setDiscoveryStart(value: StartView) {
@@ -168,11 +170,21 @@ export function ConferencePlanner({project,initialQuery = '', focus = false}: {p
         <option value="">All statuses</option>{Object.entries(submissionLabels).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
       </select></label>
     </div>
-    <div className="conference-toolbar">
-      <p className="conference-curated-count" role="status">{filtered.length} matching · {layout==='List'?Math.min(limit, filtered.length)+' shown':layout} · {catalogue.length} in catalogue</p>
-      <button type="button" className="text-button" onClick={resetFilters}>Reset filters</button>
+    <div className="conference-compact-tools">
+      <div className="conference-tool-buttons" role="group" aria-label="Conference tools">
+        <button type="button" className="button secondary small" aria-haspopup="dialog" aria-label={`Filters (${activeFilterCount} active)`} onClick={() => setTool('filters')}><SlidersHorizontal size={16} aria-hidden="true" />Filters<span className="filter-count" aria-hidden="true">{activeFilterCount}</span></button>
+        {project && <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setTool('project')}><Sparkles size={16} aria-hidden="true" />For my project</button>}
+        <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setTool('sources')}><Globe size={16} aria-hidden="true" />Sources</button>
+        <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setTool('tips')}><CircleHelp size={16} aria-hidden="true" />Search tips</button>
+      </div>
+      <div className="conference-results-bar">
+        <p className="conference-curated-count" role="status">{filtered.length} {filtered.length === 1 ? 'conference' : 'conferences'}</p>
+        <button type="button" className="text-button" onClick={resetFilters}>Reset filters</button>
+        <div className="conference-tabs conference-layout-switch" role="group" aria-label="Conference layout">{([{ name: 'List', Icon: List }, { name: 'Calendar', Icon: CalendarDays }, { name: 'Timeline', Icon: Clock }]).map(({name,Icon})=><button type="button" key={name} aria-pressed={layout===name} onClick={()=>setLayout(name)}><Icon size={16} aria-hidden="true" />{name}</button>)}</div>
+      </div>
     </div>
-    <details open={focus || undefined}><summary>Advanced filters</summary><div className="conference-filters conference-filters-grid">
+    {tool === 'filters' && <AtlasDialog sheet title="Conference filters" onClose={() => setTool(null)}><div className="conference-tool-panel">
+      <section><h3>Advanced filters</h3><div className="conference-filters conference-filters-grid">
       <label>Default discovery view<select value={startView} onChange={e => setDiscoveryStart(e.target.value as StartView)}>{views.filter(item => item.value !== 'saved').map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
       <label>Student eligibility<select value={filters.students} onChange={e => changeFilters({ students: e.target.value })}><option value="">All eligibility</option><option value="any">Students welcome</option><option value="undergraduates">Undergraduates explicitly welcome</option></select></label>
       <label>Submission type<select value={filters.submissionType} onChange={e => changeFilters({ submissionType: e.target.value })}><option value="">All submission types</option><option value="abstract">Abstract</option><option value="paper">Full paper</option><option value="poster">Poster</option></select></label>
@@ -189,40 +201,46 @@ export function ConferencePlanner({project,initialQuery = '', focus = false}: {p
       </select></label>
       <label>Event format<select aria-label="Event format" value={filters.format} onChange={event => changeFilters({ format: event.target.value })}><option value="">All formats</option>{Object.entries(conferenceFormats).map(([value, name]) => <option value={value} key={value}>{name}</option>)}</select></label>
       <label>Sort by<select aria-label="Sort by" value={filters.sort} onChange={event => changeFilters({ sort: event.target.value })}><option value="event">Conference date</option><option value="relevance">Search relevance</option><option value="deadline">Nearest submission deadline</option></select></label>
-    </div></details>
-    <details className="conference-date-filters"><summary>Dates and deadlines</summary><div className="conference-filters conference-filters-grid">
+    </div></section>
+      <section><h3>Dates and deadlines</h3><div className="conference-filters conference-filters-grid">
       <label>From date<input type="date" value={filters.from} onChange={event => changeFilters({ from: event.target.value })} /></label>
       <label>Through date<input type="date" value={filters.through} onChange={event => changeFilters({ through: event.target.value })} /></label>
       <label className="conference-checkbox"><input type="checkbox" checked={filters.open} onChange={event => changeFilters({ open: event.target.checked, submission: '' })} /> Upcoming submission deadline</label>
       <label className="conference-checkbox"><input type="checkbox" checked={filters.showPast} onChange={event => changeFilters({ showPast: event.target.checked })} /> Show past events</label>
-    </div></details>
-    <details><summary>Planning window and publication filters</summary><div className="conference-filters conference-filters-grid">
+    </div></section>
+      <section><h3>Planning and publication</h3><div className="conference-filters conference-filters-grid">
       <label>Planning window<select value="" onChange={e=>{const period=e.target.value;changeFilters({from:period==='0'?'':today,through:period==='0'?'':period.endsWith('m')?shiftMonths(today,parseInt(period)):shiftDate(today,Number(period))});}}><option value="">{filters.through?'Through '+filters.through:'Select a window'}</option><option value="0">All announced dates</option>{[[30,'30 days'],[90,'90 days'],['6m','6 months'],['12m','12 months'],['24m','24 months'],['36m','36 months']].map(([n,label])=><option key={n} value={n}>Next {label}</option>)}</select></label>
       <label>Submission deadline through<input type="date" value={filters.deadlineThrough} onChange={e=>changeFilters({deadlineThrough:e.target.value})}/></label>
       <label>Publisher or platform<select value={filters.publisher} onChange={e=>changeFilters({publisher:e.target.value})}><option value="">All organizations</option>{[...new Set(catalogue.flatMap(e=>e.publications?.map(p=>p.organization)??[]))].map(name=><option key={name}>{name}</option>)}</select></label>
       <label>Indexing evidence<select value={filters.indexing} onChange={e=>changeFilters({indexing:e.target.value})}><option value="">All evidence statuses</option>{[...new Set(catalogue.flatMap(e=>e.indexing?.map(i=>i.status)??['unverified']))].map(name=><option key={name}>{name}</option>)}</select></label>
-    </div></details>
-    {project && <details><summary>Suggestions for {project.title}</summary><label><input type="checkbox" checked={personal} onChange={e=>setPersonal(e.target.checked)}/> Match my project locally</label>{personal && <><label>Matching terms<input value={terms} onChange={e=>setTerms(e.target.value)}/></label>{matches.length ? matches.map(({event,word})=><p key={event.id}><button className="text-button" onClick={()=>setSelected(event)}>{event.title}</button> · Matches “{word}”</p>):<p>No matching terms in these events.</p>}</>}</details>}
-    <div className="conference-tabs">{['List','Calendar','Timeline'].map(name=><button key={name} aria-pressed={layout===name} onClick={()=>setLayout(name)}>{name}</button>)}</div>
-    {filterError && <p role="alert">{filterError}</p>}
+    </div></section>
+      {filterError && <p role="alert">{filterError}</p>}
+      <div className="conference-actions"><button type="button" className="button secondary" onClick={resetFilters}>Clear all</button><button type="button" className="button" disabled={Boolean(filterError)} onClick={() => setTool(null)}>Show {filtered.length} {filtered.length === 1 ? 'conference' : 'conferences'}</button></div>
+    </div></AtlasDialog>}
+    {tool === 'project' && project && <AtlasDialog sheet title="For my project" onClose={() => setTool(null)}><div className="conference-tool-panel"><p className="conference-muted">{project.title}</p><label><input type="checkbox" checked={personal} onChange={e=>setPersonal(e.target.checked)}/> Match my project locally</label>{personal && <><label>Matching terms<input value={terms} onChange={e=>setTerms(e.target.value)}/></label>{matches.length ? matches.map(({event,word})=><p key={event.id}><button className="text-button" onClick={()=>{setTool(null);setSelected(event);}}>{event.title}</button> · Matches “{word}”</p>):<p>No matching terms in these events.</p>}</>}</div></AtlasDialog>}
+    {filterError && tool !== 'filters' && <p role="alert">{filterError}</p>}
     {!curatedCatalogue.accepted && view !== 'saved' && <p className="error" role="alert">The curated catalogue could not be loaded. Try the organizer directories.</p>}
-    <p className="conference-muted conference-freshness">
-      {view === 'saved' ? 'Saved on this device. Calendar exports are separate copies.' : <>{records.length} {view === 'all' ? '' : view === 'bangladesh' ? 'Bangladesh ' : 'international '}events in the catalogue{latestCheck && ` · Latest source check ${showDate(latestCheck)}`}. </>}
-    </p>
-    {view !== 'saved' && filtered.length > 0 && filtered.length < 5 && <p className="conference-muted">Only {filtered.length} matching {filtered.length === 1 ? 'event is' : 'events are'} currently available in the Atlas catalogue. <button type="button" className="text-button" onClick={openDirectories}>Explore additional sources</button></p>}
-    {layout==='List' && pendingEditions.length>0 && <details><summary>Announced editions awaiting confirmed dates ({pendingEditions.length})</summary>{pendingEditions.map(e=><p key={e.id}><External href={e.url}>{e.title} · {e.edition}</External><br/>{e.reason}</p>)}</details>}
+    {view === 'saved' && <p className="conference-muted conference-freshness">Saved on this device. Calendar exports are separate copies.</p>}
     {warning && <p role="status">{warning}</p>}
-    {feed && <details><summary>Catalogue sources · {feed.sources.filter(s => s.frequency !== 'manual review').length} monitored · {feed.sources.filter(s => s.frequency === 'manual review').length} reviewed</summary><p>Upcoming · {upcoming.length-leads-society} organizer-confirmed · {society} society-listed · {leads} community leads. Verify community dates and submission tracks before planning.</p>
+    {tool === 'sources' && <AtlasDialog sheet title="Conference sources" onClose={() => setTool(null)}><div className="conference-tool-panel">
+      <p className="conference-muted">{catalogue.length} events in the catalogue{latestCheck && ` · Latest source check ${showDate(latestCheck)}`}.</p>
+      <p className="conference-muted">Coverage is incomplete. Check organizer details before submitting or paying.</p>
+      {pendingEditions.length>0 && <details open><summary>Announced editions awaiting confirmed dates ({pendingEditions.length})</summary>{pendingEditions.map(e=><p key={e.id}><External href={e.url}>{e.title} · {e.edition}</External><br/>{e.reason}</p>)}</details>}
+      {feed && <details><summary>Catalogue sources · {feed.sources.filter(s => s.frequency !== 'manual review').length} monitored · {feed.sources.filter(s => s.frequency === 'manual review').length} reviewed</summary><p>Upcoming · {upcoming.length-leads-society} organizer-confirmed · {society} society-listed · {leads} community leads. Verify community dates and submission tracks before planning.</p>
       <p>Scheduled checks retain earlier records during outages. Reviewed editions are checked individually. Community data from <a href="https://github.com/ccfddl/ccf-deadlines">CCFDDL</a> · <a href="./data/ccfddl-LICENSE.txt">MIT license</a></p><p>Refresh attempted <time dateTime={feed.attempted}>{new Date(feed.attempted).toUTCString()}</time> · {feed.sources.filter(s=>['ok','unchanged'].includes(s.status)).length} successful · {feed.sources.filter(s=>!['ok','unchanged'].includes(s.status)).length} failing · {feed.sources.reduce((n,s)=>n+s.pending.length,0)} undated · {catalogueCountries(catalogue).length} identified countries · {new Set(catalogue.flatMap(e=>e.disciplines??[])).size} disciplines · {catalogue.filter(e=>e.end>=today).length} upcoming or ongoing · years {[...new Set(catalogue.map(e=>e.start.slice(0,4)))].sort().join(', ')}</p>{feed.sources.map(s=><p key={s.url}><External href={s.url}>{s.organization}</External> · {s.broad ? "Discovery" : "Edition"} · {s.method} · {s.events.length} dated · {s.pending.length} pending · {s.frequency ?? 'daily'} · {s.status} · last successful check {s.success?.slice(0,10)??'unknown'}</p>)}</details>}
+      {!feed && <p className="conference-muted">The packaged catalogue is available; live source diagnostics are unavailable.</p>}
+      <button type="button" className="button secondary" onClick={() => {setTool(null);openDirectories();}}>Explore additional sources</button>
+    </div></AtlasDialog>}
     {selected && <AtlasDialog sheet title="Selected conference" onClose={()=>setSelected(undefined)}><ConferenceCard event={selected} today={today} inTracker={false} isSaved={saved.some(e=>e.id===selected.id)} onEdit={()=>setEditor(selected)} onSave={()=>saveTracker([...saved,selected],'Conference saved to My tracker.')} /></AtlasDialog>}
     {layout!=='List' ? <ConferenceSchedule events={filtered} today={today} timeline={layout==='Timeline'} open={setSelected}/> : filtered.length > 0 ? <div className="conference-grid">{filtered.slice(0, limit).map(event => <ConferenceCard event={event} today={today} key={event.id}
       isSaved={saved.some(item => item.id === event.id)} inTracker={view === 'saved'} scheduleChanged={updated.has(event.id)}
       onEdit={() => setEditor(event)} onSave={() => { if (!saved.some(item => item.id === event.id)) saveTracker([...saved, event], 'Conference saved to My tracker.'); }} />)}</div>
-      : <p className="conference-empty">{view === 'saved' ? saved.length ? 'No matching events in your tracker. Clear your filters or show past events.' : 'Save a listing or add your own event to start your tracker.' : pendingEditions.length && layout==='List' ? 'No dated matches. Check the announcements above.' : 'No matches in the catalogue with these filters. This does not mean no conferences exist. Clear the filters or discover more sources below.'}</p>}
+      : <p className="conference-empty">{view === 'saved' ? saved.length ? 'No matching events in your tracker. Clear your filters or show past events.' : 'Save a listing or add your own event to start your tracker.' : pendingEditions.length && layout==='List' ? 'No dated matches. Open Sources to see pending announcements.' : 'No matches in the catalogue with these filters. This does not mean no conferences exist. Clear the filters or discover more sources below.'}</p>}
     {layout==='List' && filtered.length > limit && <button type="button" className="button secondary" onClick={() => setLimit(limit + pageSize)}>Load more conferences</button>}
-    {view !== 'saved' && <section className="conference-broader-next"><h2>Looking for more events?</h2><button type="button" className="button secondary" onClick={openDirectories}>Discover beyond this list</button></section>}
+    {view !== 'saved' && <div className="conference-more-sources"><button type="button" className="text-button" onClick={openDirectories}>Discover beyond this list</button></div>}
     </div>
     <div className="conference-workspace-panel" hidden={workspace !== 'discover'}><ConferenceDiscovery region={discoveryRegion} onRegionChange={setDiscoveryRegion} onAddLead={addDiscoveredLead} /></div>
+    {tool === 'tips' && <AtlasDialog sheet title="Search tips" onClose={() => setTool(null)}><div className="conference-tool-panel">
     <details><summary>Conference terms</summary><dl>{Object.entries({
       'Call for papers':'An invitation to submit work for review.', Proceedings:'A collection of papers published for a conference.', Indexing:'A database lists a publication or edition.',
       Abstract:'A short summary of your study.', 'Full paper':'The complete manuscript for review.', 'Camera-ready':'The final version prepared for publication.',
@@ -234,5 +252,6 @@ export function ConferencePlanner({project,initialQuery = '', focus = false}: {p
         <External href="https://thinkcheckattend.org/conference-checker/">Open the Think. Check. Attend. checker</External>
       </div>
     </aside>
+    </div></AtlasDialog>}
   </section>;
 }
