@@ -1,10 +1,13 @@
 # Research Atlas development status
 
-## 0.31.0 Global Conference Intelligence · release candidate
+## 0.31.0 Global Conference Intelligence · shipped
 
 - The 15 December snapshot has 331 upcoming or ongoing events, up from 277. Organizer-sourced records rose from 35 to 89. Thailand rose from 1 to 11, Bangladesh from 19 to 22, law from 1 to 9, humanities and arts from 1 to 18, and multidisciplinary research from 2 to 7.
 - Added scheduled IAFOR monitoring and a reviewed-edition ledger. Source partitions preserve earlier data during outages. Country and discipline counts, international pending editions, submission filters and saved-event comparison use actual catalogue records. See [coverage and source limitations](docs/CONFERENCE-COVERAGE.md).
-- Next action: pass the PR and Pages release gates, then verify the exact public version, Thailand and discipline filters, and tracker behavior.
+- [PR #46](https://github.com/rishadamin001/research-tracker-app/pull/46) added the conference update. [PR #47](https://github.com/rishadamin001/research-tracker-app/pull/47) resolved a temporary contrast drop during tour completion, with six focused Firefox and WebKit runs passing.
+- The [final PR gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49437924184), [provider smoke workflow](https://github.com/rishadamin001/research-tracker-app/actions/runs/49441531656) and [Pages release](https://github.com/rishadamin001/research-tracker-app/actions/runs/49441531665) passed. The Pages gate includes 571 passing browser cases, with one duplicate mobile sweep skipped.
+- On 15 December 2026, fresh Edge desktop and Pixel 7 emulation confirmed version 0.31.0 and exact commit `375016e2d8b277ced554c57f5e8687ae6dde5586` on the [public Conference Finder](https://rishadamin001.github.io/research-tracker-app/#conferences). Country and discipline filters, an upcoming submission cutoff, organizer links, save, comparison and tracker reload passed. Screenshots are in the workspace outputs/atlas-conference-intelligence folder.
+- Next action: when expanding coverage, prioritize official sources for Indonesia, the Philippines, the Middle East and Africa. Continue routine data updates through the independent conference refresh workflow.
 
 ## 0.30.1 First-visit onboarding and Home cleanup · shipped
 
