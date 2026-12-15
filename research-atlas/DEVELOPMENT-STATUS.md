@@ -1,9 +1,11 @@
 # Research Atlas development status
 
-## 0.33.0 conference interface refinement · pending verification
+## 0.33.0 Bangladesh-first Conference Finder · shipped
 
 - Owner requested a quieter conference search screen. Advanced/date/publication filters, local project suggestions, pending editions, source diagnostics and search guidance now open through compact icon controls. One results count remains; source data, warnings, pagination, calendar and tracker are retained. Updated focused browser cases for the new interaction.
-- This is a follow-up on draft PR #50. Run typecheck, lint, targeted conference and responsive cases, inspect actual desktop/mobile screenshots, and run required release checks before merging. The earlier 599-case result applies to the previous revision, not this change. Do not merge Play PR #48 or claim OnePlus 10T hardware verification.
+- Mobile tools sit beside search, advanced fields use full-width rows, and keyboard focus returns after dialogs close or moves to Discover directories when selected. The first card rose 329 px at 1440 px and 573 px at 390 px compared with the prior candidate. Typecheck, lint, 22 targeted browser cases and eight focused accessibility and Focus Studio cases passed.
+- [PR #50](https://github.com/rishadamin001/research-tracker-app/pull/50) merged as `f4ccf38db2cf3fb78f14557479dedc0aa338230d` and includes [mobile PR #49](https://github.com/rishadamin001/research-tracker-app/pull/49) through its original commits. The [final PR gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49620710422), [Pages gate and deployment](https://github.com/rishadamin001/research-tracker-app/actions/runs/49625535392), and live provider checks passed. Pages passed 603 browser cases, 161 frontend tests, 10 backend tests and four account cases, with one duplicate mobile sweep skipped.
+- Verified the exact 0.33.0 revision on the [public site](https://rishadamin001.github.io/research-tracker-app/#conferences) on 16 December 2026 in desktop and Pixel 7 emulation, including both feeds, the Bangladesh student-law filter, ICS download, tracker persistence and keyboard focus. The [active production refresh workflow](https://github.com/rishadamin001/research-tracker-app/actions/runs/49626967030) validated and published 343 distinct and 341 upcoming or ongoing events. It is configured daily at 10:23 Dhaka time. Play PR #48 remains a separate draft. The OnePlus 10T symptom still needs physical-device verification.
 
 ## 0.33.0 Bangladesh-first discovery and mobile stabilization · review candidate
 
