@@ -36,7 +36,7 @@ async function startFreshTour(page: Page) {
 test('first visit opens the existing guided Journey from the completion screen', async ({ page }) => {
   const completion = await startFreshTour(page);
   const { violations } = await new AxeBuilder({ page }).include('.tour-coach').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  expect(violations.map(({ id }) => id)).toEqual([]);
+  expect(violations.flatMap(({ id, nodes }) => nodes.map(({ target, failureSummary }) => ({ id, target, failureSummary })))).toEqual([]);
   await completion.getByRole('button', { name: /^Start guided research/ }).click();
   await expect(page).toHaveURL(/#primer$/);
   await expect(page.getByRole('heading', { name: 'What are you curious about?' })).toBeVisible();
