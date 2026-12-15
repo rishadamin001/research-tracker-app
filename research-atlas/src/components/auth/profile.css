@@ -19,7 +19,7 @@
 @media (prefers-reduced-motion: reduce) { .atlas-account-dropdown { animation: none; } }
 [data-motion="off"] .atlas-account-dropdown { animation: none; }
 @media (761px <= width < 1024px) {
-  .atlas-account-dropdown { width: min(12rem, 36vw); }
+  .atlas-account-dropdown { inset-inline-start: 0; inset-inline-end: auto; width: min(12rem, 36vw); }
 }
 .atlas-profile { max-width: 58rem; margin-inline: auto; overflow-wrap: anywhere; }
 .atlas-profile .panel { padding: clamp(14px, 3vw, 24px); }

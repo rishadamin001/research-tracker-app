@@ -71,6 +71,11 @@ try {
   assert.ok(landscapeBounds && landscapeBounds.x >= 0 &&
     landscapeBounds.x + landscapeBounds.width <= 768 && landscapeBounds.y + landscapeBounds.height <= 360,
   'The authenticated menu stays reachable with large text in landscape');
+  assert.equal(await menu.getByRole('button', { name: 'My Profile' }).evaluate(button => {
+    const { x, y, width, height } = button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(x + 16, y + height / 2)) &&
+      button.contains(document.elementFromPoint(x + width - 16, y + height / 2));
+  }), true, 'The sidebar must not cover account actions');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
   await page.setViewportSize({width: 390, height: 844});
