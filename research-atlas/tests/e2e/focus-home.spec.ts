@@ -48,7 +48,9 @@ test('Focus profile, active projects and catalogue share one workspace', async (
   await page.goBack();
   await home.getByText('All conferences').click();
   await expect(page.getByLabel('Search conferences')).toHaveValue('');
-  await expect(page.getByLabel('Evidence source')).toHaveValue('');
+  await page.getByRole('button', { name: /^Filters/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Conference filters' }).getByLabel('Evidence source')).toHaveValue('');
+  await page.keyboard.press('Escape');
   await overview();
   for (const [discipline,title,accent] of [
     ['Computing & engineering','Synthetic study · Computer vision','Indigo'],

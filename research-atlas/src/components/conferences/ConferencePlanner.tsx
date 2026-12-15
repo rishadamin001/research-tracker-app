@@ -164,7 +164,7 @@ export function ConferencePlanner({project,initialQuery = ''}: {project?: Projec
       onSave={entry => { if (saveTracker([...saved.filter(item => item.id !== entry.id), entry], 'Event saved on this device.')) setEditor(null); }} />}
     <label className="conference-query">{view === 'saved' ? 'Search my tracked events' : 'Search conferences'}<input type="search" maxLength={200} value={filters.query} onChange={event => changeFilters({ query: event.target.value })} placeholder="Title, topic, organizer, publisher or city" /></label>
     <div className="conference-tool-buttons" role="group" aria-label="Conference tools">
-      <button type="button" className="button secondary small" aria-haspopup="dialog" aria-label={`Filters (${activeFilterCount} active)`} onClick={() => setTool('filters')}><SlidersHorizontal size={16} aria-hidden="true" />Filters<span className="filter-count" aria-hidden="true">{activeFilterCount}</span></button>
+      <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setTool('filters')}><SlidersHorizontal size={16} aria-hidden="true" />Filters<span className="filter-count">{activeFilterCount}</span></button>
       {project && <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setTool('project')}><Sparkles size={16} aria-hidden="true" />For my project</button>}
       <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setTool('sources')}><Globe size={16} aria-hidden="true" />Sources</button>
       <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setTool('tips')}><CircleHelp size={16} aria-hidden="true" />Search tips</button>
