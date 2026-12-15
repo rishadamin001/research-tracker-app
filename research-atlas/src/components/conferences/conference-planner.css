@@ -163,3 +163,38 @@
   min-height: 44px;
   padding: .35rem .6rem;
 }
+
+/* Compact discovery; filters and provenance open on demand. */
+.conference-planner, .conference-planner .conference-workspace-panel { gap:.75rem; }
+.conference-planner .conference-intro { padding:clamp(.75rem,2vw,1.15rem); }
+.conference-tool-buttons, .conference-results-bar { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; min-width:0; }
+.conference-tool-buttons .button { display:inline-flex; align-items:center; gap:.45rem; min-height:44px; white-space:normal; }
+.conference-tool-buttons svg, .conference-layout-switch svg { flex:none; }
+.conference-tool-buttons .filter-count { display:inline-flex; align-items:center; justify-content:center; min-width:1.5rem; min-height:1.5rem; padding-inline:.25rem; border-radius:.5rem; background:var(--accent-soft); color:var(--ink); font-size:.78rem; font-weight:650; }
+.conference-results-bar { padding-block:.25rem; }
+.conference-layout-switch { margin-inline-start:auto; }
+.conference-layout-switch button { display:inline-flex; align-items:center; gap:.4rem; min-height:44px; }
+.conference-tool-panel { display:grid; gap:1rem; padding-block:.75rem; min-width:0; overflow-wrap:anywhere; }
+.conference-tool-panel section { display:grid; gap:.65rem; min-width:0; }
+.conference-tool-panel section + section { border-top:1px solid var(--line); padding-top:1rem; }
+.conference-tool-panel h3, .conference-tool-panel p { margin-block:0 .45rem; }
+.conference-more-sources { justify-self:center; }
+@media (max-width:540px) {
+  .conference-planner, .conference-planner .conference-workspace-panel { gap:.55rem; }
+  .conference-workspace-switch, .conference-region-switch, .conference-shortcuts {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem;
+  }
+  .conference-shortcuts { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .conference-region-switch { flex: 1 1 100%; }
+  .conference-workspace-switch button, .conference-region-switch button, .conference-shortcuts button {
+    min-height:44px; min-width:0; padding:.35rem; line-height:1.25; overflow-wrap:anywhere;
+  }
+  .conference-tool-buttons .button { flex:1 1 auto; justify-content:center; }
+  .conference-layout-switch { margin-inline-start:0; flex:1 1 100%; }
+  .conference-results-bar { gap:.5rem; }
+  .conference-planner .conference-tool-panel .conference-filters-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media (375px <= width <= 540px) {
+  .conference-workspace-panel > .conference-filters-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .conference-workspace-panel > .conference-filters-grid select { padding-inline: .45rem; }
+}

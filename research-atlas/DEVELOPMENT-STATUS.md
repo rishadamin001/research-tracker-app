@@ -1,5 +1,21 @@
 # Research Atlas development status
 
+## 0.33.0 conference interface refinement · pending verification
+
+- Owner requested a quieter conference search screen. Advanced/date/publication filters, local project suggestions, pending editions, source diagnostics and search guidance now open through compact icon controls. One results count remains; source data, warnings, pagination, calendar and tracker are retained. Updated focused browser cases for the new interaction.
+- This is a follow-up on draft PR #50. Run typecheck, lint, targeted conference and responsive cases, inspect actual desktop/mobile screenshots, and run required release checks before merging. The earlier 599-case result applies to the previous revision, not this change. Do not merge Play PR #48 or claim OnePlus 10T hardware verification.
+
+## 0.33.0 Bangladesh-first discovery and mobile stabilization · review candidate
+
+- The independent mobile patch starts from public main. A synthetic authenticated session reproduced an account menu clipped in compact landscape at enlarged text. Bounds and scrolling are corrected. ADB detected no phone, so the reported OnePlus 10T font blur remains unconfirmed on hardware.
+- Preserve the 0.32.0 Play candidate in PR #48. That branch needs the standalone mobile change integrated after review.
+- The one-time PWA recommendation follows welcome dismissal or tour exit and uses the browser's actual install event. Installed modes and returning visitors skip the recommendation. Preferences keeps manual installation.
+- The Bangladesh-first candidate starts at 340 upcoming or ongoing records versus 331. It has 26 Bangladesh events, 13 law events, five verified remote options and four verified open calls. ASIL, Gazipur Agricultural University and AOM passed a real collector run. See [coverage and source registry](docs/CONFERENCE-COVERAGE.md).
+- The collector ran the complete scheduled-source sequence locally against an isolated feed copy. The resulting 341 upcoming records validated. One newer community event was left out of the packaged comparison snapshot. The candidate has not run on the production schedule.
+- [Mobile PR #49](https://github.com/rishadamin001/research-tracker-app/pull/49) passed the [full gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49603958059/attempts/2) after the browser package mirror recovered. The account menu was clipped by the sidebar in landscape at 200% text size. Chromium emulation at 320, 360, 390, 412, 430 and 768 CSS px plus Focus Studio project tests passed. Before-and-after screenshots are in the workspace outputs/atlas-bangladesh-mobile folder.
+- [Draft PR #50](https://github.com/rishadamin001/research-tracker-app/pull/50) implementation `290b3428160fbae8c9dbfe90999f54498dc911bf` passed the [full release gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49604842937) with 599 browser cases, 161 frontend tests, 10 backend tests and four account cases, with one duplicate mobile sweep skipped. [Live literature checks](https://github.com/rishadamin001/research-tracker-app/actions/runs/49604842931) also passed. Includes calendar and tracker persistence coverage. Public Pages remains 0.31.0.
+- Next action: review the mobile-only PR and the conference/PWA candidate separately. Reproduce the original blur on the OnePlus 10T before closing the device report. Keep PR #48 and its migration separate.
+
 ## 0.31.0 Global Conference Intelligence · shipped
 
 - The 15 December snapshot has 331 upcoming or ongoing events, up from 277. Organizer-sourced records rose from 35 to 89. Thailand rose from 1 to 11, Bangladesh from 19 to 22, law from 1 to 9, humanities and arts from 1 to 18, and multidisciplinary research from 2 to 7.

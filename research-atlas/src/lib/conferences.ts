@@ -21,15 +21,18 @@ export const conferenceChecks = {
 export type ConferenceCheck = keyof typeof conferenceChecks;
 export const conferenceCheckKeys = Object.keys(conferenceChecks) as ConferenceCheck[];
 const reviewNotes = z.partialRecord(z.enum(conferenceCheckKeys), z.string().trim().min(1).max(600));
+const evidenceLink = z.string().max(1200).refine(value => Boolean(safeConferenceUrl(value)));
 const deadlineSchema = z.object({
   date: dateField,
+  opens: dateField.optional(),
+  observedOpen: dateField.optional(),
   label: z.string().min(1).max(100),
   cutoff: z.string().max(120).optional(),
   track: z.string().max(100).optional(),
   personal: z.boolean().optional(),
   kind: z.enum(['abstract', 'paper', 'extended', 'poster', 'acceptance', 'camera-ready', 'author-registration', 'early-registration', 'registration', 'other']).optional(),
   at: utcTime.optional(),
-});
+}).refine(deadline => !deadline.opens || deadline.opens <= deadline.date);
 export const conferenceSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/).max(100),
   title: z.string().trim().min(1).max(200),
@@ -49,6 +52,9 @@ export const conferenceSchema = z.object({
   provenance: z.enum(['organizer','society calendar','discovery lead']).optional(),
   eventType: z.enum(['Conference','Symposium','Congress','Workshop','Research meeting','School','Other academic event']).optional(),
   submissionStatus: z.enum(['closed','attendance only']).optional(),
+  submissionUrl: evidenceLink.optional(),
+  remotePresentation: evidenceLink.optional(),
+  studentEligibility: z.enum(['students', 'undergraduates']).optional(),
   publications: z.array(z.object({
     organization: z.string().max(120), outlet: z.string().max(180), role: z.enum(['proceedings','platform','poster abstracts','special issue','invitation','historical proceedings','abstract book','technical sponsor','sponsor','organizer','host']),
     series: z.string().max(180).optional(), journal: z.string().max(180).optional(),

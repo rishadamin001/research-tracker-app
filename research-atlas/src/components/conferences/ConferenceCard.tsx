@@ -5,10 +5,10 @@ import { Bookmark, CalendarDays, Check, Clock3, MapPin } from 'lucide-react';
 import { External } from '@/components/shared/External';
 import { conferenceCheckKeys, conferenceChecks, nextDeadline, shiftDate, showDate, type Conference } from '@/lib/conferences';
 import { ConferenceCalendarActions } from './ConferenceCalendarActions';
-import { conferenceFeeLabel, conferenceFormats, conferenceProvenance, eventKind } from '@/lib/conference-filters';
+import { conferenceFeeLabel, conferenceFormats, conferenceProvenance, eventKind, hasOpenCall } from '@/lib/conference-filters';
 
-export function ConferenceCard({ event, today, isSaved, inTracker, onSave, onEdit }: {
-  event: Conference; today: string; isSaved: boolean; inTracker: boolean; onSave: () => void; onEdit: () => void;
+export function ConferenceCard({ event, today, isSaved, inTracker, scheduleChanged, onSave, onEdit }: {
+  event: Conference; today: string; isSaved: boolean; inTracker: boolean; scheduleChanged?: boolean; onSave: () => void; onEdit: () => void;
 }) {
   const [details,setDetails]=useState(false);
   const submission = nextDeadline(event, today, true);
@@ -30,6 +30,7 @@ export function ConferenceCard({ event, today, isSaved, inTracker, onSave, onEdi
     </div>
     <small className="conference-tier" data-lead={lead}>{eventKind(event)} · {conferenceProvenance(event)}</small>
     <h2>{event.title}</h2>
+    {scheduleChanged && <p role="status">The organizer’s schedule or status changed. Check dates before using older calendar copies.</p>}
     {event.organizer && <p className="conference-muted">{event.organizer}</p>}
     {event.disciplines && event.disciplines.length > 1 && <small className="conference-muted">{event.disciplines.slice(1).join(' · ')}</small>}
     {event.fees?.[0] && <p className="conference-muted">{conferenceFeeLabel(event.fees[0])}</p>}
@@ -42,7 +43,8 @@ export function ConferenceCard({ event, today, isSaved, inTracker, onSave, onEdi
     </div>
     {!submission && event.checked && <small>{event.submissionStatus === 'closed' ? 'Submissions closed' :
       event.submissionStatus === 'attendance only' ? 'Attendance only' : submitted ? 'Listed submission deadlines passed' : 'Submission dates unknown'}</small>}
-    {submission && <small>{lead ? 'Submission deadline reported by the listing' : 'Upcoming submission deadline'}</small>}
+    {submission && <small>{lead ? 'Submission deadline reported by the listing' : hasOpenCall(event, today) ? 'Organizer-confirmed open call' : 'Upcoming submission deadline'}</small>}
+    {event.studentEligibility && <small>{event.studentEligibility === 'undergraduates' ? 'Undergraduate opportunity' : 'Students welcome'}</small>}
     {event.publications && <div className="conference-publication">{[...new Set(event.publications.map(p => p.organization))].map(name=><PublicationIdentity key={name} publisher={name} title={event.publications!.find(p=>p.organization===name)!.outlet}/>)}<small>{historical ? 'Previous edition only' : event.publications[0]?.role==='platform' ? 'Conditional platform submission' :
         event.publications.length+' publication '+(event.publications.length === 1 ? 'route' : 'routes')}</small></div>}
     {event.indexing?.map(i => <small key={i.database}>{i.database} · {i.status}</small>)}
@@ -55,6 +57,8 @@ export function ConferenceCard({ event, today, isSaved, inTracker, onSave, onEdi
     <div className="conference-source">
       {event.url && <External href={event.url}>{event.checked ? (lead || event.provenance === 'society calendar' ? 'Listed event page' : 'Organizer’s event page') : 'Saved event source'}</External>}
       <small>{event.checked ? `Source checked ${showDate(event.checked)}${stale ? ' · Recheck dates' : ''}` : 'Personal tracker entry · details not checked by Atlas'}</small>
+      {event.remotePresentation && <External href={event.remotePresentation}>Remote presentation details</External>}
+      {event.submissionUrl && <External href={event.submissionUrl}>Online submission instructions</External>}
     </div>
     <div className="conference-actions">
       {inTracker ? <button type="button" className="button secondary" onClick={onEdit}>Edit tracker entry</button>

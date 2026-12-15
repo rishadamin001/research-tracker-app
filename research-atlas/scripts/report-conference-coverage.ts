@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { parseFeed } from '../src/lib/conference-feed';
 import { isCalendarDate, isSubmissionDeadline, localDateKey, nextDeadline } from '../src/lib/conferences';
-import { conferenceSubmission } from '../src/lib/conference-filters';
+import { conferenceSubmission, hasOpenCall } from '../src/lib/conference-filters';
 
 const date = process.argv[2] ?? localDateKey();
 if (!isCalendarDate(date)) throw Error('Use a valid ISO report date.');
@@ -16,6 +16,9 @@ const counts = (values: string[]) => {
 console.log(JSON.stringify({
   asOf: date, unique: events.length, upcoming: upcoming.length, duplicates,
   openSubmissions: upcoming.filter(event => nextDeadline(event, date, true, Date.parse(date + 'T00:00:00Z'))).length,
+  verifiedOpenCalls: upcoming.filter(event => hasOpenCall(event, date, Date.parse(date + 'T00:00:00Z'))).length,
+  verifiedRemotePresentation: upcoming.filter(event => event.remotePresentation).length,
+  verifiedRemoteOpenCalls: upcoming.filter(event => event.remotePresentation && hasOpenCall(event, date, Date.parse(date + 'T00:00:00Z'))).length,
   knownSubmissionDeadlines: upcoming.filter(event => event.deadlines.some(isSubmissionDeadline)).length,
   unknownSubmissionStatus: upcoming.filter(event => conferenceSubmission(event, date) === 'unknown').length,
   automatedSources: sources.filter(source => source.frequency !== 'manual review').length,

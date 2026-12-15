@@ -1,4 +1,42 @@
-# Conference coverage at 15 December 2026
+# Bangladesh-first release candidate
+
+The 15 December comparison uses the same date and the two packaged snapshots. Upcoming and ongoing records exclude cancellations and postponements. Bangladesh is the first-use view. The preference, international view and remote shortcut are available without location access.
+
+| Measure | Public 0.31.0 baseline | Candidate |
+| --- | ---: | ---: |
+| Unique records | 333 | 342 |
+| Upcoming or ongoing | 331 | 340 |
+| Bangladesh | 22 | 26 |
+| Law | 9 | 13 |
+| Organizer-sourced | 89 | 98 |
+| Upcoming submission deadlines | 119 | 125 |
+| Society listings | 11 | 11 |
+| Community leads | 231 | 231 |
+| Verified open calls with announced windows or a recent explicit open notice | 0 | 4 |
+| Events with edition-specific remote presentation evidence | 0 | 5 |
+| Verified open calls with remote presentation | 0 | 1 |
+| Scheduled source partitions | 19 | 22 |
+
+Changes by other disciplines: business and management 3 → 4, economics and finance 6 → 7, engineering and technology 12 → 13, natural sciences 11 → 13, and social sciences 21 → 23. Other discipline totals stay as listed in the 0.31.0 After column below. Country changes besides Bangladesh: Australia 6 → 7, India 3 → 4, Taiwan 3 → 4, and unknown or online-only location 21 → 23. Other countries stay as shown below. These counts measure catalogue coverage, and dates and participation terms should be checked with the organizer.
+
+The open-call filter uses an announced opening date or an explicit notice checked within the last 14 days, in addition to a future or same-day cutoff. An online submission form, a virtual audience, or a hybrid label alone does not prove off-site presentation. The remote filter requires a separate evidence link. [IUB undergraduate conference](https://iub.ac.bd/page/4th-IUB-Undergraduate-Law-Students-Research-Conference-2027) · [ACSS remote presentation](https://acss.iafor.org/call-for-papers/) · [ISA Virtual call](https://www.isanet.org/Conferences/Virtual-2027/Call)
+
+## Source candidate registry
+
+Discovery candidates are manually checked. Only the sources named in the collector registry run automatically. Start with the [Bangladesh UGC directory](https://ugc.gov.bd/service-details/permanent-campus-information) and official university or society announcements. A checked source link is not approval to reuse its page or crawl additional paths.
+
+| Candidate group | Approach and current coverage |
+| --- | --- |
+| Dhaka and Gazipur | [University of Dhaka](https://www.du.ac.bd/), [BUET](https://www.buet.ac.bd/), [IUB](https://iub.ac.bd/), [NSU](https://www.northsouth.edu/), [BRAC University](https://www.bracu.ac.bd/), [EWU](https://www.ewubd.edu/), [AIUB](https://www.aiub.edu/), [UIU](https://www.uiu.ac.bd/), [DIU](https://daffodilvarsity.edu.bd/), [ULAB](https://ulab.edu.bd/), [AUB](https://aub.ac.bd/), [Jahangirnagar University](https://juniv.edu.bd/), [BMU](https://bmu.ac.bd/) and [MIST](https://mist.ac.bd/). Existing approved edition feeds remain. Gazipur Agricultural University's official event page is newly monitored. The IUB page renders its announcement in a browser and was reviewed manually. |
+| Other divisions | [University of Rajshahi](https://www.ru.ac.bd/), [University of Chittagong](https://cu.ac.bd/), [SUST](https://www.sust.edu/), [Khulna University](https://ku.ac.bd/), [Bangladesh Agricultural University](https://bau.edu.bd/) and [JUST](https://just.edu.bd/). The current SUST social science and JUST materials events are reviewed editions. The generic HTTP responses carry little conference data. Keep looking for readable official calendars and Bangla announcements. |
+| Law | ASIL's public listing supplies Event JSON-LD and now runs automatically. The adapter selects academic meetings and research forums and excludes seminars and training. [ESIL](https://esil-sedi.eu/events/) has a public calendar, but the tested calendar-export path returned HTML and contains duplicate-language listings. [ICON·S](https://www.icon-society.org/icon-s-annual-conference/), [Law and Society](https://www.lawandsociety.org/) and [ALSA](https://www.alsa.asia/) remain manual evidence while reusable feeds are evaluated. |
+| Business and other disciplines | AOM's public annual scholarly call is monitored and its journal calls are excluded. The existing IAFOR public organizer calendar continues. The separate ACSS, SEACE and SEACAH call pages substantiate virtual presentation on those editions. |
+
+The new sources ran through the existing collector with robots checks, HTTPS-only nonredirecting requests, timeouts and conditional ETags where offered. Work is ordered by oldest attempt and bounded. The snapshot keeps a 2 MB cap and the existing offline last-known-good behavior. A routine unchanged run skips its data commit except for a weekly freshness update. An explicit organizer cancellation or postponement keeps the saved identity and personal notes. External calendar exports are separate copies.
+
+Further verified coverage is needed across Bangladeshi institutions and disciplines. The candidate remains below 100 Bangladesh events, 200 law events and 1,500 total upcoming opportunities. There are no additional recurring services.
+
+## 0.31.0 coverage at 15 December 2026
 
 Compared the packaged catalogue from main's 15 December refresh (`55a69e9`) with the expanded snapshot. Counts use 15 December for both catalogues. Upcoming includes ongoing events and excludes cancelled and postponed records. A future deadline is a source-reported cutoff. Confirm current submission availability on the event page.
 

@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import refresh_conferences as refresh
-from conference_discovery import interval, calls, university_event, organizer_calendar
+from conference_discovery import interval, calls, university_event, organizer_calendar, asil_calendar
 
 
 class RefreshTests(unittest.TestCase):
@@ -71,6 +71,24 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual(pending['events'], [])
         self.assertEqual(pending['pending'][0]['countryCode'], 'PK')
         self.assertNotIn('start', pending['pending'][0])
+
+    def test_law_calendar_accepts_research_forum_and_detects_changes(self):
+        base = dict(name='Research Forum', url='https://asil.org/event/abc/',
+                    startDate='2027-06-28', endDate='2027-06-29',
+                    location={'name':'Host school', 'address':'Taipei, TWN'})
+        def script(**updates):
+            return '<script type="application/ld+json">'+refresh.json.dumps(dict(base, **updates, **{'@type':'Event'}))+'</script>'
+        def read(body):
+            return list(asil_calendar(body, 'https://asil.org/events/'))
+        old = read(script())
+        self.assertEqual(old[0]['disciplines'], ['Law'])
+        self.assertEqual(old[0]['countryCode'], 'TW')
+        self.assertEqual(read(script(name='Training session')), [])
+        new = read(script(startDate='2027-06-29', eventStatus='https://schema.org/EventCancelled'))
+        self.assertEqual(refresh.reconcile(old, new)[0]['status'], 'cancelled')
+        self.assertEqual(refresh.reconcile(old, new)[0]['start'], '2027-06-29')
+        with self.assertRaises(ValueError):
+            read(script(url='https://example.org/event/abc/'))
 
     def test_reject_empty_or_surprising_replacement(self):
         with self.assertRaises(ValueError):

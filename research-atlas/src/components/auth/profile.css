@@ -8,16 +8,18 @@
 .atlas-account-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .atlas-account-dropdown {
   position: absolute; inset-block-start: calc(100% + 8px); inset-inline-end: 0; width: 12rem;
+  max-block-size: calc(100dvh - 104px);
+  overflow-y: auto; overscroll-behavior: contain;
   padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
   box-shadow: 0 10px 28px #10223826; animation: atlas-account-in 140ms ease-out;
 }
-.atlas-account-dropdown .nav-item { margin: 0; }
+.atlas-account-dropdown .nav-item { margin: 0; min-block-size: 44px; white-space: normal; overflow-wrap: anywhere; }
 .atlas-account-dropdown [role="alert"] { padding-inline: 8px; }
 @keyframes atlas-account-in { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .atlas-account-dropdown { animation: none; } }
 [data-motion="off"] .atlas-account-dropdown { animation: none; }
-@media (max-width: 500px) {
-  .atlas-account-dropdown { inset-inline-start: 0; inset-inline-end: auto; width: min(12rem, calc(100vw - 7rem)); }
+@media (761px <= width < 1024px) {
+  .atlas-account-dropdown { inset-inline-start: 0; inset-inline-end: auto; width: min(12rem, 36vw); }
 }
 .atlas-profile { max-width: 58rem; margin-inline: auto; overflow-wrap: anywhere; }
 .atlas-profile .panel { padding: clamp(14px, 3vw, 24px); }
