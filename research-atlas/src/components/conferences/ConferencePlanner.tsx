@@ -144,7 +144,7 @@ export function ConferencePlanner({project,initialQuery = '', focus = false}: {p
       <label>Discipline<select aria-label="Discipline" value={filters.discipline} onChange={event => changeFilters({ discipline: event.target.value })}>
         <option value="">All disciplines</option>{disciplines.map(name => <option key={name} value={name}>{name} · {disciplineBase.filter(event => event.disciplines?.includes(name)).length}</option>)}
       </select></label>
-      <label>Submission status<select value={filters.open ? 'open' : filters.submission} onChange={event => changeFilters({ open: false, submission: event.target.value })}>
+      <label>Submission status<select aria-label="Submission status" value={filters.open ? 'open' : filters.submission} onChange={event => changeFilters({ open: false, submission: event.target.value })}>
         <option value="">All statuses</option>{Object.entries(submissionLabels).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
       </select></label>
     </div>

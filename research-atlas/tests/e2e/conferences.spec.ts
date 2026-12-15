@@ -57,7 +57,7 @@ test('conference discovery paginates, combines filters and resets at narrow widt
   const dates = page.getByText('Dates and deadlines', { exact: true });
   await dates.focus();
   await page.keyboard.press('Enter');
-  await page.getByLabel('Upcoming submission deadline').check();
+  await page.getByRole('checkbox', { name: 'Upcoming submission deadline', exact: true }).check();
   await expect(page.locator('.conference-card')).toHaveCount(0);
   await page.getByRole('button', { name: 'Reset filters', exact: true }).click();
   await expect(page.locator('.conference-card')).toHaveCount(12);

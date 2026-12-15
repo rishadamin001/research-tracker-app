@@ -141,6 +141,9 @@ test('page notes stay with the exact PDF and support editing, export and deletio
   await record.getByLabel('Attach PDF').setInputFiles(original);
   await openPageNote();
   await field.fill('First note');
+  await note.evaluate(async dialog => {
+    await Promise.allSettled(dialog.getAnimations().map(animation => animation.finished));
+  });
   const { violations } = await new AxeBuilder({ page }).include('.reader-note-form')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
