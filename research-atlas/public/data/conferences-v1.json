@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "attempted": "2026-12-14T21:01:08+00:00",
+  "attempted": "2026-12-14T23:32:42+00:00",
   "sources": {
     "egu": {
       "events": [
@@ -11640,6 +11640,2049 @@
       "etag": "\"e09b3d6c3ad2fa85e157013922795b378dc6a19e2df424084c80b1d7f123d3eb\"",
       "success": "2026-12-14T21:01:08+00:00",
       "status": "ok"
+    },
+    "iafor": {
+      "events": [
+        {
+          "id": "iafor-aamc-2027",
+          "seriesId": "iafor-aamc",
+          "title": "The Asian Conference on Arts, Media & Culture",
+          "url": "https://aamc.iafor.org/",
+          "start": "2027-11-23",
+          "end": "2027-11-26",
+          "organizer": "The International Academic Forum",
+          "field": "Humanities and arts",
+          "disciplines": [
+            "Humanities and arts"
+          ],
+          "location": "Tokyo, Japan",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "Japan",
+          "countryCode": "JP",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-acah-2027",
+          "seriesId": "iafor-acah",
+          "title": "The 18th Asian Conference on Arts & Humanities",
+          "url": "https://acah.iafor.org/",
+          "start": "2027-05-15",
+          "end": "2027-05-19",
+          "organizer": "The International Academic Forum",
+          "field": "Humanities and arts",
+          "disciplines": [
+            "Humanities and arts"
+          ],
+          "location": "Tokyo, Japan",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "Japan",
+          "countryCode": "JP",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-accs-2027",
+          "seriesId": "iafor-accs",
+          "title": "The 17th Asian Conference on Cultural Studies",
+          "url": "https://accs.iafor.org/",
+          "start": "2027-05-15",
+          "end": "2027-05-19",
+          "organizer": "The International Academic Forum",
+          "field": "Humanities and arts",
+          "disciplines": [
+            "Humanities and arts",
+            "Social sciences"
+          ],
+          "location": "Tokyo, Japan",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "Japan",
+          "countryCode": "JP",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-aceid-2027",
+          "seriesId": "iafor-aceid",
+          "title": "The 13th Asian Conference on Education & International Development",
+          "url": "https://aceid.iafor.org/",
+          "start": "2027-03-31",
+          "end": "2027-04-04",
+          "organizer": "The International Academic Forum",
+          "field": "Education",
+          "disciplines": [
+            "Education"
+          ],
+          "location": "Tokyo, Japan",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "Japan",
+          "countryCode": "JP",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-acp-2027",
+          "seriesId": "iafor-acp",
+          "title": "The 17th Asian Conference on Psychology & the Behavioral Sciences",
+          "url": "https://acp.iafor.org/",
+          "start": "2027-03-31",
+          "end": "2027-04-04",
+          "organizer": "The International Academic Forum",
+          "field": "Social sciences",
+          "disciplines": [
+            "Social sciences"
+          ],
+          "location": "Tokyo, Japan",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "Japan",
+          "countryCode": "JP",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-acss-2027",
+          "seriesId": "iafor-acss",
+          "title": "The 18th Asian Conference on the Social Sciences",
+          "url": "https://acss.iafor.org/",
+          "start": "2027-05-15",
+          "end": "2027-05-19",
+          "organizer": "The International Academic Forum",
+          "field": "Social sciences",
+          "disciplines": [
+            "Social sciences"
+          ],
+          "location": "Tokyo, Japan",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "Japan",
+          "countryCode": "JP",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-agen-2027",
+          "seriesId": "iafor-agen",
+          "title": "The 13th Asian Conference on Aging & Gerontology",
+          "url": "https://agen.iafor.org/",
+          "start": "2027-03-31",
+          "end": "2027-04-04",
+          "organizer": "The International Academic Forum",
+          "field": "Medicine and health sciences",
+          "disciplines": [
+            "Medicine and health sciences"
+          ],
+          "location": "Tokyo, Japan",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "Japan",
+          "countryCode": "JP",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-bce-2027",
+          "seriesId": "iafor-bce",
+          "title": "The 8th Barcelona Conference on Education",
+          "url": "https://bce.iafor.org/",
+          "start": "2027-11-04",
+          "end": "2027-11-08",
+          "organizer": "The International Academic Forum",
+          "field": "Education",
+          "disciplines": [
+            "Education"
+          ],
+          "location": "Barcelona, Spain",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "Spain",
+          "countryCode": "ES",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-bcss-2027",
+          "seriesId": "iafor-bcss",
+          "title": "The Barcelona Conference on the Social Sciences",
+          "url": "https://bcss.iafor.org/",
+          "start": "2027-11-04",
+          "end": "2027-11-08",
+          "organizer": "The International Academic Forum",
+          "field": "Social sciences",
+          "disciplines": [
+            "Social sciences"
+          ],
+          "location": "Barcelona, Spain",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "Spain",
+          "countryCode": "ES",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-ecah-2027",
+          "seriesId": "iafor-ecah",
+          "title": "The 15th European Conference on Arts & Humanities",
+          "url": "https://ecah.iafor.org/",
+          "start": "2027-06-23",
+          "end": "2027-06-27",
+          "organizer": "The International Academic Forum",
+          "field": "Humanities and arts",
+          "disciplines": [
+            "Humanities and arts"
+          ],
+          "location": "Dublin, Ireland",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "Ireland",
+          "countryCode": "IE",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-ece-2027",
+          "seriesId": "iafor-ece",
+          "title": "The 15th European Conference on Education",
+          "url": "https://ece.iafor.org/",
+          "start": "2027-07-15",
+          "end": "2027-07-19",
+          "organizer": "The International Academic Forum",
+          "field": "Education",
+          "disciplines": [
+            "Education"
+          ],
+          "location": "London, United Kingdom",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "United Kingdom",
+          "countryCode": "GB",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-ecll-2027",
+          "seriesId": "iafor-ecll",
+          "title": "The 13th European Conference on Language Learning",
+          "url": "https://ecll.iafor.org/",
+          "start": "2027-06-23",
+          "end": "2027-06-27",
+          "organizer": "The International Academic Forum",
+          "field": "Education",
+          "disciplines": [
+            "Education",
+            "Humanities and arts"
+          ],
+          "location": "Dublin, Ireland",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "Ireland",
+          "countryCode": "IE",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-ecss-2027",
+          "seriesId": "iafor-ecss",
+          "title": "The 8th European Conference on the Social Sciences",
+          "url": "https://ecss.iafor.org/",
+          "start": "2027-07-15",
+          "end": "2027-07-19",
+          "organizer": "The International Academic Forum",
+          "field": "Social sciences",
+          "disciplines": [
+            "Social sciences"
+          ],
+          "location": "London, United Kingdom",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "United Kingdom",
+          "countryCode": "GB",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-egen-2027",
+          "seriesId": "iafor-egen",
+          "title": "The 7th European Conference on Aging & Gerontology",
+          "url": "https://egen.iafor.org/",
+          "start": "2027-07-15",
+          "end": "2027-07-19",
+          "organizer": "The International Academic Forum",
+          "field": "Medicine and health sciences",
+          "disciplines": [
+            "Medicine and health sciences"
+          ],
+          "location": "London, United Kingdom",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "United Kingdom",
+          "countryCode": "GB",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-iicahhawaii-2027",
+          "seriesId": "iafor-iicahhawaii",
+          "title": "The 7th IAFOR International Conference on Arts & Humanities in Hawaii",
+          "url": "https://iicahhawaii.iafor.org/",
+          "start": "2027-01-08",
+          "end": "2027-01-11",
+          "organizer": "The International Academic Forum",
+          "field": "Humanities and arts",
+          "disciplines": [
+            "Humanities and arts"
+          ],
+          "location": "Hawaii, United States",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "United States",
+          "countryCode": "US",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-iicehawaii-2027",
+          "seriesId": "iafor-iicehawaii",
+          "title": "The 12th IAFOR International Conference on Education in Hawaii",
+          "url": "https://iicehawaii.iafor.org/",
+          "start": "2027-01-08",
+          "end": "2027-01-11",
+          "organizer": "The International Academic Forum",
+          "field": "Education",
+          "disciplines": [
+            "Education"
+          ],
+          "location": "Hawaii, United States",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "United States",
+          "countryCode": "US",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-pcah-2027",
+          "seriesId": "iafor-pcah",
+          "title": "The 6th Paris Conference on Arts & Humanities",
+          "url": "https://pcah.iafor.org/",
+          "start": "2027-07-05",
+          "end": "2027-07-09",
+          "organizer": "The International Academic Forum",
+          "field": "Humanities and arts",
+          "disciplines": [
+            "Humanities and arts"
+          ],
+          "location": "Paris, France",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "France",
+          "countryCode": "FR",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-pce-2027",
+          "seriesId": "iafor-pce",
+          "title": "The 6th Paris Conference on Education",
+          "url": "https://pce.iafor.org/",
+          "start": "2027-07-05",
+          "end": "2027-07-09",
+          "organizer": "The International Academic Forum",
+          "field": "Education",
+          "disciplines": [
+            "Education"
+          ],
+          "location": "Paris, France",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "France",
+          "countryCode": "FR",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-rcah-2027",
+          "seriesId": "iafor-rcah",
+          "title": "The Rome Conference on Arts & Humanities",
+          "url": "https://rcah.iafor.org/",
+          "start": "2027-10-25",
+          "end": "2027-10-29",
+          "organizer": "The International Academic Forum",
+          "field": "Humanities and arts",
+          "disciplines": [
+            "Humanities and arts"
+          ],
+          "location": "Rome, Italy",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "Italy",
+          "countryCode": "IT",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-rce-2027",
+          "seriesId": "iafor-rce",
+          "title": "The Rome Conference on Education",
+          "url": "https://rce.iafor.org/",
+          "start": "2027-10-25",
+          "end": "2027-10-29",
+          "organizer": "The International Academic Forum",
+          "field": "Education",
+          "disciplines": [
+            "Education"
+          ],
+          "location": "Rome, Italy",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "Italy",
+          "countryCode": "IT",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-seacah-2027",
+          "seriesId": "iafor-seacah",
+          "title": "The 2nd Southeast Asian Conference on Arts & Humanities",
+          "url": "https://seacah.iafor.org/",
+          "start": "2027-02-15",
+          "end": "2027-02-19",
+          "organizer": "The International Academic Forum",
+          "field": "Humanities and arts",
+          "disciplines": [
+            "Humanities and arts"
+          ],
+          "location": "Chulalongkorn University and ICONSIAM HALL, Bangkok, Thailand & Online",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "Thailand",
+          "countryCode": "TH",
+          "format": "hybrid",
+          "checked": "2026-12-14"
+        },
+        {
+          "id": "iafor-seace-2027",
+          "seriesId": "iafor-seace",
+          "title": "The 7th Southeast Asian Conference on Education",
+          "url": "https://seace.iafor.org/",
+          "start": "2027-02-15",
+          "end": "2027-02-19",
+          "organizer": "The International Academic Forum",
+          "field": "Education",
+          "disciplines": [
+            "Education"
+          ],
+          "location": "Chulalongkorn University and ICONSIAM HALL, Bangkok, Thailand & Online",
+          "region": "international",
+          "source": "https://iafor.org/conferences/",
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "deadlines": [],
+          "country": "Thailand",
+          "countryCode": "TH",
+          "format": "hybrid",
+          "checked": "2026-12-14"
+        }
+      ],
+      "organization": "The International Academic Forum",
+      "url": "https://iafor.org/conferences/",
+      "broad": true,
+      "method": "Organizer calendar",
+      "area": "International",
+      "discipline": "Education and humanities",
+      "attempted": "2026-12-14T23:32:42+00:00",
+      "frequency": "every 3 days",
+      "access": "Public event facts only. Respect robots directives.",
+      "verification": "Verify dates and submission tracks against the event organizer.",
+      "pending": [],
+      "etag": null,
+      "success": "2026-12-14T23:32:42+00:00",
+      "status": "ok"
+    },
+    "reviewed-alhc-2027": {
+      "organization": "Thammasat University",
+      "url": "https://law.tu.ac.th/asian-legal-history-conference-2027/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Thailand",
+      "discipline": "Law",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "alhc-2027",
+          "organizer": "Thammasat University",
+          "title": "7th Asian Legal History Conference",
+          "url": "https://law.tu.ac.th/asian-legal-history-conference-2027/",
+          "start": "2027-07-29",
+          "end": "2027-07-30",
+          "country": "Thailand",
+          "location": "Bangkok, Thailand",
+          "disciplines": [
+            "Law",
+            "Humanities and arts"
+          ],
+          "deadlines": [
+            {
+              "kind": "abstract",
+              "date": "2027-03-15",
+              "label": "Proposal submission"
+            }
+          ],
+          "acronym": "ALHC",
+          "format": "physical",
+          "field": "Law",
+          "countryCode": "TH",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://law.tu.ac.th/asian-legal-history-conference-2027/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-tes-2027": {
+      "organization": "Thailand Econometric Society",
+      "url": "https://tes.econ.cmu.ac.th/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Thailand",
+      "discipline": "Economics and finance",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "tes-2027",
+          "organizer": "Thailand Econometric Society",
+          "title": "20th International Conference of the Thailand Econometric Society",
+          "url": "https://tes.econ.cmu.ac.th/",
+          "start": "2027-01-06",
+          "end": "2027-01-08",
+          "country": "Thailand",
+          "location": "Chiang Mai, Thailand",
+          "disciplines": [
+            "Economics and finance",
+            "Mathematics and statistics"
+          ],
+          "deadlines": [
+            {
+              "kind": "paper",
+              "date": "2026-09-30",
+              "label": "Paper submission"
+            }
+          ],
+          "acronym": "TES",
+          "field": "Economics and finance",
+          "countryCode": "TH",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://tes.econ.cmu.ac.th/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-acg-2027": {
+      "organization": "Geographical Association of Thailand",
+      "url": "https://geographythailand.org/agc2027/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Thailand",
+      "discipline": "Environmental sciences",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "acg-2027",
+          "organizer": "Geographical Association of Thailand",
+          "title": "7th Asian Conference on Geography",
+          "url": "https://geographythailand.org/agc2027/",
+          "start": "2027-07-07",
+          "end": "2027-07-09",
+          "country": "Thailand",
+          "location": "Bangkok, Thailand",
+          "disciplines": [
+            "Environmental sciences",
+            "Social sciences"
+          ],
+          "deadlines": [
+            {
+              "kind": "paper",
+              "date": "2027-02-28",
+              "label": "Full paper submission"
+            },
+            {
+              "kind": "abstract",
+              "date": "2027-03-15",
+              "label": "Abstract submission"
+            }
+          ],
+          "acronym": "ACG",
+          "fees": [
+            {
+              "currency": "THB",
+              "amount": 6100,
+              "label": "International student, early bird"
+            },
+            {
+              "currency": "THB",
+              "amount": 9500,
+              "label": "International researcher, early bird"
+            }
+          ],
+          "field": "Environmental sciences",
+          "countryCode": "TH",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://geographythailand.org/agc2027/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-nustarc-2027": {
+      "organization": "Naresuan University",
+      "url": "https://www.eng.nu.ac.th/nustarc/nu-starc2027/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Thailand",
+      "discipline": "Engineering and technology",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "nustarc-2027",
+          "organizer": "Naresuan University",
+          "title": "NUSTARC 2027 International Conference",
+          "url": "https://www.eng.nu.ac.th/nustarc/nu-starc2027/",
+          "start": "2027-05-17",
+          "end": "2027-05-19",
+          "country": "Thailand",
+          "location": "Chiang Mai, Thailand",
+          "disciplines": [
+            "Engineering and technology",
+            "Environmental sciences"
+          ],
+          "deadlines": [
+            {
+              "kind": "paper",
+              "date": "2027-02-28",
+              "label": "Full paper submission"
+            }
+          ],
+          "acronym": "NUSTARC",
+          "field": "Engineering and technology",
+          "countryCode": "TH",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://www.eng.nu.ac.th/nustarc/nu-starc2027/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-rsusci-2027": {
+      "organization": "Rangsit University",
+      "url": "https://rsucon.rsu.ac.th/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Thailand",
+      "discipline": "Multidisciplinary research",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "rsusci-2027",
+          "organizer": "Rangsit University",
+          "title": "12th RSU International Research Conference on Science and Technology",
+          "url": "https://rsucon.rsu.ac.th/",
+          "start": "2027-04-30",
+          "end": "2027-04-30",
+          "country": "Thailand",
+          "location": "Pathum Thani, Thailand",
+          "disciplines": [
+            "Multidisciplinary research",
+            "Natural sciences",
+            "Medicine and health sciences",
+            "Engineering and technology"
+          ],
+          "deadlines": [],
+          "acronym": "RSUSCI",
+          "field": "Multidisciplinary research",
+          "countryCode": "TH",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://rsucon.rsu.ac.th/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-rsusoc-2027": {
+      "organization": "Rangsit University",
+      "url": "https://rsucon.rsu.ac.th/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Thailand",
+      "discipline": "Multidisciplinary research",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "rsusoc-2027",
+          "organizer": "Rangsit University",
+          "title": "12th RSU International Research Conference on Social Science and Humanity, Education, Management, and Arts",
+          "url": "https://rsucon.rsu.ac.th/",
+          "start": "2027-04-30",
+          "end": "2027-04-30",
+          "country": "Thailand",
+          "location": "Pathum Thani, Thailand",
+          "disciplines": [
+            "Multidisciplinary research",
+            "Social sciences",
+            "Humanities and arts",
+            "Education",
+            "Business and management",
+            "Law",
+            "Economics and finance"
+          ],
+          "deadlines": [],
+          "acronym": "RSUSOC",
+          "field": "Multidisciplinary research",
+          "countryCode": "TH",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://rsucon.rsu.ac.th/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-mfu-global-health-2027": {
+      "organization": "Mae Fah Luang University",
+      "url": "https://en.mfu.ac.th/en-news/en-news-detail/detail/News/43341.html",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Thailand",
+      "discipline": "Medicine and health sciences",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "mfu-global-health-2027",
+          "organizer": "Mae Fah Luang University",
+          "title": "Global Health for Equity: Bridging Divides Through Innovation, Data, and Human Care",
+          "url": "https://en.mfu.ac.th/en-news/en-news-detail/detail/News/43341.html",
+          "start": "2027-02-10",
+          "end": "2027-02-12",
+          "country": "Thailand",
+          "location": "Chiang Rai, Thailand",
+          "disciplines": [
+            "Medicine and health sciences"
+          ],
+          "deadlines": [
+            {
+              "kind": "abstract",
+              "date": "2026-12-31",
+              "label": "Abstract submission"
+            },
+            {
+              "kind": "registration",
+              "date": "2027-01-08",
+              "label": "Registration"
+            }
+          ],
+          "eventType": "Conference",
+          "field": "Medicine and health sciences",
+          "countryCode": "TH",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://en.mfu.ac.th/en-news/en-news-detail/detail/News/43341.html",
+          "provenance": "organizer"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-balh-edward-said-2027": {
+      "organization": "University of Rajshahi",
+      "url": "https://www.ru.ac.bd/ieol/ieol-reschedules-its-upcoming-conference-on-edward-said-life-and-legacies-extends-abstract-submission-deadline-as-well-2/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Bangladesh",
+      "discipline": "Humanities and arts",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "balh-edward-said-2027",
+          "organizer": "University of Rajshahi",
+          "title": "Edward Said: Life and Legacies",
+          "url": "https://www.ru.ac.bd/ieol/ieol-reschedules-its-upcoming-conference-on-edward-said-life-and-legacies-extends-abstract-submission-deadline-as-well-2/",
+          "start": "2027-01-22",
+          "end": "2027-01-23",
+          "country": "Bangladesh",
+          "location": "Bangladesh",
+          "disciplines": [
+            "Humanities and arts",
+            "Social sciences"
+          ],
+          "deadlines": [
+            {
+              "kind": "abstract",
+              "date": "2026-12-10",
+              "label": "Abstract submission"
+            }
+          ],
+          "eventType": "Conference",
+          "field": "Humanities and arts",
+          "countryCode": "BD",
+          "region": "bangladesh",
+          "checked": "2026-12-15",
+          "source": "https://www.ru.ac.bd/ieol/ieol-reschedules-its-upcoming-conference-on-edward-said-life-and-legacies-extends-abstract-submission-deadline-as-well-2/",
+          "provenance": "organizer"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-aub-he-2027": {
+      "organization": "Asian University of Bangladesh",
+      "url": "https://www.aub.ac.bd/notice-details/282",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Bangladesh",
+      "discipline": "Education",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "aub-he-2027",
+          "organizer": "Asian University of Bangladesh",
+          "title": "Asian University of Bangladesh National Conference 2027",
+          "url": "https://www.aub.ac.bd/notice-details/282",
+          "start": "2027-02-05",
+          "end": "2027-02-06",
+          "country": "Bangladesh",
+          "location": "Ashulia, Dhaka, Bangladesh",
+          "disciplines": [
+            "Education"
+          ],
+          "deadlines": [
+            {
+              "kind": "abstract",
+              "date": "2026-12-31",
+              "label": "Abstract submission"
+            },
+            {
+              "kind": "paper",
+              "date": "2027-01-15",
+              "label": "Full paper and slides"
+            }
+          ],
+          "fees": [
+            {
+              "currency": "BDT",
+              "amount": 0,
+              "label": "Registration"
+            }
+          ],
+          "field": "Education",
+          "countryCode": "BD",
+          "region": "bangladesh",
+          "checked": "2026-12-15",
+          "source": "https://www.aub.ac.bd/notice-details/282",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-icmps-2027": {
+      "organization": "BRAC University School of Pharmacy",
+      "url": "https://www.bracu.ac.bd/icmps-2027",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Bangladesh",
+      "discipline": "Medicine and health sciences",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "icmps-2027",
+          "organizer": "BRAC University School of Pharmacy",
+          "title": "International Conference on Medical & Pharmaceutical Sciences",
+          "url": "https://www.bracu.ac.bd/icmps-2027",
+          "start": "2027-04-03",
+          "end": "2027-04-04",
+          "country": "Bangladesh",
+          "location": "BRAC University, Bangladesh",
+          "disciplines": [
+            "Medicine and health sciences"
+          ],
+          "deadlines": [
+            {
+              "kind": "abstract",
+              "date": "2027-01-31",
+              "label": "Abstract submission"
+            }
+          ],
+          "acronym": "ICMPS",
+          "field": "Medicine and health sciences",
+          "countryCode": "BD",
+          "region": "bangladesh",
+          "checked": "2026-12-15",
+          "source": "https://www.bracu.ac.bd/icmps-2027",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-icons-taipei-2027": {
+      "organization": "International Society of Public Law",
+      "url": "https://www.icon-society.org/icon-s-annual-conference/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Taiwan",
+      "discipline": "Law",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "icons-taipei-2027",
+          "organizer": "International Society of Public Law",
+          "title": "ICON·S Annual Conference: Global Trajectories of Public Law",
+          "url": "https://www.icon-society.org/icon-s-annual-conference/",
+          "start": "2027-06-30",
+          "end": "2027-07-02",
+          "country": "Taiwan",
+          "location": "Academia Sinica, Taipei, Taiwan",
+          "disciplines": [
+            "Law"
+          ],
+          "deadlines": [
+            {
+              "kind": "abstract",
+              "date": "2027-02-15",
+              "label": "Proposal submission"
+            }
+          ],
+          "format": "physical",
+          "field": "Law",
+          "countryCode": "TW",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://www.icon-society.org/icon-s-annual-conference/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-esil-2027": {
+      "organization": "European Society of International Law",
+      "url": "https://esil2027.com/call-for-papers/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Portugal",
+      "discipline": "Law",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "esil-2027",
+          "organizer": "European Society of International Law",
+          "title": "22nd Annual Conference of the European Society of International Law",
+          "url": "https://esil2027.com/call-for-papers/",
+          "start": "2027-09-09",
+          "end": "2027-09-11",
+          "country": "Portugal",
+          "location": "Lisbon, Portugal",
+          "disciplines": [
+            "Law"
+          ],
+          "deadlines": [
+            {
+              "date": "2027-01-31",
+              "kind": "abstract",
+              "label": "Proposal submission"
+            }
+          ],
+          "acronym": "ESIL",
+          "field": "Law",
+          "countryCode": "PT",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://esil2027.com/call-for-papers/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-asil-2027": {
+      "organization": "American Society of International Law",
+      "url": "https://asil.org/event/a7f592ce/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "United States",
+      "discipline": "Law",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "asil-2027",
+          "organizer": "American Society of International Law",
+          "title": "121st ASIL Annual Meeting",
+          "url": "https://asil.org/event/a7f592ce/",
+          "start": "2027-04-14",
+          "end": "2027-04-16",
+          "country": "United States",
+          "location": "Washington, DC, United States",
+          "disciplines": [
+            "Law"
+          ],
+          "deadlines": [],
+          "acronym": "ASIL",
+          "field": "Law",
+          "countryCode": "US",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://asil.org/event/a7f592ce/",
+          "provenance": "organizer",
+          "eventType": "Research meeting"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-lsahk-2027": {
+      "organization": "Law and Society Association",
+      "url": "https://www.lawandsociety.org/hong-kong-2027-homepage/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Hong Kong",
+      "discipline": "Law",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "lsahk-2027",
+          "organizer": "Law and Society Association",
+          "title": "8th Global Meeting on Law and Society",
+          "url": "https://www.lawandsociety.org/hong-kong-2027-homepage/",
+          "start": "2027-06-22",
+          "end": "2027-06-26",
+          "country": "Hong Kong",
+          "location": "The University of Hong Kong, Hong Kong",
+          "disciplines": [
+            "Law",
+            "Social sciences"
+          ],
+          "deadlines": [],
+          "format": "hybrid",
+          "submissionStatus": "closed",
+          "notes": "In-person sessions run 22–25 June. The online program is on 26 June.",
+          "field": "Law",
+          "countryCode": "HK",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://www.lawandsociety.org/hong-kong-2027-homepage/",
+          "provenance": "organizer",
+          "eventType": "Research meeting"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-slsa-2027": {
+      "organization": "Socio-Legal Studies Association",
+      "url": "https://www.northumbria.ac.uk/about-us/our-schools/northumbria-school-of-law/slsa-conference/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "United Kingdom",
+      "discipline": "Law",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "slsa-2027",
+          "organizer": "Socio-Legal Studies Association",
+          "title": "SLSA Annual Conference",
+          "url": "https://www.northumbria.ac.uk/about-us/our-schools/northumbria-school-of-law/slsa-conference/",
+          "start": "2027-03-23",
+          "end": "2027-03-25",
+          "country": "United Kingdom",
+          "location": "Newcastle upon Tyne, United Kingdom",
+          "disciplines": [
+            "Law",
+            "Social sciences"
+          ],
+          "deadlines": [],
+          "submissionStatus": "closed",
+          "field": "Law",
+          "countryCode": "GB",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://www.northumbria.ac.uk/about-us/our-schools/northumbria-school-of-law/slsa-conference/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-acla-2027": {
+      "organization": "American Comparative Literature Association",
+      "url": "https://www.acla.org/annual-meeting",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "United States",
+      "discipline": "Humanities and arts",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "acla-2027",
+          "organizer": "American Comparative Literature Association",
+          "title": "ACLA Annual Meeting",
+          "url": "https://www.acla.org/annual-meeting",
+          "start": "2027-05-20",
+          "end": "2027-05-23",
+          "country": "United States",
+          "location": "University of Houston, United States",
+          "disciplines": [
+            "Humanities and arts"
+          ],
+          "deadlines": [
+            {
+              "kind": "abstract",
+              "date": "2026-09-22",
+              "label": "Paper proposals"
+            }
+          ],
+          "notes": "The separate online track runs 15–16 May according to the organizer.",
+          "field": "Humanities and arts",
+          "countryCode": "US",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://www.acla.org/annual-meeting",
+          "provenance": "organizer",
+          "eventType": "Research meeting"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-isa-wcs-2027": {
+      "organization": "International Sociological Association",
+      "url": "https://www.isa-sociology.org/isa-events/xxi-world-congress-of-sociology",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "South Korea",
+      "discipline": "Social sciences",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "isa-wcs-2027",
+          "organizer": "International Sociological Association",
+          "title": "XXI World Congress of Sociology",
+          "url": "https://www.isa-sociology.org/isa-events/xxi-world-congress-of-sociology",
+          "start": "2027-07-04",
+          "end": "2027-07-10",
+          "country": "South Korea",
+          "location": "Gwangju, South Korea",
+          "disciplines": [
+            "Social sciences"
+          ],
+          "deadlines": [],
+          "format": "physical",
+          "field": "Social sciences",
+          "countryCode": "KR",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://www.isa-sociology.org/isa-events/xxi-world-congress-of-sociology",
+          "provenance": "organizer",
+          "eventType": "Congress"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-ecer-2027": {
+      "organization": "European Educational Research Association",
+      "url": "https://eera-ecer.de/conferences/ecer-2027-debrecen/learning-communities-and-shared-futures-in-education",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Hungary",
+      "discipline": "Education",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "ecer-2027",
+          "organizer": "European Educational Research Association",
+          "title": "European Conference on Educational Research",
+          "url": "https://eera-ecer.de/conferences/ecer-2027-debrecen/learning-communities-and-shared-futures-in-education",
+          "start": "2027-08-31",
+          "end": "2027-09-03",
+          "country": "Hungary",
+          "location": "University of Debrecen, Hungary",
+          "disciplines": [
+            "Education"
+          ],
+          "deadlines": [
+            {
+              "kind": "abstract",
+              "date": "2027-01-31",
+              "label": "Proposal submission"
+            }
+          ],
+          "format": "physical",
+          "acronym": "ECER",
+          "field": "Education",
+          "countryCode": "HU",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://eera-ecer.de/conferences/ecer-2027-debrecen/learning-communities-and-shared-futures-in-education",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-aom-vienna-2027": {
+      "organization": "Academy of Management",
+      "url": "https://www.aom.org/events/annual-meeting/future-and-past-annual-meetings/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Austria",
+      "discipline": "Business and management",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "aom-vienna-2027",
+          "organizer": "Academy of Management",
+          "title": "87th Annual Meeting of the Academy of Management",
+          "url": "https://www.aom.org/events/annual-meeting/future-and-past-annual-meetings/",
+          "start": "2027-07-30",
+          "end": "2027-08-03",
+          "country": "Austria",
+          "location": "Vienna, Austria",
+          "disciplines": [
+            "Business and management"
+          ],
+          "deadlines": [],
+          "acronym": "AOM",
+          "field": "Business and management",
+          "countryCode": "AT",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://www.aom.org/events/annual-meeting/future-and-past-annual-meetings/",
+          "provenance": "organizer",
+          "eventType": "Research meeting"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-isi-wsc-2027": {
+      "organization": "International Statistical Institute",
+      "url": "https://isi-web.org/Global-ISI-Events",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Zambia",
+      "discipline": "Mathematics and statistics",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "isi-wsc-2027",
+          "organizer": "International Statistical Institute",
+          "title": "66th ISI World Statistics Congress",
+          "url": "https://isi-web.org/Global-ISI-Events",
+          "start": "2027-07-11",
+          "end": "2027-07-15",
+          "country": "Zambia",
+          "location": "Lusaka, Zambia",
+          "disciplines": [
+            "Mathematics and statistics"
+          ],
+          "deadlines": [],
+          "acronym": "WSC",
+          "field": "Mathematics and statistics",
+          "countryCode": "ZM",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://isi-web.org/Global-ISI-Events",
+          "provenance": "organizer",
+          "eventType": "Congress"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-jmm-2027": {
+      "organization": "American Mathematical Society",
+      "url": "https://meetings.ams.org/math/f/oromgbwbrlxp#page=1",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "United States",
+      "discipline": "Mathematics and statistics",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "jmm-2027",
+          "organizer": "American Mathematical Society",
+          "title": "2027 Joint Mathematics Meetings",
+          "url": "https://meetings.ams.org/math/f/oromgbwbrlxp#page=1",
+          "start": "2027-01-12",
+          "end": "2027-01-15",
+          "country": "United States",
+          "location": "Chicago, United States",
+          "disciplines": [
+            "Mathematics and statistics"
+          ],
+          "deadlines": [],
+          "acronym": "JMM",
+          "field": "Mathematics and statistics",
+          "countryCode": "US",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://meetings.ams.org/math/f/oromgbwbrlxp#page=1",
+          "provenance": "organizer",
+          "eventType": "Other academic event"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-jsm-2027": {
+      "organization": "Institute of Mathematical Statistics",
+      "url": "https://imstat.org/meetings-calendar/2027-joint-statistical-meetings-ims-annual-meeting/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "United States",
+      "discipline": "Mathematics and statistics",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "jsm-2027",
+          "organizer": "Institute of Mathematical Statistics",
+          "title": "2027 Joint Statistical Meetings",
+          "url": "https://imstat.org/meetings-calendar/2027-joint-statistical-meetings-ims-annual-meeting/",
+          "start": "2027-08-08",
+          "end": "2027-08-12",
+          "country": "United States",
+          "location": "Chicago, United States",
+          "disciplines": [
+            "Mathematics and statistics"
+          ],
+          "deadlines": [
+            {
+              "kind": "abstract",
+              "date": "2027-02-01",
+              "label": "Contributed session abstracts"
+            }
+          ],
+          "acronym": "JSM",
+          "field": "Mathematics and statistics",
+          "countryCode": "US",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://imstat.org/meetings-calendar/2027-joint-statistical-meetings-ims-annual-meeting/",
+          "provenance": "organizer",
+          "eventType": "Other academic event"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-lasa-2027": {
+      "organization": "Latin American Studies Association",
+      "url": "https://lasaweb.org/es/lasa2027/faqs_generalinfo/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Mexico",
+      "discipline": "Multidisciplinary research",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "lasa-2027",
+          "organizer": "Latin American Studies Association",
+          "title": "XLV Congreso Internacional de la Asociación de Estudios Latinoamericanos",
+          "url": "https://lasaweb.org/es/lasa2027/faqs_generalinfo/",
+          "start": "2027-06-16",
+          "end": "2027-06-20",
+          "country": "Mexico",
+          "location": "Ciudad de México, Mexico",
+          "disciplines": [
+            "Multidisciplinary research",
+            "Social sciences",
+            "Humanities and arts"
+          ],
+          "deadlines": [],
+          "format": "physical",
+          "acronym": "LASA",
+          "field": "Multidisciplinary research",
+          "countryCode": "MX",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://lasaweb.org/es/lasa2027/faqs_generalinfo/",
+          "provenance": "organizer",
+          "eventType": "Other academic event"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-americanistas-2027": {
+      "organization": "Universidad Pontificia Bolivariana",
+      "url": "https://congresoica.org/documentos/lineamientos-editoriales-EN.pdf#page=2",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Colombia",
+      "discipline": "Multidisciplinary research",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "americanistas-2027",
+          "organizer": "Universidad Pontificia Bolivariana",
+          "title": "59º Congreso Internacional de Americanistas",
+          "url": "https://congresoica.org/documentos/lineamientos-editoriales-EN.pdf#page=2",
+          "start": "2027-07-05",
+          "end": "2027-07-09",
+          "country": "Colombia",
+          "location": "Medellín, Colombia",
+          "disciplines": [
+            "Multidisciplinary research",
+            "Social sciences",
+            "Humanities and arts"
+          ],
+          "deadlines": [],
+          "field": "Multidisciplinary research",
+          "countryCode": "CO",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://congresoica.org/documentos/lineamientos-editoriales-EN.pdf#page=2",
+          "provenance": "organizer",
+          "eventType": "Other academic event"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-iasa-2027": {
+      "organization": "International American Studies Association",
+      "url": "https://static.uni-graz.at/fileadmin/_files/_gewi_sites/_amerikanistik/AB_Transnationality_and_Space/CFP_IASA_World_Congress_Mexico_27.pdf#page=1",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Mexico",
+      "discipline": "Humanities and arts",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "iasa-2027",
+          "organizer": "International American Studies Association",
+          "title": "13th World Congress of the International American Studies Association",
+          "url": "https://static.uni-graz.at/fileadmin/_files/_gewi_sites/_amerikanistik/AB_Transnationality_and_Space/CFP_IASA_World_Congress_Mexico_27.pdf#page=1",
+          "start": "2027-02-17",
+          "end": "2027-02-19",
+          "country": "Mexico",
+          "location": "Mérida, Mexico",
+          "disciplines": [
+            "Humanities and arts",
+            "Social sciences"
+          ],
+          "deadlines": [],
+          "field": "Humanities and arts",
+          "countryCode": "MX",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://static.uni-graz.at/fileadmin/_files/_gewi_sites/_amerikanistik/AB_Transnationality_and_Space/CFP_IASA_World_Congress_Mexico_27.pdf#page=1",
+          "provenance": "organizer",
+          "eventType": "Congress"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-iafor-seace-2027": {
+      "organization": "The International Academic Forum",
+      "url": "https://seace.iafor.org/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Thailand",
+      "discipline": "Education",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "iafor-seace-2027",
+          "title": "Southeast Asian Conference on Education",
+          "organizer": "The International Academic Forum",
+          "url": "https://seace.iafor.org/",
+          "country": "Thailand",
+          "location": "Bangkok, Thailand & Online",
+          "start": "2027-02-15",
+          "end": "2027-02-19",
+          "disciplines": [
+            "Education"
+          ],
+          "deadlines": [
+            {
+              "date": "2026-10-30",
+              "kind": "abstract",
+              "label": "Abstract submission"
+            }
+          ],
+          "format": "hybrid",
+          "acronym": "SEACE",
+          "field": "Education",
+          "countryCode": "TH",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://seace.iafor.org/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-iafor-seacah-2027": {
+      "organization": "The International Academic Forum",
+      "url": "https://seacah.iafor.org/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Thailand",
+      "discipline": "Humanities and arts",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "iafor-seacah-2027",
+          "title": "Southeast Asian Conference on Arts & Humanities",
+          "organizer": "The International Academic Forum",
+          "url": "https://seacah.iafor.org/",
+          "country": "Thailand",
+          "location": "Bangkok, Thailand & Online",
+          "start": "2027-02-15",
+          "end": "2027-02-19",
+          "disciplines": [
+            "Humanities and arts"
+          ],
+          "deadlines": [
+            {
+              "date": "2026-10-30",
+              "kind": "abstract",
+              "label": "Abstract submission"
+            }
+          ],
+          "format": "hybrid",
+          "acronym": "SEACAH",
+          "field": "Humanities and arts",
+          "countryCode": "TH",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://seacah.iafor.org/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-guic-2027": {
+      "organization": "Gandaki University",
+      "url": "https://guic.gurcii.edu.np/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Nepal",
+      "discipline": "Multidisciplinary research",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "guic-2027",
+          "title": "Gandaki University International Conference",
+          "organizer": "Gandaki University",
+          "url": "https://guic.gurcii.edu.np/",
+          "country": "Nepal",
+          "location": "Nepal",
+          "start": "2027-01-28",
+          "end": "2027-01-30",
+          "disciplines": [
+            "Multidisciplinary research",
+            "Law",
+            "Social sciences",
+            "Environmental sciences"
+          ],
+          "deadlines": [
+            {
+              "date": "2026-12-19",
+              "kind": "abstract",
+              "label": "Abstract submission"
+            }
+          ],
+          "acronym": "GUIC",
+          "field": "Multidisciplinary research",
+          "countryCode": "NP",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://guic.gurcii.edu.np/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-lbu-buddhist-2027": {
+      "organization": "Lumbini Buddhist University",
+      "url": "https://event.lbu.edu.np/events/call-for-papers",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Nepal",
+      "discipline": "Humanities and arts",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "lbu-buddhist-2027",
+          "title": "International Conference on Applied Buddhist Studies",
+          "organizer": "Lumbini Buddhist University",
+          "url": "https://event.lbu.edu.np/events/call-for-papers",
+          "country": "Nepal",
+          "location": "Lumbini, Nepal",
+          "start": "2027-03-29",
+          "end": "2027-03-31",
+          "disciplines": [
+            "Humanities and arts",
+            "Social sciences"
+          ],
+          "deadlines": [],
+          "field": "Humanities and arts",
+          "countryCode": "NP",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://event.lbu.edu.np/events/call-for-papers",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-icmme-2027": {
+      "organization": "University of Peradeniya",
+      "url": "https://icmme.pdn.ac.lk/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Sri Lanka",
+      "discipline": "Mathematics and statistics",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "icmme-2027",
+          "title": "International Conference on Mathematics and Mathematics Education",
+          "organizer": "University of Peradeniya",
+          "url": "https://icmme.pdn.ac.lk/",
+          "country": "Sri Lanka",
+          "location": "Sri Lanka",
+          "start": "2027-06-04",
+          "end": "2027-06-05",
+          "disciplines": [
+            "Mathematics and statistics",
+            "Education"
+          ],
+          "deadlines": [],
+          "format": "hybrid",
+          "acronym": "ICMME",
+          "field": "Mathematics and statistics",
+          "countryCode": "LK",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://icmme.pdn.ac.lk/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-fccu-education-2027": {
+      "organization": "Forman Christian College University",
+      "url": "https://www.fccollege.edu.pk/international-education-conference-2027/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Pakistan",
+      "discipline": "Education",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "fccu-education-2027",
+          "title": "5th International Education Conference: Generative AI in Education",
+          "organizer": "Forman Christian College University",
+          "url": "https://www.fccollege.edu.pk/international-education-conference-2027/",
+          "country": "Pakistan",
+          "location": "Lahore, Pakistan",
+          "start": "2027-04-02",
+          "end": "2027-04-03",
+          "disciplines": [
+            "Education"
+          ],
+          "deadlines": [
+            {
+              "date": "2027-01-31",
+              "kind": "abstract",
+              "label": "Abstract submission"
+            }
+          ],
+          "field": "Education",
+          "countryCode": "PK",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://www.fccollege.edu.pk/international-education-conference-2027/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-microverse-2027": {
+      "organization": "Quaid-i-Azam University",
+      "url": "https://microverse2027.qau.edu.pk/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Pakistan",
+      "discipline": "Natural sciences",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "microverse-2027",
+          "title": "MICROVERSE 2027 International Conference on Microbiology",
+          "organizer": "Quaid-i-Azam University",
+          "url": "https://microverse2027.qau.edu.pk/",
+          "country": "Pakistan",
+          "location": "Islamabad, Pakistan",
+          "start": "2027-02-04",
+          "end": "2027-02-05",
+          "disciplines": [
+            "Natural sciences",
+            "Environmental sciences"
+          ],
+          "deadlines": [
+            {
+              "date": "2026-12-31",
+              "kind": "abstract",
+              "label": "Abstract submission"
+            }
+          ],
+          "field": "Natural sciences",
+          "countryCode": "PK",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://microverse2027.qau.edu.pk/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-apaie-2027": {
+      "organization": "Asia-Pacific Association for International Education",
+      "url": "https://sunwayuniversity.edu.my/conference/apaie-2027/key-dates",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Malaysia",
+      "discipline": "Education",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "apaie-2027",
+          "title": "APAIE Conference and Exhibition",
+          "organizer": "Asia-Pacific Association for International Education",
+          "url": "https://sunwayuniversity.edu.my/conference/apaie-2027/key-dates",
+          "country": "Malaysia",
+          "location": "Kuala Lumpur, Malaysia",
+          "start": "2027-03-21",
+          "end": "2027-03-25",
+          "disciplines": [
+            "Education"
+          ],
+          "deadlines": [
+            {
+              "date": "2026-06-03",
+              "kind": "abstract",
+              "label": "Abstract submission"
+            }
+          ],
+          "field": "Education",
+          "countryCode": "MY",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://sunwayuniversity.edu.my/conference/apaie-2027/key-dates",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-sited-2027": {
+      "organization": "Punjab Tianjin University of Technology",
+      "url": "https://sitedapp.ptut.edu.pk/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Pakistan",
+      "discipline": "Multidisciplinary research",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [],
+      "pending": [
+        {
+          "id": "sited-2027",
+          "edition": 2027,
+          "title": "International Conference on Science, Innovation, Technology, Engineering and Development",
+          "organizer": "Punjab Tianjin University of Technology",
+          "country": "Pakistan",
+          "city": "Lahore",
+          "disciplines": [
+            "Multidisciplinary research",
+            "Engineering and technology"
+          ],
+          "url": "https://sitedapp.ptut.edu.pk/",
+          "reason": "Two university-hosted schedules give different conference and submission dates. Recheck the organizer’s final program.",
+          "field": "Multidisciplinary research",
+          "countryCode": "PK",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://sitedapp.ptut.edu.pk/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ]
+    },
+    "reviewed-psu-education-2027": {
+      "organization": "Prince of Songkla University and ThaiPOD Network",
+      "url": "https://educonf.psu.ac.th/en/psu-education-conference-13/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Thailand",
+      "discipline": "Education",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "psu-education-2027",
+          "title": "14th National Education Conference",
+          "organizer": "Prince of Songkla University and ThaiPOD Network",
+          "url": "https://educonf.psu.ac.th/en/psu-education-conference-13/",
+          "country": "Thailand",
+          "location": "Thailand",
+          "start": "2027-02-25",
+          "end": "2027-02-26",
+          "disciplines": [
+            "Education"
+          ],
+          "deadlines": [],
+          "field": "Education",
+          "countryCode": "TH",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://educonf.psu.ac.th/en/psu-education-conference-13/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
     }
   }
 }

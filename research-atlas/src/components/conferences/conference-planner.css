@@ -147,3 +147,19 @@
 .conference-tier[data-lead="true"] { color:light-dark(#88530f,#ffce88); }
 .conference-publication .publication-mark { min-width:4.4rem; font-size:.88rem; letter-spacing:.03em; }
 .conference-card .publication-identity { min-width:0; overflow-wrap:anywhere; }
+
+.conference-compare-button { justify-self: start; width: fit-content; }
+.atlas-dialog:has(.conference-comparison) { width: min(48rem, calc(100% - 1rem)); }
+.conference-comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; padding-block: .8rem; }
+.conference-comparison section { min-width: 0; overflow-wrap: anywhere; }
+.conference-comparison label, .conference-comparison dl { display: grid; gap: .45rem; }
+.conference-comparison select { min-height: 44px; width: 100%; }
+.conference-comparison dt { font-weight: 700; }
+.conference-comparison dd { margin: 0; }
+
+.conference-card .conference-source .external-link > a {
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  min-height: 44px;
+  padding: .35rem .6rem;
+}

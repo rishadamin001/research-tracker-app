@@ -24,7 +24,8 @@ COUNTRIES = {
     'Lithuania':'LT', 'Portugal':'PT', 'Norway':'NO', 'Finland':'FI', 'Israel':'IL',
     'Hong Kong':'HK', 'Thailand':'TH', 'Malaysia':'MY', 'Hungary':'HU', 'Turkey':'TR',
     'United Arab Emirates':'AE', 'UAE':'AE', 'Luxembourg':'LU', 'Austria':'AT',
-    'Switzerland':'CH', 'Germany':'DE', 'Spain':'ES', 'Belgium':'BE', 'Bangladesh':'BD',
+    'Zambia':'ZM', 'Colombia':'CO', 'Pakistan':'PK', 'Sri Lanka':'LK', 'Nepal':'NP', 'Indonesia':'ID',
+    'Philippines':'PH', 'Jordan':'JO', 'Ethiopia':'ET', 'South Africa':'ZA', 'Argentina':'AR', 'Switzerland':'CH', 'Germany':'DE', 'Spain':'ES', 'Belgium':'BE', 'Bangladesh':'BD',
 }
 
 
@@ -283,3 +284,44 @@ def institutional_list(body):
             start, end = interval(match[2])
             row.update(start=start, end=end)
         yield row
+
+def organizer_calendar(body, source):
+    """Read event facts from the publisher's own linked calendar cards."""
+    blocks = re.findall(r"""<div\s+class=['"]conference-card-dates-and-location['"]>(.*?)</div>""", body, re.S)
+    for block in blocks:
+        lines = [line.strip() for line in block.splitlines() if line.strip()]
+        date_line = next((visible_text(line) for line in lines if '|' in line), '').strip()
+        date, separator, location = date_line.partition('|')
+        dates = interval(date) if separator else None
+        if not dates:
+            continue
+        start, end = dates
+        location = location.strip()
+        physical_location = re.sub(r'\s*&\s*Online$', '', location, flags=re.I)
+        country = physical_location.split(',')[-1].strip()
+        code = COUNTRIES.get(country)
+        for line in lines:
+            link = re.fullmatch(r"""(.*?)\s+-\s*\(<a\s+href=['"](https://([a-z0-9-]+)\.iafor\.org/?)['"][^>]*>Website</a>\).*""", line)
+            if not link:
+                continue
+            name, url, series = link.groups()
+            name = visible_text(name).strip()
+            # A Symposium with a separate program may occupy fewer days than the group.
+            if event_type(name) != 'Conference':
+                continue
+            subjects = [field for match, field in (
+                ('education|language learning', 'Education'), ('arts|humanities|cultural studies|language learning|media', HUMANITIES),
+                ('social sciences|psychology|behavioral sciences|cultural studies', SOCIAL),
+                ('aging|gerontology', MEDICINE),
+            ) if re.search(match, name, re.I)]
+            if not subjects:
+                continue
+            row = dict(id=f'iafor-{series}-{start[:4]}', seriesId=f'iafor-{series}', title=name, url=url.rstrip('/') + '/',
+                       start=start, end=end, organizer='The International Academic Forum', field=subjects[0],
+                       disciplines=subjects, location=location, region='international', source=source,
+                       provenance='organizer', eventType='Conference', deadlines=[])
+            if code:
+                row.update(country=country, countryCode=code)
+            if physical_location != location:
+                row['format'] = 'hybrid'
+            yield row

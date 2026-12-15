@@ -1,7 +1,8 @@
 """Refresh factual public event metadata from fixed official source URLs."""
+import argparse
 import zipfile
 from conference_discovery import (CCF_URL, CCF_SOURCE, COMPUTING, PAGES, read_community, university_event,
-                                  institutional_list, enrich, visible_text, event_type)
+                                  institutional_list, enrich, visible_text, event_type, organizer_calendar, COUNTRIES as DISCOVERY_COUNTRIES)
 import datetime as dt
 import hashlib
 import html
@@ -19,6 +20,7 @@ OUTPUT = Path(__file__).resolve().parents[1] / 'public/data/conferences-v1.json'
 AGENT = 'ResearchAtlasConferenceCalendar/1.0'
 LIMIT = 2_000_000
 SOURCES = {
+    'iafor': ('The International Academic Forum', 'https://iafor.org/conferences/', 'Organizer calendar', 'International', 'Education and humanities'),
     'egu': ('European Geosciences Union', 'https://www.egu.eu/meetings/ical/', 'iCalendar', 'International', 'Environmental sciences'),
     'assa': ('American Economic Association', 'https://www.aeaweb.org/conference/future-annual-meetings', 'Future meeting schedule', 'United States', 'Economics and finance'),
     'itd': ('Green University of Bangladesh', 'https://itd.green.edu.bd/', 'Official announcement', 'Bangladesh', 'Social sciences'),
@@ -32,10 +34,13 @@ SOURCES.update({key: (org, url, 'Organizer announcement', 'Bangladesh', field)
 SOURCES['ulab'] = ('University of Liberal Arts Bangladesh', 'https://deh.ulab.edu.bd/deh.ulab.edu.bd/conferences',
                    'Department conference list', 'Bangladesh', 'Humanities and arts')
 SOURCES['ccfddl'] = ('CCFDDL contributors', CCF_URL, 'MIT-licensed public dataset', 'International', COMPUTING)
-BROAD = {'egu', 'assa', 'ccfddl', 'ulab'}
+BROAD = {'egu', 'assa', 'ccfddl', 'ulab', 'iafor'}
+REFRESH_DAYS = {'iafor': 3}
+REVIEWED = Path(__file__).with_name('reviewed_conferences.json')
 
 # Only normalize a country explicitly named in the location.
 COUNTRIES = {
+    **DISCOVERY_COUNTRIES,
     'Austria': 'AT', 'Luxembourg': 'LU', 'Switzerland': 'CH', 'Italy': 'IT',
     'Germany': 'DE', 'Czech Republic': 'CZ', 'Bulgaria': 'BG', 'Croatia': 'HR',
     'Belgium': 'BE', 'Estonia': 'EE', 'Spain': 'ES', 'Argentina': 'AR', 'Bangladesh': 'BD',
@@ -99,6 +104,8 @@ def parse_events(source, body):
     base = dict(organizer=organization, field=field, disciplines=[field], source=url, deadlines=[], region='international')
     if source == 'ccfddl':
         yield from read_community(body)
+    elif source == 'iafor':
+        yield from organizer_calendar(body, url)
     elif source in PAGES:
         yield university_event(source, visible_text(body))
     elif source == 'ulab':
@@ -183,14 +190,49 @@ def reconcile(old, incoming):
     return sorted(({r['id']: r for r in old} | records).values(), key=lambda r: r['id'])
 
 
-def refresh():
+def reviewed_sources():
+    ledger = json.loads(REVIEWED.read_text(encoding='utf-8'))
+    checked = dt.date.fromisoformat(ledger['checked']).isoformat()
+    stamp = checked + 'T00:00:00+00:00'
+    partitions = {}
+    for facts in ledger['events'] + ledger.get('pending', []):
+        country = facts['country']
+        code = COUNTRIES[country]
+        row = dict(facts, field=facts['disciplines'][0], countryCode=code,
+                   region='bangladesh' if code == 'BD' else 'international',
+                   checked=checked, source=facts['url'], provenance='organizer',
+                   eventType=facts.get('eventType', event_type(facts['title'])))
+        validate_record(row)
+        key = 'reviewed-' + row['id']
+        state = dict(organization=row['organizer'], url=row['source'], broad=False, method='Reviewed organizer announcement',
+                     area=country, discipline=row['field'], frequency='manual review', access='Selected factual fields only',
+                     verification='Recheck the organizer page before planning.', attempted=stamp, success=stamp, status='ok')
+        if 'reason' in row:
+            partitions[key] = dict(state, events=[], pending=[row])
+        else:
+            partitions[key] = dict(state, events=reconcile([], [row]), pending=[])
+    return partitions
+
+
+def refresh(only=None):
     previous = json.loads(OUTPUT.read_text(encoding='utf-8')) if OUTPUT.exists() else {'sources': {}}
-    now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
-    result = {'version': 1, 'attempted': now, 'sources': {}}
+    clock = dt.datetime.now(dt.timezone.utc)
+    now = clock.isoformat(timespec='seconds')
+    result = {'version': 1, 'attempted': now, 'sources': dict(previous['sources']) if only else {}}
     for key, (org, url, method, area, field) in SOURCES.items():
+        if only and key not in only:
+            continue
         state = previous['sources'].get(key, {'events': []}).copy()
+        days = REFRESH_DAYS.get(key, 1)
+        attempted = state.get('attempted')
+        if not only and days > 1 and attempted and state.get('status') in ('ok', 'unchanged') and (
+                clock - dt.datetime.fromisoformat(attempted) < dt.timedelta(days=days)):
+            result['sources'][key] = state
+            continue
         state.update(organization=org, url=CCF_SOURCE if key=='ccfddl' else url, broad=key in BROAD, method=method, area=area, discipline=field, attempted=now,
-                     frequency='daily', access='Public facts only. Respect robots directives and direct HTTPS responses.')
+                     frequency='daily' if days == 1 else f'every {days} days',
+                     access='MIT' if key == 'ccfddl' else 'Public event facts only. Respect robots directives.',
+                     verification='Verify dates and submission tracks against the event organizer.')
         try:
             if not permitted(url):
                 raise ValueError('Robots directives restrict access')
@@ -231,10 +273,16 @@ def refresh():
                 normalize_listing(record)
         print(key, state['status'], len(state['events']))
         result['sources'][key] = state
+    result['sources'].update(reviewed_sources())
     temp = OUTPUT.with_suffix('.tmp')
-    temp.write_text(json.dumps(result, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    encoded = json.dumps(result, ensure_ascii=False, indent=2)+'\n'
+    if len(result['sources']) > 64 or len(encoded.encode('utf-8')) > LIMIT:
+        raise ValueError('Catalogue exceeds the current snapshot budget. Split source partitions before publishing.')
+    temp.write_text(encoded, encoding='utf-8')
     os.replace(temp, OUTPUT)
 
 
 if __name__ == '__main__':
-    refresh()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', choices=SOURCES, action='append', help='Refresh only named sources and retain the other partitions.')
+    refresh(parser.parse_args().source)

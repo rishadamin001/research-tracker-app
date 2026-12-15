@@ -49,6 +49,7 @@ test('conference discovery paginates, combines filters and resets at narrow widt
   await expect(page.locator('.conference-card')).toHaveCount(24);
   await page.getByLabel('Country', { exact: true }).selectOption('BD');
   await page.getByLabel('Discipline', { exact: true }).selectOption('Engineering and technology');
+  await page.getByText('Advanced filters', { exact: true }).click();
   await page.getByLabel('Event format', { exact: true }).selectOption('hybrid');
   await page.getByLabel('Search conferences').fill('dhaka electrical');
   await expect(page.locator('.conference-card')).toHaveCount(1);
@@ -56,7 +57,7 @@ test('conference discovery paginates, combines filters and resets at narrow widt
   const dates = page.getByText('Dates and deadlines', { exact: true });
   await dates.focus();
   await page.keyboard.press('Enter');
-  await page.getByLabel('Upcoming submission deadline').check();
+  await page.getByRole('checkbox', { name: 'Upcoming submission deadline', exact: true }).check();
   await expect(page.locator('.conference-card')).toHaveCount(0);
   await page.getByRole('button', { name: 'Reset filters', exact: true }).click();
   await expect(page.locator('.conference-card')).toHaveCount(12);
@@ -168,4 +169,28 @@ test('an edit in another tab or damaged data cannot be replaced with a stale tra
   await page.getByRole('button', { name: 'My tracker (0)' }).click();
   await expect(page.getByRole('alert')).toContainText('could not read your saved tracker');
   expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe('unreadable sample');
+});
+
+test('the published catalogue finds Thai legal history and humanities and compares saved records', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-15T12:00:00Z'));
+  await page.goto('./#conferences');
+  const country = page.getByLabel('Country', { exact: true });
+  await expect(country.locator('option[value="TH"]')).toHaveText(/Thailand · [8-9]|Thailand · [1-9][0-9]/);
+  await country.selectOption('TH');
+  const discipline = page.getByLabel('Discipline', { exact: true });
+  await discipline.selectOption('Law');
+  const law = page.locator('.conference-card').filter({ has: page.getByRole('heading', { name: /Asian Legal History Conference/ }) });
+  await expect(law).toBeVisible();
+  await expect(law.getByRole('link', { name: /Organizer/ })).toHaveAttribute('href', 'https://law.tu.ac.th/asian-legal-history-conference-2027/');
+  await law.getByRole('button', { name: 'Save to tracker' }).click();
+  await discipline.selectOption('Humanities and arts');
+  const arts = page.locator('.conference-card').filter({ has: page.getByRole('heading', { name: /Southeast Asian Conference on Arts & Humanities/ }) });
+  await expect(arts).toBeVisible();
+  await arts.getByRole('button', { name: 'Save to tracker' }).click();
+  await page.getByRole('button', { name: 'My tracker (2)' }).click();
+  await page.getByRole('button', { name: 'Compare saved conferences' }).click();
+  const comparison = page.getByRole('dialog', { name: 'Compare saved conferences' });
+  await expect(comparison.getByLabel('First conference')).toHaveValue('alhc-2027');
+  await expect(comparison.getByText('Unknown', { exact: true }).first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

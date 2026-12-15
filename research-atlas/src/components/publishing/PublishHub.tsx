@@ -34,9 +34,9 @@ const checks = [
   { label: 'Peer review', advice: 'Look for the review procedure, named editors or committee, and the venue’s policies on revisions and anonymity.' },
 ];
 
-export function PublishHub({ tool, onTool, project, update, onStart, onProjects, ready }: {
+export function PublishHub({ tool, onTool, project, update, onStart, onProjects, ready, focus = false }: {
   tool: PublishTool; onTool: (tool: PublishTool) => void; project?: Project; update: (patch: Partial<Project>) => void;
-  onStart: () => void; onProjects: () => void; ready: boolean;
+  onStart: () => void; onProjects: () => void; ready: boolean; focus?: boolean;
 }) {
   const [intent, setIntent] = useState<typeof intentions[number]['id']>('match');
   const [check, setCheck] = useState(0);
@@ -73,7 +73,7 @@ export function PublishHub({ tool, onTool, project, update, onStart, onProjects,
     </>}
     {tool === 'submission' && project && <SubmissionTimeline key={project.id} project={project} update={update} />}
     {tool === 'match' && <JournalMatch key={project?.id ?? 'standalone'} project={project} update={update} onProjects={onProjects} />}
-    {tool === 'conferences' && <ConferencePlanner project={project} key={project?.id} />}
+    {tool === 'conferences' && <ConferencePlanner project={project} focus={focus} key={project?.id} />}
     {(tool === 'venues' || tool === 'submission') && (project ?
       tool === 'venues' ? <PublicationWorkspace key={project.id} project={project} update={update} /> :
         <PlannerWorkbench project={project} update={update} onStart={onStart} onProjects={onProjects} ready={ready} /> :

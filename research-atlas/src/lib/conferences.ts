@@ -59,6 +59,10 @@ export const conferenceSchema = z.object({
     database: z.string().max(80), status: z.enum(['exact edition','series only','previous edition','organizer intention','submitted','unverified','discontinued','conflicting']),
     detail: z.string().max(400), evidence: z.string().refine(value => Boolean(safeConferenceUrl(value))), checked: dateField,
   })).max(12).optional(),
+  fees: z.array(z.object({
+    amount: z.number().min(0).max(10000000), currency: z.string().regex(/^[A-Z]{3}$/), label: z.string().min(1).max(100),
+  })).max(12).optional(),
+  sourceEvidence: z.array(z.string().refine(value => Boolean(safeConferenceUrl(value)))).max(12).optional(),
   notes: z.string().max(2000).optional(),
   reviewNotes: reviewNotes.optional(),
   country: z.string().max(80).optional(),
@@ -347,11 +351,15 @@ export function showDate(day: string) {
   return dateFormatter.format(new Date(`${day}T00:00:00Z`));
 }
 
+export function isSubmissionDeadline(item: Conference['deadlines'][number]) {
+  return !item.personal && (item.kind ? ['abstract', 'paper', 'poster', 'extended'].includes(item.kind) :
+    /\b(abstract|paper|poster|proposal)\b/i.test(item.label) && !/registration/i.test(item.label));
+}
+
 export function nextDeadline(event: Conference, today: string, submissionOnly = false, now = Date.now()) {
   if (event.status === 'cancelled' || event.status === 'postponed' || submissionOnly && event.submissionStatus) return undefined;
   return event.deadlines.filter(item => (item.at ? Date.parse(item.at) >= now : item.date >= today) &&
-    (!submissionOnly || !item.personal && (item.kind === 'abstract' || item.kind === 'paper' || item.kind === 'poster' || item.kind === 'extended' ||
-      (!item.kind && /\b(abstract|paper|poster)\b/i.test(item.label) && !/registration/i.test(item.label)))))
+    (!submissionOnly || isSubmissionDeadline(item)))
     .sort((a, b) => a.date.localeCompare(b.date))[0];
 }
 

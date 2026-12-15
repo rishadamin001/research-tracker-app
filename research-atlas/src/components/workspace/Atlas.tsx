@@ -688,9 +688,9 @@ export default function Atlas() {
           openSection={target => { if (target === 'draft') openWriting(); else go(target === 'analysis' ? 'data' : target === 'publish' ? 'publication' : target); }}
           workbench={<section className="panel"><h2>Plan beside your project</h2><p>Your timeline, budget, submission pack and reviewer replies live in your project Overview.</p><button className="button" aria-haspopup={project ? undefined : 'dialog'} onClick={project ? () => go('roadmap') : openNewProject}>{project ? 'Open project plan' : 'Start a project'}</button></section>}
         />}
-        {view === 'publish-hub' && <PublishHub tool={publishTool} onTool={tool => go('publish-hub', undefined, undefined, tool)}
+        {view === 'publish-hub' && <PublishHub focus={policy.focus} tool={publishTool} onTool={tool => go('publish-hub', undefined, undefined, tool)}
           project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} />}
-        {view === 'conferences' && <ConferencePlanner project={project} initialQuery={searchTopic} key={project?.id} />}
+        {view === 'conferences' && <ConferencePlanner project={project} initialQuery={searchTopic} focus={policy.focus} key={project?.id} />}
         {view === 'account-profile' && (account.user ? <AccountProfile key={account.user.id} user={account.user} projects={projects} ready={ready}
           continueProject={item => { selectProject(item.id); go(nextTask(item)?.id ?? 'roadmap'); }}
           openProjects={() => go('projects')} openLesson={lesson => go('guide', lesson)}
