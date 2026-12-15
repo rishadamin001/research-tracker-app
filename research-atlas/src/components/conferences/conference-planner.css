@@ -185,10 +185,16 @@
     display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem;
   }
   .conference-shortcuts { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .conference-region-switch { flex: 1 1 100%; }
   .conference-workspace-switch button, .conference-region-switch button, .conference-shortcuts button {
     min-height:44px; min-width:0; padding:.35rem; line-height:1.25; overflow-wrap:anywhere;
   }
   .conference-tool-buttons .button { flex:1 1 auto; justify-content:center; }
   .conference-layout-switch { margin-inline-start:0; flex:1 1 100%; }
   .conference-results-bar { gap:.5rem; }
+  .conference-planner .conference-tool-panel .conference-filters-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media (375px <= width <= 540px) {
+  .conference-workspace-panel > .conference-filters-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .conference-workspace-panel > .conference-filters-grid select { padding-inline: .45rem; }
 }
