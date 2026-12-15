@@ -1,5 +1,25 @@
 import {test,expect} from '@playwright/test';
 
+test('conference tools return keyboard focus or move it to the selected workspace', async ({page}) => {
+  await page.goto('./#conferences');
+  const filters = page.getByRole('button', {name:/^Filters/});
+  await filters.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', {name:'Conference filters'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(filters).toBeFocused();
+
+  const sources = page.getByRole('button', {name:'Sources',exact:true});
+  await sources.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', {name:'Conference sources'});
+  const explore = dialog.getByRole('button', {name:'Explore additional sources'});
+  await explore.focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('button', {name:'Discover directories',exact:true})).toBeFocused();
+});
+
 test('conference catalogue, edition evidence and future calendar',async({page},info)=>{
   await page.goto('./#conferences');
   const capture=async(name:string)=>{if(process.env.ATLAS_CONFERENCE_CAPTURE) await page.screenshot({path:`${process.env.ATLAS_CONFERENCE_CAPTURE}/${info.project.name}-${name}.png`});};

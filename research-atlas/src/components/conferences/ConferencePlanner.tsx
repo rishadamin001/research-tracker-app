@@ -1,5 +1,5 @@
 import { ConferencePrep } from './ConferencePrep';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, CircleHelp, Clock, Globe, List, Plus, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { External } from '@/components/shared/External';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
@@ -56,6 +56,7 @@ export function ConferencePlanner({project,initialQuery = ''}: {project?: Projec
   const [personal,setPersonal] = useState(false);
   const [terms,setTerms] = useState([project?.discipline,project?.topic || project?.title].filter(Boolean).join(' '));
   const [workspace, setWorkspace] = useState<'curated' | 'discover'>('curated');
+  const directoriesButton = useRef<HTMLButtonElement>(null);
   const [discoveryRegion, setDiscoveryRegion] = useState<Region>('bangladesh');
   const [startView, setStartView] = useState(readStartView);
   const [view, setView] = useState<View>(() => initialQuery ? 'all' : readStartView());
@@ -124,7 +125,11 @@ export function ConferencePlanner({project,initialQuery = ''}: {project?: Projec
     setLimit(pageSize);
   }
   function resetFilters() { setFilters(emptyConferenceFilters); setLimit(pageSize); }
-  function openDirectories() { if (view === 'bangladesh' || view === 'international') setDiscoveryRegion(view); setWorkspace('discover'); }
+  function openDirectories() {
+    if (view === 'bangladesh' || view === 'international') setDiscoveryRegion(view);
+    setWorkspace('discover');
+    requestAnimationFrame(() => directoriesButton.current?.focus());
+  }
   function addDiscoveredLead() {
     setWorkspace('curated'); setView('saved');
     resetFilters();
@@ -138,13 +143,13 @@ export function ConferencePlanner({project,initialQuery = ''}: {project?: Projec
       <CalendarDays size={28} aria-hidden="true" />
       <div><h1>Conference discovery</h1><p>Compare organizer announcements, society listings and community leads.</p></div>
     </div>
-    <div className="conference-tabs" role="group" aria-label="Conference workspace"><button type="button" aria-pressed={workspace === 'curated'} onClick={() => setWorkspace('curated')}>Curated events and tracker</button><button type="button" aria-pressed={workspace === 'discover'} onClick={openDirectories}>Discover directories</button></div>
+    <div className="conference-tabs conference-workspace-switch" role="group" aria-label="Conference workspace"><button type="button" aria-pressed={workspace === 'curated'} onClick={() => setWorkspace('curated')}>Curated events and tracker</button><button type="button" aria-pressed={workspace === 'discover'} ref={directoriesButton} onClick={openDirectories}>Discover directories</button></div>
     <div className="conference-workspace-panel" hidden={workspace !== 'curated'}>
     <div className="conference-toolbar">
-      <div className="conference-tabs" role="group" aria-label="Conference region or tracker">{views.map(item => <button key={item.value} type="button" aria-pressed={view === item.value} onClick={() => { setView(item.value); resetFilters(); setEditor(null); }}>{item.label}{item.value === 'saved' ? ` (${saved.length})` : ''}</button>)}</div>
+      <div className="conference-tabs conference-region-switch" role="group" aria-label="Conference region or tracker">{views.map(item => <button key={item.value} type="button" aria-pressed={view === item.value} onClick={() => { setView(item.value); resetFilters(); setEditor(null); }}>{item.label}{item.value === 'saved' ? ` (${saved.length})` : ''}</button>)}</div>
       {view === 'saved' && <button type="button" className="button" onClick={() => setEditor('new')}><Plus size={17} aria-hidden="true" /> Add my event</button>}
     </div>
-    {view !== 'saved' && <div className="conference-tabs" role="group" aria-label="Conference shortcuts">
+    {view !== 'saved' && <div className="conference-tabs conference-shortcuts" role="group" aria-label="Conference shortcuts">
       <button type="button" aria-pressed={filters.remote} onClick={() => { if (!filters.remote) setView('all'); changeFilters({ remote: !filters.remote, country: '' }); }}>Present online</button>
       <button type="button" aria-pressed={filters.submission === 'accepting'} onClick={() => changeFilters({ open: false, submission: filters.submission === 'accepting' ? '' : 'accepting' })}>Open calls for papers</button>
       <button type="button" aria-pressed={Boolean(filters.students)} onClick={() => changeFilters({ students: filters.students ? '' : 'any' })}>Student opportunities</button>
@@ -158,6 +163,12 @@ export function ConferencePlanner({project,initialQuery = ''}: {project?: Projec
       onCancel={() => setEditor(null)} onRemove={() => { if (editor !== 'new' && saveTracker(saved.filter(item => item.id !== editor.id), 'Event removed from your tracker.')) setEditor(null); }}
       onSave={entry => { if (saveTracker([...saved.filter(item => item.id !== entry.id), entry], 'Event saved on this device.')) setEditor(null); }} />}
     <label className="conference-query">{view === 'saved' ? 'Search my tracked events' : 'Search conferences'}<input type="search" maxLength={200} value={filters.query} onChange={event => changeFilters({ query: event.target.value })} placeholder="Title, topic, organizer, publisher or city" /></label>
+    <div className="conference-tool-buttons" role="group" aria-label="Conference tools">
+      <button type="button" className="button secondary small" aria-haspopup="dialog" aria-label={`Filters (${activeFilterCount} active)`} onClick={() => setTool('filters')}><SlidersHorizontal size={16} aria-hidden="true" />Filters<span className="filter-count" aria-hidden="true">{activeFilterCount}</span></button>
+      {project && <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setTool('project')}><Sparkles size={16} aria-hidden="true" />For my project</button>}
+      <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setTool('sources')}><Globe size={16} aria-hidden="true" />Sources</button>
+      <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setTool('tips')}><CircleHelp size={16} aria-hidden="true" />Search tips</button>
+    </div>
     <div className="conference-filters conference-filters-grid">
       <label>Country<select aria-label="Country" value={filters.country} onChange={event => changeFilters({ country: event.target.value })}>
         <option value="">All countries</option>{countryChoices.map(([code, name]) => <option value={code} key={code}>{name}</option>)}
@@ -170,18 +181,10 @@ export function ConferencePlanner({project,initialQuery = ''}: {project?: Projec
         <option value="">All statuses</option>{Object.entries(submissionLabels).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
       </select></label>
     </div>
-    <div className="conference-compact-tools">
-      <div className="conference-tool-buttons" role="group" aria-label="Conference tools">
-        <button type="button" className="button secondary small" aria-haspopup="dialog" aria-label={`Filters (${activeFilterCount} active)`} onClick={() => setTool('filters')}><SlidersHorizontal size={16} aria-hidden="true" />Filters<span className="filter-count" aria-hidden="true">{activeFilterCount}</span></button>
-        {project && <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setTool('project')}><Sparkles size={16} aria-hidden="true" />For my project</button>}
-        <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setTool('sources')}><Globe size={16} aria-hidden="true" />Sources</button>
-        <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setTool('tips')}><CircleHelp size={16} aria-hidden="true" />Search tips</button>
-      </div>
-      <div className="conference-results-bar">
-        <p className="conference-curated-count" role="status">{filtered.length} {filtered.length === 1 ? 'conference' : 'conferences'}</p>
-        <button type="button" className="text-button" onClick={resetFilters}>Reset filters</button>
-        <div className="conference-tabs conference-layout-switch" role="group" aria-label="Conference layout">{([{ name: 'List', Icon: List }, { name: 'Calendar', Icon: CalendarDays }, { name: 'Timeline', Icon: Clock }]).map(({name,Icon})=><button type="button" key={name} aria-pressed={layout===name} onClick={()=>setLayout(name)}><Icon size={16} aria-hidden="true" />{name}</button>)}</div>
-      </div>
+    <div className="conference-results-bar">
+      <p className="conference-curated-count" role="status">{filtered.length} {filtered.length === 1 ? 'conference' : 'conferences'}</p>
+      <button type="button" className="text-button" onClick={resetFilters}>Reset filters</button>
+      <div className="conference-tabs conference-layout-switch" role="group" aria-label="Conference layout">{([{ name: 'List', Icon: List }, { name: 'Calendar', Icon: CalendarDays }, { name: 'Timeline', Icon: Clock }]).map(({name,Icon})=><button type="button" key={name} aria-pressed={layout===name} onClick={()=>setLayout(name)}><Icon size={16} aria-hidden="true" />{name}</button>)}</div>
     </div>
     {tool === 'filters' && <AtlasDialog sheet title="Conference filters" onClose={() => setTool(null)}><div className="conference-tool-panel">
       <section><h3>Advanced filters</h3><div className="conference-filters conference-filters-grid">
