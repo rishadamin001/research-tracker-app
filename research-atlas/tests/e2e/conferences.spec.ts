@@ -5,6 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 test('conference planner exports the selected deadline and keeps edited events', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-06T12:00:00Z'));
   await page.goto('/#conferences');
+  await page.getByRole('button', { name: 'All events', exact: true }).click();
   const listing = page.getByRole('article').filter({ hasText: 'Climate and Disaster Risk Management' });
   await expect(listing).toBeVisible();
   await listing.getByText('Add to calendar', { exact: true }).click();
@@ -44,6 +45,8 @@ test('conference planner exports the selected deadline and keeps edited events',
 test('conference discovery paginates, combines filters and resets at narrow widths', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-03T12:00:00Z'));
   await page.goto('/#conferences');
+  await expect(page.getByRole('button', { name: 'Bangladesh', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'All events', exact: true }).click();
   await expect(page.locator('.conference-card')).toHaveCount(12);
   await page.getByRole('button', { name: 'Load more conferences' }).click();
   await expect(page.locator('.conference-card')).toHaveCount(24);
@@ -174,8 +177,9 @@ test('an edit in another tab or damaged data cannot be replaced with a stale tra
 test('the published catalogue finds Thai legal history and humanities and compares saved records', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-15T12:00:00Z'));
   await page.goto('./#conferences');
+  await page.getByRole('button', { name: 'All events', exact: true }).click();
   const country = page.getByLabel('Country', { exact: true });
-  await expect(country.locator('option[value="TH"]')).toHaveText(/Thailand · [8-9]|Thailand · [1-9][0-9]/);
+  await expect(country.locator('option[value="TH"]')).toHaveText('Thailand');
   await country.selectOption('TH');
   const discipline = page.getByLabel('Discipline', { exact: true });
   await discipline.selectOption('Law');
@@ -193,4 +197,33 @@ test('the published catalogue finds Thai legal history and humanities and compar
   await expect(comparison.getByLabel('First conference')).toHaveValue('alhc-2027');
   await expect(comparison.getByText('Unknown', { exact: true }).first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('Bangladesh students and international remote presenters see distinct opportunities', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-15T12:00:00+06:00'));
+  await page.goto('./#conferences');
+  await page.getByRole('button', { name: 'Student opportunities' }).click();
+  await page.getByLabel('Discipline', { exact: true }).selectOption('Law');
+  const iub = page.getByRole('article').filter({ hasText: '4th IUB Undergraduate Law Students’ Research Conference' });
+  await expect(iub.getByText('Undergraduate opportunity')).toBeVisible();
+  await expect(iub.getByRole('link', { name: 'Online submission instructions' })).toBeVisible();
+  await expect(iub.getByRole('link', { name: 'Remote presentation details' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Present online' }).click();
+  await expect(iub).toHaveCount(0);
+  await page.getByRole('button', { name: 'Reset filters' }).click();
+  await page.getByRole('button', { name: 'Present online' }).click();
+  await page.getByLabel('Discipline', { exact: true }).selectOption('Business and management');
+  const globe = page.getByRole('article').filter({ hasText: 'Global Conference on Business and Economics' });
+  await expect(globe.getByRole('link', { name: 'Remote presentation details' })).toBeVisible();
+  await expect(page.locator('.conference-curated-count')).toContainText('1 matching');
+
+  await page.getByRole('button', { name: 'Reset filters' }).click();
+  await page.getByRole('button', { name: 'International', exact: true }).click();
+  await page.getByRole('button', { name: 'Open calls for papers' }).click();
+  await page.getByLabel('Discipline', { exact: true }).selectOption('Law');
+  await expect(page.getByRole('heading', { name: /European Society of International Law/ })).toBeVisible();
+  await page.getByText('Advanced filters', { exact: true }).click();
+  await page.getByLabel('Default discovery view').selectOption('international');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'International', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });

@@ -1,9 +1,13 @@
 # Research Atlas development status
 
-## Bangladesh-first discovery and mobile stabilization · in progress
+## 0.33.0 Bangladesh-first discovery and mobile stabilization · review candidate
 
 - The independent mobile patch starts from public main. A synthetic authenticated session reproduced an account menu clipped in compact landscape at enlarged text. Bounds and scrolling are corrected. ADB detected no phone, so the reported OnePlus 10T font blur remains unconfirmed on hardware.
 - Preserve the 0.32.0 Play candidate in PR #48. That branch needs the standalone mobile change integrated after review.
+- The one-time PWA recommendation follows welcome dismissal or tour exit and uses the browser's actual install event. Installed modes and returning visitors skip the recommendation. Preferences keeps manual installation.
+- The Bangladesh-first candidate starts at 340 upcoming or ongoing records versus 331. It has 26 Bangladesh events, 13 law events, five verified remote options and four verified open calls. ASIL, Gazipur Agricultural University and AOM passed a real collector run. See [coverage and source registry](docs/CONFERENCE-COVERAGE.md).
+- The collector ran the complete scheduled-source sequence locally against an isolated feed copy. The resulting 341 upcoming records validated. One newer community event was left out of the packaged comparison snapshot. The candidate has not run on the production schedule.
+- Next action: review the mobile-only PR and the conference/PWA candidate separately. Reproduce the original blur on the OnePlus 10T before closing the device report. Keep PR #48 and its migration separate.
 
 ## 0.31.0 Global Conference Intelligence · shipped
 

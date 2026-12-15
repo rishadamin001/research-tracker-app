@@ -2,7 +2,9 @@
 import datetime as dt
 import html
 import io
+import json
 import re
+import urllib.parse
 import zipfile
 from pathlib import Path
 
@@ -325,3 +327,96 @@ def organizer_calendar(body, source):
             if physical_location != location:
                 row['format'] = 'hybrid'
             yield row
+
+
+def asil_calendar(body, source):
+    """Read factual Event fields and exclude talks and training."""
+    for block in re.findall(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', body, re.S | re.I):
+        listing = json.loads(block)
+        if not isinstance(listing, dict) or listing.get('@type') != 'Event':
+            continue
+        name = listing.get('name', '')
+        if not re.search(r'\b(annual meeting|research forum|research conference|research symposium)\b', name, re.I):
+            continue
+        url = listing.get('url', '')
+        match = re.fullmatch(r'https://asil\.org/event/([a-z0-9]+)/?', url)
+        if not match:
+            raise ValueError('Unrecognized ASIL event identity')
+        location = listing.get('location') or {}
+        address = location.get('address') or ''
+        if not isinstance(address, str):
+            address = ', '.join(location['address'].get(key, '') for key in ('addressLocality', 'addressCountry')).strip(', ')
+        place = ', '.join(part for part in (location.get('name'), address) if part).strip()
+        country = next((country for needle, country in (('Washington, DC', 'United States'), ('Taipei, TWN', 'Taiwan'), ('Seoul', 'South Korea')) if needle in address), '')
+        status = str(listing.get('eventStatus')).rsplit('/', 1)[-1]
+        row = dict(id={'a7f592ce':'asil-2027'}.get(match[1], 'asil-event-'+match[1]), title=name, organizer='American Society of International Law',
+                   source=source, url=url, location=place[:160], region='international', field='Law',
+                   disciplines=['Law'], eventType='Research meeting', deadlines=[], provenance='organizer',
+                   status={'EventCancelled':'cancelled', 'EventPostponed':'postponed'}.get(status, 'scheduled'))
+        if country:
+            row.update(country=country, countryCode=COUNTRIES[country])
+        start, end = (str(listing.get(key) or '')[:10] for key in ('startDate', 'endDate'))
+        if row['status'] in ('postponed', 'cancelled') and not (start and end):
+            row.update(reason='The society reports postponement. New dates are unconfirmed.',
+                       edition=dt.date.today().year)
+        else:
+            row.update(start=start, end=end)
+        yield row
+
+
+def gau_calendar(body, source):
+    text = visible_text(body)
+    pattern = r'(\d{1,2})\s*[-–]\s*(\d{1,2}) (\w+) (\d{4})'
+    dates = re.search(pattern + r' Gazipur, Bangladesh', text)
+    if not dates or 'Gazipur Agricultural University International Conference' not in text:
+        raise ValueError('GAU conference dates missing')
+    first, last, month, year = dates.groups()
+    start, end = (date_of(f'{day} {month} {year}') for day in (first, last))
+    milestones = []
+    for marker, kind, label in [
+        ('Abstract Submission & Early Bird Registration', 'abstract', 'Early abstract submission'),
+        ('Regular Abstract Submission', 'abstract', 'Regular abstract submission'),
+        ('Acceptance Notification', 'acceptance', 'Acceptance notification'),
+        ('Registration', 'registration', 'Registration'),
+    ]:
+        window = re.search(r'(?<!Bird )\b' + re.escape(marker) + r' (\d+ \w+(?: \d{4})?) - (\d+ \w+ \d{4})', text)
+        if window:
+            opening = window[1] if len(window[1].split()) == 3 else window[1]+' '+window[2].split()[-1]
+            milestones.append(dict(date=date_of(window[2]), opens=date_of(opening), kind=kind, label=label))
+    row = dict(id='gauic-'+year, title='Gazipur Agricultural University International Conference',
+               organizer='Gazipur Agricultural University', url=source, source=source, edition=int(year),
+               start=start, end=end, country='Bangladesh', countryCode='BD', city='Gazipur',
+               location='Gazipur, Bangladesh', region='bangladesh', field=SCIENCE, disciplines=[SCIENCE],
+               deadlines=milestones, provenance='organizer', eventType='Conference')
+    if 'via our online portal' in text:
+        row['submissionUrl'] = source
+    if 'Local student' in text:
+        row['studentEligibility'] = 'students'
+    yield row
+
+
+def management_annual_call(body, source):
+    text = visible_text(body)
+    announcement = re.search(r'AOM (\d{4}) \| (\d+ \w+)\s*[-–—]\s*(\d+ \w+) \1 \| ([^,|]{2,40}), ([\w ]{2,32}?) (?=AOM \1)', text)
+    if not announcement:
+        raise ValueError('AOM Annual Meeting dates or venue missing')
+    year, first, last, city, country = announcement.groups()
+    code = COUNTRIES.get(country)
+    if not code:
+        raise ValueError('Unrecognized AOM host country')
+    row = dict(id='aom-'+re.sub(r'[^a-z0-9]+','-',city.lower()).strip('-')+'-'+year,
+               title=f'Academy of Management Annual Meeting ({year})', organizer='Academy of Management',
+               url=source, source=source, edition=int(year), acronym='AOM', city=city, country=country, countryCode=code,
+               location=f'{city}, {country}', region='international', field='Business and management',
+               disciplines=['Business and management'], provenance='organizer', eventType='Research meeting',
+               start=date_of(first+' '+year), end=date_of(last+' '+year), deadlines=[])
+    deadline = re.search(r'AOM '+year+r' submission deadline is (\d+ \w+ \d{4}) at (\d\d:\d\d) ET \(UTC([+-]\d+)', text)
+    if deadline:
+        date, clock, offset = deadline.groups()
+        date = date_of(date)
+        moment = dt.datetime.fromisoformat(f'{date}T{clock}') - dt.timedelta(hours=int(offset))
+        row['deadlines'].append(dict(kind='paper', label='Scholarly submissions', date=date, cutoff=clock+' ET',
+                                     at=moment.isoformat()+'Z'))
+    if 'AOM Submission Center' in text:
+        row['submissionUrl'] = source
+    yield row

@@ -5,9 +5,9 @@ import { tourSteps } from './tourSteps';
 import { TourSpotlight } from './TourSpotlight';
 import { WelcomeDialog } from './WelcomeDialog';
 
-type Props = { view: string; guided: boolean; automaticTours: boolean; activationRequested: boolean; openMenu: (open: boolean) => void; startJourney: () => void; shapeIdea: () => void; papers: () => void };
+type Props = { view: string; guided: boolean; automaticTours: boolean; activationRequested: boolean; openMenu: (open: boolean) => void; startJourney: () => void; shapeIdea: () => void; papers: () => void; onSettled: () => void };
 
-export function WorkspaceOrientation({ view, guided, automaticTours, activationRequested, openMenu, startJourney, shapeIdea, papers }: Props) {
+export function WorkspaceOrientation({ view, guided, automaticTours, activationRequested, openMenu, startJourney, shapeIdea, papers, onSettled }: Props) {
   const [state, setState] = useState(readTour);
   const [active, setActive] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -24,6 +24,7 @@ export function WorkspaceOrientation({ view, guided, automaticTours, activationR
   }
   function close(status: TourStatus, restore = true) {
     remember(status, state.step); setActive(false); openMenu(false);
+    onSettled();
     if (restore) requestAnimationFrame(() => (trigger.current ?? document.querySelector<HTMLElement>('#main'))?.focus({preventScroll:true}));
   }
   function start(replay: boolean) {
@@ -53,8 +54,8 @@ export function WorkspaceOrientation({ view, guided, automaticTours, activationR
   });
   if (welcome) return <WelcomeDialog
     start={() => { acknowledge(); start(true); }}
-    skip={acknowledge}
-    explore={acknowledge}
+    skip={() => { acknowledge(); onSettled(); }}
+    explore={() => { acknowledge(); onSettled(); }}
   />;
   if (visible) return <TourSpotlight index={state.step} move={step=>remember('in-progress',step)} skip={()=>close('skipped')} dismiss={()=>close('in-progress')} finish={action=>{
     close('completed',!action);

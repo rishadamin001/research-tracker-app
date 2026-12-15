@@ -21,6 +21,7 @@ export function ConferenceCalendarActions({ event, today }: { event: Conference;
       </select>
     </label>
     <p>{event.provenance === 'discovery lead' ? 'Community listing. Confirm the date and time with the organizer.' : slot.startTime ? 'Uses the organizer’s verified time.' : 'All-day entry. Check the organizer for the exact cutoff.'} Google Calendar opens an editor. Review and save it there.</p>
+    {slot.startTime && <p>Dhaka time · {new Intl.DateTimeFormat('en-BD', { timeZone: 'Asia/Dhaka', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(slot.startTime))}</p>}
     <label>Reminder for .ics files<select value={reminder} onChange={change => setReminder(change.target.value)}>
       <option value="0">No reminder</option><option value="1">One day before</option><option value="3">Three days before</option>
       <option value="7">One week before</option><option value="custom">Custom</option>

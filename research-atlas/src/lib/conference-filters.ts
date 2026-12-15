@@ -2,7 +2,7 @@ import type { PendingConference } from './conference-feed';
 import { disciplines, isCalendarDate, isSubmissionDeadline, nextDeadline, shiftDate, type Conference } from './conferences';
 
 export const conferenceFormats = { physical: 'In person', online: 'Online', hybrid: 'Hybrid' } as const;
-export const emptyConferenceFilters = { query: '', provenance: '', eventType: '', publisher: '', indexing: '', deadlineThrough: '', country: '', discipline: '', format: '', from: '', through: '', open: false, submission: '', sort: 'event', showPast: false };
+export const emptyConferenceFilters = { query: '', provenance: '', eventType: '', publisher: '', indexing: '', deadlineThrough: '', country: '', discipline: '', format: '', from: '', through: '', open: false, submission: '', sort: 'event', showPast: false, remote: false, onlineSubmission: false, students: '', submissionType: '', fee: '' };
 export type ConferenceFilters = typeof emptyConferenceFilters;
 
 export function catalogueCountries(events: Conference[]) {
@@ -17,19 +17,26 @@ export function conferenceFilterError({ from, through }: ConferenceFilters) {
   return '';
 }
 
-const normalize = (text: string) => text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+const normalize = (text: string) => text.normalize('NFKD').replace(/(\p{Script=Latin})\p{M}+/gu, '$1').toLowerCase();
 const synonyms: Record<string, string> = { uk: 'united kingdom', usa: 'united states', thai: 'thailand',
   'viet nam': 'vietnam', 'united states of america': 'united states' };
 export function conferenceTerms(query: string) {
   const normalized = normalize(query).trim();
-  return (synonyms[normalized] ?? normalized).match(/[\p{L}\p{N}]+/gu) ?? [];
+  return (synonyms[normalized] ?? normalized).match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
 }
 
 function matchesTerm(text: string, term: string) {
-  return term.length <= 3 ? text.split(/[^\p{L}\p{N}]+/u).includes(term) : text.includes(term);
+  return term.length <= 3 ? text.split(/[^\p{L}\p{M}\p{N}]+/u).includes(term) : text.includes(term);
 }
 
-export const submissionLabels = { open: 'Upcoming submission deadline', soon: 'Closing in 30 days', closed: 'Closed or attendance only', unknown: 'Unknown submission status' } as const;
+export const submissionLabels = { accepting: 'Organizer-confirmed open call', open: 'Upcoming submission deadline', soon: 'Closing in 30 days', closed: 'Closed or attendance only', unknown: 'Unknown submission status' } as const;
+export function hasOpenCall(event: Conference, today: string, now = Date.now()) {
+  return event.provenance === 'organizer' && !event.submissionStatus &&
+    event.status !== 'cancelled' && event.status !== 'postponed' &&
+    event.deadlines.some(d => isSubmissionDeadline(d) && !d.personal &&
+      (d.opens && d.opens <= today || d.observedOpen && d.observedOpen <= today && today <= shiftDate(d.observedOpen, 14)) &&
+      d.date >= today && (!d.at || Date.parse(d.at) >= now));
+}
 export function conferenceSubmission(event: Conference, today: string) {
   if (event.status === 'cancelled' || event.status === 'postponed') return 'unavailable';
   const deadline = nextDeadline(event, today, true);
@@ -39,7 +46,8 @@ export function conferenceSubmission(event: Conference, today: string) {
 
 export function filterPendingConferences(events: PendingConference[], filters: ConferenceFilters, view: string) {
   if (view === 'saved' || filters.open || (filters.submission && filters.submission !== 'unknown') ||
-      filters.format || filters.publisher || filters.indexing || filters.deadlineThrough || filters.from || filters.through) return [];
+      filters.format || filters.publisher || filters.indexing || filters.deadlineThrough || filters.from || filters.through ||
+      filters.remote || filters.onlineSubmission || filters.students || filters.submissionType || filters.fee) return [];
   const terms = conferenceTerms(filters.query);
   return events.filter(event =>
     (view === 'all' || event.region === view) &&
@@ -60,6 +68,11 @@ export function filterConferences(events: Conference[], filters: ConferenceFilte
   if (conferenceFilterError(filters)) return [];
   return events.flatMap(event => {
     if (filters.provenance && filters.provenance !== (event.provenance ?? (event.checked ? 'organizer' : 'personal'))) return [];
+    if (filters.remote && (!event.remotePresentation || event.status === 'cancelled' || event.status === 'postponed') ||
+        filters.onlineSubmission && !event.submissionUrl ||
+        filters.students && !(filters.students === 'any' ? event.studentEligibility : event.studentEligibility === 'undergraduates') ||
+        filters.submissionType && !event.deadlines.some(d => !d.personal && d.kind === filters.submissionType) ||
+        filters.fee === 'published' && !event.fees?.length || filters.fee === 'free' && !event.fees?.some(fee => fee.amount === 0)) return [];
     if (filters.eventType && eventKind(event) !== filters.eventType) return [];
     const title = normalize(event.title);
     const notes = normalize([event.organizer, event.field, event.location, event.country, event.countryCode, event.city, event.venue,
@@ -77,7 +90,7 @@ export function filterConferences(events: Conference[], filters: ConferenceFilte
     if (filters.indexing && !(event.indexing?.map(item => String(item.status)) ?? ['unverified']).includes(filters.indexing)) return [];
     if (filters.deadlineThrough && (!submission || submission.date > filters.deadlineThrough)) return [];
     if (filters.open && !submission) return [];
-    if (filters.submission === 'open' ? !submission :
+    if (filters.submission === 'accepting' ? !hasOpenCall(event, today) : filters.submission === 'open' ? !submission :
         filters.submission && conferenceSubmission(event, today) !== filters.submission) return [];
     return [{ event, score: terms.reduce((sum, term) => sum + (matchesTerm(title, term) ? 2 : 1), 0),
       submission: submission ? submission.date : '9999-12-31' }];
@@ -88,11 +101,19 @@ export function filterConferences(events: Conference[], filters: ConferenceFilte
 }
 
 export function updateTrackedConference(saved: Conference, latest?: Conference): Conference {
-  if (!latest?.checked || saved.checked && latest.checked <= saved.checked) return saved;
+  if (!latest?.checked || saved.checked && latest.checked < saved.checked) return saved;
   // Keep personal notes while showing newer organizer details. Preserve saved identity.
-  const deadlines = [...latest.deadlines, ...saved.deadlines.filter(item => item.personal)];
-  if (deadlines.length > 8) return saved;
+  const personal = saved.deadlines.filter(item => item.personal);
+  const deadlines = [...latest.deadlines.filter(item => !item.personal).slice(0, 8 - personal.length), ...personal];
   return { ...latest, id: saved.id, deadlines, notes: saved.notes, reviewNotes: saved.reviewNotes };
+}
+
+export function conferenceScheduleChanged(saved: Conference, latest: Conference) {
+  const dates = (event: Conference) => JSON.stringify([
+    event.start, event.end, event.startTime, event.endTime, event.status ?? 'scheduled',
+    event.deadlines.filter(d => !d.personal).map(d => [d.kind, d.track, d.label, d.date, d.opens, d.at, d.cutoff].join('|')).sort(),
+  ]);
+  return dates(saved) !== dates(latest);
 }
 
 export function conferenceProvenance(event: Conference) {

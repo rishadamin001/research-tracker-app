@@ -1,7 +1,14 @@
 import { useState } from 'react';
 import { showDate, shiftDate, shiftMonths, type Conference } from '@/lib/conferences';
 
-const kinds = ['Conference dates','Abstract','Full paper','Registration','Other milestones'];
+const kinds = ['Conference dates','Abstract','Full paper','Registration','Acceptance notification','Camera-ready submission','Other milestones'];
+function milestoneKind(kind = '') {
+  if (kind === 'abstract') return 'Abstract';
+  if (kind === 'paper') return 'Full paper';
+  if (kind === 'acceptance') return 'Acceptance notification';
+  if (kind === 'camera-ready') return 'Camera-ready submission';
+  return /registration/i.test(kind) ? 'Registration' : 'Other milestones';
+}
 export function ConferenceSchedule({ events, today, timeline, open }: { events: Conference[]; today: string; timeline: boolean; open: (event: Conference) => void }) {
   const [month,setMonth] = useState(today.slice(0,7));
   const [hidden,setHidden] = useState<string[]>([]);
@@ -9,7 +16,7 @@ export function ConferenceSchedule({ events, today, timeline, open }: { events: 
   const [count,setCount] = useState(30);
   const items = events.filter(e => e.status !== 'cancelled' && e.status !== 'postponed').flatMap(event => [
     {event,date:event.start,end:event.end,label:event.provenance==='discovery lead'?'Community lead · Conference dates':'Conference dates',kind:kinds[0]},
-    ...event.deadlines.map(d => ({event,date:d.date,end:d.date,label:(d.personal || !event.checked ? 'Personal target · ' : event.provenance==='discovery lead'?'Community lead · ':'')+d.label+(d.track?' · '+d.track:''),kind: d.kind === 'abstract' ? kinds[1] : d.kind === 'paper' ? kinds[2] : /registration/i.test(d.kind ?? d.label) ? kinds[3] : kinds[4]})),
+    ...event.deadlines.map(d => ({event,date:d.date,end:d.date,label:(d.personal || !event.checked ? 'Personal target · ' : event.provenance==='discovery lead'?'Community lead · ':'')+d.label+(d.track?' · '+d.track:''),kind:milestoneKind(d.kind ?? d.label)})),
   ]).filter(item => !hidden.includes(item.kind)).sort((a,b)=>a.date.localeCompare(b.date));
   function changeMonth(value: string) {
     if (!/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(value)) return;

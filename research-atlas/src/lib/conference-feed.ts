@@ -49,7 +49,8 @@ export function parseFeed(raw: unknown) {
   const merged = new Map(conferences.map(event => [event.id, event]));
   const identities = new Map(conferences.flatMap(event => identityKeys(event).map(key => [key, event.id] as const)));
   let duplicates = 0;
-  for (const source of sources) {
+  // Process reviewed pages first so equally recent same-tier live organizer data wins.
+  for (const source of [...sources].sort((a, b) => Number(b.frequency === 'manual review') - Number(a.frequency === 'manual review'))) {
     if (!source.events.length && !source.pending.length && source.success) throw Error('Empty successful source');
     if (!source.events.length) continue;
     const checked = acceptConferenceCatalogue(source.events);

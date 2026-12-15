@@ -1,6 +1,25 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Download } from 'lucide-react';
-import { getInstallState, promptAppInstall, subscribeToInstall } from '@/lib/appInstall';
+import { getInstallState, mayRecommendInstall, promptAppInstall, recordInstallRecommendation, subscribeToInstall } from '@/lib/appInstall';
+
+export function InstallRecommendation({ enabled }: { enabled: boolean }) {
+  const state = useSyncExternalStore(subscribeToInstall, getInstallState);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (enabled && state === 'available' && mayRecommendInstall() && recordInstallRecommendation()) setVisible(true);
+  }, [enabled, state]);
+
+  if (!enabled || !visible || state !== 'available') return null;
+  return <section className="panel" aria-label="Take Research Atlas with you">
+    <h2>Take Research Atlas with you</h2>
+    <p>Install Research Atlas for quick access from your home screen.</p>
+    <div className="button-row">
+      <button type="button" className="button secondary" onClick={() => { setVisible(false); void promptAppInstall(); }}><Download size={16} aria-hidden="true" />Install app</button>
+      <button type="button" className="button secondary" onClick={() => setVisible(false)}>Maybe later</button>
+    </div>
+  </section>;
+}
 
 export function InstallApp() {
   const state = useSyncExternalStore(subscribeToInstall, getInstallState);

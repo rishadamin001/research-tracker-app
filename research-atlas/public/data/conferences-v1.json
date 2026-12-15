@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "attempted": "2026-12-14T23:32:42+00:00",
+  "attempted": "2026-12-15T17:28:36+00:00",
   "sources": {
     "egu": {
       "events": [
@@ -12147,6 +12147,187 @@
       "success": "2026-12-14T23:32:42+00:00",
       "status": "ok"
     },
+    "asil-calendar": {
+      "events": [
+        {
+          "id": "asil-2027",
+          "title": "ASIL 2027 Annual Meeting",
+          "organizer": "American Society of International Law",
+          "source": "https://asil.org/events/",
+          "url": "https://asil.org/event/a7f592ce/",
+          "location": "Washington Hilton, 1919 Connecticut Ave, NW, Washington, DC, 20009",
+          "region": "international",
+          "field": "Law",
+          "disciplines": [
+            "Law"
+          ],
+          "eventType": "Research meeting",
+          "deadlines": [],
+          "provenance": "organizer",
+          "status": "scheduled",
+          "country": "United States",
+          "countryCode": "US",
+          "start": "2027-04-14",
+          "end": "2027-04-16",
+          "checked": "2026-12-15"
+        },
+        {
+          "id": "asil-event-ec0bfd00",
+          "title": "2027 ILA-ASIL Asia-Pacific Research Forum",
+          "organizer": "American Society of International Law",
+          "source": "https://asil.org/events/",
+          "url": "https://asil.org/event/ec0bfd00/",
+          "location": "Howard Civil Service International House, Taipei, TWN",
+          "region": "international",
+          "field": "Law",
+          "disciplines": [
+            "Law"
+          ],
+          "eventType": "Research meeting",
+          "deadlines": [],
+          "provenance": "organizer",
+          "status": "scheduled",
+          "country": "Taiwan",
+          "countryCode": "TW",
+          "start": "2027-06-28",
+          "end": "2027-06-29",
+          "checked": "2026-12-15"
+        }
+      ],
+      "organization": "American Society of International Law",
+      "url": "https://asil.org/events/",
+      "broad": true,
+      "method": "Organizer Event JSON-LD",
+      "area": "International",
+      "discipline": "Law",
+      "attempted": "2026-12-15T17:28:36+00:00",
+      "frequency": "every 3 days",
+      "access": "Public event facts only. Respect robots directives.",
+      "verification": "Verify dates and submission tracks against the event organizer.",
+      "pending": [],
+      "etag": null,
+      "success": "2026-12-15T17:28:36+00:00",
+      "status": "ok"
+    },
+    "gazipur-agriculture": {
+      "events": [
+        {
+          "id": "gauic-2027",
+          "title": "Gazipur Agricultural University International Conference",
+          "organizer": "Gazipur Agricultural University",
+          "url": "https://gauic.gau.edu.bd/",
+          "source": "https://gauic.gau.edu.bd/",
+          "edition": 2027,
+          "start": "2027-01-30",
+          "end": "2027-01-31",
+          "country": "Bangladesh",
+          "countryCode": "BD",
+          "city": "Gazipur",
+          "location": "Gazipur, Bangladesh",
+          "region": "bangladesh",
+          "field": "Natural sciences",
+          "disciplines": [
+            "Natural sciences"
+          ],
+          "deadlines": [
+            {
+              "date": "2026-12-25",
+              "opens": "2026-11-19",
+              "kind": "abstract",
+              "label": "Early abstract submission"
+            },
+            {
+              "date": "2027-01-10",
+              "opens": "2026-12-26",
+              "kind": "abstract",
+              "label": "Regular abstract submission"
+            },
+            {
+              "date": "2027-01-13",
+              "opens": "2026-11-19",
+              "kind": "acceptance",
+              "label": "Acceptance notification"
+            },
+            {
+              "date": "2027-01-18",
+              "opens": "2026-11-19",
+              "kind": "registration",
+              "label": "Registration"
+            }
+          ],
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "submissionUrl": "https://gauic.gau.edu.bd/",
+          "studentEligibility": "students",
+          "checked": "2026-12-15"
+        }
+      ],
+      "organization": "Gazipur Agricultural University",
+      "url": "https://gauic.gau.edu.bd/",
+      "broad": false,
+      "method": "Organizer announcement",
+      "area": "Bangladesh",
+      "discipline": "Natural sciences",
+      "attempted": "2026-12-15T17:28:36+00:00",
+      "frequency": "every 2 days",
+      "access": "Public event facts only. Respect robots directives.",
+      "verification": "Verify dates and submission tracks against the event organizer.",
+      "pending": [],
+      "etag": null,
+      "success": "2026-12-15T17:28:36+00:00",
+      "status": "ok"
+    },
+    "aom-annual": {
+      "events": [
+        {
+          "id": "aom-vienna-2027",
+          "title": "Academy of Management Annual Meeting (2027)",
+          "organizer": "Academy of Management",
+          "url": "https://www.aom.org/events/annual-meeting/submitting/",
+          "source": "https://www.aom.org/events/annual-meeting/submitting/",
+          "edition": 2027,
+          "acronym": "AOM",
+          "city": "Vienna",
+          "country": "Austria",
+          "countryCode": "AT",
+          "location": "Vienna, Austria",
+          "region": "international",
+          "field": "Business and management",
+          "disciplines": [
+            "Business and management"
+          ],
+          "provenance": "organizer",
+          "eventType": "Research meeting",
+          "start": "2027-07-30",
+          "end": "2027-08-03",
+          "deadlines": [
+            {
+              "kind": "paper",
+              "label": "Scholarly submissions",
+              "date": "2027-01-12",
+              "cutoff": "17:00 ET",
+              "at": "2027-01-12T22:00:00Z"
+            }
+          ],
+          "submissionUrl": "https://www.aom.org/events/annual-meeting/submitting/",
+          "checked": "2026-12-15"
+        }
+      ],
+      "organization": "Academy of Management",
+      "url": "https://www.aom.org/events/annual-meeting/submitting/",
+      "broad": false,
+      "method": "Annual scholarly call",
+      "area": "International",
+      "discipline": "Business and management",
+      "attempted": "2026-12-15T17:28:36+00:00",
+      "frequency": "every 3 days",
+      "access": "Public event facts only. Respect robots directives.",
+      "verification": "Verify dates and submission tracks against the event organizer.",
+      "pending": [],
+      "etag": null,
+      "success": "2026-12-15T17:28:36+00:00",
+      "status": "ok"
+    },
     "reviewed-alhc-2027": {
       "organization": "Thammasat University",
       "url": "https://law.tu.ac.th/asian-legal-history-conference-2027/",
@@ -12661,10 +12842,14 @@
             {
               "kind": "abstract",
               "date": "2027-02-15",
-              "label": "Proposal submission"
+              "label": "Proposal submission",
+              "opens": "2026-10-15",
+              "cutoff": "23:59 EST",
+              "at": "2027-02-16T04:59:00Z"
             }
           ],
           "format": "physical",
+          "submissionUrl": "https://www.icon-society.org/icon-s-annual-conference/",
           "field": "Law",
           "countryCode": "TW",
           "region": "international",
@@ -12706,10 +12891,13 @@
             {
               "date": "2027-01-31",
               "kind": "abstract",
-              "label": "Proposal submission"
+              "label": "Proposal submission",
+              "opens": "2026-11-01"
             }
           ],
           "acronym": "ESIL",
+          "submissionUrl": "https://esil2027.com/call-for-papers/submit/",
+          "format": "physical",
           "field": "Law",
           "countryCode": "PT",
           "region": "international",
@@ -12717,45 +12905,6 @@
           "source": "https://esil2027.com/call-for-papers/",
           "provenance": "organizer",
           "eventType": "Conference"
-        }
-      ],
-      "pending": []
-    },
-    "reviewed-asil-2027": {
-      "organization": "American Society of International Law",
-      "url": "https://asil.org/event/a7f592ce/",
-      "broad": false,
-      "method": "Reviewed organizer announcement",
-      "area": "United States",
-      "discipline": "Law",
-      "frequency": "manual review",
-      "access": "Selected factual fields only",
-      "verification": "Recheck the organizer page before planning.",
-      "attempted": "2026-12-15T00:00:00+00:00",
-      "success": "2026-12-15T00:00:00+00:00",
-      "status": "ok",
-      "events": [
-        {
-          "id": "asil-2027",
-          "organizer": "American Society of International Law",
-          "title": "121st ASIL Annual Meeting",
-          "url": "https://asil.org/event/a7f592ce/",
-          "start": "2027-04-14",
-          "end": "2027-04-16",
-          "country": "United States",
-          "location": "Washington, DC, United States",
-          "disciplines": [
-            "Law"
-          ],
-          "deadlines": [],
-          "acronym": "ASIL",
-          "field": "Law",
-          "countryCode": "US",
-          "region": "international",
-          "checked": "2026-12-15",
-          "source": "https://asil.org/event/a7f592ce/",
-          "provenance": "organizer",
-          "eventType": "Research meeting"
         }
       ],
       "pending": []
@@ -12968,45 +13117,6 @@
           "source": "https://eera-ecer.de/conferences/ecer-2027-debrecen/learning-communities-and-shared-futures-in-education",
           "provenance": "organizer",
           "eventType": "Conference"
-        }
-      ],
-      "pending": []
-    },
-    "reviewed-aom-vienna-2027": {
-      "organization": "Academy of Management",
-      "url": "https://www.aom.org/events/annual-meeting/future-and-past-annual-meetings/",
-      "broad": false,
-      "method": "Reviewed organizer announcement",
-      "area": "Austria",
-      "discipline": "Business and management",
-      "frequency": "manual review",
-      "access": "Selected factual fields only",
-      "verification": "Recheck the organizer page before planning.",
-      "attempted": "2026-12-15T00:00:00+00:00",
-      "success": "2026-12-15T00:00:00+00:00",
-      "status": "ok",
-      "events": [
-        {
-          "id": "aom-vienna-2027",
-          "organizer": "Academy of Management",
-          "title": "87th Annual Meeting of the Academy of Management",
-          "url": "https://www.aom.org/events/annual-meeting/future-and-past-annual-meetings/",
-          "start": "2027-07-30",
-          "end": "2027-08-03",
-          "country": "Austria",
-          "location": "Vienna, Austria",
-          "disciplines": [
-            "Business and management"
-          ],
-          "deadlines": [],
-          "acronym": "AOM",
-          "field": "Business and management",
-          "countryCode": "AT",
-          "region": "international",
-          "checked": "2026-12-15",
-          "source": "https://www.aom.org/events/annual-meeting/future-and-past-annual-meetings/",
-          "provenance": "organizer",
-          "eventType": "Research meeting"
         }
       ],
       "pending": []
@@ -13290,6 +13400,9 @@
           ],
           "format": "hybrid",
           "acronym": "SEACE",
+          "remotePresentation": "https://seace.iafor.org/call-for-papers/",
+          "submissionUrl": "https://seace.iafor.org/call-for-papers/",
+          "submissionStatus": "closed",
           "field": "Education",
           "countryCode": "TH",
           "region": "international",
@@ -13336,6 +13449,9 @@
           ],
           "format": "hybrid",
           "acronym": "SEACAH",
+          "remotePresentation": "https://seacah.iafor.org/call-for-papers/",
+          "submissionUrl": "https://seacah.iafor.org/call-for-papers/",
+          "submissionStatus": "closed",
           "field": "Humanities and arts",
           "countryCode": "TH",
           "region": "international",
@@ -13608,44 +13724,6 @@
       ],
       "pending": []
     },
-    "reviewed-sited-2027": {
-      "organization": "Punjab Tianjin University of Technology",
-      "url": "https://sitedapp.ptut.edu.pk/",
-      "broad": false,
-      "method": "Reviewed organizer announcement",
-      "area": "Pakistan",
-      "discipline": "Multidisciplinary research",
-      "frequency": "manual review",
-      "access": "Selected factual fields only",
-      "verification": "Recheck the organizer page before planning.",
-      "attempted": "2026-12-15T00:00:00+00:00",
-      "success": "2026-12-15T00:00:00+00:00",
-      "status": "ok",
-      "events": [],
-      "pending": [
-        {
-          "id": "sited-2027",
-          "edition": 2027,
-          "title": "International Conference on Science, Innovation, Technology, Engineering and Development",
-          "organizer": "Punjab Tianjin University of Technology",
-          "country": "Pakistan",
-          "city": "Lahore",
-          "disciplines": [
-            "Multidisciplinary research",
-            "Engineering and technology"
-          ],
-          "url": "https://sitedapp.ptut.edu.pk/",
-          "reason": "Two university-hosted schedules give different conference and submission dates. Recheck the organizer’s final program.",
-          "field": "Multidisciplinary research",
-          "countryCode": "PK",
-          "region": "international",
-          "checked": "2026-12-15",
-          "source": "https://sitedapp.ptut.edu.pk/",
-          "provenance": "organizer",
-          "eventType": "Conference"
-        }
-      ]
-    },
     "reviewed-psu-education-2027": {
       "organization": "Prince of Songkla University and ThaiPOD Network",
       "url": "https://educonf.psu.ac.th/en/psu-education-conference-13/",
@@ -13683,6 +13761,464 @@
         }
       ],
       "pending": []
+    },
+    "reviewed-iub-law-2027": {
+      "organization": "Independent University, Bangladesh",
+      "url": "https://iub.ac.bd/page/4th-IUB-Undergraduate-Law-Students-Research-Conference-2027",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Bangladesh",
+      "discipline": "Law",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "iub-law-2027",
+          "title": "4th IUB Undergraduate Law Students’ Research Conference",
+          "organizer": "Independent University, Bangladesh",
+          "url": "https://iub.ac.bd/page/4th-IUB-Undergraduate-Law-Students-Research-Conference-2027",
+          "start": "2027-04-22",
+          "end": "2027-04-23",
+          "country": "Bangladesh",
+          "location": "Dhaka, Bangladesh",
+          "city": "Dhaka",
+          "disciplines": [
+            "Law"
+          ],
+          "deadlines": [
+            {
+              "kind": "abstract",
+              "date": "2027-01-10",
+              "label": "Abstract or paper submission"
+            }
+          ],
+          "studentEligibility": "undergraduates",
+          "submissionUrl": "https://iub.ac.bd/page/4th-IUB-Undergraduate-Law-Students-Research-Conference-2027",
+          "format": "physical",
+          "topics": [
+            "Undergraduate legal research"
+          ],
+          "notes": "Open to LLB Honours students in South Asia. The organizer uses both abstract and paper wording for the same deadline and gives different notification dates. Confirm the required format and notification date.",
+          "field": "Law",
+          "countryCode": "BD",
+          "region": "bangladesh",
+          "checked": "2026-12-15",
+          "source": "https://iub.ac.bd/page/4th-IUB-Undergraduate-Law-Students-Research-Conference-2027",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-sust-icss-2027": {
+      "organization": "Shahjalal University of Science and Technology",
+      "url": "https://icss2027.sust.edu.bd/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Bangladesh",
+      "discipline": "Social sciences",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "sust-icss-2027",
+          "title": "2nd International Conference on Social Sciences",
+          "organizer": "Shahjalal University of Science and Technology",
+          "url": "https://icss2027.sust.edu.bd/",
+          "start": "2027-01-08",
+          "end": "2027-01-09",
+          "country": "Bangladesh",
+          "location": "Sylhet, Bangladesh",
+          "city": "Sylhet",
+          "disciplines": [
+            "Social sciences"
+          ],
+          "deadlines": [],
+          "field": "Social sciences",
+          "countryCode": "BD",
+          "region": "bangladesh",
+          "checked": "2026-12-15",
+          "source": "https://icss2027.sust.edu.bd/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-just-name-2027": {
+      "organization": "Jashore University of Science and Technology",
+      "url": "https://name2027.just.edu.bd/dates",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Bangladesh",
+      "discipline": "Engineering and technology",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "just-name-2027",
+          "title": "2nd International Conference on Nano-Bio and Advanced Materials Engineering",
+          "organizer": "Jashore University of Science and Technology",
+          "url": "https://name2027.just.edu.bd/dates",
+          "start": "2027-01-08",
+          "end": "2027-01-09",
+          "country": "Bangladesh",
+          "location": "Jashore, Bangladesh",
+          "city": "Jashore",
+          "disciplines": [
+            "Engineering and technology",
+            "Natural sciences"
+          ],
+          "deadlines": [
+            {
+              "kind": "abstract",
+              "date": "2026-10-15",
+              "label": "Abstract submission"
+            }
+          ],
+          "submissionStatus": "closed",
+          "field": "Engineering and technology",
+          "countryCode": "BD",
+          "region": "bangladesh",
+          "checked": "2026-12-15",
+          "source": "https://name2027.just.edu.bd/dates",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-alsa-public-law-2027": {
+      "organization": "Jindal Global Law School and National University of Singapore",
+      "url": "https://www.alsa.asia/news-and-events/call-for-papers-asian-law-schools-association-alsa-public-law-conference-2027/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "India",
+      "discipline": "Law",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "alsa-public-law-2027",
+          "title": "Asian Law Schools Association Public Law Conference",
+          "organizer": "Jindal Global Law School and National University of Singapore",
+          "url": "https://www.alsa.asia/news-and-events/call-for-papers-asian-law-schools-association-alsa-public-law-conference-2027/",
+          "start": "2027-02-26",
+          "end": "2027-02-27",
+          "country": "India",
+          "location": "Sonipat, India",
+          "city": "Sonipat",
+          "disciplines": [
+            "Law"
+          ],
+          "deadlines": [
+            {
+              "kind": "abstract",
+              "date": "2026-09-15",
+              "label": "Abstract submission",
+              "cutoff": "23:59 Singapore time",
+              "at": "2026-09-15T15:59:00Z"
+            },
+            {
+              "kind": "other",
+              "date": "2027-01-15",
+              "label": "Working paper for accepted presenters"
+            }
+          ],
+          "format": "physical",
+          "submissionStatus": "closed",
+          "studentEligibility": "students",
+          "fees": [
+            {
+              "amount": 0,
+              "currency": "INR",
+              "label": "Conference fee"
+            }
+          ],
+          "topics": [
+            "Constitutional law",
+            "Comparative law",
+            "Administrative law",
+            "Criminal law",
+            "Digital governance"
+          ],
+          "field": "Law",
+          "countryCode": "IN",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://www.alsa.asia/news-and-events/call-for-papers-asian-law-schools-association-alsa-public-law-conference-2027/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-riaf-sydney-2027": {
+      "organization": "University of Sydney Law School and Centre for Asian Legal Studies",
+      "url": "https://law.nus.edu.sg/cals/events/riaf2027/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Australia",
+      "discipline": "Law",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "riaf-sydney-2027",
+          "title": "Restructuring & Insolvency Academic Forum",
+          "organizer": "University of Sydney Law School and Centre for Asian Legal Studies",
+          "url": "https://law.nus.edu.sg/cals/events/riaf2027/",
+          "start": "2027-05-12",
+          "end": "2027-05-13",
+          "country": "Australia",
+          "location": "Sydney, Australia",
+          "city": "Sydney",
+          "disciplines": [
+            "Law"
+          ],
+          "deadlines": [
+            {
+              "kind": "abstract",
+              "date": "2026-09-01",
+              "label": "Abstract submission",
+              "cutoff": "23:59 Singapore time",
+              "at": "2026-09-01T15:59:00Z"
+            },
+            {
+              "kind": "other",
+              "date": "2027-04-12",
+              "label": "Draft paper for accepted presenters"
+            }
+          ],
+          "studentEligibility": "undergraduates",
+          "format": "physical",
+          "submissionStatus": "closed",
+          "topics": [
+            "Insolvency law",
+            "Corporate law"
+          ],
+          "field": "Law",
+          "countryCode": "AU",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://law.nus.edu.sg/cals/events/riaf2027/",
+          "provenance": "organizer",
+          "eventType": "Other academic event"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-isa-virtual-2027": {
+      "organization": "International Studies Association",
+      "url": "https://www.isanet.org/Conferences/Virtual-2027/Call",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "International",
+      "discipline": "Social sciences",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "isa-virtual-2027",
+          "title": "ISA Virtual Conference 2027",
+          "organizer": "International Studies Association",
+          "url": "https://www.isanet.org/Conferences/Virtual-2027/Call",
+          "start": "2027-07-20",
+          "end": "2027-07-23",
+          "location": "Online",
+          "disciplines": [
+            "Social sciences"
+          ],
+          "deadlines": [
+            {
+              "kind": "paper",
+              "date": "2027-03-01",
+              "label": "Proposal submission"
+            }
+          ],
+          "format": "online",
+          "remotePresentation": "https://www.isanet.org/Conferences/Virtual-2027/Call",
+          "submissionUrl": "https://www.isanet.org/Conferences/Virtual-2027/Call",
+          "topics": [
+            "International relations",
+            "Governance",
+            "Security"
+          ],
+          "field": "Social sciences",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://www.isanet.org/Conferences/Virtual-2027/Call",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-globe-online-2027": {
+      "organization": "GLOBE",
+      "url": "https://globeconference.org/globe2027",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "International",
+      "discipline": "Business and management",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "globe-online-2027",
+          "title": "Global Conference on Business and Economics",
+          "organizer": "GLOBE",
+          "url": "https://globeconference.org/globe2027",
+          "start": "2027-09-21",
+          "end": "2027-09-23",
+          "location": "Online",
+          "disciplines": [
+            "Business and management",
+            "Economics and finance"
+          ],
+          "deadlines": [
+            {
+              "kind": "paper",
+              "date": "2027-05-01",
+              "label": "Abstract or full paper submission"
+            },
+            {
+              "kind": "registration",
+              "date": "2027-08-31",
+              "label": "Registration"
+            }
+          ],
+          "format": "online",
+          "remotePresentation": "https://globeconference.org/globe2027",
+          "submissionUrl": "https://globeconference.org/globe2027",
+          "field": "Business and management",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://globeconference.org/globe2027",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-iafor-acss-2027": {
+      "organization": "The International Academic Forum",
+      "url": "https://acss.iafor.org/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Japan",
+      "discipline": "Social sciences",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [
+        {
+          "id": "iafor-acss-2027",
+          "title": "The 18th Asian Conference on the Social Sciences",
+          "organizer": "The International Academic Forum",
+          "url": "https://acss.iafor.org/",
+          "start": "2027-05-15",
+          "end": "2027-05-19",
+          "country": "Japan",
+          "location": "Tokyo, Japan & Online",
+          "format": "hybrid",
+          "disciplines": [
+            "Social sciences"
+          ],
+          "remotePresentation": "https://acss.iafor.org/call-for-papers/",
+          "submissionUrl": "https://acss.iafor.org/call-for-papers/",
+          "deadlines": [
+            {
+              "kind": "abstract",
+              "date": "2027-02-05",
+              "label": "Final abstract submission",
+              "observedOpen": "2026-12-15"
+            },
+            {
+              "kind": "author-registration",
+              "date": "2027-03-19",
+              "label": "Presenter registration"
+            }
+          ],
+          "field": "Social sciences",
+          "countryCode": "JP",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://acss.iafor.org/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ],
+      "pending": []
+    },
+    "reviewed-sited-2027": {
+      "organization": "Punjab Tianjin University of Technology",
+      "url": "https://sitedapp.ptut.edu.pk/",
+      "broad": false,
+      "method": "Reviewed organizer announcement",
+      "area": "Pakistan",
+      "discipline": "Multidisciplinary research",
+      "frequency": "manual review",
+      "access": "Selected factual fields only",
+      "verification": "Recheck the organizer page before planning.",
+      "attempted": "2026-12-15T00:00:00+00:00",
+      "success": "2026-12-15T00:00:00+00:00",
+      "status": "ok",
+      "events": [],
+      "pending": [
+        {
+          "id": "sited-2027",
+          "edition": 2027,
+          "title": "International Conference on Science, Innovation, Technology, Engineering and Development",
+          "organizer": "Punjab Tianjin University of Technology",
+          "country": "Pakistan",
+          "city": "Lahore",
+          "disciplines": [
+            "Multidisciplinary research",
+            "Engineering and technology"
+          ],
+          "url": "https://sitedapp.ptut.edu.pk/",
+          "reason": "Two university-hosted schedules give different conference and submission dates. Recheck the organizer’s final program.",
+          "field": "Multidisciplinary research",
+          "countryCode": "PK",
+          "region": "international",
+          "checked": "2026-12-15",
+          "source": "https://sitedapp.ptut.edu.pk/",
+          "provenance": "organizer",
+          "eventType": "Conference"
+        }
+      ]
     }
   }
 }

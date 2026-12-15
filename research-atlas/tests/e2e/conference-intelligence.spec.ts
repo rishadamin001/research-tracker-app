@@ -39,6 +39,7 @@ test('project suggestions are optional and explain their match',async({page})=>{
   await page.getByRole('button',{name:'Create project',exact:true}).click();
   await expect(page.locator('.manuscript-document')).toBeVisible();
   await page.goto('./#conferences');
+  await page.getByRole('button', { name: 'All events', exact: true }).click();
   await page.getByText('Suggestions for Environmental fieldwork',{exact:true}).click();
   const enabled=page.getByLabel('Match my project locally');
   await enabled.check();

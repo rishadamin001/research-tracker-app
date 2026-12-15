@@ -2,7 +2,8 @@
 import argparse
 import zipfile
 from conference_discovery import (CCF_URL, CCF_SOURCE, COMPUTING, PAGES, read_community, university_event,
-                                  institutional_list, enrich, visible_text, event_type, organizer_calendar, COUNTRIES as DISCOVERY_COUNTRIES)
+                                  institutional_list, enrich, visible_text, event_type, organizer_calendar,
+                                  asil_calendar, gau_calendar, management_annual_call, COUNTRIES as DISCOVERY_COUNTRIES)
 import datetime as dt
 import hashlib
 import html
@@ -20,6 +21,9 @@ OUTPUT = Path(__file__).resolve().parents[1] / 'public/data/conferences-v1.json'
 AGENT = 'ResearchAtlasConferenceCalendar/1.0'
 LIMIT = 2_000_000
 SOURCES = {
+    'asil-calendar': ('American Society of International Law', 'https://asil.org/events/', 'Organizer Event JSON-LD', 'International', 'Law'),
+    'gazipur-agriculture': ('Gazipur Agricultural University', 'https://gauic.gau.edu.bd/', 'Organizer announcement', 'Bangladesh', 'Natural sciences'),
+    'aom-annual': ('Academy of Management', 'https://www.aom.org/events/annual-meeting/submitting/', 'Annual scholarly call', 'International', 'Business and management'),
     'iafor': ('The International Academic Forum', 'https://iafor.org/conferences/', 'Organizer calendar', 'International', 'Education and humanities'),
     'egu': ('European Geosciences Union', 'https://www.egu.eu/meetings/ical/', 'iCalendar', 'International', 'Environmental sciences'),
     'assa': ('American Economic Association', 'https://www.aeaweb.org/conference/future-annual-meetings', 'Future meeting schedule', 'United States', 'Economics and finance'),
@@ -34,8 +38,8 @@ SOURCES.update({key: (org, url, 'Organizer announcement', 'Bangladesh', field)
 SOURCES['ulab'] = ('University of Liberal Arts Bangladesh', 'https://deh.ulab.edu.bd/deh.ulab.edu.bd/conferences',
                    'Department conference list', 'Bangladesh', 'Humanities and arts')
 SOURCES['ccfddl'] = ('CCFDDL contributors', CCF_URL, 'MIT-licensed public dataset', 'International', COMPUTING)
-BROAD = {'egu', 'assa', 'ccfddl', 'ulab', 'iafor'}
-REFRESH_DAYS = {'iafor': 3}
+BROAD = {'egu', 'assa', 'ccfddl', 'ulab', 'iafor', 'asil-calendar'}
+REFRESH_DAYS = {'iafor': 3, 'asil-calendar': 3, 'gazipur-agriculture': 2, 'aom-annual': 3}
 REVIEWED = Path(__file__).with_name('reviewed_conferences.json')
 
 # Only normalize a country explicitly named in the location.
@@ -104,6 +108,12 @@ def parse_events(source, body):
     base = dict(organizer=organization, field=field, disciplines=[field], source=url, deadlines=[], region='international')
     if source == 'ccfddl':
         yield from read_community(body)
+    elif source == 'asil-calendar':
+        yield from asil_calendar(body, url)
+    elif source == 'gazipur-agriculture':
+        yield from gau_calendar(body, url)
+    elif source == 'aom-annual':
+        yield from management_annual_call(body, url)
     elif source == 'iafor':
         yield from organizer_calendar(body, url)
     elif source in PAGES:
@@ -196,16 +206,16 @@ def reviewed_sources():
     stamp = checked + 'T00:00:00+00:00'
     partitions = {}
     for facts in ledger['events'] + ledger.get('pending', []):
-        country = facts['country']
-        code = COUNTRIES[country]
-        row = dict(facts, field=facts['disciplines'][0], countryCode=code,
+        country = facts.get('country', '')
+        code = COUNTRIES[country] if country else None
+        row = dict(facts, field=facts['disciplines'][0], **({'countryCode': code} if code else {}),
                    region='bangladesh' if code == 'BD' else 'international',
                    checked=checked, source=facts['url'], provenance='organizer',
                    eventType=facts.get('eventType', event_type(facts['title'])))
         validate_record(row)
         key = 'reviewed-' + row['id']
         state = dict(organization=row['organizer'], url=row['source'], broad=False, method='Reviewed organizer announcement',
-                     area=country, discipline=row['field'], frequency='manual review', access='Selected factual fields only',
+                     area=country or 'International', discipline=row['field'], frequency='manual review', access='Selected factual fields only',
                      verification='Recheck the organizer page before planning.', attempted=stamp, success=stamp, status='ok')
         if 'reason' in row:
             partitions[key] = dict(state, events=[], pending=[row])
@@ -214,15 +224,32 @@ def reviewed_sources():
     return partitions
 
 
+def meaningful_catalogue(snapshot):
+    return {
+        key: {
+            **{name: value for name, value in source.items() if name not in ('attempted', 'success', 'status', 'etag', 'events', 'pending')},
+            'status': 'ok' if source['status'] == 'unchanged' else source['status'],
+            **{name: [{k: v for k, v in event.items() if k != 'checked'} for event in source.get(name, [])] for name in ('events', 'pending')},
+        } for key, source in snapshot['sources'].items()
+    }
+
+
 def refresh(only=None):
     previous = json.loads(OUTPUT.read_text(encoding='utf-8')) if OUTPUT.exists() else {'sources': {}}
     clock = dt.datetime.now(dt.timezone.utc)
     now = clock.isoformat(timespec='seconds')
+    stop_at = time.monotonic() + 225
     result = {'version': 1, 'attempted': now, 'sources': dict(previous['sources']) if only else {}}
-    for key, (org, url, method, area, field) in SOURCES.items():
+    ordered = sorted(SOURCES, key=lambda name: previous['sources'].get(name, {}).get('attempted', ''))
+    for key in ordered:
+        org, url, method, area, field = SOURCES[key]
         if only and key not in only:
             continue
         state = previous['sources'].get(key, {'events': []}).copy()
+        if not only and time.monotonic() > stop_at:
+            if key in previous['sources']:
+                result['sources'][key] = state
+            continue
         days = REFRESH_DAYS.get(key, 1)
         attempted = state.get('attempted')
         if not only and days > 1 and attempted and state.get('status') in ('ok', 'unchanged') and (
@@ -258,6 +285,10 @@ def refresh(only=None):
             pending = [row for row in found if 'reason' in row]
             dated = [row for row in found if 'start' in row]
             pending_ids = {row['id'] for row in pending}
+            old_records = {row['id']: row for row in state['events']}
+            for row in pending:
+                if row.get('status') in ('postponed', 'cancelled') and row['id'] in old_records:
+                    dated.append(dict(old_records[row['id']], status=row['status'], checked=now[:10]))
             prior = [row for row in state['events'] if row['id'] not in pending_ids]
             events = prior if pending and not dated else reconcile(prior, dated)
             state.update(events=events, pending=pending, etag=etag, success=now, status='ok')
@@ -274,6 +305,11 @@ def refresh(only=None):
         print(key, state['status'], len(state['events']))
         result['sources'][key] = state
     result['sources'].update(reviewed_sources())
+    previous_check = previous.get('attempted')
+    if not only and previous_check and clock - dt.datetime.fromisoformat(previous_check) < dt.timedelta(days=7) and (
+            meaningful_catalogue(previous) == meaningful_catalogue(result)):
+        print('No catalogue facts or source availability changed')
+        return
     temp = OUTPUT.with_suffix('.tmp')
     encoded = json.dumps(result, ensure_ascii=False, indent=2)+'\n'
     if len(result['sources']) > 64 or len(encoded.encode('utf-8')) > LIMIT:

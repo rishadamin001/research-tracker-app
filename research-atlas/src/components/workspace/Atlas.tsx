@@ -53,7 +53,7 @@ import { ContextGuide } from '@/components/planning/ContextGuide';
 import { ManuscriptEntry, WritingLoadBoundary } from '@/components/writing/WritingLoader';
 import { ReferenceExchange } from '@/components/references/ReferenceExchange';
 import { WorkspacePreferences } from '@/components/settings/WorkspacePreferences';
-import { InstallApp } from './InstallApp';
+import { InstallApp, InstallRecommendation } from './InstallApp';
 import './discipline-explorer.css';
 import { DuplicateReview } from '@/components/evidence/DuplicateReview';
 import { PublicInformation } from '@/components/settings/PublicInformation';
@@ -115,6 +115,7 @@ export default function Atlas() {
   const [searchActivity, setSearchActivity] = useState<{ projectId: string; paperIds: ReadonlySet<string> }>();
   const [reviewReload, setReviewReload] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [welcomeSettled, setWelcomeSettled] = useState(false);
   const [backupDate, setBackupDate] = useState(lastBackupDate);
   const [discoverySection, setDiscoverySection] = useState<'search' | 'notebook'>('search');
   const [backupOpen, setBackupOpen] = useState(false);
@@ -638,7 +639,8 @@ export default function Atlas() {
         })}>Compact results</button>}
         {ready && !inZen && view !== 'writing' && policy.contextual && <ContextualGuidance key={'hints:' + view} openLibrary={()=>go('library')}/>}
         {notice && <div className="notice" role="status">{notice}<button className="icon-button" onClick={() => setNotice('')} aria-label="Dismiss notice"><X size={16} /></button></div>}
-        {(policy.guided || view === 'preferences') && ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={'orientation:' + tutorialEpoch + ':' + preferences.interfaceMode} view={view} guided={policy.guided} automaticTours={preferences.autoTours !== false} activationRequested={guidedActivationRequested} openMenu={setMobile} startJourney={startGuidedResearch} shapeIdea={openIdeaLab} papers={openDiscover} />}
+        {(policy.guided || view === 'preferences') && ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={'orientation:' + tutorialEpoch + ':' + preferences.interfaceMode} view={view} guided={policy.guided} automaticTours={preferences.autoTours !== false} activationRequested={guidedActivationRequested} openMenu={setMobile} startJourney={startGuidedResearch} shapeIdea={openIdeaLab} papers={openDiscover} onSettled={() => setWelcomeSettled(true)} />}
+        {view === 'overview' && !accountOpen && <InstallRecommendation enabled={ready && welcomeSettled && !storageOperation && !storageConflict && !recoveryRaw} />}
         {pendingJourneyExit && <AtlasDialog title="Leave this draft?" description="Atlas could not save your latest journey decisions in this browser." onClose={() => setPendingJourneyExit(undefined)}>
           <div className="button-row"><button className="button secondary" data-initial-focus onClick={() => setPendingJourneyExit(undefined)}>Keep this draft</button><button className="button danger" onClick={() => {
             setPendingJourneyExit(undefined); pendingJourneyExit.proceed();

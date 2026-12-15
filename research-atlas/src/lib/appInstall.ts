@@ -8,6 +8,22 @@ const listeners = new Set<() => void>();
 let pendingPrompt: BrowserInstallEvent | undefined;
 let initialized = false;
 let installed = false;
+let canRecommend = false;
+const recommendationKey = 'atlas-install-recommendation-v1';
+
+export function mayRecommendInstall() {
+  return canRecommend;
+}
+
+export function recordInstallRecommendation() {
+  if (!canRecommend) return false;
+  canRecommend = false;
+  try {
+    if (localStorage.getItem(recommendationKey)) return false;
+    localStorage.setItem(recommendationKey, 'seen');
+    return true;
+  } catch { return false; }
+}
 
 function notify() {
   for (const listener of listeners) listener();
@@ -26,11 +42,16 @@ export function getInstallState(): InstallState {
 export function initAppInstall() {
   if (initialized) return;
   initialized = true;
-  installed = window.matchMedia('(display-mode: standalone)').matches
-    || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  installed = window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches
+    || (navigator as Navigator & { standalone?: boolean }).standalone === true
+    || document.referrer.startsWith('android-app://');
+  try {
+    canRecommend = !installed && !Object.keys(localStorage).some(key => /^(atlas-|research-atlas)/.test(key));
+  } catch { /* A persistent dismissal is required. */ }
 
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
+    if (installed) return;
     pendingPrompt = event as BrowserInstallEvent;
     notify();
   });
