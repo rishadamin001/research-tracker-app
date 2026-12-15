@@ -1,5 +1,10 @@
 # Research Atlas development status
 
+## Bangladesh-first discovery and mobile stabilization · in progress
+
+- The independent mobile patch starts from public main. A synthetic authenticated session reproduced an account menu clipped in compact landscape at enlarged text. Bounds and scrolling are corrected. ADB detected no phone, so the reported OnePlus 10T font blur remains unconfirmed on hardware.
+- Preserve the 0.32.0 Play candidate in PR #48. That branch needs the standalone mobile change integrated after review.
+
 ## 0.31.0 Global Conference Intelligence · shipped
 
 - The 15 December snapshot has 331 upcoming or ongoing events, up from 277. Organizer-sourced records rose from 35 to 89. Thailand rose from 1 to 11, Bangladesh from 19 to 22, law from 1 to 9, humanities and arts from 1 to 18, and multidisciplinary research from 2 to 7.
