@@ -178,10 +178,10 @@ export function TourSpotlight({ steps = tourSteps, sectionTitle, index, move, sk
         <summary>Try a search</summary><SearchPractice selected={practiceQuery} choose={setPracticeQuery} />
       </details>}
       {sectionTitle && step && <p ref={fallback} hidden className="muted">This control is out of view or unavailable. You can continue to the next step.</p>}
-      {step ? <div className="button-row">
+      {step ? <div key="step-actions" className="button-row">
         {practiceStep && practiceQuery && <button type="button" className="button secondary tour-run-example" onClick={() => practiceStep(practiceQuery.query)}>Run example in Discover</button>}
         <button className="button secondary" disabled={!index} onClick={()=>move(index-1)}><ArrowLeft size={15}/>Back</button><button className="button" onClick={()=>sectionTitle && index === steps.length - 1 ? finish() : move(index+1)}>{sectionTitle && index === steps.length - 1 ? 'Finish tour' : 'Next'}<ArrowRight size={15}/></button><button className="text-button" onClick={skip}>Skip tour</button></div>
-      : sectionTitle ? <button className="button" onClick={()=>finish()}>Finish tour</button> : <div className="tour-start-actions">
+      : sectionTitle ? <button className="button" onClick={()=>finish()}>Finish tour</button> : <div key="completion-actions" className="tour-start-actions">
         <button type="button" className="button tour-start-primary" onClick={()=>finish('journey')}>
           <Compass size={18} aria-hidden="true" />
           <span>Start guided research<small>Recommended for beginners</small></span>
