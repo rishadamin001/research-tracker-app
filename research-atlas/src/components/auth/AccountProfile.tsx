@@ -74,6 +74,7 @@ export function AccountProfile({ user, projects, ready, continueProject, openPro
     {state.status === 'loading' && <p role="status">Loading your profile…</p>}
     {state.status === 'error' && <div className="panel"><p role="alert">Your online profile is unavailable.</p>
       <button className="button secondary" onClick={() => { setState({ status: 'loading' }); setAttempt(attempt + 1); }}>Retry profile</button></div>}
+    <div className="button-row"><a className="button secondary" href="#account-deletion">Delete account</a></div>
     {profile && <>
       <section className="panel">
         <div className="atlas-profile-section-heading"><h2>Academic details</h2><span className="tag">Synced to your account</span></div>

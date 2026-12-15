@@ -18,6 +18,15 @@ try {
   let challenge;
   const user = { id:'00000000-0000-4000-8000-000000000001', aud:'authenticated', role:'authenticated', email:'fixture@example.test', email_confirmed_at:new Date().toISOString(), user_metadata:{full_name:'Test Researcher'}, app_metadata:{provider:'google'}, created_at:new Date().toISOString() };
   let profile;
+  let deletionRequests = 0;
+  await page.route('https://tnoeriblyzotelwizlgz.supabase.co/rest/v1/rpc/atlas_delete_account', async route => {
+    assert.equal(route.request().headers().authorization, 'Bearer fixture-token');
+    assert.deepEqual(route.request().postDataJSON(), { confirmation_email: user.email });
+    deletionRequests++;
+    if (deletionRequests === 1) return route.fulfill({ json: 'reauth_required' });
+    if (deletionRequests === 2) return route.fulfill({ status: 500, json: { message: 'Synthetic transaction failure' } });
+    return route.fulfill({ json: 'deleted' });
+  });
   await page.route('https://tnoeriblyzotelwizlgz.supabase.co/rest/v1/atlas_profiles?**', async route => {
     assert.equal(route.request().headers().authorization, 'Bearer fixture-token');
     if (route.request().method() === 'POST') {
@@ -34,6 +43,7 @@ try {
     const url = new URL(route.request().url());
     if (url.pathname.endsWith('/authorize')) {
       assert.equal(url.searchParams.get('code_challenge_method'), 's256');
+      if (deletionRequests) assert.equal(url.searchParams.get('prompt'), 'select_account');
       challenge = url.searchParams.get('code_challenge');
       assert.equal(new URL(url.searchParams.get('redirect_to')).pathname, '/');
       await route.fulfill({ contentType:'text/html', body:'Authorization test fixture' });
@@ -91,8 +101,34 @@ try {
   await page.reload();
   await page.getByRole('button',{name:'Sign in',exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>localStorage.getItem('atlas-auth-research-sentinel')),'keep');
+  await page.goto('http://127.0.0.1:4173/#account-deletion');
+  const deletionHeading = page.getByRole('heading', { name: 'Delete your Research Atlas account' });
+  await deletionHeading.waitFor();
+  await page.getByRole('button', { name: 'Sign in with Google to delete your account' }).click();
+  await page.waitForURL('**/auth/v1/authorize?**');
+  await page.goto('http://127.0.0.1:4173/?code=fixture-code');
+  await page.waitForURL('**/#account-deletion');
+  const email = page.getByLabel(/Type your account email/);
+  const remove = page.getByRole('button', { name: 'Permanently delete online account' });
+  await email.fill('another@example.test');
+  assert.ok(await remove.isDisabled());
+  await email.fill(user.email);
+  await remove.click();
+  await page.getByRole('alert').getByText(/Sign in again/).waitFor();
+  await page.getByRole('button', { name: 'Sign in again with Google' }).click();
+  await page.waitForURL('**/auth/v1/authorize?**');
+  await page.goto('http://127.0.0.1:4173/?code=fixture-code');
+  await page.waitForURL('**/#account-deletion');
+  await email.fill(user.email);
+  await remove.click();
+  await page.getByRole('alert').getByText(/result could not be confirmed/).waitFor();
+  await remove.click();
+  await page.getByRole('status').getByText(/account and profile were deleted/).waitFor();
+  await page.getByRole('button',{name:'Sign in',exact:true}).waitFor();
+  assert.equal(deletionRequests, 3);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('atlas-auth-research-sentinel')),'keep');
   assert.deepEqual(errors,[]);
-  console.log('PKCE, profile editing and reload, logout and local data preservation passed with isolated fixtures.');
+  console.log('PKCE, profile editing and reload, logout, account deletion recovery and local data preservation passed with isolated fixtures.');
 } finally {
   await browser?.close();
   server.kill();

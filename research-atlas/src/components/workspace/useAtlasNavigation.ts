@@ -8,7 +8,7 @@ import { roadmap } from '@/lib/workflow';
 
 import { publishToolFromHash, type PublishTool } from '@/components/publishing/PublishHub';
 
-export type View = 'overview' | 'primer' | 'explore' | 'guide' | 'conferences' | 'paper-search' | 'roadmap' | 'projects' | 'preferences' | 'privacy' | 'terms' | 'support' | 'library' | 'publish-hub' | 'history' | 'notebook' | 'account-profile' | Stage;
+export type View = 'overview' | 'primer' | 'explore' | 'guide' | 'conferences' | 'paper-search' | 'roadmap' | 'projects' | 'preferences' | 'privacy' | 'terms' | 'support' | 'library' | 'publish-hub' | 'history' | 'notebook' | 'account-profile' | 'account-deletion' | Stage;
 
 export const mainNav = [
   { id: 'overview', title: 'Home', icon: Compass },
@@ -29,7 +29,7 @@ export const professionalNav = [
 
 function currentView(): View {
   const page = window.location.hash.slice(1).split('?')[0];
-  if (roadmap.some(task => task.id === page) || mainNav.some(tab => tab.id === page) || ['primer', 'terms', 'support', 'projects', 'preferences', 'privacy', 'explore', 'conferences', 'history', 'notebook', 'account-profile'].includes(page)) return page as View;
+  if (roadmap.some(task => task.id === page) || mainNav.some(tab => tab.id === page) || ['primer', 'terms', 'support', 'projects', 'preferences', 'privacy', 'explore', 'conferences', 'history', 'notebook', 'account-profile', 'account-deletion'].includes(page)) return page as View;
   return 'overview';
 }
 

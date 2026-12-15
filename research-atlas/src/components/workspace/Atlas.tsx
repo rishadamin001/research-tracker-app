@@ -42,6 +42,7 @@ import { SearchNotebook } from '@/components/discovery/SearchNotebook';
 import { ExecutionWorkspace } from './ExecutionWorkspace';
 import { ResearchPlanner } from '@/components/learning/ResearchPlanner';
 import { PlannerWorkbench } from '@/components/planning/PlannerWorkbench';
+import { AccountDeletion } from '@/components/auth/AccountDeletion';
 import { PrivacyData } from '@/components/settings/PrivacyData';
 import { BackupStatus } from '@/components/settings/BackupStatus';
 import { BackupFileCheckStatus } from '@/components/settings/BackupFileCheckStatus';
@@ -578,7 +579,7 @@ export default function Atlas() {
       </header>
       {isPhone && view !== 'writing' && !evidenceEditing && !(view === 'primer' && immersiveJourney) &&
         <MobileNavigation active={primaryDestination(view)} navigate={go} openNew={() => setMobileSheet('new')} openMore={() => setMobileSheet('more')} />}
-      <main data-page={view} id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
+      <main data-page={view} id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'account-deletion', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
         {manuscriptEntry && <WritingLoadBoundary close={() => setManuscriptEntry(false)}><ManuscriptEntry projects={projects} close={() => setManuscriptEntry(false)}
           create={() => { setManuscriptEntry(false); requestAnimationFrame(() => openNewProjectDialog(() => go('writing'))); }}
           select={id => { setManuscriptEntry(false); selectProject(id); go('writing'); }} /></WritingLoadBoundary>}
@@ -710,6 +711,7 @@ export default function Atlas() {
           {accountsAvailable && <section className="panel"><h2>Account</h2><button className="button secondary" aria-haspopup={account.user ? undefined : 'dialog'}
           onClick={() => account.user ? go('account-profile') : setAccountOpen(true)}>{account.user ? 'My Profile' : 'Manage account'}</button></section>}
           <InstallApp /></>}
+        {view === 'account-deletion' && <AccountDeletion user={account.user} loading={account.loading} enabled={supabaseAccounts} />}
         {view === 'privacy' && <PrivacyData backupDate={backupDate} onBackup={backup} />}
         {(view === 'terms' || view === 'support') && <PublicInformation page={view} />}
 

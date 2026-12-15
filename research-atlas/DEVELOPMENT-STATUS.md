@@ -1,5 +1,12 @@
 # Research Atlas development status
 
+## 0.32.0 Google Play preparation · review candidate
+
+- Checkpoints A–B. Continued from verified Pages 0.31.0. Added an authenticated deletion transaction with a recent Google OAuth session and email confirmation, live-session profile policies, a public candidate route and updated privacy and support. Browser PKCE and deletion fixture passed. PostgreSQL 18 fixtures passed ownership, stale sessions, rollback, retry and refresh-token cascade. Genuine Google and hosted Supabase tests remain pending. The reviewed migration and private support contact must be ready before publishing the candidate.
+- Checkpoints C–D. Built and inspected a debug APK and an unsigned production AAB. The proposed production package is `com.researchatlas.app`, version 1.0.0, code 2, min API 24, target API 36. Bundletool validated the AAB, apksigner verified the debug APK and neither includes native ELF libraries. Origin-root Digital Asset Links returned 404. No package registration, association or upload was made.
+- Checkpoints E–G. No physical phone appeared in ADB. [Release checklist](docs/PLAY-032-RELEASE.md), [Data Safety worksheet](docs/PLAY-DATA-SAFETY.md) and [listing draft](docs/PLAY-STORE-LISTING.md) are prepared. Candidate artifacts and emulated web previews are in workspace outputs/atlas-play-032. The PR records the complete release gate.
+- Next action: review the PR, confirm the permanent package, owner support/privacy email and origin-root hosting, then verify the migration with real disposable Google accounts in an isolated Supabase environment. Test on a physical phone and confirm Play signing before any authorized upload.
+
 ## 0.31.0 Global Conference Intelligence · shipped
 
 - The 15 December snapshot has 331 upcoming or ongoing events, up from 277. Organizer-sourced records rose from 35 to 89. Thailand rose from 1 to 11, Bangladesh from 19 to 22, law from 1 to 9, humanities and arts from 1 to 18, and multidisciplinary research from 2 to 7.
