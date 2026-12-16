@@ -1,5 +1,12 @@
 # Research Atlas development status
 
+## Scholarly database integration · review candidate
+
+- Paper Search now offers PubMed records via the existing Europe PMC `SRC:MED` collection. Search logs, saved searches, paging, and portable backups keep Europe PMC provenance. Records outside the selected collection are rejected.
+- The isolated feasibility probe returned readable PubMed results via Europe PMC after an initial timeout. NCBI ESearch, ESummary and EFetch returned readable HTTP 200 in Node and Chromium. Semantic Scholar returned anonymous HTTP 429 for search and DOI lookup in Node, and Chromium could not read those responses. The application continues to link out to Google Scholar, ResearchGate and Semantic Scholar. See [API feasibility and test findings](docs/SCHOLARLY-API-FEASIBILITY.md).
+- Typecheck, lint, production build, 21 focused unit cases and eight desktop/mobile browser cases passed. Rendered selector screenshots are in `outputs/atlas-pubmed-discovery`.
+- Next action: review the PubMed selector and release checks. Deployment requires owner approval. Semantic Scholar needs an approved access method and a reliable keyed trial before production integration.
+
 ## 0.34.1 Learn and Discover interface cleanup · shipped
 
 - Learn opens directly on Learn by doing and Atlas Academy. The removed Discipline Practice panel had no persisted state. Academy lessons, progress and research guides retain their existing data and entry points.
