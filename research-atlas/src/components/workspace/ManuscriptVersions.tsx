@@ -18,7 +18,7 @@ export function ManuscriptVersions(props: Props) {
   const [open, setOpen] = useState(false);
   return <>
     <button type="button" className="button secondary small" aria-label="Manuscript versions" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-      <History size={16} aria-hidden="true" /> History
+      <History size={16} aria-hidden="true" /> Versions
     </button>
     {open && <AtlasDialog title="Manuscript versions" sheet onClose={() => setOpen(false)}>
       <VersionPanel {...props} />
