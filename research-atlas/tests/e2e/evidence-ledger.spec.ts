@@ -14,7 +14,7 @@ test('screening keeps dated reasons and linked evidence survives reload', async 
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.goto('/#question');
   await page.getByRole('button', { name: 'Question wording', exact: true }).click();
-  await page.getByLabel('Your research question', { exact: true }).fill('How do commuters experience housing?');
+  await (await openQuestionEditor(page)).fill('How do commuters experience housing?');
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
   await page.goto('/#discover');
   await page.getByRole('textbox', { name: 'Search literature' }).fill('student housing');
@@ -100,4 +100,4 @@ test('screening keeps dated reasons and linked evidence survives reload', async 
   await expect(page.getByLabel('Section draft', { exact: true })).toHaveText(/university commuters.*\[1\].*Table 2, page 8/);
 
 });
-import { openProjectDialog, showBackups } from '../mobile-controls';
+import { openQuestionEditor, openProjectDialog, showBackups } from '../mobile-controls';

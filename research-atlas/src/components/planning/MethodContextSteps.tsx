@@ -1,6 +1,8 @@
 import type { MethodContext } from '@/lib/study-planning';
 import { type InterfaceMode, TaskSteps } from '@/components/shared/TaskSteps';
 import { StudyContextChoice } from './StudyContextChoice';
+import { ConstraintChoices, UnitChoices } from './PlanningChoices';
+import './guided-draft.css';
 
 export function MethodContextSteps({ context, change, interfaceMode }: { context: MethodContext; change: (patch: Partial<MethodContext>) => void; interfaceMode: InterfaceMode }) {
   return <TaskSteps label="Design feasibility questions" interfaceMode={interfaceMode} steps={[
@@ -8,7 +10,8 @@ export function MethodContextSteps({ context, change, interfaceMode }: { context
       <StudyContextChoice label="Knowledge goal" value={context.goal} options={[
         ['explore', 'Explore an unfamiliar topic'], ['describe', 'Describe a pattern'], ['compare', 'Compare groups or cases'], ['understand', 'Understand an experience'], ['relationship', 'Study a relationship'], ['evaluate', 'Evaluate an intervention'], ['design', 'Build and evaluate an artifact'], ['review', 'Review existing evidence'], ['predict', 'Predict an outcome'], ['uncertain', 'Not sure yet'],
       ]} onChange={value => change({ goal: value as MethodContext['goal'] })} />
-      <label className="field"><span>Unit of analysis</span><input maxLength={20000} value={context.unit} onChange={event => change({ unit: event.target.value })} placeholder="People, organizations, documents, samples…" /></label>
+      {interfaceMode === 'guided' ? <UnitChoices value={context.unit} apply={unit => change({ unit })} /> :
+        <label className="field"><span>Unit of analysis</span><input maxLength={20000} value={context.unit} onChange={event => change({ unit: event.target.value })} /></label>}
     </div> },
     { id: 'evidence', title: 'Evidence and measurement', description: 'Identify accessible material and whether you need measurements, interpretation or both.', content: <div className="two-col">
       <StudyContextChoice visual={interfaceMode === 'guided'} label="Evidence access" value={context.evidence} options={[
@@ -30,7 +33,8 @@ export function MethodContextSteps({ context, change, interfaceMode }: { context
       <StudyContextChoice label="Ethics and access assessment" value={context.ethics} options={[
         ['documented', 'Requirements or exemption documented'], ['consultation', 'Consultation or approval still needed'], ['unknown', 'Not assessed'],
       ]} onChange={value => change({ ethics: value as MethodContext['ethics'] })} />
-      <label className="field"><span>Time and resource limits</span><textarea rows={3} maxLength={20000} value={context.resources} onChange={event => change({ resources: event.target.value })} placeholder="Time, skills, funding, permission, recruitment when applicable…" /></label>
+      {interfaceMode === 'guided' ? <ConstraintChoices label="Time and resource limits" value={context.resources} apply={resources => change({ resources })} /> :
+        <label className="field"><span>Time and resource limits</span><textarea rows={3} maxLength={20000} value={context.resources} onChange={event => change({ resources: event.target.value })} /></label>}
     </div> },
   ]} />;
 }

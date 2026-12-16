@@ -1,7 +1,7 @@
 import { activeMode, setWorkspaceMode } from './workspace-mode';
 import { expect, test } from '@playwright/test';
 import { createProject } from '../../src/lib/model';
-import { isMobileLayout, navigateWorkspace } from '../mobile-controls';
+import { openQuestionEditor, isMobileLayout, navigateWorkspace } from '../mobile-controls';
 
 test('seven destinations, project tabs, guided mode and returning home stay connected', async ({ page }) => {
   await page.goto('/');
@@ -17,7 +17,7 @@ test('seven destinations, project tabs, guided mode and returning home stay conn
   await expect(projectNav.getByRole('button')).toHaveText(['Overview','Question','Literature','Study','Evidence','Notebook','Write','Publish']);
   await projectNav.getByRole('button', { name: 'Question', exact: true }).click();
   await page.getByRole('button', { name: 'Question wording', exact: true }).click();
-  await page.getByLabel('Your research question').fill('How do commuter students choose study spaces?');
+  await (await openQuestionEditor(page)).fill('How do commuter students choose study spaces?');
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
   await page.getByRole('button', { name: 'Back to roadmap', exact: true }).click();
   await navigateWorkspace(page, 'Home');

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { navigateWorkspace, openProjectDialog } from '../mobile-controls';
+import { openQuestionEditor, navigateWorkspace, openProjectDialog } from '../mobile-controls';
 import { setWorkspaceMode } from './workspace-mode';
 
 test('Companion uses the selected project and recognizes a saved Academy result', async ({ page }, testInfo) => {
@@ -25,7 +25,7 @@ test('Companion uses the selected project and recognizes a saved Academy result'
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await next.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Question wording', exact: true }).click();
-  await page.getByLabel('Your research question').fill(question);
+  await (await openQuestionEditor(page)).fill(question);
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
   await page.getByRole('button', { name: 'Back to roadmap', exact: true }).click();
   await expect(next).toContainText('Find evidence');

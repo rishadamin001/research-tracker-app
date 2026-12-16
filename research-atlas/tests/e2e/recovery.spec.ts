@@ -23,7 +23,7 @@ test('a failed draft save is reported and its backup preserves the draft and com
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.goto('/#question');
   await page.getByRole('button', { name: 'Question wording', exact: true }).click();
-  const question = page.getByLabel('Your research question', { exact: true });
+  const question = await openQuestionEditor(page);
   await question.fill('How do students use campus study space?');
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
   await expect(page.getByText('Question v1', { exact: true })).toBeVisible();
@@ -43,4 +43,4 @@ test('a failed draft save is reported and its backup preserves the draft and com
     questionVersions: [{ version: 1 }],
   });
 });
-import { openProjectDialog } from '../mobile-controls';
+import { openQuestionEditor, openProjectDialog } from '../mobile-controls';

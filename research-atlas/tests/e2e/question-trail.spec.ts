@@ -8,13 +8,15 @@ test('question editing autosaves an uncommitted draft, records one revision and 
   await page.goto('/#question');
   await page.getByRole('button', { name: 'Question wording', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Question wording', exact: true })).toBeFocused();
-  await page.getByLabel('Your research question', { exact: true }).fill('How do students choose study spaces?');
+  await (await openQuestionEditor(page)).fill('How do students choose study spaces?');
   await expect(page.getByText('Uncommitted question draft saved locally.', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('Your research question', { exact: true })).toHaveValue('How do students choose study spaces?');
   await page.getByRole('button', { name: 'Save question revision' }).click();
   await expect(page.getByText('Question v1', { exact: true })).toBeVisible();
-  await page.getByLabel('Your research question', { exact: true }).fill('How do commuter students choose study spaces?');
+  await (await openQuestionEditor(page)).fill('How do commuter students choose study spaces?');
+  await page.getByText('Explain the revision (optional)', { exact: true }).click();
+  await page.getByText('Other reason or edit the wording', { exact: true }).click();
   await page.getByLabel('Reason for this question revision (optional)').fill('Focus on commuters after examining evidence access.');
   await page.getByRole('button', { name: 'Save question revision' }).click();
   await expect(page.getByText('Question v2', { exact: true })).toBeVisible();
@@ -34,12 +36,12 @@ test('native hash navigation and browser back preserve drafts without committing
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.goto('/#question');
   await page.getByRole('button', { name: 'Question wording', exact: true }).click();
-  await page.getByLabel('Your research question', { exact: true }).fill('What study spaces do students use?');
+  await (await openQuestionEditor(page)).fill('What study spaces do students use?');
   await page.goto('/#history');
   await expect(page.getByText('Question versions (0)', { exact: true })).toBeVisible();
   await page.goBack();
   await expect(page.getByLabel('Your research question', { exact: true })).toHaveValue('What study spaces do students use?');
-  await page.getByLabel('Your research question', { exact: true }).fill('What study spaces do commuter students use?');
+  await (await openQuestionEditor(page)).fill('What study spaces do commuter students use?');
   await page.goBack();
   await page.goto('/#history');
   await expect(page.getByText('Question versions (0)', { exact: true })).toBeVisible();
@@ -47,7 +49,7 @@ test('native hash navigation and browser back preserve drafts without committing
   await expect(page.getByLabel('Your research question', { exact: true })).toHaveValue('What study spaces do commuter students use?');
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
   await expect(page.getByText('Question v1', { exact: true })).toBeVisible();
-  await page.getByLabel('Your research question', { exact: true }).fill('An unfinished replacement question');
+  await (await openQuestionEditor(page)).fill('An unfinished replacement question');
   await page.getByRole('button', { name: 'Find supporting evidence', exact: true }).click();
   await page.goto('/#history');
   await expect(page.getByText('Question versions (1)', { exact: true })).toBeVisible();
@@ -56,4 +58,4 @@ test('native hash navigation and browser back preserve drafts without committing
   await expect(page.getByLabel('Your research question', { exact: true })).toHaveValue('What study spaces do commuter students use?');
   await expect(page.getByRole('button', { name: 'Save question revision', exact: true })).toBeDisabled();
 });
-import { openProjectDialog } from '../mobile-controls';
+import { openQuestionEditor, openProjectDialog } from '../mobile-controls';
