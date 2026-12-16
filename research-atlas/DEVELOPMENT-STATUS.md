@@ -1,13 +1,17 @@
 # Research Atlas development status
 
-## Beginner-first completion · release candidates
+## 0.40.0 Guided evidence and manuscript tools · Pages verification pending
 
-- Planning 0.39.0 adds topic shortlisting and feasibility comparison, methods unit and constraint choices, question previews, objective editing, and optional hypothesis drafting. The existing project strings and question history remain the storage format. Focus Studio still exposes direct editing. [PR #57](https://github.com/rishadamin001/research-tracker-app/pull/57) and [corrected required gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49896626771).
-- The original planning gate stopped on a newly reported critical Vite development dependency advisory. The patch upgrades Vite to 7.3.8 without changing the mandatory audit. [Vite advisory](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7).
-- Evidence and manuscript tools 0.40.0 adds a compact empty notebook, guided evidence gap review, guided comparison with an advanced matrix, and compact Find, History, insert and comment actions. Existing source IDs, gap states, contradictions, comments and manuscript versions keep their formats.
-- Planning passed 619 browser cases with one skip and deployed as `5d1a707ac1ea7ecfcf0f667a4597ac4e6c01d49e`. Fresh desktop and mobile browser sessions verified the exact public build, keyboard topic choice, methods and constraints, question previews, objectives, hypothesis options and reload. [0.39.0 Pages workflow](https://github.com/rishadamin001/research-tracker-app/actions/runs/49900997187)
-- Public screenshots exposed duplicate visible names in the shortlist actions and a stacked comparison checkbox. The evidence release uses simple visible labels, full accessible names, and the existing checkbox layout.
-- Evidence and manuscript work is [PR #58](https://github.com/rishadamin001/research-tracker-app/pull/58), current remote head `4426a0b2a1f2dffdd7d0687b9e409b4e23e7c217). Its initial gate found a button name mismatch and an assertion running before the responsive layout settled. The fixes passed four targeted desktop/mobile cases and the [corrected required gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49904127538) is running. Merge only after that gate passes and after 0.39.0 is verified publicly. Android PR #48 remains separate.
+- [PR #58](https://github.com/rishadamin001/research-tracker-app/pull/58) adds a compact Notebook empty state, staged Research Gap Explorer, side-by-side synthesis, an advanced matrix, and manuscript Find, Versions, insertion and comment actions. Existing source IDs, review records, contradictions, comments and manuscripts use their existing formats.
+- The [required gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49905881136) passed 631 browser cases with one skip. It covered the corrected Versions label, responsive resize, and compact topic and objective actions. The [optional live-provider check](https://github.com/rishadamin001/research-tracker-app/actions/runs/49905881093) recorded HTTP 503 responses from Europe PMC.
+- Merge commit `07efd745136b109dd4c22985427bae151cbbadf4` is in the [GitHub Pages gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49912240324). After deployment, verify the exact public build, the complete guided workflow, and an older project including its evidence and manuscript records. Android PR #48 remains separate.
+
+## 0.39.0 Guided planning · shipped
+
+- [PR #57](https://github.com/rishadamin001/research-tracker-app/pull/57) adds topic choices, shortlisting and feasibility comparisons, unit and constraint choices, question previews and revision reasons, objective editing, and optional hypothesis drafting. It keeps the existing project fields and history. Focus Studio offers direct editing.
+- The [corrected required gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49896626771) and [Pages workflow](https://github.com/rishadamin001/research-tracker-app/actions/runs/49900997187) each passed 619 browser cases with one skip. The deployed commit is `5d1a707ac1ea7ecfcf0f667a4597ac4e6c01d49e`.
+- The initial dependency audit flagged Vite. Upgrading the locked development dependency to 7.3.8 resolved the advisory without weakening the check. [Vite advisory](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7)
+- Fresh public desktop and mobile-emulated sessions confirmed exact build metadata, keyboard topic selection, unit and resource choices, a question preview, objectives, an optional hypothesis decision and persistence after reload. The narrow session passed across six widths at 125% text size. Screenshots are in `outputs/atlas-beginner-completion`.
 
 ## 0.38.0 Focused discovery · shipped
 
