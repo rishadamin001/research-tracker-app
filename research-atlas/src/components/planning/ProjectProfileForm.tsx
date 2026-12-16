@@ -5,45 +5,53 @@ import type { PlanningProps } from './PlanningWorkspaceTypes';
 import { PlanningTextField } from './PlanningTextField';
 import { PlanningSelectField } from './PlanningSelectField';
 import { PlanningContinue } from './PlanningContinue';
+import { ChoiceCards } from '@/components/shared/ChoiceCards';
+import { TaskSteps } from '@/components/shared/TaskSteps';
 
-export function ProjectProfileForm({ project, update, next }: PlanningProps) {
+const experiences = [['Beginner', 'I’m new to research'], ['Some experience', 'I’ve done some research'], ['Experienced', 'I’m an experienced researcher']] as const;
+const goals = ['Course project', 'Thesis or dissertation', 'Literature review', 'Publication or independent study', 'Exploring a topic'];
+const pathways = Object.values(researchPathways);
+
+export function ProjectProfileForm({ project, update, next, interfaceMode = 'guided' }: PlanningProps) {
   const domains = disciplines.find(discipline => discipline.name === project.discipline)?.domains ?? [];
+  const guided = interfaceMode !== 'expert';
+  const fields = disciplines.map(({ name }) => [name,name] as const);
+  const goalOptions = goals.map(goal => [goal,goal] as const);
+  const domain = <PlanningSelectField label="Research domain" value={project.domain} onChange={domain => update({ domain })}
+    choices={[[ '', 'Choose a domain (optional)' ], ...domains.map(item => [item,item] as const)]} />;
+  const suggested = (project.topic.trim() || project.domain.trim()).slice(0,180);
 
   return (
-    <div className="content-grid">
+    <div className="project-profile-setup">
       <section className="panel">
         <h2>Set up your project</h2>
-        <p>Choose a field and goal so the workspace can show relevant examples. You can revise these choices as your project develops.</p>
+        {guided ? <TaskSteps label="Project setup steps" steps={[
+          { id:'field', title:'Field', content:<>
+            <ChoiceCards label="Which area interests you?" options={fields.map(([value,label]) => ({value,label}))} selected={[project.discipline]} onChoose={discipline => update({ discipline })} />
+            {domains.length > 0 && domain}
+          </> },
+          { id:'goal', title:'Goal', canSkip: !project.goal, content:
+            <ChoiceCards label="What do you want to produce?" options={goalOptions.map(([value,label]) => ({value,label}))} selected={[project.goal]} onChoose={goal => update({goal})} /> },
+          { id:'experience', title:'Experience', canSkip: !project.experience, content:
+            <ChoiceCards label="How much research have you done?" options={experiences.map(([value,label]) => ({value,label}))} selected={experiences.map(([value])=>value).filter(value=>value===project.experience)} onChoose={experience => update({experience})} /> },
+          { id:'pathway', title:'Research pathway', content:<>
+            <ChoiceCards label="What material might answer your question?" options={pathways.map(item=>({value:item.id,label:item.label,detail:item.evidenceExample}))}
+              selected={project.studyType ? [project.studyType] : []} onChoose={studyType => update({studyType})} />
+            <button type="button" className="text-button" onClick={() => update({studyType:undefined})}>Not decided yet</button>
+          </> },
+        ]} /> : <>
+          <div className="two-col"><PlanningSelectField label="Discipline" value={project.discipline} onChange={discipline => update({ discipline })}
+            choices={[[ '', 'Choose a discipline' ], ...fields]} />{domain}</div>
+          <div className="two-col"><PlanningSelectField label="Research experience" value={project.experience} onChange={experience => update({experience})}
+            choices={[['','Choose your experience'],...experiences]} />
+            <PlanningSelectField label="Research goal" value={project.goal} onChange={goal => update({goal})} choices={[['','Choose a goal'],...goalOptions]} /></div>
+          <PlanningSelectField label="Research pathway" value={project.studyType ?? ''} onChange={value => update({studyType:(value || undefined) as Project['studyType']})}
+            choices={[['','Not decided yet'],...pathways.map(item=>[item.id,item.label] as const)]} />
+        </>}
         <PlanningTextField label="Project title" value={project.title} onChange={title => update({ title })} />
-        <div className="two-col">
-          <PlanningSelectField label="Discipline" value={project.discipline} onChange={discipline => update({ discipline })}
-            choices={[[ '', 'Choose a discipline' ], ...disciplines.map(({ name }) => [name, name] as const)]} />
-          <PlanningSelectField label="Research domain" value={project.domain} onChange={domain => update({ domain })}
-            choices={[[ '', 'Choose a domain (optional)' ], ...domains.map(domain => [domain, domain] as const)]} />
-        </div>
-        <div className="two-col">
-          <PlanningSelectField label="Research experience" value={project.experience} onChange={experience => update({ experience })}
-            choices={[
-              ['', 'Choose your experience'],
-              ['Beginner', 'I’m new to research'],
-              ['Some experience', 'I’ve done some research'],
-              ['Experienced', 'I’m an experienced researcher'],
-            ]} />
-          <PlanningSelectField label="Research goal" value={project.goal} onChange={goal => update({ goal })}
-            choices={[
-              ['', 'Choose a goal'],
-              ['Course project', 'Course project'],
-              ['Thesis or dissertation', 'Thesis or dissertation'],
-              ['Literature review', 'Literature review'],
-              ['Publication or independent study', 'Publication or independent study'],
-              ['Exploring a topic', 'Exploring a topic'],
-            ]} />
-        </div>
-        <label className="field"><span>Research pathway</span><select aria-label="Research pathway" value={project.studyType ?? ''} onChange={event => update({ studyType: event.target.value ? event.target.value as NonNullable<Project['studyType']> : undefined })}>
-          <option value="">Not decided yet</option>{Object.values(researchPathways).map(pathway => <option key={pathway.id} value={pathway.id}>{pathway.label}</option>)}
-        </select></label>
-        <p className="muted">This changes examples and planning prompts. You can change it later; existing answers, sources and decisions are preserved. A pathway does not choose a design or grant ethics approval.</p>
-        {pathwayFor(project) && <div className="pathway-summary"><strong>{pathwayFor(project)!.label}</strong><p>{pathwayFor(project)!.description}</p></div>}
+        {suggested && suggested !== project.title && <button type="button" className="text-button" onClick={() => update({title:suggested})}>Use “{suggested}” as a working title</button>}
+        {pathwayFor(project) && <details><summary>About {pathwayFor(project)?.label}</summary><p>{pathwayFor(project)?.description}</p>
+          <p>Choose and justify a design separately. Follow the ethics requirements for your study.</p></details>}
         <details>
           <summary>Optional project details</summary>
           <PlanningTextField label="Institution or department" value={project.institution} onChange={institution => update({ institution })} />
@@ -54,10 +62,6 @@ export function ProjectProfileForm({ project, update, next }: PlanningProps) {
           <PlanningContinue next={next}>Explore topics</PlanningContinue>
         </div>
       </section>
-      <aside className="panel warm">
-        <h3>Choose a practical starting point</h3>
-        <p>Think about what you want to produce, what sources or data you can access, and how much time you have. A working title is enough to begin.</p>
-      </aside>
     </div>
   );
 }

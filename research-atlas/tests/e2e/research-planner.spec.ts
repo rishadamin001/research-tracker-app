@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { conferenceTrackerKey } from '../../src/lib/conferences';
 
 test('project planner schedules, budgets and exports submission notes', async ({ page }) => {
+  await page.addInitScript(({key,events}) => localStorage.setItem(key,JSON.stringify(events)), {
+    key:conferenceTrackerKey, events:[{ id:'planner-conference', title:'Methods conference', organizer:'Example university',
+      field:'Social sciences', location:'Dhaka', region:'bangladesh', start:'2098-04-12', end:'2098-04-14', url:'https://example.org/conference',
+      deadlines:[{kind:'paper',label:'Paper submission',date:'2098-03-01',cutoff:'13:00 CET'}] }],
+  });
   await page.goto('/');
   await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Housing study plan');
@@ -8,7 +14,17 @@ test('project planner schedules, budgets and exports submission notes', async ({
   await page.getByRole('button', { name: 'Back to roadmap', exact: true }).click();
   await page.getByText('My plan — timeline, budget & submission', { exact: true }).click();
 
-  await page.getByLabel('Submission deadline').fill('2027-03-01');
+  await page.getByText('Use a deadline from My tracker',{exact:true}).click();
+  await page.getByLabel('Tracked submission deadline',{exact:true}).selectOption('1');
+  await page.getByRole('button',{name:'Use this date',exact:true}).click();
+  await expect(page.getByLabel('Submission deadline',{exact:true})).toHaveValue('2098-03-01');
+  await page.getByText('Exact cutoff and time zone',{exact:true}).click();
+  await expect(page.getByLabel('Venue’s deadline time')).toHaveValue('13:00');
+  await expect(page.getByLabel('Venue’s time zone')).toHaveValue('CET');
+  await page.getByLabel('Submission deadline',{exact:true}).fill('2027-03-01');
+  const adjust = page.getByRole('button', { name:'Adjust Check submission files and leave a buffer', exact:true });
+  await expect(page.getByLabel('Check submission files and leave a buffer days before deadline')).toHaveCount(0);
+  await adjust.click();
   await page.getByLabel('Check submission files and leave a buffer days before deadline').fill('1');
   await expect(page.getByText('Feb 28, 2027')).toBeVisible();
   await page.getByLabel('Check submission files and leave a buffer days before deadline').clear();
@@ -39,7 +55,8 @@ test('project planner schedules, budgets and exports submission notes', async ({
   await page.reload();
 
   await page.getByText('My plan — timeline, budget & submission', { exact: true }).click();
-  await expect(page.getByLabel('Submission deadline')).toHaveValue('2027-03-01');
+  await expect(page.getByLabel('Submission deadline',{exact:true})).toHaveValue('2027-03-01');
+  await adjust.click();
   await expect(page.getByLabel('Check submission files and leave a buffer days before deadline')).toHaveValue('');
   await page.getByRole('button', { name: 'Budget', exact: true }).click();
   await expect(page.getByLabel('Conference registration')).toHaveValue('');

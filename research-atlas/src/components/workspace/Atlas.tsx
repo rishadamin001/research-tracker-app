@@ -27,6 +27,7 @@ import './workspace-modes.css';
 import { ArrowDownToLine, ArrowRight, BookOpen, Check, ChevronDown, ClipboardCheck, Command, Compass, FolderOpen, LibraryBig, Maximize2, Menu, Minimize2, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, X } from 'lucide-react';
 import { createProject, projectSchema, matrixCsv, protocolMarkdown, addPaper, type Project } from '@/lib/model';
 import { appVersion, backupLimitBytes, createBackup, parseBackupFile, type BackupManifest, type ImportedBackup } from '@/lib/backup';
+import { DecisionLog } from '@/components/planning/DecisionLog';
 import { libraryIdentity, libraryPaper, mergeRetainedReferences, retainDeletedProjectReferences, type RetainedReference } from '@/lib/atlas-library';
 import { download } from '@/lib/storage';
 import { disciplines } from '@/lib/content';
@@ -137,7 +138,6 @@ export default function Atlas() {
   const [newDiscipline, setNewDiscipline] = useState('');
   const [newGoal, setNewGoal] = useState('');
   const [newExperience, setNewExperience] = useState('');
-  const [decision, setDecision] = useState('');
   const [imported, setImported] = useState<Project[] | null>(null);
   const [importedReferences, setImportedReferences] = useState<RetainedReference[]>([]);
   const [importManifest, setImportManifest] = useState<BackupManifest | null>(null);
@@ -792,12 +792,7 @@ export default function Atlas() {
             <PlannerWorkbench project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} />
           </details>
           <ResearchReadiness project={project} onNavigate={go} />
-          <details className="panel"><summary>Decision log</summary><p>Keep a record of changes and why you made them.</p>
-            <form className="decision-form" onSubmit={event => { event.preventDefault(); if (!decision.trim()) return; update({ decisions: [...project.decisions.slice(-299), { at: new Date().toISOString(), note: decision.trim() }] }); setDecision(''); }}>
-              <label className="field"><span>Decision and rationale</span><input value={decision} onChange={event => setDecision(event.target.value)} maxLength={20000} /></label><button className="button secondary" disabled={!decision.trim()}>Record decision</button>
-            </form>
-            <ol className="decision-log">{[...project.decisions].reverse().map((entry, index) => <li key={`${entry.at}-${index}`}><time dateTime={entry.at}>{new Date(entry.at).toLocaleString()}</time><p>{entry.note}</p></li>)}</ol>
-          </details>
+          <DecisionLog key={project.id} project={project} update={update} direct={policy.focus} />
         </>}
 
         {project && current && <>

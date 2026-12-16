@@ -16,6 +16,10 @@
 .planner-milestones time { color: var(--muted); }
 .planner-milestones .field { margin: 0; max-width: 128px; flex: 0 0 128px; }
 .planner-milestones .field span { font-size: .77rem; }
+.planner-milestones li { flex-wrap: wrap; }
+.planner-milestones .text-button { min-height: 44px; }
+.planner-milestone-edit { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .75rem; }
+.planner-milestone-edit .field { max-width: none; flex: 0 1 12rem; }
 .planner-deadline { background: var(--surface-soft); border-radius: 0 8px 8px 0; }
 .planner-currency { max-width: 180px; }
 .planner-total { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin: 12px 0 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); }

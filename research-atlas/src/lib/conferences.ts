@@ -91,6 +91,7 @@ export const conferenceSchema = z.object({
 
 export type Conference = z.infer<typeof conferenceSchema>;
 export const savedConferencesSchema = z.array(conferenceSchema).max(100);
+export const conferenceTrackerKey = 'research-atlas-conference-tracker-v1';
 const checked = '2026-11-06';
 
 // Dates are from the linked organizers. Directory results are never promoted here automatically.

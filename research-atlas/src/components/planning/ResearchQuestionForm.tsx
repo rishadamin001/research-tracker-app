@@ -9,6 +9,8 @@ import { pathwayFor } from '@/lib/research-pathway';
 import { TaskSteps } from '@/components/shared/TaskSteps';
 import type { PlanningProps } from './PlanningWorkspaceTypes';
 import { PlanningTextField } from './PlanningTextField';
+import { QuestionDraftBuilder } from '@/components/learning/QuestionDraftBuilder';
+import { ChoiceCards } from '@/components/shared/ChoiceCards';
 
 export function ResearchQuestionForm({ project, update, next, saveState, interfaceMode = 'guided' }: PlanningProps) {
   const discipline = disciplines.find(item => item.name === project.discipline);
@@ -20,6 +22,7 @@ export function ResearchQuestionForm({ project, update, next, saveState, interfa
   const changed = draft.trim() !== project.question.trim();
   const hasDraft = project.questionDraft !== undefined || project.questionDraftReason !== undefined;
   const versions = [...(project.questionVersions ?? [])].reverse();
+  const guided = interfaceMode !== 'expert';
   function commitQuestion() {
     if (historyFull || !changed) return;
     update({ question: draft, questionChangeReason: changeReason.trim(), questionDraft: undefined, questionDraftReason: undefined });
@@ -31,14 +34,23 @@ export function ResearchQuestionForm({ project, update, next, saveState, interfa
     <section className="panel">
       <h2>What do you want to understand?</h2>
       {project.topic.trim() && <p>Working topic <strong>{project.topic}</strong></p>}
-      <p>{interfaceMode === 'expert' ? 'Edit the grouped fields directly. Commit a question version when you intentionally change its wording.' : 'Work through a small part at a time. These are planning prompts, not an assessment of whether the question is scientifically valid.'}</p>
       <TaskSteps label="Question planning steps" interfaceMode={interfaceMode} initialStep={draft.trim() ? 2 : 0} steps={[
         { id: 'problem', canSkip: !project.problem.trim(), title: 'Problem to investigate', description: 'What is happening, and why is it worth understanding?', content: <>
-          <PlanningTextField label="The problem you want to explore" value={project.problem} onChange={problem => update({ problem })} hint="Explain what is happening and why it matters." multiline />
-          {interfaceMode !== 'expert' && <div className="task-example"><strong>Example starting point</strong><p>Commuter students may struggle to find a useful study space between classes. That is a problem to investigate, not yet a research conclusion.</p></div>}
+          {guided && !historyFull && <QuestionDraftBuilder key={project.setting} topic={project.topic || project.domain} scope={project.setting.slice(0,200)}
+            onDraft={questionDraft => {
+              if (draft.trim() && draft !== questionDraft && !window.confirm('Replace the editable draft with this starting point?')) return;
+              update({ questionDraft });
+            }} />}
+          {guided ? <details open={project.problem.trim() ? true : undefined}><summary>Describe a problem in your own words</summary>
+            <PlanningTextField label="The problem you want to explore" value={project.problem} onChange={problem => update({ problem })} multiline />
+          </details> : <PlanningTextField label="The problem you want to explore" value={project.problem} onChange={problem => update({ problem })} multiline />}
         </> },
         { id: 'scope', canSkip: !project.setting.trim(), title: 'Scope and setting', description: 'Which people, records, texts or system will your question cover?', content: <>
-          <PlanningTextField label="Population, setting, or corpus" value={project.setting} onChange={setting => update({ setting })} hint="Specify the people, place, time period, texts, or data you will study." />
+          {guided && <ChoiceCards label="What will you study?" options={['Published studies','A group of people','A place or community','An existing dataset'].map(value=>({value,label:value}))}
+            selected={[project.setting]} onChoose={setting => {
+              if (!project.setting.trim() || project.setting === setting || window.confirm('Replace the saved scope with this starting point?')) update({ setting });
+            }} />}
+          <PlanningTextField label="Population, setting, or corpus" value={project.setting} onChange={setting => update({ setting })} hint="Name the specific people, place, dates, texts or data." />
           {interfaceMode !== 'expert' && <div className="task-example"><strong>Make the boundary visible</strong><p>{pathway?.id === 'literature' ? 'For example, eligible published studies on commuter students, with a justified date range and database coverage.' : 'For example, commuter students at one campus during one semester. State what you can access and what falls outside your study.'}</p></div>}
         </> },
         { id: 'wording', canSkip: !draft.trim(), title: 'Question wording', description: 'Ask what you could answer with evidence inside those boundaries.', content: <div className="question-version-editor">
