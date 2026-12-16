@@ -41,6 +41,8 @@ test('project planner schedules, budgets and exports submission notes', async ({
   await page.getByLabel('Target venue', { exact: true }).fill('Example methods conference');
   await page.getByLabel('The venue’s scope and article type fit the study.').check();
   await page.getByRole('button', { name: 'Submission pack', exact: true }).click();
+  await expect(page.getByLabel('Cover letter to the editor', { exact: true })).toBeHidden();
+  await page.getByText('Cover letter to the editor', { exact: true }).click();
   await page.getByLabel(/Cover letter to the editor/).fill('Dear editor, we measured housing costs.');
   const pack = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download pack' }).click();

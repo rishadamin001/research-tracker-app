@@ -97,7 +97,11 @@ try {
   checked('Question draft persists through guidance changes and reload');
 
   await page.getByRole('navigation', { name: 'Project workspace' }).getByRole('button', { name: 'Notebook' }).click();
-  await page.getByLabel('My note', { exact: true }).fill(note);
+  const noteEditor = page.getByLabel('My note', { exact: true });
+  const startNote = page.getByRole('button', { name: /^Write an interpretation/ });
+  await startNote.or(noteEditor).waitFor();
+  if (await startNote.isVisible()) await startNote.click();
+  await noteEditor.fill(note);
   await page.getByRole('button', { name: 'Save my note', exact: true }).click();
   await page.getByText(note, { exact: true }).waitFor();
   await page.getByText('Saved on this device', { exact: true }).waitFor({ state: 'attached' });

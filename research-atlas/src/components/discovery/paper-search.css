@@ -6,6 +6,15 @@
 .search-help { margin-top: .55rem; border-top: 1px solid var(--line); padding-top: .5rem; }
 .search-help > summary { width: fit-content; color: var(--green); font-size: .82rem; cursor: pointer; }
 .search-help > p { max-width: 72ch; }
+.search-result-actions > summary {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  min-block-size: 44px;
+  list-style: none;
+}
+.search-result-actions > summary::-webkit-details-marker { display: none; }
+.search-result-actions[open] > summary svg { rotate: 180deg; }
 .search-settings .field { min-width: 0; margin: .65rem 0; }
 .search-settings select { width: 100%; min-width: 0; }
 .search-save-actions {

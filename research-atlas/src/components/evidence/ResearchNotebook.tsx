@@ -1,6 +1,7 @@
 'use client';
 import { useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { BookOpen, Download, Plus } from 'lucide-react';
+import { BookOpen, CircleHelp, Download, PenLine, Plus } from 'lucide-react';
+import { ChoiceCards, type AtlasOption } from '@/components/shared/ChoiceCards';
 import type { Paper, Project } from '@/lib/model';
 import {
   notebookEntries, notebookEntryDetails, notebookNoteLimit, notebookNoteSchema, notebookSource,
@@ -13,6 +14,7 @@ type Props = {
   project: Project & { notebookNotes?: NotebookNote[] };
   onSaveNotes: (notes: NotebookNote[]) => void;
   initialPaperId?: string;
+  guided?: boolean;
   onOpenEvidence: (paperId: string) => void;
   onEditingChange?: (editing: boolean) => void;
   onInsertNote?: (text: string) => void;
@@ -38,8 +40,12 @@ function newDraft(source?: Paper): Draft {
 }
 
 const pageSize = 20;
+const noteTypes: readonly AtlasOption<Draft['kind']>[] = [
+  { value: 'interpretation', label: 'Write an interpretation', detail: 'Record what the evidence means for your project.', icon: PenLine },
+  { value: 'question', label: 'Capture a question', detail: 'Keep an open question or a next step.', icon: CircleHelp },
+];
 
-export function ResearchNotebook({ project, onSaveNotes, initialPaperId, onOpenEvidence, onEditingChange, onInsertNote }: Props) {
+export function ResearchNotebook({ project, onSaveNotes, initialPaperId, guided = false, onOpenEvidence, onEditingChange, onInsertNote }: Props) {
   const papers = useMemo(() => {
     const counts = new Map<string, number>();
     project.papers.forEach(paper => counts.set(paper.id, (counts.get(paper.id) ?? 0) + 1));
@@ -47,6 +53,7 @@ export function ResearchNotebook({ project, onSaveNotes, initialPaperId, onOpenE
   }, [project.papers]);
   const initialPaper = papers.find(paper => paper.id === initialPaperId);
   const [draft, setDraft] = useState(() => newDraft(initialPaper));
+  const [started, setStarted] = useState(false);
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<NotebookEntry['kind'] | ''>('');
   const [paperFilter, setPaperFilter] = useState(initialPaper?.id ?? '');
@@ -74,8 +81,8 @@ export function ResearchNotebook({ project, onSaveNotes, initialPaperId, onOpenE
   const editing = Boolean(draft.id || hasUnsavedText);
 
   useLayoutEffect(() => {
-    if (draft.id) editor.current?.focus();
-  }, [draft.id]);
+    if (started || draft.id) editor.current?.focus();
+  }, [started, draft.id]);
 
   function changeDraft(patch: Partial<Draft>) {
     const next = { ...draft, ...patch };
@@ -93,6 +100,7 @@ export function ResearchNotebook({ project, onSaveNotes, initialPaperId, onOpenE
 
   function resetDraft() {
     setDraft(newDraft(initialPaper));
+    setStarted(false);
     setError('');
     onEditingChange?.(false);
   }
@@ -152,6 +160,8 @@ export function ResearchNotebook({ project, onSaveNotes, initialPaperId, onOpenE
     <section className="panel" aria-labelledby="notebook-editor-title">
       <h2 id="notebook-editor-title">{draft.id ? 'Edit my note' : 'Add my note'}</h2>
       {initialPaper && <p>Opened from <strong>{initialPaper.title}</strong>.</p>}
+      {guided && !initialPaper && !started && !editing ? <ChoiceCards label="What would you like to record?" options={noteTypes}
+        onChoose={noteKind => { setMessage(''); changeDraft({ kind:noteKind }); setStarted(true); }} /> :
       <form onSubmit={saveNote} className="notebook-form">
         <label className="field">
           <span>Note type</span>
@@ -164,6 +174,7 @@ export function ResearchNotebook({ project, onSaveNotes, initialPaperId, onOpenE
         <label className="field">
           <span>My note</span>
           <textarea ref={editor} aria-label="My note" rows={4} maxLength={6000} value={draft.text} disabled={atLimit} required
+            placeholder={draft.kind === 'question' ? 'What do you still need to check?' : 'What do you think this evidence means for your question?'}
             onChange={event => changeDraft({ text: event.target.value })} />
         </label>
         {draft.kind === 'question' && <div className="notebook-fields">
@@ -201,12 +212,12 @@ export function ResearchNotebook({ project, onSaveNotes, initialPaperId, onOpenE
           <button type="submit" className="button" disabled={atLimit || !draft.text.trim()}>
             <Plus size={16} aria-hidden="true" /> {draft.id ? 'Save changes' : 'Save my note'}
           </button>
-          {editing && <button type="button" className="button secondary" onClick={resetDraft}>Cancel note edits</button>}
+          {(editing || started) && <button type="button" className="button secondary" onClick={resetDraft}>Cancel note edits</button>}
         </div>
         {atLimit && <p>You have reached the limit of {notebookNoteLimit} entries. You can still edit an existing entry.</p>}
         {error && <p className="notice" role="alert">{error}</p>}
-        {message && <p role="status">{message}</p>}
-      </form>
+      </form>}
+      {message && <p role="status">{message}</p>}
       <details className="notebook-source-entry">
         <summary>Record a source finding</summary>
         <p>Use Evidence Desk to record what a paper reports, where you read it, and whether you used the abstract or full text. Those findings also appear here.</p>

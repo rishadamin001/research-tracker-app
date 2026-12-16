@@ -52,7 +52,7 @@ try {
     const controls = page.getByRole('region', { name: 'Search result controls' });
     await controls.waitFor({ timeout: 10000 });
     const help = controls.locator('details.search-help');
-    if (await help.getAttribute('open') === null) await help.getByText('Help', { exact: true }).click();
+    if (await help.getAttribute('open') === null) await help.locator(':scope > summary').click();
     await controls.getByText(`${name} reported 0 matches.`, { exact: false }).first().waitFor();
     await page.unroute(endpoint);
   }
