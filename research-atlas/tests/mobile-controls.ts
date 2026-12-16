@@ -55,3 +55,13 @@ export async function navigateWorkspace(page: Page, name: string) {
   }
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name, exact: true }).click();
 }
+export async function openQuestionEditor(page: import('@playwright/test').Page) {
+  const editor = page.getByLabel('Your research question', { exact: true });
+  await editor.waitFor({ state: 'attached' });
+  if (!await editor.isVisible()) {
+    const step = page.getByRole('button', { name: 'Question wording', exact: true });
+    if (await step.isVisible()) await step.click();
+    await page.getByText(/^(Refine question · )?Edit wording manually$/).click();
+  }
+  return editor;
+}

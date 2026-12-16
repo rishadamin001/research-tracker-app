@@ -11,6 +11,8 @@ import type { PlanningProps } from './PlanningWorkspaceTypes';
 import { PlanningTextField } from './PlanningTextField';
 import { QuestionDraftBuilder } from '@/components/learning/QuestionDraftBuilder';
 import { ChoiceCards } from '@/components/shared/ChoiceCards';
+import { HypothesisChoices, ObjectiveChoices } from './QuestionChoices';
+import './guided-draft.css';
 
 export function ResearchQuestionForm({ project, update, next, saveState, interfaceMode = 'guided' }: PlanningProps) {
   const discipline = disciplines.find(item => item.name === project.discipline);
@@ -30,6 +32,19 @@ export function ResearchQuestionForm({ project, update, next, saveState, interfa
   function discardDraft() {
     update({ questionDraft: undefined, questionDraftReason: undefined });
   }
+  function applyGuidedDraft(questionDraft: string) {
+    if (draft.trim() && draft !== questionDraft && !window.confirm('Replace the editable draft with this starting point?')) return;
+    update({ questionDraft });
+  }
+  const examples = pathway?.id === 'literature' ? ['Published studies', 'Research reports', 'Policy documents'] :
+    project.methodContext?.unit.trim() ? [project.methodContext.unit.slice(0,200)] : undefined;
+  const editor = <>
+    <label className="field" htmlFor={questionId}><span>Your research question</span></label>
+    <textarea id={questionId} value={draft} onChange={event => update({ questionDraft: event.target.value })} rows={4} maxLength={20000} disabled={historyFull} />
+    <EditableExample text="How do first-year students describe access to quiet study spaces on campus?" value={draft} apply={questionDraft => update({ questionDraft })} disabled={historyFull} />
+  </>;
+  const revisionReasons = ['Narrowed the population', 'Changed the setting', 'Clarified the concepts', 'Adjusted the available evidence', 'Responded to supervisor feedback'];
+  const reasonEditor = <label className="field"><span>Reason for this question revision (optional)</span><input value={changeReason} onChange={event => update({ questionDraftReason: event.target.value })} maxLength={2000} disabled={historyFull} /></label>;
   return <div className={`content-grid question-composer ${interfaceMode === 'expert' ? 'focus-workspace' : ''}`}>
     <section className="panel">
       <h2>What do you want to understand?</h2>
@@ -37,10 +52,7 @@ export function ResearchQuestionForm({ project, update, next, saveState, interfa
       <TaskSteps label="Question planning steps" interfaceMode={interfaceMode} initialStep={draft.trim() ? 2 : 0} steps={[
         { id: 'problem', canSkip: !project.problem.trim(), title: 'Problem to investigate', description: 'What is happening, and why is it worth understanding?', content: <>
           {guided && !historyFull && <QuestionDraftBuilder key={project.setting} topic={project.topic || project.domain} scope={project.setting.slice(0,200)}
-            onDraft={questionDraft => {
-              if (draft.trim() && draft !== questionDraft && !window.confirm('Replace the editable draft with this starting point?')) return;
-              update({ questionDraft });
-            }} />}
+            examples={examples} onDraft={applyGuidedDraft} />}
           {guided ? <details open={project.problem.trim() ? true : undefined}><summary>Describe a problem in your own words</summary>
             <PlanningTextField label="The problem you want to explore" value={project.problem} onChange={problem => update({ problem })} multiline />
           </details> : <PlanningTextField label="The problem you want to explore" value={project.problem} onChange={problem => update({ problem })} multiline />}
@@ -54,17 +66,26 @@ export function ResearchQuestionForm({ project, update, next, saveState, interfa
           {interfaceMode !== 'expert' && <div className="task-example"><strong>Make the boundary visible</strong><p>{pathway?.id === 'literature' ? 'For example, eligible published studies on commuter students, with a justified date range and database coverage.' : 'For example, commuter students at one campus during one semester. State what you can access and what falls outside your study.'}</p></div>}
         </> },
         { id: 'wording', canSkip: !draft.trim(), title: 'Question wording', description: 'Ask what you could answer with evidence inside those boundaries.', content: <div className="question-version-editor">
-          <label className="field" htmlFor={questionId}><span>Your research question</span></label>
-          <small id={`${questionId}-hint`}>Write your own question here. Wait for the draft saved message before reloading. Save question revision creates a committed version.</small>
-          {interfaceMode !== 'expert' && <details><summary>Why this matters</summary><p>A bounded question tells you which sources or observations can answer it and which fall outside the study.</p></details>}
-          <textarea id={questionId} aria-describedby={`${questionId}-hint`} value={draft} onChange={event => update({ questionDraft: event.target.value })} rows={4} maxLength={20000} disabled={historyFull} />
-          <EditableExample text="How do first-year students describe access to quiet study spaces on campus?" value={draft} apply={questionDraft => update({ questionDraft })} disabled={historyFull} />
-          <label className="field"><span>Reason for this question revision (optional)</span><input value={changeReason} onChange={event => update({ questionDraftReason: event.target.value })} maxLength={2000} placeholder="For example, narrow to commuters after examining evidence access" disabled={historyFull} /></label>
+          {guided ? <>
+            <p className="guided-preview" aria-label="Question preview">{draft || 'Start with a template or write a question in your own words.'}</p>
+            <details><summary>{draft ? 'Refine question · Edit wording manually' : 'Edit wording manually'}</summary>{editor}</details>
+            {!historyFull && <QuestionDraftBuilder topic={project.topic || project.domain} scope={project.setting.slice(0,200)} examples={examples} expanded={false} onDraft={applyGuidedDraft} />}
+            {changed && project.question.trim() && <details><summary>Explain the revision (optional){changeReason && ' · reason recorded'}</summary>
+              <ChoiceCards label="What prompted the change?" options={revisionReasons.map(value => ({ value, label: value }))}
+                selected={[changeReason]} onChoose={questionDraftReason => update({ questionDraftReason })} />
+              <details><summary>Other reason or edit the wording</summary>{reasonEditor}</details>
+            </details>}
+          </> : <>{editor}{reasonEditor}</>}
           {interfaceMode !== 'expert' && <details className="task-example"><summary>See an example</summary><p>{pathway?.questionExample ?? discipline?.example ?? 'How do commuter students choose study spaces at one campus?'}</p></details>}
         </div> },
         { id: 'objectives', title: 'Objectives and review', description: 'Describe the work needed to answer your question and check what is still missing.', content: <>
-          <PlanningTextField label="Research objectives" value={project.objectives} onChange={objectives => update({ objectives })} hint="List the steps needed to answer your question, such as describing a pattern or comparing sources." example="Describe housing access for [group] and identify the main barriers reported in [setting]." multiline />
-          <details><summary>Hypothesis, if applicable {project.hypothesis.trim() && <small>(draft recorded)</small>}</summary><PlanningTextField label="Hypothesis" value={project.hypothesis} onChange={hypothesis => update({ hypothesis })} hint="Only include a prediction if it fits your design. Not every research question needs a hypothesis." multiline /></details>
+          {guided ? <><ObjectiveChoices project={project} apply={objectives => update({ objectives })} />
+            <details><summary>Review whether you need a hypothesis{project.hypothesis.trim() && ' · recorded'}</summary>
+              <HypothesisChoices value={project.hypothesis} apply={hypothesis => update({ hypothesis })} />
+            </details></> : <>
+            <PlanningTextField label="Research objectives" value={project.objectives} onChange={objectives => update({ objectives })} multiline />
+            <details><summary>Hypothesis, if applicable {project.hypothesis.trim() && <small>(draft recorded)</small>}</summary><PlanningTextField label="Hypothesis" value={project.hypothesis} onChange={hypothesis => update({ hypothesis })} multiline /></details>
+          </>}
           <h4>Your recorded ingredients</h4><ul className="question-checklist">
             <li>{project.problem.trim() ? 'Problem described' : 'Problem still blank'}</li><li>{project.setting.trim() ? 'Scope described' : 'Scope still blank'}</li><li>{draft.trim() ? 'Question wording drafted' : 'Question wording still blank'}</li><li>{project.objectives.trim() ? 'Objectives recorded' : 'Objectives still blank'}</li>
           </ul><p className="muted">These checks only detect recorded text. Review feasibility and methodological fit with your supervisor.</p>

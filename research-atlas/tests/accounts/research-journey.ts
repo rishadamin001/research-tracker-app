@@ -61,9 +61,7 @@ export async function prepareResearch(page: Page) {
   expect((await readFile((await (await docx).path())!)).readUInt32LE()).toBe(0x04034b50);
   await page.goto('/#question');
   await page.getByRole('button', { name: 'Question wording', exact: true }).click();
-  await page
-    .getByLabel('Your research question', { exact: true })
-    .fill('How do students describe their journeys to campus?');
+  await (await openQuestionEditor(page)).fill('How do students describe their journeys to campus?');
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
   const [source] = await downloadLocalProjects(page);
   await page.getByRole('button', { name: 'Download encrypted backup', exact: true }).click();
@@ -76,4 +74,4 @@ export async function prepareResearch(page: Page) {
   expect((await readFile((await (await encrypted).path())!)).subarray(0, 8).toString()).toBe('RAENC001');
   return source;
 }
-import { showBackups, showResearchDesk, withSearchSettings } from '../mobile-controls';
+import { openQuestionEditor, showBackups, showResearchDesk, withSearchSettings } from '../mobile-controls';

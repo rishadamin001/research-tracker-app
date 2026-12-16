@@ -28,7 +28,7 @@ test('beginner onboarding, research plan, backup and restore', async ({ page }) 
   await page.getByLabel('Working topic').fill('Digital adoption in small businesses');
   await page.getByLabel('Why is this topic feasible?').fill('Local retailers can be contacted within the study period.');
   await page.getByRole('button', { name: 'Draft your question' }).click();
-  await page.getByLabel('Your research question').fill('How do small retailers describe barriers to digital adoption?');
+  await (await openQuestionEditor(page)).fill('How do small retailers describe barriers to digital adoption?');
   await page.getByLabel('Research objectives').fill('Identify common barriers reported by owners.');
   await openStage(page, 'Plan methods and ethics');
   await page.getByText('Work through the design questions', { exact: true }).click();
@@ -72,7 +72,7 @@ test('saved evidence flows into screening and extraction and survives a revised 
   await page.route('https://api.openalex.org/**', route => route.fulfill({ json: { results: [{ id: 'https://openalex.org/W123', display_name: 'Digital inclusion in Bangladesh', publication_year: 2024, doi: 'https://doi.org/10.1234/test', authorships: [{ author: { display_name: 'Test Author' } }], primary_location: { source: { display_name: 'Fixture Journal' } }, best_oa_location: { landing_page_url: 'https://example.org/paper' } }] } }));
   await start(page);
   await openStage(page, 'Frame your question');
-  await page.getByLabel('Your research question').fill('How do small businesses use digital payments?');
+  await (await openQuestionEditor(page)).fill('How do small businesses use digital payments?');
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
   await page.getByRole('button', { name: 'Find supporting evidence' }).click();
   await page.getByRole('textbox', { name: 'Search literature' }).fill('digital inclusion Bangladesh');
@@ -88,7 +88,7 @@ test('saved evidence flows into screening and extraction and survives a revised 
   await page.getByLabel('Extracted finding').fill('The study reported different levels of adoption.');
   await page.getByLabel('Evidence level and page').fill('Full text, page 8.');
   await openStage(page, 'Frame your question');
-  await page.getByLabel('Your research question').fill('How do retailers in Dhaka adopt digital payments?');
+  await (await openQuestionEditor(page)).fill('How do retailers in Dhaka adopt digital payments?');
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
   await openStage(page, 'Synthesize evidence');
   await expect(page.getByText('Your question changed.', { exact: false })).toBeVisible();
@@ -112,4 +112,4 @@ test('invalid backup leaves saved projects intact', async ({ page }) => {
   await expect(page.getByRole('status').filter({ hasText: 'not a valid Research Atlas' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Dhaka digital inclusion', exact: true })).toBeVisible();
 });
-import { openProjectDialog, showBackups } from '../mobile-controls';
+import { openQuestionEditor, openProjectDialog, showBackups } from '../mobile-controls';

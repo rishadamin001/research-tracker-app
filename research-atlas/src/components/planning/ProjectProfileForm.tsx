@@ -7,6 +7,8 @@ import { PlanningSelectField } from './PlanningSelectField';
 import { PlanningContinue } from './PlanningContinue';
 import { ChoiceCards } from '@/components/shared/ChoiceCards';
 import { TaskSteps } from '@/components/shared/TaskSteps';
+import { ConstraintChoices } from './PlanningChoices';
+import './guided-draft.css';
 
 const experiences = [['Beginner', 'I’m new to research'], ['Some experience', 'I’ve done some research'], ['Experienced', 'I’m an experienced researcher']] as const;
 const goals = ['Course project', 'Thesis or dissertation', 'Literature review', 'Publication or independent study', 'Exploring a topic'];
@@ -53,10 +55,13 @@ export function ProjectProfileForm({ project, update, next, interfaceMode = 'gui
         {pathwayFor(project) && <details><summary>About {pathwayFor(project)?.label}</summary><p>{pathwayFor(project)?.description}</p>
           <p>Choose and justify a design separately. Follow the ethics requirements for your study.</p></details>}
         <details>
-          <summary>Optional project details</summary>
-          <PlanningTextField label="Institution or department" value={project.institution} onChange={institution => update({ institution })} />
-          <PlanningTextField label="Constraints" value={project.constraints} onChange={constraints => update({ constraints })}
-            hint="Note your timeline, evidence access, tools, or course requirements." multiline />
+          <summary>Add project details (optional){(project.institution || project.constraints) && ' · saved details'}</summary>
+          {guided ? <><details><summary>{project.institution || 'Enter institution or department'}</summary>
+            <PlanningTextField label="Institution or department" value={project.institution} onChange={institution => update({ institution })} />
+          </details><ConstraintChoices label="Constraints" value={project.constraints} apply={constraints => update({ constraints })} /></> : <>
+            <PlanningTextField label="Institution or department" value={project.institution} onChange={institution => update({ institution })} />
+            <PlanningTextField label="Constraints" value={project.constraints} onChange={constraints => update({ constraints })} multiline />
+          </>}
         </details>
         <div className="button-row">
           <PlanningContinue next={next}>Explore topics</PlanningContinue>

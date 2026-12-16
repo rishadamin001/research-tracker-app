@@ -82,6 +82,8 @@ try {
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.goto(route('question'));
   await page.getByRole('button', { name: 'Question wording', exact: true }).click();
+  const openQuestion = page.getByText(/^(Refine question · )?Edit wording manually$/);
+  if (await openQuestion.isVisible()) await openQuestion.click();
   await page.getByLabel('Your research question', { exact: true }).fill(draft);
   await page.getByRole('button', { name: 'Guided Explorer', exact: true }).click();
   await page.getByRole('dialog', { name: 'Choose a workspace' }).getByRole('button', { name: 'Focus Studio', exact: true }).click();

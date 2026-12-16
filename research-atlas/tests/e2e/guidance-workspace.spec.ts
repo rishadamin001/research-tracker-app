@@ -25,7 +25,7 @@ test('Question guidance and focus preserve answers and keep drafts separate from
   await page.getByLabel('Population, setting, or corpus', { exact: true }).fill('Published studies about commuter students.');
   await steps.getByRole('button', { name: 'Question wording', exact: true }).click();
   await expect(page.getByLabel('Your research question', { exact: true })).toHaveValue(/Using published studies/);
-  await page.getByLabel('Your research question', { exact: true }).fill('What barriers to study-space access are reported for commuter students?');
+  await (await openQuestionEditor(page)).fill('What barriers to study-space access are reported for commuter students?');
   await setWorkspaceMode(page, 'expert');
   await expect(steps).toHaveCount(0);
   await expect(page.getByLabel('The problem you want to explore', { exact: true })).toHaveValue('Access to campus study space.');
@@ -36,7 +36,7 @@ test('Question guidance and focus preserve answers and keep drafts separate from
   await expect(page.getByLabel('Your research question', { exact: true })).toHaveValue(/What barriers/);
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
   await expect(page.getByText('Question v1', { exact: true })).toBeVisible();
-  await page.getByLabel('Your research question', { exact: true }).fill('Provisional alternative wording.');
+  await (await openQuestionEditor(page)).fill('Provisional alternative wording.');
   await setWorkspaceMode(page, 'expert');
   await setWorkspaceMode(page, 'guided');
   await page.goto('/#history');
@@ -81,6 +81,7 @@ test('Study guidance and focus preserve methods when a pathway changes', async (
   await expect(page.getByLabel('Knowledge goal', { exact: true })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Evidence access', exact: true })).toBeHidden();
   await page.getByLabel('Knowledge goal', { exact: true }).selectOption('review');
+  await page.getByText('Describe or edit your own unit', { exact: true }).click();
   await page.getByLabel('Unit of analysis', { exact: true }).fill('Eligible published studies');
   await setWorkspaceMode(page, 'expert');
   await page.getByText('Work through the design questions', { exact: true }).click();
@@ -129,4 +130,4 @@ test('DMP guidance groups prompts and focus preserves every entered value after 
   await page.screenshot({ path: testInfo.outputPath('atlas-guidance-data.png') });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
-import { openProjectDialog } from '../mobile-controls';
+import { openQuestionEditor, openProjectDialog } from '../mobile-controls';
