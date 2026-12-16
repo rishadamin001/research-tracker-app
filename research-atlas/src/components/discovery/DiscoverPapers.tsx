@@ -149,7 +149,7 @@ export function DiscoverPapers(props: DiscoveryProps) {
       </section>
 
       {preview && <PaperPreview paper={preview} onClose={() => setPreview(undefined)} />}
-      {!results && (project?.searches ?? localSearches).length > 0 && <div className="button-row">{searchActivity}</div>}
+      {!results && searchActivity}
 
       {error && <section className="panel" aria-label="Search error">
         <p className="error" role="alert">{error}</p>
