@@ -1,3 +1,6 @@
 .journal-match-query {
   overflow-wrap: anywhere;
 }
+.journal-paper-picker { max-block-size: 18rem; overflow: auto; }
+.journal-paper-picker label { display: flex; min-block-size: 44px; align-items: center; gap: .5rem; overflow-wrap: anywhere; }
+.journal-suggested-query { overflow-wrap: anywhere; }

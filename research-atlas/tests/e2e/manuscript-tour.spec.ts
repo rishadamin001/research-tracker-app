@@ -47,7 +47,12 @@ test('manuscript spotlight follows all six controls through navigation and repla
   if (process.env.ATLAS_EXPECTED_BUILD) {
     await expect(page.locator('meta[name="atlas-build-commit"]')).toHaveAttribute('content', process.env.ATLAS_EXPECTED_BUILD);
     const version = await page.locator('meta[name="atlas-build-version"]').getAttribute('content');
-    await expect(page.locator('.public-footer')).toContainText('Research Atlas ' + version + ' beta');
+    await expect(page.locator('.public-footer')).not.toContainText('Stored on your device');
+    await page.goto('./#privacy');
+    const about = page.getByRole('region', { name: 'About Research Atlas' });
+    await expect(about).toContainText('Version ' + version);
+    await expect(about).toContainText(process.env.ATLAS_EXPECTED_BUILD);
+    await page.goto('./#overview');
   }
   await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Manuscript walkthrough sample');

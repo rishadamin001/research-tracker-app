@@ -1,23 +1,33 @@
 import { useState, type FormEvent } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { BookOpen, Compass, ListChecks, Plus, Search } from 'lucide-react';
+import { ChoiceCards, type AtlasOption } from '@/components/shared/ChoiceCards';
 import { External } from '@/components/shared/External';
 import { doiWebsiteUrl, sourceLinks } from '@/lib/links';
-import { normalizeDoi } from '@/lib/model';
+import { normalizeDoi, safeUrl } from '@/lib/model';
 import { checkDoi } from '@/lib/providers';
 import { journalOrderLabels, orderJournals } from '@/lib/ranking';
-import { OrderSelect, useStoredOrder } from '@/components/shared/publication/RankingControls';
+import { JournalFee, OrderSelect, QuartileBadge, useStoredOrder } from '@/components/shared/publication/RankingControls';
 import type { Journal, WorkspaceProps } from '@/components/workspace/execution-workspace-types';
 import { JournalEditor } from './JournalEditor';
 import { OpenAccessLookup } from './OpenAccessLookup';
+import { JournalMatch } from './JournalMatch';
 
 type DoiRecord = Awaited<ReturnType<typeof checkDoi>>;
+type VenueAction = 'project' | 'topic' | 'compare' | 'manual';
+const venueActions: readonly AtlasOption<VenueAction>[] = [
+  { value: 'project', label: 'Find journals related to my project', icon: BookOpen },
+  { value: 'topic', label: 'Explore journals by subject', icon: Compass },
+  { value: 'compare', label: 'Compare shortlisted journals', icon: ListChecks },
+  { value: 'manual', label: 'Add a journal manually', icon: Plus },
+];
 
-export function PublicationWorkspace({ project, update }: WorkspaceProps) {
+export function PublicationWorkspace({ project, update, onMatch }: WorkspaceProps & { onMatch?: (start: 'project' | 'topic') => void }) {
   const [title, setTitle] = useState('');
   const [doi, setDoi] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [record, setRecord] = useState<DoiRecord>();
+  const [action, setAction] = useState<VenueAction>();
   const [journalOrder, setJournalOrder] = useStoredOrder('atlas-journal-sort-v2', journalOrderLabels, 'quartile');
   const journals = orderJournals(project.journalCandidates, journalOrder);
 
@@ -49,17 +59,34 @@ export function PublicationWorkspace({ project, update }: WorkspaceProps) {
     <div>
       <section className="panel">
         <h2>Build a journal shortlist</h2>
-        <p>Compare venues against your study scope, article type, budget, and evidence from official sources.</p>
-        <form onSubmit={addJournal}>
+        <ChoiceCards label="How would you like to start?" options={venueActions} selected={action ? [action] : []} onChoose={value => {
+          if (onMatch && (value === 'project' || value === 'topic')) onMatch(value);
+          else setAction(value);
+        }} />
+        {action === 'manual' && <form onSubmit={addJournal}>
           <label className="field"><span>New journal candidate</span><input required maxLength={200} value={title} onChange={event => setTitle(event.target.value)} /></label>
           <button className="button" disabled={!title.trim() || project.journalCandidates.length >= 100}><Plus size={16} /> Add journal</button>
-        </form>
+        </form>}
         {project.journalCandidates.length >= 100 && <p>Your shortlist has reached its 100-journal limit.</p>}
         {journals.length > 0 && <>
           <OrderSelect label="Sort journal shortlist" labels={journalOrderLabels} order={journalOrder} onChange={setJournalOrder} />
-          <p className="muted">Values come from OpenAlex. Compare journals in the same field and check fit, fees, and editorial practices separately. Journals without the selected metric appear last.</p>
+          <details><summary>How to compare journals</summary><p>Compare within a field. Check scope, fees and editorial practices separately. Journals missing the selected OpenAlex metric appear last.</p></details>
         </>}
+        {action === 'compare' && !journals.length && <p>Find journals or add one to start comparing.</p>}
       </section>
+      {(action === 'project' || action === 'topic') && <JournalMatch key={action} project={project} update={update} start={action} />}
+      {action === 'compare' && journals.length > 0 && <section className="panel" aria-labelledby="compare-journals">
+        <h3 id="compare-journals">Shortlist comparison</h3>
+        <div className="atlas-choice-grid">{journals.map(journal => {
+          const website = safeUrl(journal.url);
+          return <article className="panel" key={journal.id}><h4>{journal.title || 'Untitled candidate'}</h4>
+            <QuartileBadge value={journal.metrics?.journalQuartile} /><JournalFee fee={journal.metrics?.journalFee} />
+            <p>{journal.scope || 'Scope still to check'}</p>
+            {journal.matchEvidence && <p>{journal.matchEvidence.articles.length} supporting articles saved</p>}
+            {website && <External href={website}>Journal website</External>}
+          </article>;
+        })}</div>
+      </section>}
       {journals.map(journal => <JournalEditor key={journal.id} journal={journal}
         onChange={patch => update({ journalCandidates: project.journalCandidates.map(candidate => candidate.id === journal.id ? { ...candidate, ...patch } : candidate) })}
         onRemove={() => {
@@ -68,8 +95,8 @@ export function PublicationWorkspace({ project, update }: WorkspaceProps) {
           }
         }}
       />)}
-      <section className="panel">
-        <h2>Check a publication’s identity</h2>
+      <details className="panel">
+        <summary>Check a publication’s identity</summary>
         <p>Look up an article DOI in Crossref to inspect its published metadata.</p>
         <form onSubmit={verifyDoi}>
           <label className="field"><span>Article DOI</span><input value={doi} required disabled={busy} maxLength={350} onChange={event => {
@@ -95,7 +122,7 @@ export function PublicationWorkspace({ project, update }: WorkspaceProps) {
           {Boolean(record['update-to']?.length) && <p>Crossref includes post-publication update metadata. Inspect the source record before relying on this article.</p>}
           <OpenAccessLookup key={record.DOI} doi={record.DOI} />
         </div>}
-      </section>
+      </details>
     </div>
     <aside>
       <section className="panel warm">
@@ -103,15 +130,15 @@ export function PublicationWorkspace({ project, update }: WorkspaceProps) {
         <p>Verify claims against the current publisher policies and relevant directories. Save the source and date for every claim you rely on.</p>
         <External href="https://thinkchecksubmit.org/journals/">Think. Check. Submit.</External>
       </section>
-      <section className="panel">
-        <h3>Manual verification</h3>
+      <details className="panel">
+        <summary>Manual verification</summary>
         <div className="standard"><External href="https://doaj.org/search/journals">DOAJ journal directory</External></div>
         <div className="standard"><External href="https://mjl.clarivate.com/">Web of Science Master Journal List</External></div>
         <div className="standard"><External href={sourceLinks.scopus}>Scopus sources</External></div>
         <div className="standard"><External href="https://www.scimagojr.com/journalrank.php">SCImago quartiles by subject and year</External></div>
         <div className="standard"><External href="https://help.openalex.org/data/sources/attributes/#summary_stats">OpenAlex journal metrics</External></div>
         <div className="standard"><External href="https://pubpeer.com/">PubPeer discussion by DOI</External></div>
-      </section>
+      </details>
     </aside>
   </div>;
 }
