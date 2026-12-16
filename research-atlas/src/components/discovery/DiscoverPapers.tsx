@@ -71,6 +71,21 @@ export function DiscoverPapers(props: DiscoveryProps) {
 <label className="field"><span>Search source</span><select aria-label="Search source" data-tour="discover-filters" value={pubMedSelected ? 'pubmed' : provider} disabled={busy} onChange={event => selectSource(event.target.value as SearchProvider | 'pubmed')}><option value="OpenAlex">{searchProviders.OpenAlex.label}</option><option value="Europe PMC">{searchProviders['Europe PMC'].label}</option><option value="pubmed">{pubMedSourceLabel}</option><option value="Crossref">{searchProviders.Crossref.label}</option></select></label>
 <OrderSelect label="Sort papers" labels={{ ...paperOrderLabels, original: 'Relevance · provider order' }} order={order} onChange={setOrder} />
   </div>;
+  const searchActivity = <>
+    <SearchLog searches={project?.searches ?? localSearches} reuseSearch={previous => {
+      setQuery(previous.run?.userQuery ?? previous.query);
+      if (previous.run) {
+        setProvider(previous.run.provider);
+        setYear(searchYear(previous.run));
+        setOpenAccess(searchOpenAccess(previous.run));
+        const options = searchOptionsFromRun(previous.run);
+        setDocumentType(options.documentType);
+        setSourceType(options.sourceType);
+      }
+      searchInput.current?.focus();
+    }} />
+    {!project && localSearches.length > 0 && <button type="button" className="text-button" title="Recent search terms stay in this browser until cleared" onClick={() => { try { localStorage.removeItem(searchHistoryKey); setLocalSearches([]); } catch { notify('Could not clear search history. Your browser may have blocked storage access.'); } }}>Clear search history</button>}
+  </>;
 
   return (
     <>
@@ -134,17 +149,7 @@ export function DiscoverPapers(props: DiscoveryProps) {
       </section>
 
       {preview && <PaperPreview paper={preview} onClose={() => setPreview(undefined)} />}
-      <SearchLog searches={project?.searches ?? localSearches} reuseSearch={search => {
-        setQuery(search.run?.userQuery ?? search.query);
-        if (search.run) {
-          setProvider(search.run.provider);
-          setYear(searchYear(search.run));
-          setOpenAccess(searchOpenAccess(search.run));
-          const options = searchOptionsFromRun(search.run); setDocumentType(options.documentType); setSourceType(options.sourceType);
-        }
-        searchInput.current?.focus();
-      }} />
-      {!project && localSearches.length > 0 && <button type="button" className="text-button" title="Recent search terms stay in this browser until cleared" onClick={() => { try { localStorage.removeItem(searchHistoryKey); setLocalSearches([]); } catch { notify('Could not clear search history. Your browser may have blocked storage access.'); } }}>Clear search history</button>}
+      {!results && (project?.searches ?? localSearches).length > 0 && <div className="button-row">{searchActivity}</div>}
 
       {error && <section className="panel" aria-label="Search error">
         <p className="error" role="alert">{error}</p>
@@ -177,6 +182,7 @@ export function DiscoverPapers(props: DiscoveryProps) {
               <button type="button" className="text-button" disabled={busy} onClick={() => { const fromYear = searchYear(results.run), onlyOpen = searchOpenAccess(results.run), options = searchOptionsFromRun(results.run); setQuery(results.run.userQuery); setProvider(results.run.provider); setYear(fromYear); setOpenAccess(onlyOpen); setDocumentType(options.documentType); setSourceType(options.sourceType); void search(results.run.userQuery, fromYear, onlyOpen, results.run.provider, options); }}>Refresh this search</button>
               {!embedded && <SaveSearchButton key={project?.id ?? 'guest'} current={results.run} projectId={project?.id} notify={notify} />}
               {project && <label className="checkbox"><input type="checkbox" checked={hideSaved} onChange={event => setHideSaved(event.target.checked)} /> Hide saved papers</label>}
+              {searchActivity}
             </div>
             <p>{results.run.provider}{results.run.resultCountReported !== undefined && ` reported ${results.run.resultCountReported.toLocaleString()} matches`}. Atlas has retrieved {results.papers.length} distinct provider records so far; this is not the full result set. Provider totals are not combined because indexes and duplicate records overlap.</p>
             <p>{results.run.pages.filter(page => page.returnedCount !== undefined).length} pages retrieved · checked {new Date(results.run.completedAt).toLocaleString()}. Ranking applies to retrieved records only.</p>
