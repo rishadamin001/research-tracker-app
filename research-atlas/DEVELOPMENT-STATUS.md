@@ -1,5 +1,12 @@
 # Research Atlas development status
 
+## Beginner-first completion · release candidates
+
+- Planning 0.39.0 adds topic shortlisting and feasibility comparison, methods unit and constraint choices, question previews, objective editing, and optional hypothesis drafting. The existing project strings and question history remain the storage format. Focus Studio still exposes direct editing. [PR #57](https://github.com/rishadamin001/research-tracker-app/pull/57) and [corrected required gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49896626771).
+- The original planning gate stopped on a newly reported critical Vite development dependency advisory. The patch upgrades Vite to 7.3.8 without changing the mandatory audit. [Vite advisory](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7).
+- Evidence and manuscript tools 0.40.0 adds a compact empty notebook, guided evidence gap review, guided comparison with an advanced matrix, and compact Find, History, insert and comment actions. Existing source IDs, gap states, contradictions, comments and manuscript versions keep their formats.
+- Next action is to pass the required checks and verify 0.39.0 on GitHub Pages before merging the evidence and manuscript release. Android PR #48 remains separate.
+
 ## 0.38.0 Focused discovery · shipped
 
 - [PR #56](https://github.com/rishadamin001/research-tracker-app/pull/56) prioritizes pagination, groups search actions and paper metadata, retains visible retraction/access information, and adds guided notebook entry and optional submission drafts. Existing citations, projects, search provenance, backups and manuscript functionality are preserved.

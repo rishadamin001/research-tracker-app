@@ -59,7 +59,7 @@ test('daily plan, views, evidence, library and publication tools persist', async
   await plan.click();
   await expect(page.getByLabel('Check sample')).toBeChecked();
   await page.getByRole('region',{name:'Today'}).getByRole('button',{name:'Open Evidence Desk'}).click();
-  await page.getByText(/Synthesis matrix ·/).click();
+  await page.getByText(/Compare findings ·/).click();
   await page.getByLabel('Commuters (2024)').check();
   await page.getByLabel('Residents (2024)').check();
   await page.getByLabel('Where do the findings disagree?').fill('Opposite effects');

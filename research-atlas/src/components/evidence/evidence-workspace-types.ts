@@ -7,6 +7,7 @@ export interface EvidenceWorkspaceProps {
   notify: (message: string) => void;
   proposedKeywords?: { text: string };
   mode: 'discover' | 'screen' | 'extract';
+  interfaceMode?: 'guided' | 'expert';
   onNote?: (paperId: string) => void;
   onScreen?: (paperId: string) => void;
   initialQuery?: string;
