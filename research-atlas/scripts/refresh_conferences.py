@@ -197,11 +197,47 @@ def reconcile(old, incoming):
         link = urllib.parse.urlsplit(row['url'])
         if link.scheme != 'https' or not link.hostname or link.username or link.password:
             raise ValueError('Invalid event URL')
-    return sorted(({r['id']: r for r in old} | records).values(), key=lambda r: r['id'])
+    previous = {row['id']: row for row in old}
+    for event_id in records.keys() & previous.keys():
+        records[event_id] = reconcile_publication(previous[event_id], records[event_id])
+    return sorted((previous | records).values(), key=lambda r: r['id'])
 
 
-def reviewed_sources():
-    ledger = json.loads(REVIEWED.read_text(encoding='utf-8'))
+def reconcile_publication(previous, current):
+    def edition(row):
+        return row.get('edition', int(row['start'][:4]))
+
+    if edition(previous) != edition(current):
+        return current
+    merged = dict(current)
+    for field, keys, warnings in [
+        ('publications', ('organization', 'outlet', 'role'), ('withdrawn', 'conflicting')),
+        ('indexing', ('database', 'status', 'evidence'), ('discontinued', 'conflicting')),
+    ]:
+        unique = {}
+        for item in previous.get(field, []) + current.get(field, []):
+            key = tuple(' '.join(item[name].casefold().split()) for name in keys)
+            old = unique.get(key)
+            if old and item['checked'] == old['checked'] and old.get('status') in warnings and item.get('status') not in warnings:
+                continue
+            if not old or item['checked'] >= old['checked']:
+                unique[key] = item
+        if not unique:
+            continue
+        ordered = sorted(unique.values(), key=lambda item: (item['checked'], item.get('status') in warnings), reverse=True)
+        if field == 'indexing':
+            contradicted = {}
+            for item in ordered:
+                if item['status'] in warnings:
+                    contradicted.setdefault(item['database'].casefold(), item['checked'])
+            ordered = [item for item in ordered if item['status'] in (*warnings, 'previous edition', 'series only') or
+                       contradicted.get(item['database'].casefold(), '') < item['checked']]
+        merged[field] = ordered[:12]
+    return merged
+
+
+def reviewed_sources(ledger=None):
+    ledger = ledger if ledger is not None else json.loads(REVIEWED.read_text(encoding='utf-8'))
     checked = dt.date.fromisoformat(ledger['checked']).isoformat()
     stamp = checked + 'T00:00:00+00:00'
     partitions = {}
@@ -224,12 +260,31 @@ def reviewed_sources():
     return partitions
 
 
+def apply_reviewed_publication(sources, facts):
+    for item in facts:
+        key = item['sourceKey']
+        partition = sources.get(key, {})
+        events = partition.get('events', [])
+        for index, row in enumerate(events):
+            if all(row.get(key) == item[key] for key in ('id', 'edition', 'url')):
+                supplement = dict(row, publications=item['publications'], indexing=item.get('indexing', []))
+                sources[key] = dict(partition, events=[*events[:index], reconcile_publication(supplement, row), *events[index+1:]])
+                break
+
+
 def meaningful_catalogue(snapshot):
+    def facts(event):
+        stable = {key: value for key, value in event.items() if key != 'checked'}
+        for field in ('publications', 'indexing'):
+            if field in stable:
+                stable[field] = [{key: value for key, value in item.items() if key != 'checked'} for item in stable[field]]
+        return stable
+
     return {
         key: {
             **{name: value for name, value in source.items() if name not in ('attempted', 'success', 'status', 'etag', 'events', 'pending')},
             'status': 'ok' if source['status'] == 'unchanged' else source['status'],
-            **{name: [{k: v for k, v in event.items() if k != 'checked'} for event in source.get(name, [])] for name in ('events', 'pending')},
+            **{name: [facts(event) for event in source.get(name, [])] for name in ('events', 'pending')},
         } for key, source in snapshot['sources'].items()
     }
 
@@ -265,7 +320,7 @@ def refresh(only=None):
                 raise ValueError('Robots directives restrict access')
             body, etag = retrieve(url, {'If-None-Match': state['etag']} if state.get('etag') else {})
             found = [dict(row, checked=now[:10]) for row in parse_events(key, body)]
-            text = visible_text(body) if key in PAGES or key in ('itd','icerie') else ''
+            text = visible_text(body) if key in PAGES or key in ('itd','icerie','gazipur-agriculture') else ''
             for row in found:
                 validate_record(row)
                 if 'start' in row:
@@ -304,7 +359,9 @@ def refresh(only=None):
                 normalize_listing(record)
         print(key, state['status'], len(state['events']))
         result['sources'][key] = state
-    result['sources'].update(reviewed_sources())
+    ledger = json.loads(REVIEWED.read_text(encoding='utf-8'))
+    result['sources'].update(reviewed_sources(ledger))
+    apply_reviewed_publication(result['sources'], ledger.get('publicationEvidence', []))
     previous_check = previous.get('attempted')
     if not only and previous_check and clock - dt.datetime.fromisoformat(previous_check) < dt.timedelta(days=7) and (
             meaningful_catalogue(previous) == meaningful_catalogue(result)):

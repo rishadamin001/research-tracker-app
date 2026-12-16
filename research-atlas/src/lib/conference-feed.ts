@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { acceptConferenceCatalogue, conferences, conferenceSchema, disciplines, safeConferenceUrl, type Conference } from './conferences';
+import { conferenceEdition, mergePublicationEvidence } from './conference-publications';
 
 const dateTime = z.iso.datetime({ offset: true });
 const sourceLink = z.string().refine(value => Boolean(safeConferenceUrl(value)));
@@ -25,7 +26,7 @@ const feed = z.object({version: z.literal(1), attempted: dateTime, sources: regi
 
 // Confirmed identities take precedence over lower-tier calendars. Only reviewed
 // aliases are reconciled when event URLs and titles both differ.
-const aliases = new Map([['ccf-aaai27','aaai-2027'], ['ccf-chi27','chi-2027'], ['ccf-icml27','icml-2027']]);
+const aliases = new Map([['ccf-aaai27','aaai-2027'], ['ccf-chi27','chi-2027'], ['ccf-icml27','icml-2027'], ['sust-icss-2027','icss-2027']]);
 const normalizedIdentity = (value: string) => value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 function identityKeys(event: Conference) {
   const url = new URL(event.url);
@@ -57,16 +58,22 @@ export function parseFeed(raw: unknown) {
     if (!checked.accepted || checked.events.length !== source.events.length) throw Error('Invalid source partition');
     for (const event of checked.events) {
       const keys = identityKeys(event);
-      const id = aliases.get(event.id) ?? (merged.has(event.id) ? event.id : keys.map(key => identities.get(key)).find(Boolean)) ?? event.id;
+      let id = aliases.get(event.id) ?? (merged.has(event.id) ? event.id : keys.map(key => identities.get(key)).find(Boolean)) ?? event.id;
+      const existing = merged.get(id);
+      if (existing && conferenceEdition(existing) !== conferenceEdition(event)) {
+        // Some sources reuse an identity across years. Keep the editions separate.
+        const editionSuffix = '-' + conferenceEdition(event);
+        id = event.id.slice(0, 100 - editionSuffix.length) + editionSuffix;
+      }
       const old = merged.get(id);
       if (id === 'ccf-cvpr27' && event.url === 'https://cvpr.thecvf.com/Conferences/2027') {
-        event.indexing = [{ database:'DBLP', status:'previous edition', checked:'2026-12-12',
-          evidence:'https://dblp.org/db/conf/cvpr/cvpr2025.html', detail:'The 2025 proceedings are listed. Future coverage is unverified.' }];
+        event.indexing = [...(event.indexing ?? []), { database:'DBLP', status:'previous edition', checked:'2026-12-12',
+          evidence:'https://dblp.org/db/conf/cvpr/cvpr2025.html', detail:'The 2025 proceedings are listed. Future coverage is unverified.' } as const].slice(0,12);
       }
       if (id === 'ccf-miccai27' && event.url === 'https://conferences.miccai.org/2027/en/') {
-        event.publications = [{ organization:'Springer Nature', outlet:'MICCAI 2025 · Lecture Notes in Computer Science',
+        event.publications = [...(event.publications ?? []), { organization:'Springer Nature', outlet:'MICCAI 2025 · Lecture Notes in Computer Science',
           role:'historical proceedings', checked:'2026-12-12', conditions:'Previous edition only. The 2027 publisher is unverified.',
-          evidence:'https://conferences.miccai.org/2025/files/downloads/MICCAI2025-Program-Book.pdf#page=4' }];
+          evidence:'https://conferences.miccai.org/2025/files/downloads/MICCAI2025-Program-Book.pdf#page=4' } as const].slice(0,12);
       }
       for (const key of keys) identities.set(key, id);
       if (!old) { merged.set(id, { ...event, id }); continue; }
@@ -75,7 +82,8 @@ export function parseFeed(raw: unknown) {
         (evidenceRank(event) === evidenceRank(old) && (event.checked ?? '') >= (old.checked ?? '')) ? event : old;
       const alternative = preferred === event ? old : event;
       const sameDates = preferred.start === alternative.start && preferred.end === alternative.end;
-      const preserveDetails = sameDates && evidenceRank(preferred) === evidenceRank(alternative) && event.id === old.id;
+      const preserveDetails = sameDates && evidenceRank(preferred) === evidenceRank(alternative) &&
+        (event.id === old.id || aliases.get(event.id) === old.id);
       const deadlines = [...preferred.deadlines];
       if (preserveDetails) for (const prior of alternative.deadlines) {
         if (deadlines.length < 8 && !deadlines.some(item => item.label === prior.label && item.track === prior.track)) deadlines.push(prior);
@@ -84,6 +92,7 @@ export function parseFeed(raw: unknown) {
         ...(preferred.sourceEvidence ?? []), ...(alternative.sourceEvidence ?? [])])].slice(0, 12);
       merged.set(id, {
         ...(preserveDetails ? alternative : undefined), ...preferred, id, deadlines, ...(sourceEvidence.length > 1 ? { sourceEvidence } : {}),
+        ...mergePublicationEvidence(preferred, alternative),
         disciplines: preserveDetails ? [...new Set([...(preferred.disciplines ?? []), ...(alternative.disciplines ?? [])])] : preferred.disciplines,
       });
     }

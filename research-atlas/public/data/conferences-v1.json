@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "attempted": "2026-12-16T00:28:22+00:00",
+  "attempted": "2026-12-16T05:25:42+00:00",
   "sources": {
     "iafor": {
       "events": [
@@ -620,7 +620,26 @@
           "eventType": "Conference",
           "submissionUrl": "https://gauic.gau.edu.bd/",
           "studentEligibility": "students",
-          "checked": "2026-12-15"
+          "checked": "2026-12-16",
+          "publications": [
+            {
+              "organization": "Gazipur Agricultural University",
+              "outlet": "GAUIC Book of Abstracts",
+              "role": "abstract book",
+              "conditions": "The organizer announces an abstract book. Confirm which accepted abstracts it will include.",
+              "evidence": "https://gauic.gau.edu.bd/",
+              "checked": "2026-12-16"
+            },
+            {
+              "organization": "Gazipur Agricultural University",
+              "outlet": "Annals of Bangladesh Agriculture",
+              "role": "invitation",
+              "conditions": "The organizer invites a separate submission. The journal reviews submissions independently.",
+              "evidence": "https://gauic.gau.edu.bd/",
+              "checked": "2026-12-16",
+              "journal": "Annals of Bangladesh Agriculture"
+            }
+          ]
         }
       ],
       "organization": "Gazipur Agricultural University",
@@ -629,13 +648,13 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Natural sciences",
-      "attempted": "2026-12-15T17:28:36+00:00",
+      "attempted": "2026-12-16T05:25:42+00:00",
       "frequency": "every 2 days",
       "access": "Public event facts only. Respect robots directives.",
       "verification": "Verify dates and submission tracks against the event organizer.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-15T17:28:36+00:00",
+      "success": "2026-12-16T05:25:42+00:00",
       "status": "ok"
     },
     "aom-annual": {
@@ -671,7 +690,27 @@
             }
           ],
           "submissionUrl": "https://www.aom.org/events/annual-meeting/submitting/",
-          "checked": "2026-12-15"
+          "checked": "2026-12-15",
+          "publications": [
+            {
+              "organization": "Academy of Management",
+              "outlet": "Academy of Management Proceedings",
+              "role": "proceedings",
+              "conditions": "The 2027 meeting announces proceedings. The series includes presented abstracts and selected abridged Best Papers. Check the annual publication rules.",
+              "series": "Academy of Management Proceedings",
+              "evidence": "https://www.aom.org/events/annual-meeting/registering-and-attending/",
+              "checked": "2026-12-16"
+            },
+            {
+              "organization": "Academy of Management",
+              "outlet": "Academy of Management Proceedings 2026",
+              "role": "historical proceedings",
+              "series": "Academy of Management Proceedings",
+              "conditions": "The publisher confirms the 86th Annual Meeting proceedings. Full abridged papers may require membership.",
+              "evidence": "https://www.aom.org/publications/journals/proceedings/",
+              "checked": "2026-12-16"
+            }
+          ]
         }
       ],
       "organization": "Academy of Management",
@@ -13877,6 +13916,16 @@
           ],
           "studentEligibility": "undergraduates",
           "submissionUrl": "https://iub.ac.bd/page/4th-IUB-Undergraduate-Law-Students-Research-Conference-2027",
+          "publications": [
+            {
+              "organization": "Independent University, Bangladesh",
+              "outlet": "IUB Law Students’ Research Conference proceedings",
+              "role": "proceedings",
+              "conditions": "The organizer announces proceedings for selected papers. Confirm selection and submission requirements.",
+              "evidence": "https://iub.ac.bd/page/4th-IUB-Undergraduate-Law-Students-Research-Conference-2027",
+              "checked": "2026-12-16"
+            }
+          ],
           "format": "physical",
           "topics": [
             "Undergraduate legal research"
@@ -13919,6 +13968,25 @@
           "city": "Sylhet",
           "disciplines": [
             "Social sciences"
+          ],
+          "publications": [
+            {
+              "organization": "SUST",
+              "outlet": "Book of Abstracts",
+              "role": "abstract book",
+              "conditions": "The organizer announces an abstract collection. Check eligibility with the secretariat.",
+              "evidence": "https://icss2027.sust.edu.bd/",
+              "checked": "2026-12-16"
+            },
+            {
+              "organization": "SUST",
+              "outlet": "SUST Journal of Social Sciences",
+              "journal": "SUST Journal of Social Sciences",
+              "role": "special issue",
+              "conditions": "The organizer announces a special issue. Confirm the journal’s separate review and selection requirements.",
+              "evidence": "https://icss2027.sust.edu.bd/",
+              "checked": "2026-12-16"
+            }
           ],
           "deadlines": [],
           "field": "Social sciences",

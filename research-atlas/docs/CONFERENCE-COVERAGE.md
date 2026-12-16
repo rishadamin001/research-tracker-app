@@ -1,4 +1,25 @@
-# Bangladesh-first release candidate
+# Conference publication evidence · 0.34.0
+
+Compared the previous shipped catalogue and this candidate on 16 December 2026. Counts use each release’s reconciliation rules. The same SUST social-science edition was listed under two titles and now has one card.
+
+| Measure | 0.33.0 | 0.34.0 candidate |
+| --- | ---: | ---: |
+| Upcoming or ongoing events | 341 | 340 |
+| Source records with publication relationships | 7 | 11 |
+| Distinct upcoming events with publication relationships | 12 | 15 |
+| Events with organizer-evidenced current-edition publication opportunities, including conditional routes | 11 | 14 |
+| Bangladesh events with current-edition publication opportunities | 9 | 11 |
+| Events with previous-edition proceedings or indexing evidence | 5 | 6 |
+| Events with verified earlier-edition indexing evidence in DBLP | 4 | 4 |
+| Events with independent exact-edition or series-level index evidence | 0 | 0 |
+
+GAU’s abstract book and separate journal invitation use the existing scheduled official announcement. IUB’s law proceedings and SUST’s abstract book and journal special issue use reviewed organizer announcements. The existing AOM source record carries separate 2027 and 2026 proceedings evidence, reconciled against its exact edition, ID and organizer URL. ULAB’s conflicting dates still require confirmation. [GAU](https://gauic.gau.edu.bd/) · [IUB](https://iub.ac.bd/page/4th-IUB-Undergraduate-Law-Students-Research-Conference-2027) · [SUST](https://icss2027.sust.edu.bd/) · [AOM 2027](https://www.aom.org/events/annual-meeting/registering-and-attending/) · [AOM archive](https://www.aom.org/publications/journals/proceedings/)
+
+DBLP provides directly identifiable computer-science editions. The ACM CHI 2025 proceedings DOI and ISBN were matched against the publisher and the Crossref DOI record. Crossref registration and OpenAlex bibliographic coverage can help identify historical works. Scopus and Web of Science need their own coverage evidence. No paid API, generic scholarly search, publisher scraping or per-visitor enrichment was added. The collector distinguishes explicit organizer indexing intentions from verified coverage and preserves evidence when a source is temporarily unavailable. [DBLP edition](https://dblp.org/rec/conf/chi/2025.html) · [ACM proceedings](https://doi.org/10.1145/3706598) · [Crossref metadata terms](https://www.crossref.org/services/metadata-retrieval/) · [OpenAlex metadata](https://help.openalex.org/how-to/platform-metadata/) · [Scopus sources](https://www.scopus.com/sources) · [Web of Science Master Journal List](https://mjl.clarivate.com/home)
+
+Run `node --import tsx scripts/report-conference-coverage.ts 2026-12-16` to reproduce the candidate counts.
+
+## Bangladesh-first 0.33.0 candidate comparison
 
 The 15 December comparison uses the same date and the two packaged snapshots. Upcoming and ongoing records exclude cancellations and postponements. Bangladesh is the first-use view. The preference, international view and remote shortcut are available without location access.
 

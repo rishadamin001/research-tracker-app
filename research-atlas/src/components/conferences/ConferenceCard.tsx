@@ -1,11 +1,12 @@
 import { PublicationIdentity } from '@/components/shared/publication/PublicationIdentity';
 import { useState } from 'react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
-import { Bookmark, CalendarDays, Check, Clock3, MapPin } from 'lucide-react';
+import { Bookmark, Building2, CalendarDays, Check, Clock3, MapPin } from 'lucide-react';
 import { External } from '@/components/shared/External';
 import { conferenceCheckKeys, conferenceChecks, nextDeadline, shiftDate, showDate, type Conference } from '@/lib/conferences';
 import { ConferenceCalendarActions } from './ConferenceCalendarActions';
 import { conferenceFeeLabel, conferenceFormats, conferenceProvenance, eventKind, hasOpenCall } from '@/lib/conference-filters';
+import { indexEvidenceKey, indexingStrength, publicationKey, publicationLabel, publicationStrength } from '@/lib/conference-publications';
 
 export function ConferenceCard({ event, today, isSaved, inTracker, scheduleChanged, onSave, onEdit }: {
   event: Conference; today: string; isSaved: boolean; inTracker: boolean; scheduleChanged?: boolean; onSave: () => void; onEdit: () => void;
@@ -14,7 +15,8 @@ export function ConferenceCard({ event, today, isSaved, inTracker, scheduleChang
   const submission = nextDeadline(event, today, true);
   const deadline = submission ?? nextDeadline(event, today);
   const lead = event.provenance === 'discovery lead';
-  const historical = event.publications?.every(route=>route.role === 'historical proceedings');
+  const publications = [...(event.publications ?? [])].sort((a,b) => publicationStrength(b) - publicationStrength(a));
+  const indexing = [...(event.indexing ?? [])].sort((a,b) => indexingStrength(b.status) - indexingStrength(a.status));
   const submitted = event.deadlines.some(item => !item.personal && (item.kind
     ? ['abstract','paper','extended','poster'].includes(item.kind)
     : /submission|abstract|paper/i.test(item.label) && !/registration/i.test(item.label)));
@@ -31,7 +33,7 @@ export function ConferenceCard({ event, today, isSaved, inTracker, scheduleChang
     <small className="conference-tier" data-lead={lead}>{eventKind(event)} · {conferenceProvenance(event)}</small>
     <h2>{event.title}</h2>
     {scheduleChanged && <p role="status">The organizer’s schedule or status changed. Check dates before using older calendar copies.</p>}
-    {event.organizer && <p className="conference-muted">{event.organizer}</p>}
+    {event.organizer && <p className="conference-icon-line conference-muted"><Building2 size={16} aria-hidden="true" />{event.organizer}</p>}
     {event.disciplines && event.disciplines.length > 1 && <small className="conference-muted">{event.disciplines.slice(1).join(' · ')}</small>}
     {event.fees?.[0] && <p className="conference-muted">{conferenceFeeLabel(event.fees[0])}</p>}
     <p className="conference-icon-line"><CalendarDays size={16} aria-hidden="true" /> {dates}</p>
@@ -45,9 +47,11 @@ export function ConferenceCard({ event, today, isSaved, inTracker, scheduleChang
       event.submissionStatus === 'attendance only' ? 'Attendance only' : submitted ? 'Listed submission deadlines passed' : 'Submission dates unknown'}</small>}
     {submission && <small>{lead ? 'Submission deadline reported by the listing' : hasOpenCall(event, today) ? 'Organizer-confirmed open call' : 'Upcoming submission deadline'}</small>}
     {event.studentEligibility && <small>{event.studentEligibility === 'undergraduates' ? 'Undergraduate opportunity' : 'Students welcome'}</small>}
-    {event.publications && <div className="conference-publication">{[...new Set(event.publications.map(p => p.organization))].map(name=><PublicationIdentity key={name} publisher={name} title={event.publications!.find(p=>p.organization===name)!.outlet}/>)}<small>{historical ? 'Previous edition only' : event.publications[0]?.role==='platform' ? 'Conditional platform submission' :
-        event.publications.length+' publication '+(event.publications.length === 1 ? 'route' : 'routes')}</small></div>}
-    {event.indexing?.map(i => <small key={i.database}>{i.database} · {i.status}</small>)}
+    {publications.length ? <div className="conference-publication">
+      {publications.slice(0,2).map(route => <PublicationIdentity key={publicationKey(route)} publisher={route.organization} title={route.outlet} relationship={publicationLabel(route)} />)}
+      {publications.length > 2 && <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setDetails(true)}>More publication options</button>}
+    </div> : <small className="conference-muted">Publication details unavailable</small>}
+    {indexing[0] && <small className="conference-muted">{indexing[0].database} · {indexing[0].status}</small>}
     {event.notes && <p className="conference-notes">{event.notes}</p>}
     {inTracker && <details>
       <summary>Your conference checks</summary>
@@ -71,9 +75,15 @@ export function ConferenceCard({ event, today, isSaved, inTracker, scheduleChang
       {event.venue && <><dt>Venue</dt><dd>{event.venue}</dd></>}
       {event.fees?.length ? <><dt>Registration rates</dt><dd>{event.fees.map(conferenceFeeLabel).join(' · ')}</dd></> : null}
       <dt>Source check</dt><dd>{event.checked ? showDate(event.checked) : 'No independent check recorded'}</dd></dl>
-      {event.publications?.map(p => <section key={p.outlet}><PublicationIdentity title={p.outlet} publisher={p.organization}/><p>{p.role} · {p.conditions}</p><External href={p.evidence}>Publication evidence · {p.checked}</External></section>)}
-      {event.indexing?.map(i => <p key={i.database}>{i.database} · {i.detail} <External href={i.evidence}>Index evidence · {i.checked}</External></p>)}
-      <p><strong>Scopus</strong> · <strong>Web of Science</strong> — coverage for this edition is unverified.</p>
+      {publications.length ? <section className="conference-publication"><h4>Publication relationships</h4>
+        {publications.map(p => <section key={publicationKey(p)}><PublicationIdentity title={p.outlet} publisher={p.organization} relationship={publicationLabel(p)} />
+          <p>{p.conditions}</p>
+          {[p.series && `Series ${p.series}`, p.journal && `Journal ${p.journal}`, p.doi && `DOI ${p.doi}`, p.isbn && `ISBN ${p.isbn}`, p.issn && `ISSN ${p.issn}`].filter(Boolean).join(' · ') || null}
+          <div><External href={p.evidence}>Publication evidence · {showDate(p.checked)}</External></div>
+        </section>)}</section> : <p>Publication details unavailable</p>}
+      {indexing.length ? <section><h4>Indexing evidence</h4>{indexing.map(i => <div key={indexEvidenceKey(i)}>
+        <strong>{i.database} · {i.status}</strong><p>{i.detail}</p><External href={i.evidence}>Index evidence · {showDate(i.checked)}</External>
+      </div>)}</section> : <p>No edition-specific indexing evidence recorded.</p>}
       {event.deadlines.length > 0 && <ul>{event.deadlines.map((item, index) => <li key={index}>{item.personal && 'Personal target · '}{item.label}{item.track && ' · '+item.track} · {showDate(item.date)}{item.cutoff && ` · ${item.cutoff}`}</li>)}</ul>}
       {event.url && <External href={event.url}>Open event source</External>}
       {[...new Set([event.source, ...(event.sourceEvidence ?? [])])].filter((url): url is string => Boolean(url && url !== event.url))
