@@ -857,7 +857,7 @@ export default function Atlas() {
         </>}
         </div>
         {view === 'projects' && <details open={!isPhone || undefined} className="project-recovery"><summary>Local recovery snapshots</summary>{recovery}</details>}
-        <footer inert={storageOperation} className={'public-footer' + (view === 'overview' ? ' refined-home-footer' : '')} aria-label="Research Atlas information"><a href="#privacy" onClick={event => { event.preventDefault(); go('privacy'); }}>Privacy & data</a><a href="#terms" onClick={event => { event.preventDefault(); go('terms'); }}>Terms</a><a href="#support" onClick={event => { event.preventDefault(); go('support'); }}>Support</a><span className="muted">Research Atlas {appVersion} beta · Free · Stored on your device</span></footer>
+        <footer inert={storageOperation} className={'public-footer' + (view === 'overview' ? ' refined-home-footer' : '')} aria-label="Research Atlas information"><a href="#privacy" onClick={event => { event.preventDefault(); go('privacy'); }}>Privacy & data</a><a href="#terms" onClick={event => { event.preventDefault(); go('terms'); }}>Terms</a><a href="#support" onClick={event => { event.preventDefault(); go('support'); }}>Support</a></footer>
       </main>
     </div>
 

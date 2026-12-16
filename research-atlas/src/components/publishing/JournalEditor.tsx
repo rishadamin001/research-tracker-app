@@ -19,6 +19,7 @@ export function JournalEditor({ journal, onChange, onRemove }: {
         <small>{journal.metrics
           ? `Recent citations per paper ${journal.metrics.citedness == null ? 'unavailable' : metricNumber(journal.metrics.citedness)} · h-index ${journal.metrics.hIndex == null ? 'unavailable' : metricNumber(journal.metrics.hIndex)} · OpenAlex`
           : 'Journal metrics unavailable'}</small>
+        <small>{journal.metrics?.journalFee ? `Listed fee · ${journal.metrics.journalFee.currency} ${metricNumber(journal.metrics.journalFee.amount)}` : 'Listed fee unknown'} · {journal.checks.length} venue checks recorded</small>
       </span>
     </summary>
     <div className="lesson-body">

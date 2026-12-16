@@ -1,0 +1,7 @@
+.atlas-choice-set { border: 0; padding: 0; margin: .85rem 0; min-inline-size: 0; }
+.atlas-choice-set legend { font-weight: 700; padding: 0; margin-bottom: .5rem; }
+.atlas-choice-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: .5rem; }
+.atlas-choice-set .atlas-choice { min-height: 44px; display: flex; width: 100%; align-items: center; gap: .55rem; padding: .55rem .65rem; overflow-wrap: anywhere; }
+.atlas-choice-set .atlas-choice-icon, .atlas-choice-set .atlas-choice-check { flex-shrink: 0; }
+.atlas-choice-set .atlas-choice-check { margin-inline-start: auto; }
+.atlas-choice-set .atlas-choice small { display: block; }

@@ -1,5 +1,10 @@
 # Research Atlas development status
 
+## Beginner-first redesign · Release A candidate
+
+- Scope and sequence are recorded in [the UX inventory](docs/BEGINNER-UX-REDESIGN.md). Release A introduces reusable accessible choice cards, choice-first Journal Match, Venue Finder actions and comparison, and About information under Privacy & data. User-entered drafts and venue checks keep their existing models.
+- Branch `codex/beginner-publishing`. Next action is focused browser verification and the mandatory release workflow for Release A. Releases B and C remain queued in the inventory.
+
 ## 0.35.0 PubMed discovery · shipped
 
 - Paper Search now offers PubMed records via the existing Europe PMC `SRC:MED` collection. Search logs, saved searches, paging, and portable backups keep Europe PMC provenance. Records outside the selected collection are rejected.

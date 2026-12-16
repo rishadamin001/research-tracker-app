@@ -5,6 +5,7 @@ import { ConferencePlanner } from '@/components/conferences/ConferencePlanner';
 import { PlannerWorkbench } from '@/components/planning/PlannerWorkbench';
 import type { Project } from '@/lib/model';
 import { JournalMatch } from './JournalMatch';
+import type { MatchStart } from './JournalMatchSetup';
 import { PublicationWorkspace } from './PublicationWorkspace';
 import './publish-hub.css';
 
@@ -40,6 +41,8 @@ export function PublishHub({ tool, onTool, project, update, onStart, onProjects,
 }) {
   const [intent, setIntent] = useState<typeof intentions[number]['id']>('match');
   const [check, setCheck] = useState(0);
+  const [matchStart, setMatchStart] = useState<MatchStart>();
+  function openMatch(start: MatchStart) { setMatchStart(start); onTool('match'); }
   const suggested = intentions.find(item => item.id === intent)!;
   return <div className="atlas-publish">
     <header className="atlas-navy publish-banner">
@@ -56,7 +59,7 @@ export function PublishHub({ tool, onTool, project, update, onStart, onProjects,
       </svg>
     </header>
     <nav className="publish-tools" aria-label="Publishing tools" data-tour="publish-tools">
-      {tools.map(({ id, label, icon: Icon }) => <button type="button" className="button secondary" key={id} aria-pressed={tool === id} onClick={() => onTool(id)}>
+      {tools.map(({ id, label, icon: Icon }) => <button type="button" className="button secondary" key={id} aria-pressed={tool === id} onClick={() => { setMatchStart(undefined); onTool(id); }}>
         <Icon size={16} aria-hidden="true" />{label}</button>)}
     </nav>
     {tool === 'guide' && <>
@@ -72,12 +75,16 @@ export function PublishHub({ tool, onTool, project, update, onStart, onProjects,
       </section>
     </>}
     {tool === 'submission' && project && <SubmissionTimeline key={project.id} project={project} update={update} />}
-    {tool === 'match' && <JournalMatch key={project?.id ?? 'standalone'} project={project} update={update} onProjects={onProjects} />}
+    {tool === 'match' && (ready
+      ? <JournalMatch key={project?.id ?? 'standalone'} project={project} update={update} onProjects={onProjects} start={matchStart ?? (focus ? 'manual' : undefined)} />
+      : <p role="status">Opening Journal Match…</p>)}
     {tool === 'conferences' && <ConferencePlanner project={project} focus={focus} key={project?.id} />}
     {(tool === 'venues' || tool === 'submission') && (project ?
-      tool === 'venues' ? <PublicationWorkspace key={project.id} project={project} update={update} /> :
+      tool === 'venues' ? <PublicationWorkspace key={project.id} project={project} update={update} onMatch={openMatch} /> :
         <PlannerWorkbench project={project} update={update} onStart={onStart} onProjects={onProjects} ready={ready} /> :
-      <section className="panel"><h2>Start with a project</h2><p>Choose a project to keep venue checks and submission notes together.</p><div className="button-row">
+      <section className="panel">{tool === 'venues' && <div className="button-row">
+        <button type="button" className="button" onClick={() => openMatch('topic')}>Explore journals by subject</button>
+      </div>}<h2>Start with a project</h2><p>Choose a project to keep venue checks and submission notes together.</p><div className="button-row">
         <button className="button" aria-haspopup="dialog" onClick={onStart} disabled={!ready}>Start a project</button>
         <button className="button secondary" onClick={onProjects}>My projects</button>
       </div></section>)}

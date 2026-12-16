@@ -5,9 +5,11 @@ import { journeyKey } from '@/lib/atlas-journey';
 import { beginnerSessionKey } from '@/lib/beginner-exploration';
 import { External } from '@/components/shared/External';
 import { BackupStatus } from './BackupStatus';
+import { appVersion } from '@/lib/backup';
 import { useMobileViewport } from '@/components/workspace/mobileViewport';
 
 export function PrivacyData({ backupDate, onBackup }: { backupDate: string; onBackup: () => void }) {
+  const buildCommit = document.querySelector<HTMLMetaElement>('meta[name="atlas-build-commit"]')?.content;
   const [storage, setStorage] = useState('');
   const [busy, setBusy] = useState(false);
   const [clearJourney, setClearJourney] = useState(false);
@@ -75,6 +77,9 @@ export function PrivacyData({ backupDate, onBackup }: { backupDate: string; onBa
       <p>The estimate covers this site’s browser storage, including cached files. Storage protection is a browser decision. Your working projects use normal browser storage. To protect a downloaded copy with a passphrase, open <a href="#projects">My projects</a> and choose Download encrypted backup.</p>
       <h3>Moving to another device or website address?</h3><ol><li>Download a backup here before you leave.</li><li>Open Research Atlas at your destination and choose My projects → Import backup.</li><li>Review the source, project and reference counts, then import as new copies.</li></ol><p>Each website origin has separate storage. A new domain cannot read projects saved at the old address. No domain move is currently configured.</p>
     </section>
-    <section className="panel"><h2>About this release</h2><p>Effective 7 November 2026. Research Atlas is maintained through the <External href="https://github.com/rishadamin001/research-tracker-app">rishadamin001/research-tracker-app repository</External>. Policy changes are recorded there.</p><p><a href="#terms">Terms &amp; limitations</a> · <a href="#support">Support &amp; recovery</a></p><p>For support or privacy questions, use the repository’s public support channel with a general description only. Do not post participant data, private backups, manuscripts, or identifying details.</p></section>
+    <section className="panel" aria-labelledby="atlas-about"><h2 id="atlas-about">About Research Atlas</h2>
+      <p>Version {appVersion}</p>
+      {buildCommit && <p>Build commit <code style={{overflowWrap:'anywhere'}}>{buildCommit}</code></p>}
+      <p>Effective 7 November 2026. Research Atlas is maintained through the <External href="https://github.com/rishadamin001/research-tracker-app">rishadamin001/research-tracker-app repository</External>. Policy changes are recorded there.</p><p><a href="#terms">Terms &amp; limitations</a> · <a href="#support">Support &amp; recovery</a></p><p>For support or privacy questions, use the repository’s public support channel with a general description only. Do not post participant data, private backups, manuscripts, or identifying details.</p></section>
   </>;
 }

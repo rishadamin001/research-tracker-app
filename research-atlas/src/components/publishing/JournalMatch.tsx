@@ -1,17 +1,17 @@
-import { EditableExample } from '@/components/shared/EditableExample';
 import { useEffect, useRef, useState } from 'react';
 import type { Project } from '@/lib/model';
-import { fetchJournalIdentity, journalSuggestions, prepareJournalQuery, suggestionCandidate, type JournalIdentity, type JournalSuggestion } from '@/lib/journal-match';
+import { fetchJournalIdentity, journalSuggestions, suggestionCandidate, type JournalIdentity, type JournalSuggestion } from '@/lib/journal-match';
 import { runPublicationSearch } from '@/lib/search-publications';
 import type { SearchRun } from '@/lib/search-provenance';
 import { External } from '@/components/shared/External';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { JournalFee, PublicationIdentity, QuartileBadge } from '@/components/shared/publication/RankingControls';
+import { JournalMatchSetup, type MatchStart } from './JournalMatchSetup';
 import './journal-match.css';
 
 type MatchResult = { run: SearchRun; suggestions: JournalSuggestion[] };
 
-export function JournalMatch({ project, update, onProjects }: { project?: Project; update: (patch: Partial<Project>) => void; onProjects: () => void }) {
+export function JournalMatch({ project, update, onProjects, start }: { project?: Project; update: (patch: Partial<Project>) => void; onProjects?: () => void; start?: MatchStart }) {
   const [draft, setDraft] = useState(project?.journalMatchDraft ?? { title: '', abstract: '', keywords: '', query: '' });
   const [detail,setDetail]=useState<JournalSuggestion>();
   const [result, setResult] = useState<MatchResult>();
@@ -43,21 +43,15 @@ export function JournalMatch({ project, update, onProjects }: { project?: Projec
     finally { if (identityRequests.current.get(item.key) === controller) identityRequests.current.delete(item.key); }
   }
   function save(item: JournalSuggestion) {
-    if (!project) { onProjects(); return; }
+    if (!project) { onProjects?.(); return; }
     if (project.journalCandidates.length >= 100) { setNotice('Your shortlist is full. Remove an older candidate first.'); return; }
     if (project.journalCandidates.some(candidate => candidate.title === item.title && candidate.matchEvidence?.query === item.run.userQuery)) { setNotice('This suggestion is already in your shortlist.'); return; }
     update({ journalCandidates: [...project.journalCandidates, suggestionCandidate(item, identities[item.key])] }); setNotice('Saved with supporting articles and search provenance. Complete the venue checks in your shortlist.');
   }
   return <section aria-labelledby="journal-match-heading">
-    <div className="panel"><h2 id="journal-match-heading">Journal Match</h2><p>Find journals that published related work. Start with your idea, inspect real articles, then check the journal’s current author instructions.</p>
-      <p className="muted">Your title and abstract stay on this device. Only the editable search query is sent to OpenAlex when you search. This free tool does not predict acceptance or independently verify journal quality.</p>
-      <label className="field"><span>Manuscript title</span><input value={draft.title} maxLength={300} onChange={event => edit({ title: event.target.value })} /></label>
-      <label className="field"><span>Draft abstract (optional)</span><textarea aria-label="Draft abstract (optional)" value={draft.abstract} maxLength={5000} rows={4} onChange={event => edit({ abstract: event.target.value })} /></label>
-      <label className="field"><span>Keywords (optional)</span><input value={draft.keywords} maxLength={500} onChange={event => edit({ keywords: event.target.value })} /></label>
-      <button className="button secondary" onClick={() => edit({ query: prepareJournalQuery(draft.title, draft.abstract, draft.keywords) })}>Prepare search query</button>
-      <label className="field"><span>Query to send to OpenAlex</span><input value={draft.query} maxLength={300} onChange={event => edit({ query: event.target.value })} /></label>
-      <EditableExample text="student housing university access" value={draft.query} apply={query => edit({ query })} disabled={busy} />
-      <button className="button" disabled={busy || draft.query.trim().length < 3} onClick={() => void search()}>{busy ? 'Finding related articles…' : 'Find candidate journals'}</button>
+    <div className="panel"><h2 id="journal-match-heading">Journal Match</h2>
+      <JournalMatchSetup project={project} draft={draft} start={start} edit={edit} busy={busy} search={() => void search()} />
+      <details><summary>How matching works</summary><p>Atlas looks for journals with related articles. Manuscript details stay on this device. Review the query before sending it to OpenAlex. Check journal quality, indexing and fit separately.</p></details>
     </div>
     {notice && <p className="notice" role="status">{notice}</p>}
     {result && retrievedAt && <section className="panel" aria-labelledby="journal-match-run-heading">
@@ -75,8 +69,8 @@ export function JournalMatch({ project, update, onProjects }: { project?: Projec
       <details><summary>Inspect supporting articles</summary><ol>{item.papers.map(({ paper, position }) => <li key={paper.id}><External href={paper.url}>{paper.title}</External> · {paper.year ?? 'Year unknown'} · Search position {position}</li>)}</ol></details>
       {item.issns.length > 0 && <button className="button secondary" onClick={() => void identify(item)}>Check journal identity & listed fees</button>}
       {identity && <p>OpenAlex identity checked {new Date(identity.checkedAt).toLocaleDateString()}. {identity.homepage && <External href={identity.homepage}>Journal website</External>} Provider-reported DOAJ listing: {identity.inDoaj == null ? 'unknown' : identity.inDoaj ? 'yes' : 'no'}. Verify current indexing independently.</p>}
-      <button type="button" className="text-button" aria-haspopup="dialog" onClick={()=>setDetail(item)}>Journal details</button><p>Check scope, review policy, fees and waivers before submitting.</p>
-      <button className="button" onClick={() => save(item)}>{project ? 'Save to journal shortlist' : 'Choose a project to save'}</button>
+      <div className="button-row"><button type="button" className="text-button" aria-haspopup="dialog" onClick={()=>setDetail(item)}>Journal details</button>
+      <button className="button" onClick={() => save(item)}>{project ? 'Save to journal shortlist' : 'Choose a project to save'}</button></div>
     </article>; })}
   </section>;
 }

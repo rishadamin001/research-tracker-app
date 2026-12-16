@@ -54,12 +54,14 @@ test('data notes, source citations, and journal checks stay in the same project'
   await expect(page.locator('.writing-bibliography')).toContainText(/Ada Example \(2025\)/);
 
   await page.goto('/#publication');
+  await page.getByRole('button', { name: 'Add a journal manually' }).click();
   await page.getByLabel('New journal candidate').fill('Fixture Journal');
   await page.getByRole('button', { name: 'Add journal', exact: true }).click();
   await page.locator('summary').filter({ hasText: 'Fixture Journal' }).click();
   await page.getByLabel('Verification sources and notes').fill('Publisher policy checked today.');
   const feeCheck = page.getByLabel('Checked fees, currency, and any waiver policy');
   await feeCheck.check();
+  await page.getByText('Check a publication’s identity', { exact: true }).click();
   await page.getByLabel('Article DOI').fill('10.1234/test');
   await page.getByRole('button', { name: 'Check DOI metadata' }).click();
   await expect(page.getByRole('heading', { name: 'Unknown / requires manual verification' })).toBeVisible();
