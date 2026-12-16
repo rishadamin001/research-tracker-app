@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "attempted": "2026-12-16T05:25:42+00:00",
+  "attempted": "2026-12-16T06:13:43+00:00",
   "sources": {
     "iafor": {
       "events": [
@@ -570,93 +570,6 @@
       "success": "2026-12-15T17:28:36+00:00",
       "status": "ok"
     },
-    "gazipur-agriculture": {
-      "events": [
-        {
-          "id": "gauic-2027",
-          "title": "Gazipur Agricultural University International Conference",
-          "organizer": "Gazipur Agricultural University",
-          "url": "https://gauic.gau.edu.bd/",
-          "source": "https://gauic.gau.edu.bd/",
-          "edition": 2027,
-          "start": "2027-01-30",
-          "end": "2027-01-31",
-          "country": "Bangladesh",
-          "countryCode": "BD",
-          "city": "Gazipur",
-          "location": "Gazipur, Bangladesh",
-          "region": "bangladesh",
-          "field": "Natural sciences",
-          "disciplines": [
-            "Natural sciences"
-          ],
-          "deadlines": [
-            {
-              "date": "2026-12-25",
-              "opens": "2026-11-19",
-              "kind": "abstract",
-              "label": "Early abstract submission"
-            },
-            {
-              "date": "2027-01-10",
-              "opens": "2026-12-26",
-              "kind": "abstract",
-              "label": "Regular abstract submission"
-            },
-            {
-              "date": "2027-01-13",
-              "opens": "2026-11-19",
-              "kind": "acceptance",
-              "label": "Acceptance notification"
-            },
-            {
-              "date": "2027-01-18",
-              "opens": "2026-11-19",
-              "kind": "registration",
-              "label": "Registration"
-            }
-          ],
-          "provenance": "organizer",
-          "eventType": "Conference",
-          "submissionUrl": "https://gauic.gau.edu.bd/",
-          "studentEligibility": "students",
-          "checked": "2026-12-16",
-          "publications": [
-            {
-              "organization": "Gazipur Agricultural University",
-              "outlet": "GAUIC Book of Abstracts",
-              "role": "abstract book",
-              "conditions": "The organizer announces an abstract book. Confirm which accepted abstracts it will include.",
-              "evidence": "https://gauic.gau.edu.bd/",
-              "checked": "2026-12-16"
-            },
-            {
-              "organization": "Gazipur Agricultural University",
-              "outlet": "Annals of Bangladesh Agriculture",
-              "role": "invitation",
-              "conditions": "The organizer invites a separate submission. The journal reviews submissions independently.",
-              "evidence": "https://gauic.gau.edu.bd/",
-              "checked": "2026-12-16",
-              "journal": "Annals of Bangladesh Agriculture"
-            }
-          ]
-        }
-      ],
-      "organization": "Gazipur Agricultural University",
-      "url": "https://gauic.gau.edu.bd/",
-      "broad": false,
-      "method": "Organizer announcement",
-      "area": "Bangladesh",
-      "discipline": "Natural sciences",
-      "attempted": "2026-12-16T05:25:42+00:00",
-      "frequency": "every 2 days",
-      "access": "Public event facts only. Respect robots directives.",
-      "verification": "Verify dates and submission tracks against the event organizer.",
-      "pending": [],
-      "etag": null,
-      "success": "2026-12-16T05:25:42+00:00",
-      "status": "ok"
-    },
     "aom-annual": {
       "events": [
         {
@@ -1086,9 +999,9 @@
       "method": "iCalendar",
       "area": "International",
       "discipline": "Environmental sciences",
-      "attempted": "2026-12-16T00:28:22+00:00",
-      "etag": "\"1373d3fe94e700f6a907eefc09b59f4f\"",
-      "success": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
+      "etag": "\"4babaf058e8804fb6c978d9e855bf082\"",
+      "success": "2026-12-16T06:13:43+00:00",
       "status": "ok",
       "pending": [],
       "frequency": "daily",
@@ -1170,9 +1083,9 @@
       "method": "Future meeting schedule",
       "area": "United States",
       "discipline": "Economics and finance",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "etag": null,
-      "success": "2026-12-16T00:28:22+00:00",
+      "success": "2026-12-16T06:13:43+00:00",
       "status": "ok",
       "pending": [],
       "frequency": "daily",
@@ -1222,7 +1135,7 @@
           "url": "https://itd.green.edu.bd/",
           "start": "2027-01-29",
           "end": "2027-01-30",
-          "checked": "2026-12-15",
+          "checked": "2026-12-16",
           "eventType": "Conference"
         }
       ],
@@ -1231,11 +1144,11 @@
       "method": "Official announcement",
       "area": "Bangladesh",
       "discipline": "Social sciences",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "pending": [],
       "etag": null,
-      "success": "2026-12-15T19:25:32+00:00",
-      "status": "Edition identity changed",
+      "success": "2026-12-16T06:13:43+00:00",
+      "status": "ok",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "broad": false,
@@ -1248,7 +1161,7 @@
       "method": "Official announcement",
       "area": "Bangladesh",
       "discipline": "Multidisciplinary research",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "pending": [
         {
           "organizer": "Daffodil International University",
@@ -1272,7 +1185,7 @@
         }
       ],
       "etag": null,
-      "success": "2026-12-16T00:28:22+00:00",
+      "success": "2026-12-16T06:13:43+00:00",
       "status": "ok",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
@@ -1331,9 +1244,9 @@
       "method": "Event JSON-LD",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "etag": null,
-      "success": "2026-12-16T00:28:22+00:00",
+      "success": "2026-12-16T06:13:43+00:00",
       "status": "ok",
       "pending": [],
       "frequency": "daily",
@@ -1414,12 +1327,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Natural sciences",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-16T00:28:22+00:00",
+      "success": "2026-12-16T06:13:43+00:00",
       "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -1469,12 +1382,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Economics and finance",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-16T00:28:22+00:00",
+      "success": "2026-12-16T06:13:43+00:00",
       "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -1548,12 +1461,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": "\"o00ddxtsrnwv2\"",
-      "success": "2026-12-16T00:28:22+00:00",
+      "success": "2026-12-16T06:13:43+00:00",
       "status": "unchanged",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -1589,7 +1502,7 @@
           ],
           "start": "2027-01-29",
           "end": "2027-01-30",
-          "checked": "2026-12-15"
+          "checked": "2026-12-16"
         }
       ],
       "organization": "Sylhet Agricultural University",
@@ -1598,13 +1511,13 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Medicine and health sciences",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-15T19:25:32+00:00",
-      "status": "Edition identity or event dates missing",
+      "success": "2026-12-16T06:13:43+00:00",
+      "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
     "qpain": {
@@ -1672,12 +1585,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-16T00:28:22+00:00",
+      "success": "2026-12-16T06:13:43+00:00",
       "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -1706,7 +1619,7 @@
           "deadlines": [],
           "start": "2027-06-04",
           "end": "2027-06-05",
-          "checked": "2026-12-15",
+          "checked": "2026-12-16",
           "publications": [
             {
               "organization": "IEEE",
@@ -1714,7 +1627,7 @@
               "role": "platform",
               "conditions": "The organizer plans to submit eligible papers to IEEE Xplore. Check presentation and quality requirements. Inclusion is subject to review.",
               "evidence": "https://imiac.org/",
-              "checked": "2026-12-15"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -1725,13 +1638,13 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Computer science and information technology",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-15T19:25:32+00:00",
-      "status": "<urlopen error timed out>",
+      "success": "2026-12-16T06:13:43+00:00",
+      "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
     "ncim": {
@@ -1780,7 +1693,7 @@
           ],
           "start": "2027-06-18",
           "end": "2027-06-19",
-          "checked": "2026-12-15",
+          "checked": "2026-12-16",
           "publications": [
             {
               "organization": "IEEE",
@@ -1788,7 +1701,7 @@
               "role": "platform",
               "conditions": "The organizer plans to submit eligible papers to IEEE Xplore. Check presentation and quality requirements. Inclusion is subject to review.",
               "evidence": "https://confncim.org/",
-              "checked": "2026-12-15"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -1799,13 +1712,13 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Computer science and information technology",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-15T19:25:32+00:00",
-      "status": "Edition identity or event dates missing",
+      "success": "2026-12-16T06:13:43+00:00",
+      "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
     "icdret": {
@@ -1844,7 +1757,7 @@
           ],
           "start": "2027-06-26",
           "end": "2027-06-28",
-          "checked": "2026-12-15",
+          "checked": "2026-12-16",
           "publications": [
             {
               "organization": "IEEE",
@@ -1852,7 +1765,7 @@
               "role": "platform",
               "conditions": "The organizer plans to submit eligible papers to IEEE Xplore. Check presentation and quality requirements. Inclusion is subject to review.",
               "evidence": "https://icdret.uiu.ac.bd/",
-              "checked": "2026-12-15"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -1863,13 +1776,13 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-15T19:25:32+00:00",
-      "status": "Edition identity or event dates missing",
+      "success": "2026-12-16T06:13:43+00:00",
+      "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
     "icsasd": {
@@ -1928,12 +1841,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Natural sciences",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-16T00:28:22+00:00",
+      "success": "2026-12-16T06:13:43+00:00",
       "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -1992,7 +1905,7 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
@@ -2009,7 +1922,7 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Medicine and health sciences",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [
@@ -2035,12 +1948,12 @@
           "eventType": "Conference",
           "deadlines": [],
           "reason": "The main announcement says 26–27 January 2027. The schedule and footer give conflicting dates. Confirm with the organizer.",
-          "checked": "2026-12-15"
+          "checked": "2026-12-16"
         }
       ],
       "etag": null,
-      "success": "2026-12-15T19:25:32+00:00",
-      "status": "Edition identity or event dates missing",
+      "success": "2026-12-16T06:13:43+00:00",
+      "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
     "ulab": {
@@ -2051,7 +1964,7 @@
       "method": "Department conference list",
       "area": "Bangladesh",
       "discipline": "Humanities and arts",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [
@@ -2078,7 +1991,7 @@
         }
       ],
       "etag": null,
-      "success": "2026-12-16T00:28:22+00:00",
+      "success": "2026-12-16T06:13:43+00:00",
       "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -12437,14 +12350,101 @@
       "method": "MIT-licensed public dataset",
       "area": "International",
       "discipline": "Computer science and information technology",
-      "attempted": "2026-12-16T00:28:22+00:00",
+      "attempted": "2026-12-16T06:13:43+00:00",
       "frequency": "daily",
       "access": "MIT",
       "pending": [],
       "etag": "\"bf4ac218030994fbd5b3072adf74e348a7fcc13b217b96a0e2d160dda0c035ee\"",
-      "success": "2026-12-16T00:28:22+00:00",
+      "success": "2026-12-16T06:13:43+00:00",
       "status": "unchanged",
       "verification": "Verify dates and submission tracks against the event organizer."
+    },
+    "gazipur-agriculture": {
+      "events": [
+        {
+          "id": "gauic-2027",
+          "title": "Gazipur Agricultural University International Conference",
+          "organizer": "Gazipur Agricultural University",
+          "url": "https://gauic.gau.edu.bd/",
+          "source": "https://gauic.gau.edu.bd/",
+          "edition": 2027,
+          "start": "2027-01-30",
+          "end": "2027-01-31",
+          "country": "Bangladesh",
+          "countryCode": "BD",
+          "city": "Gazipur",
+          "location": "Gazipur, Bangladesh",
+          "region": "bangladesh",
+          "field": "Natural sciences",
+          "disciplines": [
+            "Natural sciences"
+          ],
+          "deadlines": [
+            {
+              "date": "2026-12-25",
+              "opens": "2026-11-19",
+              "kind": "abstract",
+              "label": "Early abstract submission"
+            },
+            {
+              "date": "2027-01-10",
+              "opens": "2026-12-26",
+              "kind": "abstract",
+              "label": "Regular abstract submission"
+            },
+            {
+              "date": "2027-01-13",
+              "opens": "2026-11-19",
+              "kind": "acceptance",
+              "label": "Acceptance notification"
+            },
+            {
+              "date": "2027-01-18",
+              "opens": "2026-11-19",
+              "kind": "registration",
+              "label": "Registration"
+            }
+          ],
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "submissionUrl": "https://gauic.gau.edu.bd/",
+          "studentEligibility": "students",
+          "checked": "2026-12-16",
+          "publications": [
+            {
+              "organization": "Gazipur Agricultural University",
+              "outlet": "GAUIC Book of Abstracts",
+              "role": "abstract book",
+              "conditions": "The organizer announces an abstract book. Confirm which accepted abstracts it will include.",
+              "evidence": "https://gauic.gau.edu.bd/",
+              "checked": "2026-12-16"
+            },
+            {
+              "organization": "Gazipur Agricultural University",
+              "outlet": "Annals of Bangladesh Agriculture",
+              "role": "invitation",
+              "conditions": "The organizer invites a separate submission. The journal reviews submissions independently.",
+              "evidence": "https://gauic.gau.edu.bd/",
+              "checked": "2026-12-16",
+              "journal": "Annals of Bangladesh Agriculture"
+            }
+          ]
+        }
+      ],
+      "organization": "Gazipur Agricultural University",
+      "url": "https://gauic.gau.edu.bd/",
+      "broad": false,
+      "method": "Organizer announcement",
+      "area": "Bangladesh",
+      "discipline": "Natural sciences",
+      "attempted": "2026-12-16T05:25:42+00:00",
+      "frequency": "every 2 days",
+      "access": "Public event facts only. Respect robots directives.",
+      "verification": "Verify dates and submission tracks against the event organizer.",
+      "pending": [],
+      "etag": null,
+      "success": "2026-12-16T05:25:42+00:00",
+      "status": "ok"
     },
     "reviewed-alhc-2027": {
       "organization": "Thammasat University",
