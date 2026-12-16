@@ -75,7 +75,13 @@ test('Publish offers a practical choice and opens the existing tool at a shareab
   await page.goBack();
   await expect(page.getByText('What would you like to do next?')).toBeVisible();
   await page.getByRole('button', { name: 'Journal Match', exact: true }).click();
-  await expect(page.getByLabel('Query to send to OpenAlex')).toBeVisible();
+  await expect(page).toHaveURL(/#publish-hub\?tool=match$/);
+  const query = page.getByLabel('Query to send to OpenAlex');
+  await expect(query).toHaveCount(0);
+  await page.getByRole('button', { name: 'Enter details manually', exact: true }).press('Enter');
+  await expect(query).toBeVisible();
+  await query.fill('Campus study spaces');
+  await expect(query).toHaveValue('Campus study spaces');
 });
 import { openProjectDialog } from '../mobile-controls';
 import { startJourney } from '../mobile-controls';
