@@ -104,7 +104,7 @@ async function checkProvider(browser, provider, mobile = false) {
       outcome.stage = 'second page';
       await controls.getByRole('button', { name: 'Load next page', exact: true }).click();
       await waitForResult(controls.getByRole('button', { name: 'Show all retrieved papers', exact: true }));
-      await controls.getByText('Help', { exact: true }).click();
+      await controls.locator('details.search-help > summary').click();
       await controls.getByText(/2 pages retrieved/).waitFor();
       const showAll = controls.getByRole('button', { name: 'Show all retrieved papers', exact: true });
       if (await showAll.isVisible()) {
