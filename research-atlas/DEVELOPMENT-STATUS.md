@@ -1,11 +1,14 @@
 # Research Atlas development status
 
-## 0.34.1 Learn and Discover interface cleanup · release candidate
+## 0.34.1 Learn and Discover interface cleanup · shipped
 
 - Learn opens directly on Learn by doing and Atlas Academy. The removed Discipline Practice panel had no persisted state. Academy lessons, progress and research guides retain their existing data and entry points.
 - Discover prioritizes the paper search form. Search tips offers the optional query builder. Successful searches can still be saved from results, and Search history opens the existing device-local saved searches with run, watch and forget actions. Watched checks run only in the opened Saved searches dialog and are canceled when it closes.
-- Typecheck, lint, production build and ten focused desktop/mobile browser cases passed. Before-and-after screenshots were inspected in `outputs/atlas-interface-cleanup`.
-- Next action: run the separate PR gate, then merge, deploy and verify the public patch.
+- Typecheck, lint, production build, ten desktop/mobile cases and the focused Firefox and WebKit saved-search cases passed. Before-and-after screenshots were inspected in `outputs/atlas-interface-cleanup`. Dark-mode checks at 320 and 768 px with 125% text found no horizontal overflow.
+- [PR #52](https://github.com/rishadamin001/research-tracker-app/pull/52) merged as `caff67b2f7ec8e254a22c8b54f84bc6a37e93485` after the [PR gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49737588179) passed 607 browser cases, one skip, 163 frontend tests, 10 backend tests, 13 collector tests and four account tests. The separate live PR probe recorded an intermittent Europe PMC second-page timeout; the prior merged release probe succeeded.
+- The [Pages release](https://github.com/rishadamin001/research-tracker-app/actions/runs/49742204197) passed the same full gate and deployed the exact merge commit. The [merged live provider probe](https://github.com/rishadamin001/research-tracker-app/actions/runs/49742203979) passed all three providers.
+- Fresh public desktop Guided Explorer and mobile-emulated Focus Studio sessions verified [Learn](https://rishadamin001.github.io/research-tracker-app/#guide), preserved learning progress, [Discover](https://rishadamin001.github.io/research-tracker-app/#paper-search), real Crossref results, Save to Library, history and watch management. Public desktop and mobile captures of both pages before and after the patch are in `outputs/atlas-interface-cleanup`.
+- Both requested releases are complete. No remaining work for this patch. Play PR #48 remains separate.
 
 ## 0.34.0 Conference publication intelligence · shipped
 
