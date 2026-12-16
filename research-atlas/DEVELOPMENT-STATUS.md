@@ -1,9 +1,11 @@
 # Research Atlas development status
 
-## Beginner-first redesign · Release A candidate
+## 0.36.0 Beginner publishing · shipped
 
-- Scope and sequence are recorded in [the UX inventory](docs/BEGINNER-UX-REDESIGN.md). Release A introduces reusable accessible choice cards, choice-first Journal Match, Venue Finder actions and comparison, and About information under Privacy & data. User-entered drafts and venue checks keep their existing models.
-- Branch `codex/beginner-publishing`. Next action is focused browser verification and the mandatory release workflow for Release A. Releases B and C remain queued in the inventory.
+- [PR #54](https://github.com/rishadamin001/research-tracker-app/pull/54) adds reusable choice cards, guided Journal Match and Venue Finder, shortlist comparison, and About under Privacy & data. Journal drafts and verification notes retain the existing project format. The [UX inventory](docs/BEGINNER-UX-REDESIGN.md) records the release sequence and first-time student test script.
+- The [required gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49835448469) and [Pages workflow](https://github.com/rishadamin001/research-tracker-app/actions/runs/49840424912) each passed 611 browser cases with one skip. Pages deployed `26ee9c660de81fe03bc9f3b9223fbd82cbfb5256`.
+- Fresh [public Journal Match](https://rishadamin001.github.io/research-tracker-app/#publish-hub?tool=match) sessions verified exact release metadata, keyboard topic selection and no overflow at six widths. Desktop and mobile completed manual venue entry, shortlist comparison and reload. A real OpenAlex query returned candidate journals and saved supporting evidence. Public screenshots are in `outputs/atlas-beginner-publishing`.
+- Next action: [PR #55](https://github.com/rishadamin001/research-tracker-app/pull/55) passed its [corrected gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49841117597) with 615 passing browser cases and one skip. Check the [0.37.0 Pages workflow](https://github.com/rishadamin001/research-tracker-app/actions/runs/49847084443) for `0c38379b1a61474325bf8d531869d42eeb83c1f8`, then verify the public planning smoke. Keep [PR #56](https://github.com/rishadamin001/research-tracker-app/pull/56) queued until planning is verified.
 
 ## 0.35.0 PubMed discovery · shipped
 
