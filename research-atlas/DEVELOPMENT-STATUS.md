@@ -1,10 +1,12 @@
 # Research Atlas development status
 
-## 0.40.0 Guided evidence and manuscript tools · Pages verification pending
+## 0.40.0 Guided evidence and manuscript tools · shipped
 
 - [PR #58](https://github.com/rishadamin001/research-tracker-app/pull/58) adds a compact Notebook empty state, staged Research Gap Explorer, side-by-side synthesis, an advanced matrix, and manuscript Find, Versions, insertion and comment actions. Existing source IDs, review records, contradictions, comments and manuscripts use their existing formats.
-- The [required gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49905881136) passed 631 browser cases with one skip. It covered the corrected Versions label, responsive resize, and compact topic and objective actions. The [optional live-provider check](https://github.com/rishadamin001/research-tracker-app/actions/runs/49905881093) recorded HTTP 503 responses from Europe PMC.
-- Merge commit `07efd745136b109dd4c22985427bae151cbbadf4` is in the [GitHub Pages gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49912240324). After deployment, verify the exact public build, the complete guided workflow, and an older project including its evidence and manuscript records. Android PR #48 remains separate.
+- The [required gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49905881136) and [GitHub Pages deployment](https://github.com/rishadamin001/research-tracker-app/actions/runs/49912240324) passed 631 browser cases with one skip each. Pages deployed `07efd745136b109dd4c22985427bae151cbbadf4`. The [separate live-provider check](https://github.com/rishadamin001/research-tracker-app/actions/runs/49912240315) encountered Europe PMC HTTP 503 responses on desktop and mobile.
+- Fresh public desktop and mobile-emulated sessions verified exact build metadata and the complete guided workflow from topic, unit and constraints to question, objectives, hypothesis choice, a reviewed evidence claim, provisional gap and Notebook access. The workflow used a controlled paper response. Resize checks passed at six widths with 125% text and reduced motion. Screenshots are in `outputs/atlas-beginner-completion`.
+- Eight public desktop and mobile cases passed for empty states, comparison with zero, one or multiple papers, older gap statements and contradictions, and manuscript Find, equations, captions, comments, version comparison and restoration. The public recovery smoke restored a portable backup in a fresh browser context and reopened it offline without console errors.
+- Both releases are deployed and verified. Android PR #48 remains separate.
 
 ## 0.39.0 Guided planning · shipped
 
