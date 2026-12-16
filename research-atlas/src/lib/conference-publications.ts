@@ -11,6 +11,7 @@ export const conferenceEdition = (event: Conference) => event.edition ?? Number(
 const aliases = new Map([
   ['ieee xplore', 'IEEE'], ['institute of electrical and electronics engineers', 'IEEE'],
   ['association for computing machinery', 'ACM'],
+  ['elsevier bv', 'Elsevier'], ['elsevier b.v.', 'Elsevier'],
   ['sage publications', 'SAGE'], ['john wiley & sons', 'Wiley'], ['wiley-blackwell', 'Wiley'],
   ['taylor and francis', 'Taylor & Francis'], ['proceedings of machine learning research', 'PMLR'],
 ]);

@@ -1,8 +1,14 @@
 import { useState } from 'react';
 
 const publisherMarks = new Map([
-  ['elsevier', 'elsevier.svg'], ['sage', 'sage.svg'], ['sage publications', 'sage.svg'],
-  ['springer nature', 'springer-nature.svg'], ['wiley', 'wiley.svg'], ['john wiley & sons', 'wiley.svg'],
+  ['elsevier', 'elsevier.svg'], ['elsevier bv', 'elsevier.svg'], ['elsevier ltd', 'elsevier.svg'],
+  ['elsevier inc', 'elsevier.svg'], ['elsevier masson', 'elsevier.svg'],
+  ['sage', 'sage.svg'], ['sage publications', 'sage.svg'], ['sage publications inc', 'sage.svg'],
+  ['sage publications ltd', 'sage.svg'],
+  ['springer nature', 'springer-nature.svg'], ['springer nature switzerland ag', 'springer-nature.svg'],
+  ['springer nature singapore', 'springer-nature.svg'],
+  ['wiley', 'wiley.svg'], ['wiley-blackwell', 'wiley.svg'], ['wiley periodicals llc', 'wiley.svg'],
+  ['john wiley & sons', 'wiley.svg'], ['john wiley & sons inc', 'wiley.svg'], ['john wiley & sons ltd', 'wiley.svg'],
 ]);
 const publisherInitials = new Map([
   ['ieee xplore', 'IEEE'], ['institute of electrical and electronics engineers', 'IEEE'],
@@ -13,7 +19,7 @@ const publisherInitials = new Map([
 
 export function PublicationIdentity({ title, publisher, type, relationship }: { title: string; publisher?: string; type?: string; relationship?: string }) {
   const [failedAsset, setFailedAsset] = useState<string>();
-  const name = publisher?.trim().toLowerCase() ?? '';
+  const name = publisher?.normalize('NFKC').toLowerCase().replace(/[.,]/g, '').trim().replace(/\s+/g, ' ') ?? '';
   const asset = publisherMarks.get(name);
   const initials = publisherInitials.get(name) ?? (publisher && /^[A-Z\d]{2,7}$/.test(publisher) ? publisher :
     (publisher || title).trim().split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase());
