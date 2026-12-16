@@ -4,10 +4,49 @@ from pathlib import Path
 from unittest.mock import patch
 
 import refresh_conferences as refresh
-from conference_discovery import interval, calls, university_event, organizer_calendar, asil_calendar
+from conference_discovery import enrich, interval, calls, university_event, organizer_calendar, asil_calendar
 
 
 class RefreshTests(unittest.TestCase):
+    def test_publication_claims_are_scoped_and_preserved(self):
+        before = dict(id='academic-meeting-2027', start='2027-09-01', end='2027-09-02',
+                      url='https://example.org/conference', checked='2026-12-12')
+        enrich('icdret', before, 'Eligible papers will be submitted for inclusion in IEEE Xplore and will be submitted for indexing in Scopus.')
+        self.assertEqual(before['publications'][0]['role'], 'platform')
+        self.assertEqual(before['indexing'][0]['status'], 'organizer intention')
+        later = dict(id=before['id'], start='2027-09-03', end='2027-09-04', url=before['url'], checked='2026-12-16')
+        replacement = refresh.reconcile([before], [later])[0]
+        self.assertEqual(replacement['publications'], before['publications'])
+        self.assertEqual(replacement['indexing'], before['indexing'])
+        enrich('icdret', later, 'Papers will not be submitted for inclusion in IEEE Xplore and will not be submitted for indexing in Scopus.')
+        changed = refresh.reconcile([replacement], [later])[0]
+        self.assertEqual([item['status'] for item in changed['publications']], ['withdrawn'])
+        self.assertEqual([item['status'] for item in changed['indexing']], ['conflicting'])
+        unrelated = dict(later, start='2028-09-03', end='2028-09-04')
+        del unrelated['publications'], unrelated['indexing']
+        self.assertEqual(refresh.reconcile([changed], [unrelated]), [unrelated])
+
+    def test_gazipur_uses_official_publication_text_and_named_journal(self):
+        row = dict(organizer='Gazipur Agricultural University', url='https://gauic.gau.edu.bd/', checked='2026-12-16')
+        text = 'Publication of Book of Abstract. Submit your research for publication in the Annals of Bangladesh Agriculture.'
+        enrich('gazipur-agriculture', row, text)
+        self.assertEqual([item['role'] for item in row['publications']], ['abstract book', 'invitation'])
+        self.assertEqual(row['publications'][1]['journal'], 'Annals of Bangladesh Agriculture')
+        self.assertNotIn('indexing', row)
+
+    def test_reviewed_publication_requires_the_source_url_and_exact_edition(self):
+        row = dict(id='sample-2027', edition=2027, url='https://example.org/2027', start='2027-09-01')
+        historical = dict(organization='Example', outlet='Proceedings 2026', role='historical proceedings',
+                          evidence='https://example.org/2026', checked='2026-12-16')
+        evidence = [dict(sourceKey='organizer', id=row['id'], edition=row['edition'], url=row['url'], publications=[historical])]
+        next_edition = dict(row, edition=2028)
+        partition = dict(events=[next_edition, row])
+        sources = dict(organizer=partition)
+        refresh.apply_reviewed_publication(sources, evidence)
+        self.assertEqual(sources['organizer']['events'][0], next_edition)
+        self.assertEqual(sources['organizer']['events'][1]['publications'], [historical])
+        self.assertEqual(partition['events'][1], row)
+
     def test_community_dates_and_deadlines(self):
         self.assertIsNone(interval('January 2027 (tentative)'))
         self.assertEqual(interval('May 31 - June 2, 2027'), ('2027-05-31', '2027-06-02'))

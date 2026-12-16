@@ -145,8 +145,8 @@
 
 .conference-tier { color:var(--green); font-weight:650; }
 .conference-tier[data-lead="true"] { color:light-dark(#88530f,#ffce88); }
-.conference-publication .publication-mark { min-width:4.4rem; font-size:.88rem; letter-spacing:.03em; }
-.conference-card .publication-identity { min-width:0; overflow-wrap:anywhere; }
+.conference-publication .publication-mark { flex:0 0 3rem; min-width:0; height:2.15rem; padding:4px; font-size:.75rem; }
+.conference-publication .publication-identity { min-width:0; margin:.45rem 0; gap:.5rem; overflow-wrap:anywhere; }
 
 .conference-compare-button { justify-self: start; width: fit-content; }
 .atlas-dialog:has(.conference-comparison) { width: min(48rem, calc(100% - 1rem)); }

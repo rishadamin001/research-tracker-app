@@ -13,7 +13,18 @@ import './conference-planner.css';
 import { ConferenceEventEditor } from './ConferenceEventEditor';
 import { ConferenceCard } from './ConferenceCard';
 import { ConferenceComparison } from './ConferenceComparison';
+import { databaseKey, publicationOutlets, publicationRoles, publisherName } from '@/lib/conference-publications';
 
+const indexingStatuses = ['exact edition', 'series only', 'previous edition', 'organizer intention', 'submitted', 'unverified', 'discontinued', 'conflicting'];
+const sortOptions = {
+  event: 'Conference date', relevance: 'Search relevance', deadline: 'Nearest submission deadline',
+  publication: 'Publication evidence strength', 'current-publication': 'Current-edition publication first',
+  remote: 'Remote presentation first',
+};
+
+function sortedChoices(values: string[]) {
+  return [...new Set(values)].sort((a,b) => a.localeCompare(b));
+}
 const storageKey = 'research-atlas-conference-tracker-v1';
 
 type Region = Conference['region'];
@@ -106,6 +117,9 @@ export function ConferencePlanner({project,initialQuery = ''}: {project?: Projec
   const pending = feed?.sources.flatMap(source => source.pending) ?? [];
   const pendingEditions = filterPendingConferences(pending, filters, view);
   const countryChoices = catalogueCountries(records);
+  const publicationRoutes = tool === 'filters' ? catalogue.flatMap(event => event.publications ?? []) : [];
+  const databases = new Map(tool === 'filters' ? catalogue.flatMap(event => (event.indexing ?? []).map(evidence =>
+    [databaseKey(evidence.database), evidence.database] as const)) : []);
   for (const event of pending) {
     if (view !== 'saved' && (view === 'all' || view === event.region) && event.countryCode && event.country &&
         !countryChoices.some(([code]) => code === event.countryCode)) countryChoices.push([event.countryCode, event.country]);
@@ -171,14 +185,14 @@ export function ConferencePlanner({project,initialQuery = ''}: {project?: Projec
     </div>
     <div className="conference-filters conference-filters-grid">
       <label>Country<select aria-label="Country" value={filters.country} onChange={event => changeFilters({ country: event.target.value })}>
-        <option value="">All countries</option>{countryChoices.map(([code, name]) => <option value={code} key={code}>{name}</option>)}
+        <option value="">Any</option>{countryChoices.map(([code, name]) => <option value={code} key={code}>{name}</option>)}
         {records.some(event => !event.countryCode) && <option value="unknown">Location not recorded</option>}
       </select></label>
       <label>Discipline<select aria-label="Discipline" value={filters.discipline} onChange={event => changeFilters({ discipline: event.target.value })}>
-        <option value="">All disciplines</option>{disciplines.map(name => <option key={name} value={name}>{name}</option>)}
+        <option value="">Any</option>{disciplines.map(name => <option key={name} value={name}>{name}</option>)}
       </select></label>
       <label>Submission status<select aria-label="Submission status" value={filters.open ? 'open' : filters.submission} onChange={event => changeFilters({ open: false, submission: event.target.value })}>
-        <option value="">All statuses</option>{Object.entries(submissionLabels).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+        <option value="">Any</option>{Object.entries(submissionLabels).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
       </select></label>
     </div>
     <div className="conference-results-bar">
@@ -203,7 +217,15 @@ export function ConferencePlanner({project,initialQuery = ''}: {project?: Projec
         {[...new Set(records.map(eventKind))].sort().map(kind=><option key={kind}>{kind}</option>)}
       </select></label>
       <label>Event format<select aria-label="Event format" value={filters.format} onChange={event => changeFilters({ format: event.target.value })}><option value="">All formats</option>{Object.entries(conferenceFormats).map(([value, name]) => <option value={value} key={value}>{name}</option>)}</select></label>
-      <label>Sort by<select aria-label="Sort by" value={filters.sort} onChange={event => changeFilters({ sort: event.target.value })}><option value="event">Conference date</option><option value="relevance">Search relevance</option><option value="deadline">Nearest submission deadline</option></select></label>
+      <label>Sort by<select value={filters.sort} onChange={event => changeFilters({ sort: event.target.value })}>{Object.entries(sortOptions).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+    </div></section>
+      <section><h3>Publication and indexing</h3><div className="conference-filters conference-filters-grid">
+      <label>Publisher or platform<select value={filters.publisher} onChange={e => changeFilters({publisher:e.target.value})}><option value="">All organizations</option>{sortedChoices(publicationRoutes.map(p => publisherName(p.organization))).map(name => <option key={name}>{name}</option>)}</select></label>
+      <label>Journal or proceedings<select value={filters.outlet} onChange={e => changeFilters({outlet:e.target.value})}><option value="">All outlets and series</option>{sortedChoices(publicationRoutes.flatMap(publicationOutlets)).map(name => <option key={name}>{name}</option>)}</select></label>
+      <label>Publication relationship<select value={filters.publicationRole} onChange={e => changeFilters({publicationRole:e.target.value})}><option value="">All relationships</option>{Object.entries(publicationRoles).map(([role,label]) => <option key={role} value={role}>{label}</option>)}</select></label>
+      <label>Publication availability<select value={filters.publicationScope} onChange={e => changeFilters({publicationScope:e.target.value})}><option value="">Any availability</option><option value="current">Current edition announced</option><option value="historical">Previous edition evidence</option><option value="unavailable">Publication details unavailable</option></select></label>
+      <label>Indexing database<select value={filters.database} onChange={e => changeFilters({database:e.target.value})}><option value="">All databases</option>{[...databases].sort((a,b) => a[1].localeCompare(b[1])).map(([key,name]) => <option key={key} value={key}>{name}</option>)}</select></label>
+      <label>Indexing evidence<select value={filters.indexing} onChange={e => changeFilters({indexing:e.target.value})}><option value="">All evidence statuses</option>{indexingStatuses.map(name => <option key={name}>{name}</option>)}</select></label>
     </div></section>
       <section><h3>Dates and deadlines</h3><div className="conference-filters conference-filters-grid">
       <label>From date<input type="date" value={filters.from} onChange={event => changeFilters({ from: event.target.value })} /></label>
@@ -211,11 +233,9 @@ export function ConferencePlanner({project,initialQuery = ''}: {project?: Projec
       <label className="conference-checkbox"><input type="checkbox" checked={filters.open} onChange={event => changeFilters({ open: event.target.checked, submission: '' })} /> Upcoming submission deadline</label>
       <label className="conference-checkbox"><input type="checkbox" checked={filters.showPast} onChange={event => changeFilters({ showPast: event.target.checked })} /> Show past events</label>
     </div></section>
-      <section><h3>Planning and publication</h3><div className="conference-filters conference-filters-grid">
+      <section><h3>Planning</h3><div className="conference-filters conference-filters-grid">
       <label>Planning window<select value="" onChange={e=>{const period=e.target.value;changeFilters({from:period==='0'?'':today,through:period==='0'?'':period.endsWith('m')?shiftMonths(today,parseInt(period)):shiftDate(today,Number(period))});}}><option value="">{filters.through?'Through '+filters.through:'Select a window'}</option><option value="0">All announced dates</option>{[[30,'30 days'],[90,'90 days'],['6m','6 months'],['12m','12 months'],['24m','24 months'],['36m','36 months']].map(([n,label])=><option key={n} value={n}>Next {label}</option>)}</select></label>
       <label>Submission deadline through<input type="date" value={filters.deadlineThrough} onChange={e=>changeFilters({deadlineThrough:e.target.value})}/></label>
-      <label>Publisher or platform<select value={filters.publisher} onChange={e=>changeFilters({publisher:e.target.value})}><option value="">All organizations</option>{[...new Set(catalogue.flatMap(e=>e.publications?.map(p=>p.organization)??[]))].map(name=><option key={name}>{name}</option>)}</select></label>
-      <label>Indexing evidence<select value={filters.indexing} onChange={e=>changeFilters({indexing:e.target.value})}><option value="">All evidence statuses</option>{[...new Set(catalogue.flatMap(e=>e.indexing?.map(i=>i.status)??['unverified']))].map(name=><option key={name}>{name}</option>)}</select></label>
     </div></section>
       {filterError && <p role="alert">{filterError}</p>}
       <div className="conference-actions"><button type="button" className="button secondary" onClick={resetFilters}>Clear all</button><button type="button" className="button" disabled={Boolean(filterError)} onClick={() => setTool(null)}>Show {filtered.length} {filtered.length === 1 ? 'conference' : 'conferences'}</button></div>

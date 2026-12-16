@@ -57,6 +57,7 @@ export const conferenceSchema = z.object({
   studentEligibility: z.enum(['students', 'undergraduates']).optional(),
   publications: z.array(z.object({
     organization: z.string().max(120), outlet: z.string().max(180), role: z.enum(['proceedings','platform','poster abstracts','special issue','invitation','historical proceedings','abstract book','technical sponsor','sponsor','organizer','host']),
+    status: z.enum(['withdrawn','conflicting']).optional(),
     series: z.string().max(180).optional(), journal: z.string().max(180).optional(),
     issn: z.string().max(20).optional(), isbn: z.string().max(32).optional(), doi: z.string().max(160).optional(),
     conditions: z.string().max(500), evidence: z.string().refine(value => Boolean(safeConferenceUrl(value))), checked: dateField,
@@ -146,6 +147,7 @@ const originalConferences: Conference[] = [
     id: 'chi-2027', seriesId: 'chi',
     publications: [
       { organization: 'ACM', outlet: 'CHI Conference Proceedings', role: 'proceedings', conditions: 'Accepted papers require a publication-ready manuscript and author registration.', evidence: 'https://chi2027.acm.org/authors/papers/', checked: '2026-12-12' },
+      { organization: 'ACM', outlet: 'CHI 2025 Conference Proceedings', series: 'CHI Conference Proceedings', role: 'historical proceedings', doi: '10.1145/3706598', isbn: '9798400713941', conditions: 'Crossref and DBLP identify the published 2025 proceedings. Those records establish coverage for 2025 only.', evidence: 'https://doi.org/10.1145/3706598', checked: '2026-12-16' },
       { organization: 'ACM', outlet: 'CHI Extended Abstracts', role: 'poster abstracts', conditions: 'Accepted poster submissions are published as extended abstracts in the ACM Digital Library.', evidence: 'https://chi2027.acm.org/authors/posters/', checked: '2026-12-12' },
     ],
     indexing: [{ database: 'DBLP', status: 'previous edition', detail: 'DBLP lists the 2025 CHI proceedings. Coverage of the 2027 edition is unverified.', evidence: 'https://dblp.org/db/conf/chi/chi2025.html', checked: '2026-12-12' }],

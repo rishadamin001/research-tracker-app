@@ -1,8 +1,9 @@
 import type { PendingConference } from './conference-feed';
 import { disciplines, isCalendarDate, isSubmissionDeadline, nextDeadline, shiftDate, type Conference } from './conferences';
+import { conferenceEdition, databaseKey, isCurrentPublication, isHistoricalPublication, mergePublicationEvidence, publicationOutlets, publicationStrength, publisherName } from './conference-publications';
 
 export const conferenceFormats = { physical: 'In person', online: 'Online', hybrid: 'Hybrid' } as const;
-export const emptyConferenceFilters = { query: '', provenance: '', eventType: '', publisher: '', indexing: '', deadlineThrough: '', country: '', discipline: '', format: '', from: '', through: '', open: false, submission: '', sort: 'event', showPast: false, remote: false, onlineSubmission: false, students: '', submissionType: '', fee: '' };
+export const emptyConferenceFilters = { query: '', provenance: '', eventType: '', publisher: '', outlet: '', publicationRole: '', publicationScope: '', database: '', indexing: '', deadlineThrough: '', country: '', discipline: '', format: '', from: '', through: '', open: false, submission: '', sort: 'event', showPast: false, remote: false, onlineSubmission: false, students: '', submissionType: '', fee: '' };
 export type ConferenceFilters = typeof emptyConferenceFilters;
 
 export function catalogueCountries(events: Conference[]) {
@@ -46,7 +47,8 @@ export function conferenceSubmission(event: Conference, today: string) {
 
 export function filterPendingConferences(events: PendingConference[], filters: ConferenceFilters, view: string) {
   if (view === 'saved' || filters.open || (filters.submission && filters.submission !== 'unknown') ||
-      filters.format || filters.publisher || filters.indexing || filters.deadlineThrough || filters.from || filters.through ||
+      filters.format || filters.publisher || filters.outlet || filters.publicationRole || filters.publicationScope || filters.database ||
+      filters.indexing || filters.deadlineThrough || filters.from || filters.through ||
       filters.remote || filters.onlineSubmission || filters.students || filters.submissionType || filters.fee) return [];
   const terms = conferenceTerms(filters.query);
   return events.filter(event =>
@@ -84,28 +86,51 @@ export function filterConferences(events: Conference[], filters: ConferenceFilte
         !filters.showPast && event.end < today ||
         !terms.every(term => matchesTerm(title, term) || matchesTerm(notes, term))) return [];
 
-    const activeDates = event.status !== 'cancelled' && event.status !== 'postponed';
+    const activeDates = event.status !== 'cancelled' && event.status !== 'postponed' && event.end >= today;
     const submission = activeDates && nextDeadline(event, today, true);
-    if (filters.publisher && !event.publications?.some(item => item.organization === filters.publisher)) return [];
-    if (filters.indexing && !(event.indexing?.map(item => String(item.status)) ?? ['unverified']).includes(filters.indexing)) return [];
+    const publications = event.publications ?? [];
+    if (filters.publicationScope === 'unavailable' && publications.some(item => isCurrentPublication(item) || isHistoricalPublication(item))) return [];
+    if (filters.publisher || filters.outlet || filters.publicationRole || filters.publicationScope === 'current' || filters.publicationScope === 'historical') {
+      const previousIndex = filters.publicationScope === 'historical' && !filters.publisher && !filters.outlet && !filters.publicationRole &&
+        event.indexing?.some(item => item.status === 'previous edition');
+      if (!previousIndex && !publications.some(item =>
+        (!filters.publisher || publisherName(item.organization).toLowerCase() === filters.publisher.toLowerCase()) &&
+        (!filters.outlet || publicationOutlets(item).includes(filters.outlet)) &&
+        (!filters.publicationRole || item.role === filters.publicationRole) &&
+        (filters.publicationScope !== 'current' || (activeDates && isCurrentPublication(item))) &&
+        (filters.publicationScope !== 'historical' || isHistoricalPublication(item)))) return [];
+    }
+    if (filters.database || filters.indexing) {
+      const match = event.indexing?.some(item =>
+        (!filters.database || databaseKey(item.database) === filters.database) &&
+        (!filters.indexing || item.status === filters.indexing));
+      if (!match && !(!filters.database && !event.indexing?.length && filters.indexing === 'unverified')) return [];
+    }
     if (filters.deadlineThrough && (!submission || submission.date > filters.deadlineThrough)) return [];
     if (filters.open && !submission) return [];
     if (filters.submission === 'accepting' ? !hasOpenCall(event, today) : filters.submission === 'open' ? !submission :
         filters.submission && conferenceSubmission(event, today) !== filters.submission) return [];
     return [{ event, score: terms.reduce((sum, term) => sum + (matchesTerm(title, term) ? 2 : 1), 0),
-      submission: submission ? submission.date : '9999-12-31' }];
+      submission: submission ? submission.date : '9999-12-31',
+      publication: Math.max(0, ...publications.map(publicationStrength)),
+      current: activeDates && publications.some(isCurrentPublication),
+      presentsRemotely: activeDates && Boolean(event.remotePresentation) }];
   }).sort((a, b) =>
-    (filters.sort === 'relevance' ? b.score - a.score : filters.sort === 'deadline' ? a.submission.localeCompare(b.submission) : 0) ||
+    (filters.sort === 'relevance' ? b.score - a.score :
+      filters.sort === 'deadline' ? a.submission.localeCompare(b.submission) :
+      filters.sort === 'publication' ? b.publication - a.publication :
+      filters.sort === 'current-publication' ? Number(b.current) - Number(a.current) :
+      filters.sort === 'remote' ? Number(b.presentsRemotely) - Number(a.presentsRemotely) : 0) ||
     a.event.start.localeCompare(b.event.start) || a.event.title.localeCompare(b.event.title)
   ).map(item => item.event);
 }
 
 export function updateTrackedConference(saved: Conference, latest?: Conference): Conference {
-  if (!latest?.checked || saved.checked && latest.checked < saved.checked) return saved;
+  if (!latest?.checked || conferenceEdition(saved) !== conferenceEdition(latest) || saved.checked && latest.checked < saved.checked) return saved;
   // Keep personal notes while showing newer organizer details. Preserve saved identity.
   const personal = saved.deadlines.filter(item => item.personal);
   const deadlines = [...latest.deadlines.filter(item => !item.personal).slice(0, 8 - personal.length), ...personal];
-  return { ...latest, id: saved.id, deadlines, notes: saved.notes, reviewNotes: saved.reviewNotes };
+  return { ...latest, ...mergePublicationEvidence(latest, saved), id: saved.id, deadlines, notes: saved.notes, reviewNotes: saved.reviewNotes };
 }
 
 export function conferenceScheduleChanged(saved: Conference, latest: Conference) {

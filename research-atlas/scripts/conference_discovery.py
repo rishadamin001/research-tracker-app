@@ -224,12 +224,27 @@ def enrich(key, row, text):
     if deadlines:
         row['deadlines'] = deadlines
 
-    def publish(org, outlet, role, conditions):
+    def publish(org, outlet, role, conditions, **extra):
         row.setdefault('publications', []).append(dict(organization=org, outlet=outlet, role=role,
-            conditions=conditions, evidence=row['url'], checked=row['checked']))
+            conditions=conditions, evidence=row['url'], checked=row['checked'], **extra))
 
-    if key in ('icdret','qpain','ncim','miac') and re.search(r'submitted for inclusion (?:in|into) IEEE Xplore', text, re.I):
-        publish('IEEE', 'IEEE Xplore', 'platform', 'The organizer plans to submit eligible papers to IEEE Xplore. Check presentation and quality requirements. Inclusion is subject to review.')
+    if key in ('icdret','qpain','ncim','miac'):
+        xplore = r'(?:be )?submitted for inclusion (?:in|into) IEEE Xplore'
+        if re.search(r'(?:will not|won.t) '+xplore, text, re.I):
+            publish('IEEE', 'IEEE Xplore', 'platform', 'The organizer explicitly states that papers will not be submitted to IEEE Xplore.', status='withdrawn')
+        elif re.search(r'\bwill '+xplore, text, re.I):
+            publish('IEEE', 'IEEE Xplore', 'platform', 'The organizer plans to submit eligible papers to IEEE Xplore. Check presentation and quality requirements. Inclusion is subject to review.')
+    if key in ('icdret','qpain','ncim','miac','icba','icerie'):
+        for database in ('Scopus', 'Web of Science', 'Ei Compendex'):
+            submission = r'(?:be )?submitted for (?:indexing|inclusion) (?:to|in|into) '+ re.escape(database) + r'\b'
+            if re.search(r'(?:will not|won.t) '+submission, text, re.I):
+                status, detail = 'conflicting', 'The organizer states that it will not submit the current edition for inclusion. Any earlier submission claim should be rechecked.'
+            elif re.search(r'\bwill '+submission, text, re.I):
+                status, detail = 'organizer intention', 'The organizer plans to submit the current edition. Database coverage is unverified.'
+            else:
+                continue
+            row.setdefault('indexing', []).append(dict(database=database, status=status, detail=detail,
+                evidence=row['url'], checked=row['checked']))
     if key == 'icba' and 'published in conference proceedings' in text:
         publish('ICBA', 'Conference proceedings', 'proceedings', 'The organizer lists accepted and presented papers for the proceedings.')
         if 'considered for publication in partner journals' in text:
@@ -238,6 +253,13 @@ def enrich(key, row, text):
         publish('ICERIE', 'Conference proceedings', 'proceedings', 'The organizer lists accepted papers for the proceedings.')
     if key == 'icgra' and 'Selected papers will be considered' in text:
         publish('ICGrA', 'Peer-reviewed journals · titles pending', 'invitation', 'Only selected papers will be considered for journal review.')
+    if key == 'gazipur-agriculture':
+        if re.search(r'Publication of Book of Abstracts?\b', text, re.I):
+            publish(row['organizer'], 'GAUIC Book of Abstracts', 'abstract book', 'The organizer announces an abstract book. Confirm which accepted abstracts it will include.')
+        if re.search(r'Submit your research for publication in the Annals of Bangladesh Agriculture\b', text, re.I):
+            journal = 'Annals of Bangladesh Agriculture'
+            publish(row['organizer'], journal, 'invitation', 'The organizer invites a separate submission. The journal reviews submissions independently.')
+            row['publications'][-1]['journal'] = journal
 
 
 def university_event(key, text):

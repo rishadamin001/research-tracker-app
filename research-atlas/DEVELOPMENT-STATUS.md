@@ -1,5 +1,12 @@
 # Research Atlas development status
 
+## 0.34.0 Conference publication intelligence · release candidate
+
+- Conference cards show two evidence-backed publication relationships, with local marks or initials and full conditions in details. Filters separate publisher, outlet, role and edition from indexing database and evidence. Publication strength, current-edition opportunities and remote presentation have explicit sorts.
+- The collector preserves compatible publication and indexing evidence. The candidate has 14 upcoming events with current-edition opportunities versus 11, including 11 Bangladesh events versus nine. Six events carry historical evidence, four of them DBLP records for earlier editions. Independent exact-edition coverage remains unavailable. See [coverage and checked sources](docs/CONFERENCE-COVERAGE.md).
+- Focused typecheck, lint, eight conference unit cases, 13 collector cases and eight desktop/mobile browser cases passed during development. Candidate screenshots are in `outputs/atlas-034-publication`. Physical OnePlus verification remains outstanding.
+- Next action: run the PR release gate, merge and verify 0.34.0 on GitHub Pages. After public verification, branch from verified main for the separate Learn and Discover cleanup. Leave Play PR #48 untouched.
+
 ## 0.33.0 Bangladesh-first Conference Finder · shipped
 
 - Owner requested a quieter conference search screen. Advanced/date/publication filters, local project suggestions, pending editions, source diagnostics and search guidance now open through compact icon controls. One results count remains; source data, warnings, pagination, calendar and tracker are retained. Updated focused browser cases for the new interaction.

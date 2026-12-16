@@ -94,3 +94,53 @@ test('same-edition duplicates retain evidence and distinct co-located events', (
   assert.ok(feed.events.some(event => event.id === adjacent.id));
   assert.ok(feed.events.some(event => event.id === next.id));
 });
+
+test('conference discovery separates outlet relationships, database status and publication sorting', () => {
+  const template = conferences.find(item => item.id === 'idaa-2027')!;
+  const date = '2026-12-16';
+  const source = { evidence: template.url, checked: date };
+  const active = { ...template, title:'Active', publications: [
+    { ...source, organization:'IEEE Xplore', outlet:'Named proceedings', series:'Series A', role:'platform' as const, conditions:'Conditional submission' },
+    { ...source, organization:'ACM', outlet:'Other journal', role:'invitation' as const, conditions:'Separate review' },
+  ], indexing: [
+    { ...source, database:'DBLP', status:'previous edition' as const, detail:'Previous edition only' },
+    { ...source, database:'Scopus', status:'organizer intention' as const, detail:'Unverified coverage' },
+  ] };
+  const historical = { ...active, id:'history', title:'History', publications: [
+    { ...active.publications[0], role:'historical proceedings' as const },
+  ], indexing: undefined };
+  const sponsored = { ...historical, id:'sponsor', title:'Sponsor', publications: [
+    { ...active.publications[0], role:'technical sponsor' as const },
+  ] };
+  const unknown = { ...sponsored, id:'unknown', title:'Aardvark', publications: undefined, remotePresentation:template.url };
+  const events = [unknown, sponsored, historical, active];
+  const results = (filters: Partial<typeof emptyConferenceFilters>) =>
+    filterConferences(events, { ...emptyConferenceFilters, ...filters }, date).map(item => item.id);
+  assert.deepEqual(results({country:'BD', discipline:template.disciplines![0], publisher:'IEEE', outlet:'Series A', publicationScope:'current'}), [active.id]);
+  assert.deepEqual(results({publisher:'IEEE', outlet:'Other journal'}), []);
+  assert.deepEqual(results({database:'dblp', indexing:'organizer intention'}), []);
+  assert.deepEqual(results({database:'scopus', indexing:'organizer intention'}), [active.id]);
+  assert.deepEqual(results({publicationScope:'historical'}), [active.id, historical.id]);
+  assert.deepEqual(results({publicationScope:'unavailable'}), [unknown.id, sponsored.id]);
+  assert.deepEqual(results({sort:'publication'}), [active.id, historical.id, unknown.id, sponsored.id]);
+  assert.equal(results({sort:'current-publication'})[0], active.id);
+  assert.equal(results({sort:'remote'})[0], unknown.id);
+});
+
+test('compatible publication evidence survives replacement and tracker refresh while explicit conflicts win', () => {
+  const source = conferences.find(item => item.id === 'chi-2027')!;
+  const attempted = '2026-12-16T10:00:00Z';
+  const latest = { ...source, checked:'2026-12-16', publications: undefined, indexing: undefined };
+  const partition = (event: unknown) => ({ organization:'Organizer', url:source.url, method:'Announcement', status:'ok', attempted, success:attempted, events:[event] });
+  const parse = (event: unknown) => parseFeed({ version:1, attempted, sources:{ official:partition(event) } }).events;
+  const merged = parse(latest).find(item => item.id === source.id)!;
+  assert.deepEqual(merged.publications, source.publications);
+  assert.deepEqual(merged.indexing, source.indexing);
+  const withdrawal = { ...source.publications![0], status:'withdrawn' as const, checked:latest.checked };
+  const updated = updateTrackedConference(source, { ...latest, publications:[withdrawal] });
+  assert.equal(updated.publications?.find(item => item.outlet === withdrawal.outlet)?.status, 'withdrawn');
+  assert.equal(updated.publications?.length, source.publications?.length);
+  const later = { ...latest, start:'2028-01-01', end:'2028-01-02' };
+  assert.equal(updateTrackedConference(source, later), source);
+  assert.equal(parse(later).filter(item => item.id.startsWith(source.id)).length, 2);
+});
