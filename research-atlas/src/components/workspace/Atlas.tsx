@@ -748,6 +748,7 @@ export default function Atlas() {
           key={`${project.id}:${sourceSelection?.paperId ?? ''}`}
           project={project}
           initialPaperId={sourceSelection?.paperId}
+          guided={!policy.focus}
           onSaveNotes={notebookNotes => update({ notebookNotes })}
           onOpenEvidence={paperId => openSource('extract', paperId)}
           onEditingChange={setOpenEdits}

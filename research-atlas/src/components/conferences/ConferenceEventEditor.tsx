@@ -34,12 +34,17 @@ export function ConferenceEventEditor({ event, today, onSave, onCancel, onRemove
     <div className="conference-form-grid">
       <label>Location<input name="location" maxLength={160} defaultValue={event?.location} /></label>
       <label>Region<select name="region" defaultValue={event?.region ?? 'bangladesh'}><option value="bangladesh">Bangladesh</option><option value="international">International</option></select></label>
-      <label>Organizer<input name="organizer" maxLength={200} defaultValue={event?.organizer} /></label>
-      <label>Research area<input name="field" maxLength={100} defaultValue={event?.field} /></label>
       <label>Start date<input name="start" type="date" required defaultValue={event?.start ?? today} /></label>
       <label>End date<input name="end" type="date" required defaultValue={event?.end ?? today} /></label>
     </div>
     <label>Event website<input name="source" type="url" maxLength={1200} defaultValue={event?.url} placeholder="https://" /></label>
+    <details>
+      <summary>Organizer and research area (optional)</summary>
+      <div className="conference-form-grid">
+        <label>Organizer<input name="organizer" maxLength={200} defaultValue={event?.organizer} /></label>
+        <label>Research area<input name="field" maxLength={100} defaultValue={event?.field} /></label>
+      </div>
+    </details>
     {deadlines.map((deadline, index) => <fieldset key={index} className="conference-editor-deadline">
       <legend>Deadline {index + 1}</legend>
       <div className="conference-form-grid">

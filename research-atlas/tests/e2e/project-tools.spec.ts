@@ -119,6 +119,7 @@ test('Discover keeps saved searches and alert controls in Search history', async
   await expect(page.getByRole('heading',{name:'Result 1 mobility workers'})).toBeVisible();
   await page.getByRole('button',{name:'Save to Library',exact:true}).click();
   await expect(page.getByRole('button',{name:'Saved to Library',exact:true})).toBeDisabled();
+  await page.getByText('Search actions and details',{exact:true}).click();
   await page.getByRole('button',{name:'Save current search'}).click();
   const history = page.getByRole('button',{name:'Search history',exact:true});
   const saved = page.getByRole('button',{name:'Saved searches (1)',exact:true});

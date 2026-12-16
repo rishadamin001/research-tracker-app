@@ -6,7 +6,7 @@ import { paperResults } from './paperResults';
 import { matchingPaperTerms } from '@/lib/paper-relevance';
 import { EditableExample } from '@/components/shared/EditableExample';
 
-import { Plus, Search } from 'lucide-react';
+import { ChevronDown, Plus, Search } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { scholarlySearchLinks, searchWebsiteUrl } from '@/lib/links';
 import { addPaper, type Paper } from '@/lib/model';
@@ -62,7 +62,7 @@ export function DiscoverPapers(props: DiscoveryProps) {
   }
   const { libraryFull, findSavedPaper, papersInView, visible, savedPapers, savedPapersById } = paperResults(project?.papers ?? [], results?.papers ?? [], latestOnly ? latestPageIds : null, hideSaved, order);
   const nextPageControls = results?.run.nextPage && results.run.stopReason !== 'user-stopped' ? <>
-    <button type="button" className="button secondary" disabled={busy} onClick={() => void loadNext()}>
+    <button type="button" className="button" disabled={busy} onClick={() => void loadNext()}>
       {requestKind === 'page' ? 'Loading next page…' : 'Load next page'}
     </button>
     {requestKind === 'page' && <button type="button" className="text-button" onClick={cancelRequest}>Cancel page load</button>}
@@ -163,19 +163,21 @@ export function DiscoverPapers(props: DiscoveryProps) {
         <section className="panel" aria-label="Search result controls">
           <p role="status">{visible.length} of {results.papers.length} results shown for “{results.run.userQuery}”{isPubMedSearch(results.run) && ` · ${pubMedSourceLabel}`}{project && ` · ${savedPapers.length} in your library`}</p>
           {pageNotice && <p className="info-bar" role="status" ref={resultNotice} tabIndex={-1}>{pageNotice}</p>}
-          {latestPageIds && <button type="button" className="button secondary" onClick={() => setLatestOnly(!latestOnly)}>{latestOnly ? 'Show all retrieved papers' : latestPageIds.size ? `View ${latestPageIds.size} newly loaded papers` : 'View latest page'}</button>}
           {newIds.size > 0 && <p role="status">{newIds.size} newly discovered records compared with your previous search snapshot. These may include older publications.</p>}
           <div className="button-row">
             {nextPageControls}
-            {results.run.nextPage && <button type="button" className="text-button" disabled={busy} onClick={() => { const run = { ...results.run, stopReason: results.run.stopReason === 'user-stopped' ? undefined : 'user-stopped' as const }; setResults({ ...results, run }); recordRun(run); }}>{results.run.stopReason === 'user-stopped' ? 'Resume page loading' : 'Stop here'}</button>}
-            <button type="button" className="text-button" disabled={busy} onClick={() => { const fromYear = searchYear(results.run), onlyOpen = searchOpenAccess(results.run), options = searchOptionsFromRun(results.run); setQuery(results.run.userQuery); setProvider(results.run.provider); setYear(fromYear); setOpenAccess(onlyOpen); setDocumentType(options.documentType); setSourceType(options.sourceType); void search(results.run.userQuery, fromYear, onlyOpen, results.run.provider, options); }}>Refresh this search</button>
-            {!embedded && <SaveSearchButton key={project?.id ?? 'guest'} current={results.run} projectId={project?.id} notify={notify} />}
+            {latestPageIds && <button type="button" className="button secondary" onClick={() => setLatestOnly(!latestOnly)}>{latestOnly ? 'Show all retrieved papers' : latestPageIds.size ? `View ${latestPageIds.size} newly loaded papers` : 'View latest page'}</button>}
           </div>
           {results.run.stopReason === 'app-limit' && <p>Stopped at the 100-record app limit. Refine the query or continue on the official provider website.</p>}
           {results.run.stopReason === 'provider-end' && <p role="status">End of the results returned by {results.run.provider} for this search. Other databases may contain additional relevant papers.</p>}
           {results.run.nextPage && results.run.quota?.remainingCredits === 0 && <p>The provider reported that its free allowance was exhausted when last checked{results.run.quota.resetsAt ? `; reset was scheduled for ${new Date(results.run.quota.resetsAt).toLocaleString()}` : ''}. Load next page will check again when the reported wait has ended. Your existing papers remain available.</p>}
-          {project && <label className="checkbox"><input type="checkbox" checked={hideSaved} onChange={event => setHideSaved(event.target.checked)} /> Hide saved papers</label>}
-          <details className="search-help"><summary>Help</summary>
+          <details className="search-help search-result-actions"><summary><ChevronDown size={16} aria-hidden="true" /> Search actions and details{hideSaved && ' · Saved hidden'}</summary>
+            <div className="button-row">
+              {results.run.nextPage && <button type="button" className="text-button" disabled={busy} onClick={() => { const run = { ...results.run, stopReason: results.run.stopReason === 'user-stopped' ? undefined : 'user-stopped' as const }; setResults({ ...results, run }); recordRun(run); }}>{results.run.stopReason === 'user-stopped' ? 'Resume page loading' : 'Stop here'}</button>}
+              <button type="button" className="text-button" disabled={busy} onClick={() => { const fromYear = searchYear(results.run), onlyOpen = searchOpenAccess(results.run), options = searchOptionsFromRun(results.run); setQuery(results.run.userQuery); setProvider(results.run.provider); setYear(fromYear); setOpenAccess(onlyOpen); setDocumentType(options.documentType); setSourceType(options.sourceType); void search(results.run.userQuery, fromYear, onlyOpen, results.run.provider, options); }}>Refresh this search</button>
+              {!embedded && <SaveSearchButton key={project?.id ?? 'guest'} current={results.run} projectId={project?.id} notify={notify} />}
+              {project && <label className="checkbox"><input type="checkbox" checked={hideSaved} onChange={event => setHideSaved(event.target.checked)} /> Hide saved papers</label>}
+            </div>
             <p>{results.run.provider}{results.run.resultCountReported !== undefined && ` reported ${results.run.resultCountReported.toLocaleString()} matches`}. Atlas has retrieved {results.papers.length} distinct provider records so far; this is not the full result set. Provider totals are not combined because indexes and duplicate records overlap.</p>
             <p>{results.run.pages.filter(page => page.returnedCount !== undefined).length} pages retrieved · checked {new Date(results.run.completedAt).toLocaleString()}. Ranking applies to retrieved records only.</p>
             <p>Quartiles describe journals, not topic match. Choose relevance to keep the database’s search order. Other sorts reorder only the papers retrieved so far.</p>
@@ -204,21 +206,22 @@ export function DiscoverPapers(props: DiscoveryProps) {
           <article className="panel paper" data-tour="discover-paper" key={paper.id}>
             <div className="paper-result-tags">
               {latestPageIds?.has(paper.id) && <span className="tag">New in the latest loaded page</span>}
-              <span className="tag">{paper.source} · <PaperPublished paper={paper} /></span>
+              <span className="tag">{paper.year ?? paper.publicationDate?.slice(0, 4) ?? 'Year unknown'}</span>
               {newIds.has(paper.id) && <span className="tag">New to this search snapshot</span>}
               {paper.oa && <span className="oa-badge">Open-access link</span>}
             </div>
-            <PublicationIdentity title={paper.journal} publisher={paper.publisher} type={paper.venueType} />
             <h3 ref={index === 0 ? firstResult : undefined} tabIndex={index === 0 ? -1 : undefined}>{paper.title}</h3>
             <p>{paper.authors || 'Authors not supplied'}</p>
+            <PublicationIdentity title={paper.journal} publisher={paper.publisher} type={paper.venueType} />
             {matches && <p className="muted">{matches.length ? 'Search terms found in metadata: ' + matches.join(', ') : 'Suggested by the provider for this search. Check the abstract for fit.'}</p>}
             {paper.abstract && <p className="abstract-preview">{matches && <strong>Abstract · </strong>}{paper.abstract}</p>}
+            <div className="search-save-actions">
             <button type="button" className="text-button" aria-haspopup="dialog" onClick={()=>setPreview(paper)}>Preview paper</button>
             {onSaveToLibrary && <button type="button" className="button secondary small" disabled={isSavedToLibrary?.(paper)} onClick={() => onSaveToLibrary(paper)}>
               {isSavedToLibrary?.(paper) ? 'Saved to Library' : 'Save to Library'}
             </button>}
             {!project && onCreateForPaper && <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={()=>onCreateForPaper(paper)}><Plus size={15}/>Save paper to a new project</button>}
-            {project && <div className="search-save-actions">
+            {project && <>
               {update && <button
                 type="button"
                 className="button secondary small"
@@ -235,10 +238,13 @@ export function DiscoverPapers(props: DiscoveryProps) {
                 <Plus size={15} aria-hidden="true" /> {saved ? 'Saved' : 'Save paper'}
               </button>}
             {linkedPaper && onScreen && <button type="button" className="text-button" onClick={() => onScreen(linkedPaper.id)}>{embedded ? 'Use saved source' : 'Screen saved paper'}</button>}
-            </div>}
-            <PaperImpact paper={paper} />
-            {paper.doi && <p className="muted">DOI {paper.doi}</p>}
-            <RelatedDiscovery paper={paper} project={project} update={update} notify={notify} />
+            </>}
+            </div>
+            <PaperImpact paper={paper} compact />
+            <details><summary>Publication details</summary>
+              <p className="muted">{paper.source} · <PaperPublished paper={paper} />{paper.doi && ` · DOI ${paper.doi}`}</p>
+              <RelatedDiscovery paper={paper} project={project} update={update} notify={notify} />
+            </details>
             <div className="paper-bottom">
               <DiscoverySourceLinks paper={paper} />
               {linkedPaper && onNote && <button type="button" className="button secondary small" onClick={() => onNote(linkedPaper.id)}>Add my note</button>}

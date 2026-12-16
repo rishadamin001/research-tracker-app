@@ -32,6 +32,7 @@ export function RelatedDiscovery({ paper, project, update, notify }: { paper: Pa
   return <details>
     <summary>Explore related papers</summary>
     <p>Search beyond the saved-library map. Clicking sends this OpenAlex work ID or up to 20 reference IDs to OpenAlex. Results are discovery suggestions; read and screen them before using them as evidence.</p>
+    {project && update && <p className="muted">Related papers you save here go to <strong>{project.title}</strong>.</p>}
     <div className="button-row"><button type="button" className="button secondary small" disabled={busy || !paper.referenceIds?.length} onClick={() => void explore('references')}>Find references</button><button type="button" className="button secondary small" disabled={busy} onClick={() => void explore('citations')}>Find citing papers</button></div>
     {busy && <p role="status">Loading citation links…</p>}{message && <p role="status">{message}</p>}
     {relation && <h4>{relation}</h4>}

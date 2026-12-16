@@ -36,6 +36,13 @@ test('source notes keep their context through writing, export and restoration on
   })];
   const backupFixture = Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: time, projects: [project] }));
   await importProject(page, 'notebook-fixture.json', backupFixture, 'Notebook project (imported)');
+  await page.goto('/#notebook');
+  await expect(page.getByLabel('My note', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: /^Capture a question/ }).click();
+  await expect(page.getByLabel('Note type', { exact: true })).toHaveValue('question');
+  await expect(page.getByLabel('My note', { exact: true })).toBeFocused();
+  await page.getByRole('button', { name: 'Cancel note edits', exact: true }).click();
+  await expect(page.getByLabel('My note', { exact: true })).toHaveCount(0);
   await page.goto(`/#extract?paper=${paperId}`);
   await page.getByRole('button', { name: 'Add my note', exact: true }).click();
   await expect(page).toHaveURL(/#notebook\?paper=commuter-source$/);

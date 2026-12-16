@@ -10,7 +10,7 @@ test('standalone paper search distinguishes price types and sorts by full date',
       publication_date: '2025-01-10', cited_by_count: 5, primary_location: { source: journal },
       best_oa_location: { landing_page_url: 'https://example.com/open' },
       apc_list: { value: 400, currency: 'GBP', value_usd: 520 } },
-    { id: 'https://openalex.org/W3', display_name: 'Undated paper', doi: null, publication_year: null, cited_by_count: 0 },
+    { id: 'https://openalex.org/W3', display_name: 'Undated paper', doi: null, publication_year: null, cited_by_count: 0, is_retracted: true },
   ] } }));
 
   await page.goto('/#paper-search');
@@ -24,17 +24,22 @@ test('standalone paper search distinguishes price types and sorts by full date',
   const sort = page.getByLabel('Sort papers');
   await withSearchSettings(page, () => expect(sort).toHaveValue('original'));
   await expect(titles).toHaveText(['Recent closed paper', 'Older open paper', 'Undated paper']);
+  await expect(page.getByText(/flags this work as retracted/)).toBeVisible();
   await withSearchSettings(page, () => sort.selectOption('quartile'));
   await expect(titles.first()).toHaveText('Older open paper');
   await expect(older.getByText('POSI Q1 · 2026', { exact: true })).toBeVisible();
   await expect(older.locator('.publication-mark img')).toHaveAttribute('src', /elsevier\.svg$/);
+  await expect(older.getByText('Open-access link', { exact: true })).toBeVisible();
+  await expect(older.getByText('Free open copy', { exact: true })).toBeHidden();
+  await older.getByText('Citation and cost details', { exact: true }).press('Enter');
+  await recent.getByText('Citation and cost details', { exact: true }).click();
   await expect(older.getByText('Free open copy', { exact: true })).toBeVisible();
   await expect(older.getByText(/GBP\s+400/)).toBeVisible();
   await expect(recent.getByText('Price unavailable', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open My projects to save papers' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save paper', exact: true })).toHaveCount(0);
   const searchDetails = page.getByRole('region', { name: 'Search result controls' });
-  await searchDetails.getByText('Help', { exact: true }).click();
+  await searchDetails.getByText('Search actions and details', { exact: true }).click();
   await searchDetails.getByText('Search details', { exact: true }).click();
   await expect(searchDetails.getByText('Executed query student housing', { exact: true })).toBeVisible();
   await expect(searchDetails.getByText(/3 records returned/)).toBeVisible();

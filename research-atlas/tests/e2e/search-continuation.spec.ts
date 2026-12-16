@@ -20,6 +20,8 @@ test('load more, stop/resume, page errors, audit export and refresh preserve bou
   await page.getByRole('button', { name: 'Search papers', exact: true }).click();
   const results = page.getByRole('region', { name: 'Search result controls' });
   await expect(results).toContainText('20 of 20 results shown');
+  await expect(page.getByRole('button', { name: 'Refresh this search', exact: true })).toBeHidden();
+  await results.getByText('Search actions and details', { exact: true }).click();
   await page.getByRole('button', { name: 'Stop here', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Load next page', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Resume page loading', exact: true }).click();
@@ -204,6 +206,7 @@ test('related discovery sends only citation IDs and identifies suggestions', asy
   await page.goto('/#paper-search');
   await page.getByRole('textbox', { name: 'Search literature' }).fill('student housing');
   await page.getByRole('button', { name: 'Search papers', exact: true }).click();
+  await page.getByText('Publication details', { exact: true }).click();
   await page.getByText('Explore related papers', { exact: true }).click();
   await page.getByRole('button', { name: 'Find citing papers', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Housing study 901', exact: true })).toBeVisible();

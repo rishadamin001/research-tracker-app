@@ -125,6 +125,7 @@ test('cross-provider DOI duplicates keep one saved source and preserve publisher
   const paper = page.locator('article.paper').first();
   await expect(paper.getByText('POSI Q1 · 2026', { exact: true })).toBeVisible();
   await expect(paper.locator('.publication-mark img')).toHaveAttribute('src', /elsevier\.svg$/);
+  await paper.getByText('Citation and cost details', { exact: true }).click();
   await expect(paper.getByText(/Citation metadata: Crossref/)).toBeVisible();
   await expect(paper.getByText('0', { exact: true })).toBeVisible();
   await expect(paper.getByRole('button', { name: 'Saved: Hypothyroidism Crossref record', exact: true })).toBeDisabled();

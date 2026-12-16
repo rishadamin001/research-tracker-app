@@ -49,7 +49,7 @@ export function LibraryRecord({ entry, projects, retained, onChangeRetained, onS
     })}>{entry.tags.includes('Favorite') ? '★ Favorited' : '☆ Favorite'}</button>
     <div className="library-record-heading"><div><span className="eyebrow">{entry.paper.publicationDate ?? entry.paper.year ?? 'DATE UNKNOWN'}</span><h2>{entry.paper.title}</h2><p>{entry.paper.authors || 'Authors unavailable'}</p></div><span className="tag">{linkedIds.size} project{linkedIds.size === 1 ? '' : 's'}</span></div>
     <PublicationIdentity title={entry.paper.journal} publisher={entry.paper.publisher} type={entry.paper.venueType} />
-    <PaperImpact paper={entry.paper} />
+    <PaperImpact paper={entry.paper} compact />
     <p className="muted">Source: {entry.sources.join(' · ')}{entry.paper.doi ? ` · DOI ${entry.paper.doi}` : ` · Record ${entry.paper.id}`}</p>
     <div className="button-row"><External href={entry.paper.url}>Open source</External>{entry.paper.oa && entry.paper.oa !== entry.paper.url && <External href={entry.paper.oa}>Read open copy</External>}</div>
     <details><summary>PDF attachment</summary><LibraryPdf referenceKey={entry.key} manage onAttached={entry.key.startsWith('unidentified:') ? undefined : () => onSaveLibraryPapers([entry.paper])} /></details>
@@ -75,6 +75,6 @@ export function LibraryRecord({ entry, projects, retained, onChangeRetained, onS
         notify('Reference removed from the Library.');
       }).catch(() => notify('Could not remove the reference and its PDF attachment.'));
     }}><p>{entry.paper.title}</p><p>This removes the saved reference, its PDF attachment and all its page notes.</p></ConfirmRemoval>}
-    <div className="library-connections"><p><strong>What came before? What came after?</strong> Explore earlier references and later citing papers from this source. These are suggestions to inspect.</p>{activeProject && <p className="muted">Related papers saved here go to the active project: <strong>{activeProject.title}</strong>.</p>}<RelatedDiscovery paper={entry.paper} project={activeProject} update={activeProject ? patch => onChangeProjects(projects.map(project => project.id === activeProject.id ? { ...project, ...patch } : project)) : undefined} notify={notify} /></div>
+    <div className="library-connections"><RelatedDiscovery paper={entry.paper} project={activeProject} update={activeProject ? patch => onChangeProjects(projects.map(project => project.id === activeProject.id ? { ...project, ...patch } : project)) : undefined} notify={notify} /></div>
   </article>;
 }
