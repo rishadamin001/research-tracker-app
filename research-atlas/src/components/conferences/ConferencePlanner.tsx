@@ -7,7 +7,7 @@ import type { Project } from '@/lib/model';
 import { useConferenceFeed } from './useConferenceFeed';
 import { ConferenceSchedule } from './ConferenceSchedule';
 import { ConferenceDiscovery } from './ConferenceDiscovery';
-import { conferences, curatedCatalogue, shiftDate, shiftMonths, disciplines, localDateKey, savedConferencesSchema, showDate, type Conference } from '@/lib/conferences';
+import { conferences, curatedCatalogue, shiftDate, shiftMonths, disciplines, localDateKey, savedConferencesSchema, showDate, conferenceTrackerKey as storageKey, type Conference } from '@/lib/conferences';
 import { catalogueCountries, conferenceFilterError, conferenceFormats, conferenceScheduleChanged, eventKind, emptyConferenceFilters, filterConferences, filterPendingConferences, submissionLabels, updateTrackedConference, type ConferenceFilters } from '@/lib/conference-filters';
 import './conference-planner.css';
 import { ConferenceEventEditor } from './ConferenceEventEditor';
@@ -25,7 +25,6 @@ const sortOptions = {
 function sortedChoices(values: string[]) {
   return [...new Set(values)].sort((a,b) => a.localeCompare(b));
 }
-const storageKey = 'research-atlas-conference-tracker-v1';
 
 type Region = Conference['region'];
 

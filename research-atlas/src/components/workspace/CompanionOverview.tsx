@@ -8,23 +8,24 @@ export function CompanionOverview({ context, onNavigate, onOpenSource, onPractic
 }) {
   const { project, milestones, recentPaper, recentNote } = context;
   const writing = milestones.find(task => task.id === 'writing');
+  const hasWork = Boolean(project.question.trim() || project.questionDraft?.trim() || recentPaper || recentNote || writing && writing.status !== 'Not started');
   return <>
-    <div className="companion-overview">
+    {(hasWork || onPractice) && <div className="companion-overview">
+      {hasWork &&
       <section className="panel" aria-labelledby="companion-resume">
         <h2 id="companion-resume">Resume work</h2>
         <div className="button-row">
           <button className="text-button" onClick={() => onNavigate('question')}>{project.question.trim() || project.questionDraft?.trim() ? 'Open research question' : 'Draft a question'}</button>
           {recentPaper && <button className="text-button" onClick={() => onOpenSource(recentPaper.id)}>Reopen latest saved paper</button>}
           {recentNote && <button className="text-button" onClick={() => onNavigate('notebook')}>Open Notebook</button>}
-          {writing?.status !== 'Not started' && <button className="text-button" onClick={() => onNavigate('writing')}>Open manuscript draft</button>}
+          {writing && writing.status !== 'Not started' && <button className="text-button" onClick={() => onNavigate('writing')}>Open manuscript draft</button>}
         </div>
-      </section>
+      </section>}
       {onPractice && <section className="panel companion-activity" aria-labelledby="companion-learning">
         <h2 id="companion-learning"><BookOpen size={19} aria-hidden="true" /> Learn while researching</h2>
-        <p>Find and save a relevant paper for your own project.</p>
         <button className="text-button" onClick={onPractice}>Try a search activity <ArrowRight size={16} aria-hidden="true" /></button>
       </section>}
-    </div>
+    </div>}
     <details className="panel companion-context">
       <summary>Research context</summary>
       <dl>

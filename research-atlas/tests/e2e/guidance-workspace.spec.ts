@@ -6,19 +6,25 @@ async function createFixture(page: Page, title: string) {
   await openProjectDialog(page);
   await page.getByLabel('Working title').fill(title);
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await page.getByLabel('Research pathway', { exact: true }).selectOption('literature');
+  await page.getByRole('navigation', { name: 'Project setup steps' }).getByRole('button',{name:'Research pathway',exact:true}).click();
+  await page.getByRole('button',{name:/^Literature-based/}).click();
 }
 
 test('Question guidance and focus preserve answers and keep drafts separate from saved versions', async ({ page }, testInfo) => {
+  test.slow();
   await createFixture(page, 'Question guidance fixture');
   await page.goto('/#question');
   const steps = page.getByRole('navigation', { name: 'Question planning steps', exact: true });
+  await page.getByRole('button',{name:'Published work',exact:true}).click();
+  await page.getByRole('button',{name:'Use as editable draft',exact:true}).click();
+  await page.getByText('Describe a problem in your own words',{exact:true}).click();
   await expect(page.getByLabel('The problem you want to explore', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Population, setting, or corpus', { exact: true })).toBeHidden();
   await page.getByLabel('The problem you want to explore', { exact: true }).fill('Access to campus study space.');
   await steps.getByRole('button', { name: 'Scope and setting', exact: true }).click();
   await page.getByLabel('Population, setting, or corpus', { exact: true }).fill('Published studies about commuter students.');
   await steps.getByRole('button', { name: 'Question wording', exact: true }).click();
+  await expect(page.getByLabel('Your research question', { exact: true })).toHaveValue(/Using published studies/);
   await page.getByLabel('Your research question', { exact: true }).fill('What barriers to study-space access are reported for commuter students?');
   await setWorkspaceMode(page, 'expert');
   await expect(steps).toHaveCount(0);
@@ -40,8 +46,31 @@ test('Question guidance and focus preserve answers and keep drafts separate from
   await expect(page.getByText('Uncommitted question draft saved locally.', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('Your research question', { exact: true })).toHaveValue('Provisional alternative wording.');
-  await page.screenshot({ path: `../atlas-guidance-question-${testInfo.project.name}.png` });
+  await page.screenshot({ path: testInfo.outputPath('atlas-guidance-question.png') });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test('guided project choices and edited decision rationale persist', async ({page}) => {
+  await createFixture(page,'Choice-led setup');
+  const setup=page.getByRole('navigation',{name:'Project setup steps'});
+  await setup.getByRole('button',{name:'Goal',exact:true}).click();
+  await page.getByRole('button',{name:'Course project',exact:true}).click();
+  await setup.getByRole('button',{name:'Experience',exact:true}).click();
+  await page.getByRole('button',{name:'I’m new to research',exact:true}).click();
+  await page.getByRole('button',{name:'Back to roadmap',exact:true}).click();
+  await page.getByText('Decision log',{exact:true}).click();
+  await expect(page.getByLabel('Decision and rationale')).toHaveCount(0);
+  await page.getByRole('button',{name:'Changed my question',exact:true}).click();
+  await page.getByRole('button',{name:'Narrow the scope',exact:true}).click();
+  await expect(page.getByLabel('Decision and rationale')).toHaveValue('Changed my question · Narrow the scope');
+  await page.getByLabel('Decision and rationale').fill('Focused on students who can access the library.');
+  await page.getByRole('button',{name:'Record decision',exact:true}).click();
+  await page.reload();
+  await page.getByText('Decision log',{exact:true}).click();
+  await expect(page.getByRole('list',{name:'Recorded decisions'}).getByText('Focused on students who can access the library.',{exact:true})).toBeVisible();
+  await page.goto('/#profile');
+  await setup.getByRole('button',{name:'Goal',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Course project',exact:true})).toHaveAttribute('aria-pressed','true');
 });
 
 test('Study guidance and focus preserve methods when a pathway changes', async ({ page }, testInfo) => {
@@ -50,7 +79,7 @@ test('Study guidance and focus preserve methods when a pathway changes', async (
   const steps = page.getByRole('navigation', { name: 'Study planning steps', exact: true });
   await expect(steps).toBeVisible();
   await expect(page.getByLabel('Knowledge goal', { exact: true })).toBeVisible();
-  await expect(page.getByLabel('Evidence access', { exact: true })).toBeHidden();
+  await expect(page.getByRole('group', { name: 'Evidence access', exact: true })).toBeHidden();
   await page.getByLabel('Knowledge goal', { exact: true }).selectOption('review');
   await page.getByLabel('Unit of analysis', { exact: true }).fill('Eligible published studies');
   await setWorkspaceMode(page, 'expert');
@@ -64,9 +93,10 @@ test('Study guidance and focus preserve methods when a pathway changes', async (
   await steps.getByRole('button', { name: 'Design and procedures', exact: true }).click();
   await expect(page.getByLabel('Chosen design and justification', { exact: true })).toHaveValue(/justified review design/);
   await expect(page.getByLabel('Sampling and selection', { exact: true })).toHaveValue('Apply documented study eligibility criteria.');
-  await page.screenshot({ path: `../atlas-guidance-study-${testInfo.project.name}.png` });
+  await page.screenshot({ path: testInfo.outputPath('atlas-guidance-study.png') });
   await page.goto('/#profile');
-  await page.getByLabel('Research pathway', { exact: true }).selectOption('qualitative');
+  await page.getByRole('navigation', { name: 'Project setup steps' }).getByRole('button',{name:'Research pathway',exact:true}).click();
+  await page.getByRole('button',{name:/^Qualitative empirical/}).click();
   await page.goto('/#methods');
   await setWorkspaceMode(page, 'expert');
   await expect(page.getByLabel('Sampling and selection', { exact: true })).toHaveValue('Apply documented study eligibility criteria.');
@@ -96,7 +126,7 @@ test('DMP guidance groups prompts and focus preserves every entered value after 
   await setWorkspaceMode(page, 'guided');
   await steps.getByRole('button', { name: 'Retain and share', exact: true }).click();
   await expect(page.getByLabel('Sharing and restrictions', { exact: true })).toHaveValue(/Share permitted metadata/);
-  await page.screenshot({ path: `../atlas-guidance-data-${testInfo.project.name}.png` });
+  await page.screenshot({ path: testInfo.outputPath('atlas-guidance-data.png') });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 import { openProjectDialog } from '../mobile-controls';

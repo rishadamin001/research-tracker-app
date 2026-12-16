@@ -11,11 +11,11 @@ export function MethodContextSteps({ context, change, interfaceMode }: { context
       <label className="field"><span>Unit of analysis</span><input maxLength={20000} value={context.unit} onChange={event => change({ unit: event.target.value })} placeholder="People, organizations, documents, samples…" /></label>
     </div> },
     { id: 'evidence', title: 'Evidence and measurement', description: 'Identify accessible material and whether you need measurements, interpretation or both.', content: <div className="two-col">
-      <StudyContextChoice label="Evidence access" value={context.evidence} options={[
-        ['existing', 'Accessible existing sources or data'], ['new', 'Feasible new data collection'], ['both', 'Both existing and new'], ['unavailable', 'No accessible evidence yet'], ['unknown', 'Not assessed'],
+      <StudyContextChoice visual={interfaceMode === 'guided'} label="Evidence access" value={context.evidence} options={[
+        ['existing', 'Accessible existing sources or data', 'Published studies, public records or an existing dataset.'], ['new', 'Feasible new data collection', 'Interviews, surveys, observation or an experiment, with appropriate permissions.'], ['both', 'Both existing and new'], ['unavailable', 'No accessible evidence yet'], ['unknown', 'Not assessed'],
       ]} onChange={value => change({ evidence: value as MethodContext['evidence'] })} />
-      <StudyContextChoice label="Measurement or interpretation" value={context.measurement} options={[
-        ['numbers', 'Numeric measurements'], ['text', 'Experiences or meaning'], ['documents', 'Documents or a corpus'], ['mixed', 'Numeric and interpretive evidence'], ['unknown', 'Not decided'],
+      <StudyContextChoice visual={interfaceMode === 'guided'} label="Measurement or interpretation" value={context.measurement} options={[
+        ['numbers', 'Numeric measurements', 'For example, compare commute times or measured outcomes.'], ['text', 'Experiences or meaning', 'For example, describe themes in interviews or observations.'], ['documents', 'Documents or a corpus'], ['mixed', 'Numeric and interpretive evidence'], ['unknown', 'Not decided'],
       ]} onChange={value => change({ measurement: value as MethodContext['measurement'] })} />
     </div> },
     { id: 'causal', title: 'Claims and comparison', description: 'Distinguish describing an association from making a cause-and-effect claim.', content: <div className="two-col">
