@@ -40,6 +40,28 @@ test('Europe PMC follows the returned cursor with exact filters and retains prov
   assert.equal(restored.projects[0].papers[0].citedByCount, 0);
 });
 
+test('PubMed scope validates MED identities and preserves Europe PMC attribution and legacy backups', async t => {
+  let records: unknown[] = [{ id: '11850928', source: 'MED', doi: 'https://doi.org/10.1234/EXAMPLE' }];
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ hitCount: records.length, resultList: { result: records } }));
+  const search = () => runAdditionalSearch('Europe PMC', 'Hypothyroidism', '', false, undefined, undefined, { sourceType: 'medline' });
+  const { papers, run } = await search();
+  assert.equal(run.provider, 'Europe PMC');
+  assert.deepEqual(run.filters, ['SRC:MED']);
+  assert.equal(papers[0].id, 'https://europepmc.org/article/MED/11850928');
+  assert.equal(papers[0].doi, '10.1234/example');
+  assert.equal(papers[0].source, 'Europe PMC');
+  assert.equal(papers[0].oa, null);
+  assert.equal(papers[0].title, 'Untitled work');
+  const project = createProject('PubMed fixture');
+  project.papers = papers;
+  project.searches = [{ query: run.executedQuery, source: run.provider, date: run.completedAt, filters: 'SRC:MED', count: 1, run }];
+  const restored = parseBackup(JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects: [project] }));
+  assert.equal(restored.projects[0].searches[0].run?.filters[0], 'SRC:MED');
+  records = [{ id: 'PMC1234', source: 'PMC' }];
+  await assert.rejects(search(), error => error instanceof PaperSearchError && error.run?.error?.kind === 'invalid-response');
+  assert.equal((await runAdditionalSearch('Europe PMC', 'Hypothyroidism', '', false)).papers[0].id, 'https://europepmc.org/article/PMC/PMC1234');
+});
+
 test('Crossref uses bounded offsets, preserves year-only dates, and never invents OA, journal fees or missing citations', async t => {
   const urls: URL[] = [];
   t.mock.method(globalThis, 'fetch', async (input: string) => {

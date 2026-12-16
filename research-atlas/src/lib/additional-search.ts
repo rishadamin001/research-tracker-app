@@ -96,8 +96,11 @@ async function withQuartile(paper: Paper): Promise<Paper> {
 }
 
 /** Public metadata only. Atlas neither downloads nor reconstructs full-text documents. */
-export async function parseEuropePmcResults(raw: unknown): Promise<{ papers: Paper[]; count: number; nextCursor?: string }> {
+export async function parseEuropePmcResults(raw: unknown, pubMedOnly = false): Promise<{ papers: Paper[]; count: number; nextCursor?: string }> {
   const response = z.object({ hitCount: z.number().int().nonnegative(), nextCursorMark: z.string().max(2048).nullish().catch(undefined), resultList: z.object({ result: z.array(epmcRecord).max(pageSize) }) }).parse(raw);
+  if (pubMedOnly && response.resultList.result.some(record => record.source !== 'MED' || !/^[1-9]\d{0,11}$/.test(record.id))) {
+    throw new Error('Europe PMC returned an invalid or out-of-collection PubMed record.');
+  }
   const checkedAt = new Date().toISOString();
   const papers = await Promise.all(response.resultList.result.slice(0, pageSize).map(async record => {
     const url = `https://europepmc.org/article/${record.source}/${encodeURIComponent(record.id)}`;
@@ -192,7 +195,8 @@ export async function runAdditionalSearch(provider: AdditionalSearchProvider, qu
     resultCountReported: previous?.resultCountReported, providerDocsDate: docsDate,
     parserVersion: provider === 'Europe PMC' ? 'atlas-europepmc-parser-1' : 'atlas-crossref-parser-1', providerSort: 'provider-default-relevance' };
   const parse = async (raw: unknown) => {
-    const parsed: { papers: Paper[]; count: number; nextCursor?: string } = provider === 'Europe PMC' ? await parseEuropePmcResults(raw) : await parseCrossrefResults(raw);
+    const parsed: { papers: Paper[]; count: number; nextCursor?: string } = provider === 'Europe PMC'
+      ? await parseEuropePmcResults(raw, options.sourceType === 'medline') : await parseCrossrefResults(raw);
     const nextCursor = parsed.nextCursor;
     const reachedEnd = parsed.papers.length < pageSize || number * pageSize >= parsed.count;
     if (provider === 'Europe PMC' && number < maxPages && !reachedEnd && (!nextCursor || run.pages.some(attempt => attempt.cursor === nextCursor))) {

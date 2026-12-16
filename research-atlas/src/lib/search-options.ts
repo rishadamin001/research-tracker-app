@@ -4,6 +4,11 @@ export type SearchOptions = {
   documentType?: 'article' | 'review';
   sourceType?: 'journal' | 'repository' | 'medline' | 'pmc';
 };
+export const pubMedSourceLabel = 'PubMed records · via Europe PMC';
+
+export function isPubMedSearch(run?: SearchRun) {
+  return run?.provider === 'Europe PMC' && run.filters.includes('SRC:MED');
+}
 
 export const searchFilterChoices = {
   OpenAlex: {

@@ -13,7 +13,7 @@ import { addPaper, type Paper } from '@/lib/model';
 import { searchProviders, searchYear, searchOpenAccess } from '@/lib/search-publications';
 import { paperOrderLabels } from '@/lib/ranking';
 import { openAlexSearch, type SearchProvider } from '@/lib/search-provenance';
-import { officialPublicationSearchUrl, searchFilterChoices, searchOptionsFromRun, type SearchOptions } from '@/lib/search-options';
+import { isPubMedSearch, officialPublicationSearchUrl, pubMedSourceLabel, searchFilterChoices, searchOptionsFromRun, type SearchOptions } from '@/lib/search-options';
 import { External } from '@/components/shared/External';
 import { OrderSelect, PaperImpact, PaperOrderHelp, PublicationIdentity, usePaperOrder } from '@/components/shared/publication/RankingControls';
 import { searchHistoryKey } from './local-search-history';
@@ -46,6 +46,16 @@ export function DiscoverPapers(props: DiscoveryProps) {
   const mobile = useMobileViewport();
   const [order, setOrder] = usePaperOrder('original');
   const [hideSaved, setHideSaved] = useState(false);
+  const pubMedSelected = provider === 'Europe PMC' && sourceType === 'medline';
+  function selectSource(value: SearchProvider | 'pubmed') {
+    const source = value === 'pubmed' ? 'Europe PMC' : value;
+    if (source !== provider) setDocumentType(undefined);
+    if (source === 'Crossref') setOpenAccess(false);
+    setProvider(source);
+    setSourceType(value === 'pubmed' ? 'medline' : undefined);
+    setFailedRun(undefined);
+    setError('');
+  }
   function closeQuery() {
     setTool(undefined);
     requestAnimationFrame(() => searchInput.current?.focus());
@@ -58,7 +68,7 @@ export function DiscoverPapers(props: DiscoveryProps) {
     {requestKind === 'page' && <button type="button" className="text-button" onClick={cancelRequest}>Cancel page load</button>}
   </> : null;
   const searchSettings = <div className="search-settings">
-<label className="field"><span>Search source</span><select aria-label="Search source" data-tour="discover-filters" value={provider} disabled={busy} onChange={event => { const source = event.target.value as SearchProvider; setProvider(source); if (source === 'Crossref') setOpenAccess(false); setDocumentType(undefined); setSourceType(undefined); setFailedRun(undefined); setError(''); }}>{Object.entries(searchProviders).map(([source, value]) => <option key={source} value={source}>{value.label}</option>)}</select></label>
+<label className="field"><span>Search source</span><select aria-label="Search source" data-tour="discover-filters" value={pubMedSelected ? 'pubmed' : provider} disabled={busy} onChange={event => selectSource(event.target.value as SearchProvider | 'pubmed')}><option value="OpenAlex">{searchProviders.OpenAlex.label}</option><option value="Europe PMC">{searchProviders['Europe PMC'].label}</option><option value="pubmed">{pubMedSourceLabel}</option><option value="Crossref">{searchProviders.Crossref.label}</option></select></label>
 <OrderSelect label="Sort papers" labels={{ ...paperOrderLabels, original: 'Relevance · provider order' }} order={order} onChange={setOrder} />
   </div>;
 
@@ -85,14 +95,14 @@ export function DiscoverPapers(props: DiscoveryProps) {
           {embedded && project?.topic.trim() && <button type="button" className="text-button" disabled={busy} onClick={() => setQuery(project.topic.slice(0, 300))}>Use project topic as keywords</button>}
           {!mobile && searchSettings}
           <div className="search-tool-anchor"><SearchTools count={[year,openAccess,documentType,sourceType].filter(Boolean).length} onOpen={key=>setTool(tool===key?undefined:key)}/>{tool==='tips' && <HelpPopover title="Search tips" onClose={closeTool}>
-          <p className="muted">{searchProviders[provider].description}</p>
+          <p className="muted">{pubMedSelected ? 'Europe PMC retrieves PubMed records. Citation counts and available abstracts come from Europe PMC.' : searchProviders[provider].description}</p>
           <p>Pick two or three ideas from your question. Try a short keyword phrase such as “student housing insecurity” and record alternative terms in separate searches. Save promising sources and read the full text before relying on a finding.</p>
           <p>Each source starts with 20 records. Load additional pages when useful, up to 100 records per search. Different databases cover different publications. For a review, document the sources you searched and what they might miss.</p>
           <p>The search sends your keywords and filters to {provider}. Leave out confidential project or participant details.{provider === 'Crossref' && ' Crossref does not provide a reliable reading-access filter here; check the publisher or choose another source for open copies.'}</p>
           <External href={openAlexSearch.docsUrl}>OpenAlex advanced search guidance</External>
           {!embedded && <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setTool('query')}>Build an advanced query</button>}
         </HelpPopover>}</div>
-          <div className="applied-filters">{[year && ['From '+year,()=>setYear('')],openAccess && ['Open access',()=>setOpenAccess(false)],documentType && [documentType,()=>setDocumentType(undefined)],sourceType && [sourceType,()=>setSourceType(undefined)]].filter((chip): chip is [string,()=>void] => Array.isArray(chip)).map(([name,clear])=><button type="button" className="filter-chip" key={name} aria-label={'Remove filter '+name} onClick={clear}>{name} ×</button>)}</div>
+          <div className="applied-filters">{[year && ['From '+year,()=>setYear('')],openAccess && ['Open access',()=>setOpenAccess(false)],documentType && [documentType,()=>setDocumentType(undefined)],sourceType && [pubMedSelected ? 'PubMed records' : sourceType,()=>setSourceType(undefined)]].filter((chip): chip is [string,()=>void] => Array.isArray(chip)).map(([name,clear])=><button type="button" className="filter-chip" key={name} aria-label={'Remove filter '+name} onClick={clear}>{name} ×</button>)}</div>
         </form>
         {openProjects ? (
           <p>{project ? <>Searches and saved papers go to <strong>{project.title}</strong>.</> : 'Browse freely. Choose a project when you want to save papers.'}</p>
@@ -143,7 +153,7 @@ export function DiscoverPapers(props: DiscoveryProps) {
           {retryRun && <button type="button" className="button secondary" disabled={busy} onClick={retryFailedSearch}>{canRetryPage ? 'Retry this page' : 'Retry this search'}</button>}
           {canSwitchProvider && (['Crossref', 'Europe PMC'] as const).filter(source => source !== failedProvider).map(source =>
             <button key={source} type="button" className="button secondary" disabled={busy} onClick={() => searchAlternative(source)}>Search {source} instead</button>)}
-          <External href={officialPublicationSearchUrl(failedProvider, retryRun?.userQuery ?? query)}>Open keywords on {failedProvider}</External>
+          <External href={officialPublicationSearchUrl(failedProvider, retryRun && isPubMedSearch(retryRun) ? retryRun.executedQuery : retryRun?.userQuery ?? query)}>Open keywords on {failedProvider}</External>
         </div>
         {canSwitchProvider && <p className="muted">Switching starts a new search with these keywords. Provider-specific filters may change.</p>}
         {retryRun && <SearchRunDetails run={retryRun} />}
@@ -151,7 +161,7 @@ export function DiscoverPapers(props: DiscoveryProps) {
       {libraryFull && <p className="info-bar">Your project has reached its 2,000-source limit. You can still review and export the saved library.</p>}
       {results && (
         <section className="panel" aria-label="Search result controls">
-          <p role="status">{visible.length} of {results.papers.length} results shown for “{results.run.userQuery}”{project && ` · ${savedPapers.length} in your library`}</p>
+          <p role="status">{visible.length} of {results.papers.length} results shown for “{results.run.userQuery}”{isPubMedSearch(results.run) && ` · ${pubMedSourceLabel}`}{project && ` · ${savedPapers.length} in your library`}</p>
           {pageNotice && <p className="info-bar" role="status" ref={resultNotice} tabIndex={-1}>{pageNotice}</p>}
           {latestPageIds && <button type="button" className="button secondary" onClick={() => setLatestOnly(!latestOnly)}>{latestOnly ? 'Show all retrieved papers' : latestPageIds.size ? `View ${latestPageIds.size} newly loaded papers` : 'View latest page'}</button>}
           {newIds.size > 0 && <p role="status">{newIds.size} newly discovered records compared with your previous search snapshot. These may include older publications.</p>}
