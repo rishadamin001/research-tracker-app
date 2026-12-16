@@ -1,5 +1,6 @@
 'use client';
-import { SearchRadar } from './SearchRadar';
+import { SaveSearchButton } from './SearchRadar';
+import { SearchQueryBuilder } from './SearchQueryBuilder';
 import { usePublicationSearch, type DiscoveryProps } from './usePublicationSearch';
 import { paperResults } from './paperResults';
 import { matchingPaperTerms } from '@/lib/paper-relevance';
@@ -31,7 +32,7 @@ import './paper-search.css';
 
 export function DiscoverPapers(props: DiscoveryProps) {
   const { examples = true, project, update, notify, openProjects, onCreateForPaper, onNote, onScreen, onSaveToLibrary, isSavedToLibrary, embedded = false, proposedKeywords } = props;
-  const [tool, setTool] = useState<SearchTool>();
+  const [tool, setTool] = useState<SearchTool | 'query'>();
   const closeTool=useCallback(()=>setTool(undefined),[]);
   const [preview, setPreview] = useState<Paper>();
   const {
@@ -45,6 +46,10 @@ export function DiscoverPapers(props: DiscoveryProps) {
   const mobile = useMobileViewport();
   const [order, setOrder] = usePaperOrder('original');
   const [hideSaved, setHideSaved] = useState(false);
+  function closeQuery() {
+    setTool(undefined);
+    requestAnimationFrame(() => searchInput.current?.focus());
+  }
   const { libraryFull, findSavedPaper, papersInView, visible, savedPapers, savedPapersById } = paperResults(project?.papers ?? [], results?.papers ?? [], latestOnly ? latestPageIds : null, hideSaved, order);
   const nextPageControls = results?.run.nextPage && results.run.stopReason !== 'user-stopped' ? <>
     <button type="button" className="button secondary" disabled={busy} onClick={() => void loadNext()}>
@@ -61,13 +66,6 @@ export function DiscoverPapers(props: DiscoveryProps) {
     <>
       <section className="panel search-panel">
         <h2>{openProjects ? 'Find papers by topic, title, or keyword' : 'Find literature for your question'}</h2>
-        {!embedded && <SearchRadar key={project?.id ?? 'guest'} storageKey={'atlas-radar:' + (project?.id ?? 'guest')}
-          current={results?.run} apply={text => { setQuery(text); searchInput.current?.focus(); }} rerun={run => {
-            const options = searchOptionsFromRun(run), from = searchYear(run), open = searchOpenAccess(run);
-            setQuery(run.userQuery); setProvider(run.provider); setYear(from); setOpenAccess(open);
-            setDocumentType(options.documentType); setSourceType(options.sourceType);
-            void search(run.userQuery, from, open, run.provider, options);
-          }} />}
         <form role="search"  aria-label="Search for research papers" onSubmit={event => { event.preventDefault(); void search(query); }}>
           <div className="search-row">
             <Search size={21} aria-hidden="true" />
@@ -92,6 +90,7 @@ export function DiscoverPapers(props: DiscoveryProps) {
           <p>Each source starts with 20 records. Load additional pages when useful, up to 100 records per search. Different databases cover different publications. For a review, document the sources you searched and what they might miss.</p>
           <p>The search sends your keywords and filters to {provider}. Leave out confidential project or participant details.{provider === 'Crossref' && ' Crossref does not provide a reliable reading-access filter here; check the publisher or choose another source for open copies.'}</p>
           <External href={openAlexSearch.docsUrl}>OpenAlex advanced search guidance</External>
+          {!embedded && <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setTool('query')}>Build an advanced query</button>}
         </HelpPopover>}</div>
           <div className="applied-filters">{[year && ['From '+year,()=>setYear('')],openAccess && ['Open access',()=>setOpenAccess(false)],documentType && [documentType,()=>setDocumentType(undefined)],sourceType && [sourceType,()=>setSourceType(undefined)]].filter((chip): chip is [string,()=>void] => Array.isArray(chip)).map(([name,clear])=><button type="button" className="filter-chip" key={name} aria-label={'Remove filter '+name} onClick={clear}>{name} ×</button>)}</div>
         </form>
@@ -103,7 +102,10 @@ export function DiscoverPapers(props: DiscoveryProps) {
         {busy && !results && <div className="loading-paper" role="status"><strong>Retrieving papers from {provider}…</strong><i aria-hidden="true"/><i aria-hidden="true"/></div>}
         {!results && pageNotice && <p role="status">{pageNotice}</p>}
         <External href={searchWebsiteUrl(query)}>Search on Crossref</External>
-        {tool && tool!=='tips' && <AtlasDialog title={searchToolNames[tool]} sheet onClose={()=>setTool(undefined)}>
+        {tool==='query' && <AtlasDialog title="Build an advanced query" sheet onClose={closeQuery}>
+          <SearchQueryBuilder apply={text => { setQuery(text); closeQuery(); }} />
+        </AtlasDialog>}
+        {tool && tool!=='tips' && tool!=='query' && <AtlasDialog title={searchToolNames[tool]} sheet onClose={()=>setTool(undefined)}>
           {tool==='filters' && <>{mobile && searchSettings}<div className="filter-row">
             <label>
               Published from
@@ -157,6 +159,7 @@ export function DiscoverPapers(props: DiscoveryProps) {
             {nextPageControls}
             {results.run.nextPage && <button type="button" className="text-button" disabled={busy} onClick={() => { const run = { ...results.run, stopReason: results.run.stopReason === 'user-stopped' ? undefined : 'user-stopped' as const }; setResults({ ...results, run }); recordRun(run); }}>{results.run.stopReason === 'user-stopped' ? 'Resume page loading' : 'Stop here'}</button>}
             <button type="button" className="text-button" disabled={busy} onClick={() => { const fromYear = searchYear(results.run), onlyOpen = searchOpenAccess(results.run), options = searchOptionsFromRun(results.run); setQuery(results.run.userQuery); setProvider(results.run.provider); setYear(fromYear); setOpenAccess(onlyOpen); setDocumentType(options.documentType); setSourceType(options.sourceType); void search(results.run.userQuery, fromYear, onlyOpen, results.run.provider, options); }}>Refresh this search</button>
+            {!embedded && <SaveSearchButton key={project?.id ?? 'guest'} current={results.run} projectId={project?.id} notify={notify} />}
           </div>
           {results.run.stopReason === 'app-limit' && <p>Stopped at the 100-record app limit. Refine the query or continue on the official provider website.</p>}
           {results.run.stopReason === 'provider-end' && <p role="status">End of the results returned by {results.run.provider} for this search. Other databases may contain additional relevant papers.</p>}

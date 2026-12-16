@@ -91,26 +91,63 @@ test('daily plan, views, evidence, library and publication tools persist', async
   await button('Add section comment').click();
   await expect(page.getByText('Review sampling')).toBeVisible();
   await go('guide');
-  await page.getByText(/Discipline practice/).click();
-  await button('Compare with similar shops without the campaign').click();
-  await expect(page.getByText('Correct',{exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Learn by doing',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Atlas Academy',exact:true})).toBeVisible();
+  await expect(page.getByText(/Discipline practice/)).toHaveCount(0);
 });
 
-test('saved queries detect a previously unseen paper', async ({page}) => {
+test('Discover keeps saved searches and alert controls in Search history', async ({page}) => {
   let n=1;
-  await page.route('https://api.openalex.org/works?**', route => route.fulfill({json:{meta:{count:1},results:[
-    {id:'https://openalex.org/W'+n,display_name:'Result '+n+' mobility workers',doi:null,publication_year:2025,cited_by_count:1}
-  ]}}));
+  let requests=0;
+  await page.route('https://api.openalex.org/works?**', async route => {
+    requests++;
+    await route.fulfill({json:{meta:{count:1},results:[
+      {id:'https://openalex.org/W'+n,display_name:'Result '+n+' mobility workers',doi:null,publication_year:2025,cited_by_count:1},
+    ]}});
+  });
   await page.goto('./#paper-search');
-  await page.getByText(/Advanced query & saved/).click();
+  await expect(page.getByText(/Advanced query & saved searches/)).toHaveCount(0);
+  await expect(page.getByLabel('Required terms')).toHaveCount(0);
+  await page.getByRole('button',{name:'Search tips',exact:true}).click();
+  await page.getByRole('button',{name:'Build an advanced query'}).click();
   await page.getByLabel('Required terms').fill('mobility');
   await page.getByLabel('Alternatives, comma separated').fill('students,workers');
   await page.getByRole('button',{name:'Use query'}).click();
   await expect(page.getByLabel('Search literature',{exact:true})).toHaveValue('mobility AND (students OR workers)');
+  await expect(page.getByLabel('Search literature',{exact:true})).toBeFocused();
   await page.getByRole('button',{name:'Search papers',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Result 1 mobility workers'})).toBeVisible();
+  await page.getByRole('button',{name:'Save to Library',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Saved to Library',exact:true})).toBeDisabled();
   await page.getByRole('button',{name:'Save current search'}).click();
+  const history = page.getByRole('button',{name:'Search history',exact:true});
+  const saved = page.getByRole('button',{name:'Saved searches (1)',exact:true});
+  await history.click();
+  await expect(page.getByRole('button',{name:'Search activity (1)',exact:true})).toBeVisible();
+  await saved.click();
+  const dialog = page.getByRole('dialog',{name:'Saved searches'});
+  const watch = dialog.getByLabel('Watch for unseen papers');
   n=2;
-  await page.getByLabel('Check for new papers on opening').check();
+  await watch.check();
+  await expect(dialog.getByText(/1 unseen result · Result 2/)).toBeVisible();
+  await dialog.getByRole('button',{name:'Close Saved searches'}).click();
+  await expect(saved).toBeFocused();
+  const beforeReload = requests;
+  await page.clock.install();
   await page.reload();
-  await expect(page.getByText(/1 unseen result · Result 2/)).toBeVisible();
+  await expect(page.getByLabel('Search literature',{exact:true})).toBeVisible();
+  await page.clock.runFor(800);
+  expect(requests).toBe(beforeReload);
+  await history.click();
+  await saved.click();
+  await expect(watch).toBeChecked();
+  await watch.uncheck();
+  await expect(dialog.getByRole('button',{name:'Check again'})).toHaveCount(0);
+  await dialog.getByRole('button',{name:'Run saved search'}).click();
+  await expect(page.getByRole('heading',{name:'Result 2 mobility workers'})).toBeVisible();
+  await history.click();
+  await saved.click();
+  await expect(watch).not.toBeChecked();
+  await dialog.getByRole('button',{name:'Forget search'}).click();
+  await expect(dialog.getByText(/Save current search to add it here/)).toBeVisible();
 });

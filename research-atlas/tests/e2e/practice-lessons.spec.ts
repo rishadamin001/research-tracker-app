@@ -6,6 +6,9 @@ test('worked examples replace grading and preserve legacy progress in Focus mode
   await page.addInitScript(value => localStorage.setItem('atlas-practice-progress-v1', value), legacy);
   await page.goto('/#guide?topic=question');
   await setWorkspaceMode(page, 'expert');
+  await expect(page.getByRole('heading', { name: 'Learn by doing', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Atlas Academy', exact: true })).toBeVisible();
+  await expect(page.getByText(/Discipline practice/)).toHaveCount(0);
   const guides = page.getByRole('region', { name: 'Research guides' });
   await expect(guides.getByRole('article')).toHaveCount(9);
   const question = guides.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Frame a research question' }) });

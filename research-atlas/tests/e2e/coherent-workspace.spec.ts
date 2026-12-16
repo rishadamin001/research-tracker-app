@@ -38,6 +38,9 @@ test('seven destinations, project tabs, guided mode and returning home stay conn
 
 test('Discover exposes notebook and Publish groups conferences without a project', async ({ page }) => {
   await page.goto('/#paper-search');
+  await setWorkspaceMode(page,'expert');
+  await expect(page.getByLabel('Search literature',{exact:true})).toBeVisible();
+  await expect(page.getByText(/Advanced query & saved searches/)).toHaveCount(0);
   await page.getByRole('button', { name: 'Search history', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Search notebook', exact: true })).toBeVisible();
   await page.goto('/#publish-hub');
