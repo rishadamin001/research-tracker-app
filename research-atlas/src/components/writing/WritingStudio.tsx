@@ -123,7 +123,9 @@ export function WritingStudio({ defaultCitation, project, update, interfaceMode 
   } = useManuscriptExports(project, manuscriptTitle, docxStyle);
   const headings = sections.filter(item => manuscriptQuery.trim() && (item.title + ' ' + writingBody(project, item.id)).toLocaleLowerCase().includes(manuscriptQuery.trim().toLocaleLowerCase()));
   const matchesEarlier = Boolean(manuscriptQuery.trim() && project.manuscript.toLocaleLowerCase().includes(manuscriptQuery.trim().toLocaleLowerCase()));
-  const documentSearch = <details className="manuscript-outline-search"><summary>Search within this manuscript</summary>
+  const documentSearch = <details className="manuscript-outline-search" onToggle={event => {
+    if (event.currentTarget.open) event.currentTarget.querySelector<HTMLInputElement>('input')?.focus();
+  }}><summary><Search size={15} aria-hidden="true" /> Find in manuscript</summary>
     <label className="field"><span>Find text in manuscript</span><input type="search" value={manuscriptQuery} onChange={event => setManuscriptQuery(event.target.value)} /></label>
     {headings.map(item => <button className="text-button" key={item.id} onClick={() => { if (mobile) setShowOutline(false); openSection(item.id); }}>{item.title}</button>)}
     {matchesEarlier && <button className="text-button" onClick={() => { if (mobile) setShowOutline(false); openSection('legacy'); }}>Earlier freeform manuscript</button>}

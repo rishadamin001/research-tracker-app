@@ -65,6 +65,7 @@ test('source notes keep their context through writing, export and restoration on
   await page.getByRole('button', { name: 'Save changes', exact: true }).click();
   await expect(page.getByText(note, { exact: true })).toBeVisible();
   await expect(page.getByText(`Next step: ${finalAction}`, { exact: true })).toBeVisible();
+  await page.getByText(/^Find and filter entries/).click();
   await page.getByLabel('Find notebook entries', { exact: true }).fill('timetable');
   await expect(page.getByText('1 entry', { exact: true })).toBeVisible();
   await expect(page.getByText('Status: Done', { exact: true })).toBeVisible();

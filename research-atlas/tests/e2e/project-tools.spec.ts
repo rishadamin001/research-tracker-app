@@ -59,7 +59,7 @@ test('daily plan, views, evidence, library and publication tools persist', async
   await plan.click();
   await expect(page.getByLabel('Check sample')).toBeChecked();
   await page.getByRole('region',{name:'Today'}).getByRole('button',{name:'Open Evidence Desk'}).click();
-  await page.getByText(/Synthesis matrix ·/).click();
+  await page.getByText(/Compare findings ·/).click();
   await page.getByLabel('Commuters (2024)').check();
   await page.getByLabel('Residents (2024)').check();
   await page.getByLabel('Where do the findings disagree?').fill('Opposite effects');
@@ -86,7 +86,8 @@ test('daily plan, views, evidence, library and publication tools persist', async
   await button('Record status').click();
   await expect(page.getByText(/Submission timeline · 1/)).toBeVisible();
   await go('writing');
-  await page.getByText(/Equations, captions/).click();
+  await page.getByText(/^Insert or comment/).click();
+  await button('Add comment').click();
   await page.getByLabel('Comment',{exact:true}).fill('Review sampling');
   await button('Add section comment').click();
   await expect(page.getByText('Review sampling')).toBeVisible();

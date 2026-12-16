@@ -1,14 +1,15 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ArrowRight, Download, Search } from 'lucide-react';
 import { csvCell, matrixCsv, type Paper, type Project } from '@/lib/model';
-import { decisionLabels, evidenceLevelLabels, findingSummary, screeningEventLimit, canSupportGap } from '@/lib/evidence-ledger';
+import { decisionLabels, evidenceLevelLabels, findingSummary, screeningEventLimit } from '@/lib/evidence-ledger';
 import { download } from '@/lib/storage';
 import { orderPapers, paperOrderLabels } from '@/lib/ranking';
-import { EvidenceClaims, evidenceLedgerCsv, GapEvidence, PaperScreening, ScreeningCriteria } from './EvidenceLedger';
+import { EvidenceClaims, evidenceLedgerCsv, PaperScreening, ScreeningCriteria } from './EvidenceLedger';
 import { OrderSelect, PaperImpact, PaperOrderHelp, PublicationIdentity, usePaperOrder } from '@/components/shared/publication/RankingControls';
 import { defaultDeskSourceFilters, readDeskSourceFilters, replaceDeskPaper, saveDeskSourceFilters, type DeskSourceFilters } from '@/lib/evidence-desk';
 import { EvidenceSourceLinks } from './EvidenceSourceLinks';
 import './evidence-desk.css';
+import { GapExplorer } from './GapExplorer';
 
 export type EvidenceDeskProps = {
   project: Project;
@@ -69,7 +70,6 @@ export function EvidenceDesk({ project, update, mode, interfaceMode = 'guided', 
   const ordered = orderPapers(project.papers, order);
   const compareCount = Math.ceil(ordered.length / pageSize);
   const shownComparison = Math.min(comparisonPage, Math.max(0, compareCount - 1));
-  const supported = canSupportGap(project);
   function changeFilters(patch: Partial<DeskSourceFilters>) {
     const next = { ...filters, ...patch };
     setFilters(next);
@@ -143,7 +143,7 @@ export function EvidenceDesk({ project, update, mode, interfaceMode = 'guided', 
       </div>
       <ScreeningCriteria criteria={project.screeningCriteria ?? []} onChange={screeningCriteria => update({ screeningCriteria })} />
       <details className="panel"><summary>Compare sources and export evidence</summary><p>The view below shows up to 20 saved sources at a time. Exports include all records, including excluded sources and their decisions.</p><div className="button-row"><button type="button" className="button secondary" onClick={() => download('literature-matrix.csv', matrixCsv({ ...project, papers: ordered }), 'text/csv;charset=utf-8')}><Download size={15} aria-hidden="true" />Export matrix CSV</button><button type="button" className="button secondary" onClick={() => download('evidence-ledger.csv', evidenceLedgerCsv(project), 'text/csv;charset=utf-8')}>Export evidence claims</button><button type="button" className="button secondary" onClick={() => download('screening-history.csv', [['Source', 'Source ID', 'Recorded at', 'Stage', 'Decision', 'Reason', 'Criterion', 'Reviewer'], ...project.papers.flatMap(paper => (paper.screeningEvents ?? []).map(event => [paper.title, paper.id, event.at, event.stage, event.decision, event.reason, event.criterion?.rule, event.reviewer]))].map(row => row.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8')}>Export screening history</button></div><div className="desk-comparison" role="region" tabIndex={0} aria-label="Evidence comparison table"><table><caption>Evidence comparison · {ordered.length} saved sources</caption><thead><tr>{['Source', 'Selection', 'Methods', 'Finding', 'Locator', 'Limitations'].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead><tbody>{ordered.slice(shownComparison * pageSize, (shownComparison + 1) * pageSize).map((paper, index) => { const finding = findingSummary(paper); return <tr key={`${shownComparison}:${index}`}><th scope="row">{paper.title}</th><td>{decisionLabels[paper.decision]}</td><td>{paper.methods || 'Not recorded'}</td><td>{finding.text || 'Not recorded'}</td><td>{finding.locator || 'Not recorded'}</td><td>{paper.limitations || 'Not recorded'}</td></tr>; })}</tbody></table></div>{compareCount > 1 && <nav className="button-row" aria-label="Evidence comparison pages"><button type="button" className="button secondary" disabled={!shownComparison} onClick={() => setComparisonPage(shownComparison - 1)}>Previous comparison</button><span>{shownComparison + 1} / {compareCount}</span><button type="button" className="button secondary" disabled={shownComparison + 1 === compareCount} onClick={() => setComparisonPage(shownComparison + 1)}>Next comparison</button></nav>}</details>
-      <details className="panel" open={mode === 'extract'}><summary>Candidate gap and conflicting evidence</summary><p>A limited or unsuccessful search cannot establish that a gap exists. State a scoped possibility and connect records that support and challenge it.</p><label className="field"><span>Candidate gap and supporting / conflicting evidence</span><textarea rows={4} maxLength={20000} value={project.gap} onChange={event => update({ gap: event.target.value })} /></label><GapEvidence papers={project.papers} /><label className="field"><span>What has not been searched?</span><textarea rows={3} maxLength={20000} value={project.gapSearchLimits} onChange={event => update({ gapSearchLimits: event.target.value })} /></label><label className="field"><span>Review state</span><select value={project.gapStatus} onChange={event => update({ gapStatus: event.target.value as Project['gapStatus'] })}><option value="idea">Provisional idea</option><option value="search underway">Search underway</option><option value="evidence-supported candidate" disabled={!supported}>Evidence-supported candidate</option><option value="human-reviewed candidate" disabled={!supported}>Human-reviewed candidate</option><option value="contradicted">Contradicted by evidence</option><option value="needs-update">Needs review</option></select></label><p className="muted">States describe your review record, not a verified claim of novelty. Supporting states require a kept source and a reviewed claim beyond metadata.</p></details>
     </>}
+    <GapExplorer project={project} update={update} guided={guided} expanded={mode === 'extract'} />
   </section>;
 }

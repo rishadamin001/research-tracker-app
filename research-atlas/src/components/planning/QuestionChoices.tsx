@@ -33,10 +33,10 @@ export function ObjectiveChoices({ project, apply }: { project: Project; apply: 
     {items.length > 0 && <ol aria-label="Recorded objectives" className="guided-records">{items.map((item, index) => <li key={index}>
       {editing === index ? <label className="field"><span>Objective {index + 1}</span><input value={item} maxLength={20000} onChange={event => save(items.map((entry, i) => i === index ? event.target.value : entry))} /></label> : <p>{item || 'Blank line'}</p>}
       <div className="button-row">
-        <button type="button" className="text-button" onClick={() => edit(editing === index ? undefined : index)}>{editing === index ? 'Done' : 'Edit'}<span className="sr-only"> objective {index + 1}</span></button>
-        <button type="button" className="text-button" disabled={index === 0} onClick={() => move(index, -1)}>Move up<span className="sr-only"> objective {index + 1}</span></button>
-        <button type="button" className="text-button" disabled={index === items.length - 1} onClick={() => move(index, 1)}>Move down<span className="sr-only"> objective {index + 1}</span></button>
-        <button type="button" className="text-button" onClick={() => { edit(undefined); save(items.filter((_, i) => i !== index)); }}>Remove<span className="sr-only"> objective {index + 1}</span></button>
+        <button type="button" className="text-button" aria-label={`${editing === index ? 'Done' : 'Edit'} objective ${index + 1}`} onClick={() => edit(editing === index ? undefined : index)}>{editing === index ? 'Done' : 'Edit'}</button>
+        <button type="button" className="text-button" aria-label={`Move up objective ${index + 1}`} disabled={index === 0} onClick={() => move(index, -1)}>Move up</button>
+        <button type="button" className="text-button" aria-label={`Move down objective ${index + 1}`} disabled={index === items.length - 1} onClick={() => move(index, 1)}>Move down</button>
+        <button type="button" className="text-button" aria-label={`Remove objective ${index + 1}`} onClick={() => { edit(undefined); save(items.filter((_, i) => i !== index)); }}>Remove</button>
       </div>
     </li>)}</ol>}
     <details><summary>Add a custom objective</summary><PlanningTextField label="Custom objective" value={custom} onChange={setCustom} />

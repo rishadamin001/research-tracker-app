@@ -50,6 +50,7 @@ test('screening keeps dated reasons and linked evidence survives reload', async 
   await page.getByRole('button', { name: 'Save evidence claim' }).click();
   await page.getByRole('button', { name: 'Mark claim reviewed' }).click();
   await page.getByLabel('Role in the candidate gap').selectOption('challenges');
+  await page.getByText('Record search limits or write manually', { exact: true }).click();
   await page.getByLabel('What has not been searched?').fill('Conference proceedings remain to be checked.');
   await expect(page.getByText('Housing interviews · Full text · Table 2, page 8', { exact: true })).toBeVisible();
   const downloading = page.waitForEvent('download');

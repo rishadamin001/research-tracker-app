@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { History } from 'lucide-react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { versionLimit, type Project } from '@/lib/model';
 import { compareVersion, restoreVersion, saveVersion } from '@/lib/manuscript-versions';
@@ -16,7 +17,9 @@ type Props = {
 export function ManuscriptVersions(props: Props) {
   const [open, setOpen] = useState(false);
   return <>
-    <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setOpen(true)}>Manuscript versions</button>
+    <button type="button" className="button secondary small" aria-label="Manuscript versions" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <History size={16} aria-hidden="true" /> Versions
+    </button>
     {open && <AtlasDialog title="Manuscript versions" sheet onClose={() => setOpen(false)}>
       <VersionPanel {...props} />
     </AtlasDialog>}

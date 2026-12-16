@@ -49,10 +49,10 @@ export function ResearchTopicForm({ project, update, next, interfaceMode = 'guid
           </details>
           {visible.length > 0 && <ul className="guided-records" aria-label="Topic shortlist">{visible.map(item => <li key={item}>
             <strong>{item}</strong><div className="button-row">
-              <label><input type="checkbox" checked={selected.includes(item)} disabled={selected.length === 3 && !selected.includes(item)}
-                onChange={event => compare(event.target.checked ? [...selected,item] : selected.filter(value => value !== item))} /> Compare <span className="sr-only">{item}</span></label>
-              <button type="button" className="text-button" onClick={() => { if (!project.topic || project.topic === item || window.confirm('Replace your working topic with this idea?')) update({topic:item}); }}>Use as working topic<span className="sr-only"> {item}</span></button>
-              <button type="button" className="text-button" onClick={() => update({topicIdeas:shortlist.filter(value => value !== item).join('\n')})}>Remove<span className="sr-only"> {item}</span></button>
+              <label className="checkbox"><input type="checkbox" aria-label={`Compare ${item}`} checked={selected.includes(item)} disabled={selected.length === 3 && !selected.includes(item)}
+                onChange={event => compare(event.target.checked ? [...selected,item] : selected.filter(value => value !== item))} /> Compare</label>
+              <button type="button" className="text-button" aria-label={`Use as working topic ${item}`} onClick={() => { if (!project.topic || project.topic === item || window.confirm('Replace your working topic with this idea?')) update({topic:item}); }}>Use as working topic</button>
+              <button type="button" className="text-button" aria-label={`Remove ${item}`} onClick={() => update({topicIdeas:shortlist.filter(value => value !== item).join('\n')})}>Remove</button>
             </div>
           </li>)}</ul>}
           {selected.length >= 2 && <section aria-label="Topic feasibility comparison">

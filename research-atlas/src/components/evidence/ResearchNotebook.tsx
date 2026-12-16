@@ -236,8 +236,9 @@ export function ResearchNotebook({ project, onSaveNotes, initialPaperId, guided 
       </details>
     </section>
 
-    <section className="panel" aria-labelledby="notebook-entries-title">
+    {entries.length > 0 && <section className="panel" aria-labelledby="notebook-entries-title">
       <h2 ref={resultsHeading} id="notebook-entries-title" tabIndex={-1}>Notebook entries</h2>
+      <details open={entries.length >= 8 || undefined}><summary>Find and filter entries{(query || kind || paperFilter) && ' · active filters'}</summary>
       <div className="notebook-filters">
         <label className="field">
           <span>Find notebook entries</span>
@@ -264,8 +265,9 @@ export function ResearchNotebook({ project, onSaveNotes, initialPaperId, guided 
           </select>
         </label>}
       </div>
+      </details>
       <p role="status">{matching.length} {matching.length === 1 ? 'entry' : 'entries'}</p>
-      {!matching.length && <p>{entries.length ? 'No entries match these filters.' : 'Add an interpretation or a question to begin your notebook.'}</p>}
+      {!matching.length && <p>No entries match these filters.</p>}
       <ul className="notebook-entries">
         {matching.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map(entry => <li key={entry.key}>
           <div className="notebook-entry-heading">
@@ -295,6 +297,6 @@ export function ResearchNotebook({ project, onSaveNotes, initialPaperId, guided 
         <button type="button" className="button secondary" disabled={currentPage + 1 === pages}
           onClick={() => { setPage(currentPage + 1); resultsHeading.current?.focus(); }}>Next entries</button>
       </nav>}
-    </section>
+    </section>}
   </section>;
 }

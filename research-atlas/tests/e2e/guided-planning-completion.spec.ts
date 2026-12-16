@@ -59,6 +59,6 @@ test('guided planning saves editable choices and keeps custom research text', as
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [320, 360, 390, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
