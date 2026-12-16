@@ -1,10 +1,12 @@
 # Research Atlas development status
 
-## 0.38.0 Focused discovery · Pages verification pending
+## 0.38.0 Focused discovery · shipped
 
 - [PR #56](https://github.com/rishadamin001/research-tracker-app/pull/56) prioritizes pagination, groups search actions and paper metadata, retains visible retraction/access information, and adds guided notebook entry and optional submission drafts. Existing citations, projects, search provenance, backups and manuscript functionality are preserved.
-- The [corrected required gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49842564801) passed 615 browser cases with one skip. The original regression in Back-scroll was fixed by preserving the empty-search activity entry. The production recovery check exercises the guided notebook and unchanged backup/restore workflow.
-- Merged as `3d668d7e2d76a85e28bce3a533a9af8d11d53e87`. Next action: check the [Pages workflow](https://github.com/rishadamin001/research-tracker-app/actions/runs/49852253665), then verify exact public metadata, desktop/mobile workflows and real provider searches. Keep Android PR #48 untouched.
+- The [corrected required gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49842564801) and [Pages workflow](https://github.com/rishadamin001/research-tracker-app/actions/runs/49852253665) each passed 615 browser cases and one skip. Pages deployed `3d668d7e2d76a85e28bce3a533a9af8d11d53e87`. The Back-scroll regression was fixed by preserving the empty-search activity entry.
+- Fresh [public Discover](https://rishadamin001.github.io/research-tracker-app/#paper-search) sessions confirmed the exact release metadata, preview focus restoration, saving into Library, and pagination at 320, 360, 390, 768, 1280 and 1440 CSS pixels using controlled provider responses. The production recovery smoke confirmed Journey resume, question draft persistence, notebook inclusion in backups, complete restore and offline reopening without console errors.
+- Real public searches returned 20 records each from OpenAlex, Crossref, Europe PMC and PubMed via Europe PMC. PubMed returned HTTP 200 with `SRC:MED` and MED-source records on desktop after a retry and on mobile emulation. The [separate merged provider workflow](https://github.com/rishadamin001/research-tracker-app/actions/runs/49852256682) saw an intermittent Europe PMC timeout. Public screenshots and the recovery report are in `outputs/atlas-beginner-discovery`.
+- Release sequence complete. Android PR #48 remains separate.
 
 ## 0.37.0 Beginner project planning · shipped
 
