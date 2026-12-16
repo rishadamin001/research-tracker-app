@@ -1,12 +1,22 @@
 # Research Atlas development status
 
-## 0.34.0 Conference publication intelligence · release candidate
+## 0.34.1 Learn and Discover interface cleanup · release candidate
+
+- Learn opens directly on Learn by doing and Atlas Academy. The removed Discipline Practice panel had no persisted state. Academy lessons, progress and research guides retain their existing data and entry points.
+- Discover prioritizes the paper search form. Search tips offers the optional query builder. Successful searches can still be saved from results, and Search history opens the existing device-local saved searches with run, watch and forget actions. Watched checks run only in the opened Saved searches dialog and are canceled when it closes.
+- Typecheck, lint, production build and ten focused desktop/mobile browser cases passed. Before-and-after screenshots were inspected in `outputs/atlas-interface-cleanup`.
+- Next action: run the separate PR gate, then merge, deploy and verify the public patch.
+
+## 0.34.0 Conference publication intelligence · shipped
 
 - Conference cards show two evidence-backed publication relationships, with local marks or initials and full conditions in details. Filters separate publisher, outlet, role and edition from indexing database and evidence. Publication strength, current-edition opportunities and remote presentation have explicit sorts.
 - The collector preserves compatible publication and indexing evidence. The candidate has 14 upcoming events with current-edition opportunities versus 11, including 11 Bangladesh events versus nine. Six events carry historical evidence, four of them DBLP records for earlier editions. Independent exact-edition coverage remains unavailable. See [coverage and checked sources](docs/CONFERENCE-COVERAGE.md).
 - Focused typecheck, lint, eight conference unit cases, 13 collector cases and eight desktop/mobile browser cases passed during development. Candidate screenshots are in `outputs/atlas-034-publication`. Physical OnePlus verification remains outstanding.
 - [PR #51](https://github.com/rishadamin001/research-tracker-app/pull/51) first hit one shared identity regression reproduced across engines. The existing literature tests require an Elsevier badge for `Elsevier BV`. Restored vetted legal-name aliases while keeping the local asset allowlist. The [independent provider probe](https://github.com/rishadamin001/research-tracker-app/actions/runs/49726466636/attempts/2) recovered OpenAlex but recorded a Europe PMC network failure on page two. The fixture release gate still applies.
-- Next action: run the PR release gate, merge and verify 0.34.0 on GitHub Pages. After public verification, branch from verified main for the separate Learn and Discover cleanup. Leave Play PR #48 untouched.
+- Corrected revision `2404c69881a5adb49be64e4b91dd2497378fc062` passed the [PR gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49729256351). [PR #51](https://github.com/rishadamin001/research-tracker-app/pull/51) merged as `ec4a8beac18a5b2682f028c71d44671c65f430df`. The [Pages release](https://github.com/rishadamin001/research-tracker-app/actions/runs/49732888119) also passed. Both gates ran 607 passing browser cases, one skip, 13 collector cases and four account cases. The [live provider probe](https://github.com/rishadamin001/research-tracker-app/actions/runs/49732887991) passed on the merged commit.
+- [The production refresh](https://github.com/rishadamin001/research-tracker-app/actions/runs/49732960144) succeeded and published 63 source partitions in `ff4a0e462e081f6ad479f749404c65918a33727c`. Verified the raw public feed contains the new GAU, IUB and AOM publication routes. The daily schedule remains 10:23 Dhaka time.
+- Verified exact 0.34.0 build metadata, publisher/outlet/edition and DBLP filters, details focus, calendar and saved tracker in fresh [public-site](https://rishadamin001.github.io/research-tracker-app/#conferences) desktop and mobile sessions. Four live browser cases passed. A 320 px dark session with 125% text had no horizontal overflow. Public screenshots are in `outputs/atlas-034-publication`.
+- Next action: the separate Learn and Discover interface cleanup. Leave Play PR #48 untouched.
 
 ## 0.33.0 Bangladesh-first Conference Finder · shipped
 

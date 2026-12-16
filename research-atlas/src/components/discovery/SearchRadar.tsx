@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
+import { Bookmark } from 'lucide-react';
 import { z } from 'zod';
 import { searchRunSchema, type SearchRun } from '@/lib/search-provenance';
 import { searchOptionsFromRun } from '@/lib/search-options';
 import { runPublicationSearch, searchOpenAccess, searchYear } from '@/lib/search-publications';
 import { useDeviceSetting } from '../shared/useDeviceSetting';
+import { AtlasDialog } from '../shared/AtlasDialog';
 
 const saved = z.array(z.object({ run: searchRunSchema, watch: z.boolean(), seen: z.array(z.string()).max(500) })).max(15);
 type Watch = z.infer<typeof saved>[number];
+const useSavedSearches = (projectId?: string) => useDeviceSetting('atlas-radar:' + (projectId ?? 'guest'), saved, []);
 
-function Alert({ item, open }: { item: Watch; open: () => void }) {
+function Alert({ item }: { item: Watch }) {
   const [status, report] = useState('Checking first page…');
   const [retry, repeat] = useState(0);
   useEffect(() => {
@@ -23,38 +26,49 @@ function Alert({ item, open }: { item: Watch; open: () => void }) {
     }, 500);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [item, retry]);
-  return <article><strong>{item.run.userQuery}</strong><p role="status">{status}</p>
-    <button className="text-button" onClick={open}>Open results</button> <button className="text-button" onClick={() => repeat(n => n+1)}>Check again</button></article>;
+  return <><p role="status">{status}</p>
+    <button type="button" className="text-button" onClick={() => { report('Checking first page…'); repeat(n => n+1); }}>Check again</button></>;
 }
 
-export function SearchRadar({ storageKey, current, apply, rerun }: {
-  storageKey: string; current?: SearchRun; apply: (query: string) => void; rerun: (run: SearchRun) => void;
+export function SaveSearchButton({ projectId, current, notify }: {
+  projectId?: string; current: SearchRun; notify: (message: string) => void;
 }) {
-  const [items, save, error] = useDeviceSetting(storageKey, saved, []);
-  const [terms, set] = useState(['','','','']);
-  const [all, any, exact, exclude] = terms.map(t => t.trim().replace(/["()]/g, ''));
-  const alternatives = any.split(',').map(s => s.trim()).filter(Boolean);
-  const query = [all, alternatives.length && '(' + alternatives.join(' OR ') + ')', exact && '"' + exact + '"'].filter(Boolean).join(' AND ') + (exclude ? ' NOT (' + exclude + ')' : '');
+  const [items, save, error] = useSavedSearches(projectId);
+  return <><button type="button" className="button secondary small" disabled={!!current.error} onClick={() => {
+    const match = items.find(i => i.run.provider === current.provider && i.run.userQuery === current.userQuery && JSON.stringify(i.run.filters) === JSON.stringify(current.filters));
+    const entry = { run: current, watch: match?.watch ?? false, seen: [...new Set([...(match?.seen ?? []), ...(current.resultIds ?? [])])].slice(-500) };
+    const remaining = items.filter(item => item !== match);
+    if (remaining.length >= 15) {
+      notify('Saved searches is full. Forget a search in Search history before saving another.');
+      return;
+    }
+    if (save([entry, ...remaining])) notify('Search saved. Manage it in Search history.');
+  }}>Save current search</button>{error && <p role="alert">{error}</p>}</>;
+}
+
+export function SearchRadar({ projectId, rerun }: { projectId?: string; rerun: (run: SearchRun) => void }) {
+  const [items, save, error] = useSavedSearches(projectId);
+  const [open, setOpen] = useState(false);
   const watches = items.filter(item => item.watch);
   return <>
-    {watches.map(item => <Alert key={item.run.id} item={item} open={() => rerun(item.run)} />)}
-    <details className="atlas-tools"><summary>Advanced query & saved searches ({items.length})</summary>
-      <div className="tool-grid">{['Required terms', 'Alternatives, comma separated', 'Exact phrase', 'Exclude terms'].map((label,i) =>
-        <label className="field" key={label}>{label}<input maxLength={150} value={terms[i]} onChange={e => set(terms.map((v,j) => i === j ? e.target.value : v))} /></label>)}</div>
-      <p>{query}</p><p>Enter at least three characters in Required terms. Atlas sends those terms to the provider and filters each returned page by title and abstract on this device.</p>
-      <button className="button secondary" disabled={all.length < 3 || /\b(AND|OR|NOT)\b|[*]/.test(all) || query.length > 300} onClick={() => apply(query)}>Use query</button>
-      <p>Save a completed search with filters on this device. Alerts rerun the first page with its provider when you open Discover. Unseen records can include older papers. Save again to update the baseline.</p>
-      <button className="button" disabled={!current || !!current.error} onClick={() => {
-        if (!current) return;
-        const match = items.find(i => i.run.provider === current.provider && i.run.userQuery === current.userQuery && JSON.stringify(i.run.filters) === JSON.stringify(current.filters));
-        save([{run: current, watch: match?.watch ?? false, seen: [...new Set([...(match?.seen ?? []), ...(current.resultIds ?? [])])].slice(-500)}, ...items.filter(i => i !== match)]);
-      }}>Save current search</button>
-      {items.map(item => <article key={item.run.id}><strong>{item.run.provider} · {item.run.userQuery}</strong><p>{item.run.filters.join(' · ')}</p>
-        <label><input type="checkbox" checked={item.watch} disabled={!item.watch && watches.length >= 3}
-          onChange={() => save(items.map(i => i === item ? {...i, watch: !i.watch} : i))} />Check for new papers on opening</label>
-        <button className="button secondary" onClick={() => rerun(item.run)}>Run saved search</button> <button className="text-button" onClick={() => save(items.filter(i => i !== item))}>Forget search</button>
+    <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <Bookmark size={16} aria-hidden="true" />Saved searches ({items.length})
+    </button>
+    {open && <AtlasDialog title="Saved searches" sheet onClose={() => setOpen(false)}>
+      {items.length ? <p className="muted">Watched searches check their first page while this window is open. Results you haven’t seen may include older papers.</p>
+        : <p>Run a paper search and choose Save current search to add it here.</p>}
+      {items.map(item => <article className="audit" key={item.run.id}>
+        <strong>{item.run.provider} · {item.run.userQuery}</strong>
+        {item.run.filters.length > 0 && <p>{item.run.filters.join(' · ')}</p>}
+        <label className="checkbox"><input type="checkbox" checked={item.watch} disabled={!item.watch && watches.length >= 3}
+          onChange={() => save(items.map(i => i === item ? {...i, watch: !i.watch} : i))} />Watch for unseen papers</label>
+        {item.watch && <Alert item={item} />}
+        <div className="button-row">
+          <button type="button" className="button secondary small" onClick={() => { setOpen(false); rerun(item.run); }}>Run saved search</button>
+          <button type="button" className="text-button" onClick={() => save(items.filter(i => i !== item))}>Forget search</button>
+        </div>
       </article>)}
       {error && <p role="alert">{error}</p>}
-    </details>
+    </AtlasDialog>}
   </>;
 }
