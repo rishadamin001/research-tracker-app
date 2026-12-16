@@ -5,6 +5,13 @@
 - Scope and sequence are recorded in [the UX inventory](docs/BEGINNER-UX-REDESIGN.md). Release A introduces reusable accessible choice cards, choice-first Journal Match, Venue Finder actions and comparison, and About information under Privacy & data. User-entered drafts and venue checks keep their existing models.
 - Branch `codex/beginner-publishing`. Next action is focused browser verification and the mandatory release workflow for Release A. Releases B and C remain queued in the inventory.
 
+## Beginner-first redesign · local planning and discovery candidates
+
+- Release B (0.37.0), `codex/beginner-planning` at `3ab62ded6e91805510fd1ea1bcd21abb0647dcd3`. Guided project choices, editable question framing, methods choices, a deadline-based timeline, prioritized readiness and an editable decision log are implemented. Typecheck, lint and all ten focused desktop/mobile guidance and planner cases passed across the targeted runs. Candidate screenshots verified question revision, timeline adjustment and decision persistence.
+- Release C (0.38.0), `codex/beginner-discovery` implementation `b1365052abb15af07bf472b6b998e1f3f99a2934`. Prioritizes pagination, groups search actions, preserves visible retraction/access and ranking information, and progressively reveals paper metadata, note composition and submission drafts. Typecheck and lint passed. Focused browser verification is in progress.
+- Release A is [PR #54](https://github.com/rishadamin001/research-tracker-app/pull/54), head `81459e3bcc70e91d3efa98497506e952ba683e66`, required [gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49828292489). The separate [provider probe retry](https://github.com/rishadamin001/research-tracker-app/actions/runs/49828292516/attempts/2) passed Europe PMC mobile but timed out on its desktop first page.
+- Next action: check PR #54's required gate. After it passes, merge using the established Pages-triggering commit title, confirm the Pages deployment, and run the public publishing smoke. Then publish B and C in order through the same gate, confirming each exact live commit. Keep Android PR #48 untouched.
+
 ## 0.35.0 PubMed discovery · shipped
 
 - Paper Search now offers PubMed records via the existing Europe PMC `SRC:MED` collection. Search logs, saved searches, paging, and portable backups keep Europe PMC provenance. Records outside the selected collection are rejected.
