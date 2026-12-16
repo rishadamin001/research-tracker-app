@@ -1,11 +1,14 @@
 # Research Atlas development status
 
-## Scholarly database integration · review candidate
+## 0.35.0 PubMed discovery · shipped
 
 - Paper Search now offers PubMed records via the existing Europe PMC `SRC:MED` collection. Search logs, saved searches, paging, and portable backups keep Europe PMC provenance. Records outside the selected collection are rejected.
 - The isolated feasibility probe returned readable PubMed results via Europe PMC after an initial timeout. NCBI ESearch, ESummary and EFetch returned readable HTTP 200 in Node and Chromium. Semantic Scholar returned anonymous HTTP 429 for search and DOI lookup in Node, and Chromium could not read those responses. The application continues to link out to Google Scholar, ResearchGate and Semantic Scholar. See [API feasibility and test findings](docs/SCHOLARLY-API-FEASIBILITY.md).
 - Typecheck, lint, production build, 21 focused unit cases and eight desktop/mobile browser cases passed. Rendered selector screenshots are in `outputs/atlas-pubmed-discovery`.
-- Next action: review the PubMed selector and release checks. Deployment requires owner approval. Semantic Scholar needs an approved access method and a reliable keyed trial before production integration.
+- The owner approved release. [PR #53](https://github.com/rishadamin001/research-tracker-app/pull/53) passed the [required gate](https://github.com/rishadamin001/research-tracker-app/actions/runs/49779496315) and [live provider checks](https://github.com/rishadamin001/research-tracker-app/actions/runs/49779496427), and merged as `3dbc339befa5b341dc79557e0402e4302e8a71ea`. The gate passed 607 browser cases with one skip, 166 frontend tests, 10 backend tests, 13 collector tests and four account cases.
+- The [Pages release](https://github.com/rishadamin001/research-tracker-app/actions/runs/49783453925) passed the same full gate and deployed the exact merge commit. The [merged live-provider checks](https://github.com/rishadamin001/research-tracker-app/actions/runs/49783453685) also passed.
+- Verified `0.35.0` and the exact merge commit in fresh Chromium sessions on [public Paper Search](https://rishadamin001.github.io/research-tracker-app/#paper-search). The selector showed PubMed records · via Europe PMC. The scoped Hypothyroidism query used `SRC:MED` and returned 20 papers over HTTP 200. OpenAlex, Crossref and broad Europe PMC each returned 20 papers over HTTP 200. The screenshot and smoke report are in `outputs/atlas-pubmed-discovery`.
+- Release verified. Semantic Scholar still needs an approved access method and a reliable keyed trial before production integration.
 
 ## 0.34.1 Learn and Discover interface cleanup · shipped
 
