@@ -13,6 +13,7 @@ const files = [
   /^data\/ccfddl-LICENSE\.txt$/,
   /^data\/conferences-v1\.json$/,
   /^data\/journal-quartiles-\d+\.json$/,
+  /^data\/scholar-bengio\.jpg$/,
   /^publisher-marks\/[\w-]+\.svg$/,
   /^research-tools\/[\w-]+\.png$/,
 ];
@@ -49,5 +50,8 @@ assert.equal(schema.isAccessibleForFree, true);
 const preview = await readFile(join(root, 'social-preview.jpg'));
 assert.equal(preview.readUInt16BE(0), 0xffd8);
 assert.ok(preview.length < 200_000);
+const portrait = await readFile(join(root, 'data/scholar-bengio.jpg'));
+assert.equal(portrait.readUInt16BE(0), 0xffd8);
+assert.ok(portrait.length < 50_000);
 await import('./check-production-policy.mjs');
 console.log('Verified guest-only Pages files.');
