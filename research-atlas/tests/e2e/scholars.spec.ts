@@ -21,9 +21,13 @@ async function mockScholars(page: Page) {
   } }));
   await page.route('https://api.openalex.org/**', route => {
     const { pathname, searchParams } = new URL(route.request().url());
+    if (pathname === '/autocomplete/institutions') return route.fulfill({ json: { results: [{ id: university.id, display_name: university.display_name, external_id: ror, hint: 'Dhaka, Bangladesh' }] } });
+    if (pathname === '/autocomplete/authors') return route.fulfill({ json: { results: [{ id: 'https://openalex.org/A5086198262', display_name: 'Yoshua Bengio', hint: 'Université de Montréal' }] } });
+    if (pathname === '/autocomplete/topics') return route.fulfill({ json: { results: [topic] } });
     if (pathname === '/institutions') return route.fulfill({ json: { results: [university] } });
     if (pathname === '/authors') return route.fulfill({ json: { meta: { count: 2 }, results: [researcher, { ...researcher, id: 'https://openalex.org/A2', orcid: null }] } });
-    if (pathname === '/authors/A1') return route.fulfill({ json: researcher });
+    if (pathname === '/authors/A1') return route.fulfill({ json: { ...researcher, counts_by_year: [{ year: 2024, works_count: 3, cited_by_count: 10 }] } });
+    if (pathname === '/authors/A5086198262') return route.fulfill({ json: { ...researcher, id: 'https://openalex.org/A5086198262', display_name: 'Yoshua Bengio', orcid: 'https://orcid.org/0000-0002-9322-3515' } });
     if (pathname === '/topics') return route.fulfill({ json: { results: [topic] } });
     if (pathname === '/works') {
       if (searchParams.get('filter')?.includes('from_publication_date')) return route.fulfill({ json: { meta: { count: 1 }, results: [work(1)] } });
@@ -34,7 +38,7 @@ async function mockScholars(page: Page) {
 }
 
 async function search(page: Page, label: string, input: string) {
-  const searchBox = page.getByRole('searchbox', { name: label });
+  const searchBox = page.getByRole('combobox', { name: label });
   await searchBox.fill(input);
   await searchBox.press('Enter');
 }
@@ -51,10 +55,12 @@ test('Scholars resolves an institution, opens a distinct author, pages and saves
   await profile.click();
   await expect(page.getByRole('link', { name: 'ORCID · 0000-0002-1825-0097' })).toBeVisible();
   await expect(page.getByText('University of Dhaka · 2021, 2022')).toBeVisible();
+  await page.getByRole('button', { name: 'Metrics', exact: true }).click();
   await page.getByRole('button', { name: 'Analyze portfolio' }).click();
   await expect(page.getByText('Complete OpenAlex retrieval')).toBeVisible();
   await expect(page.getByText('ranking-2026-r1', { exact: false })).toBeVisible();
   await expect(page.getByLabel('POSI Citation Quartile counts and shares')).toContainText('C-Q1');
+  await page.getByRole('button', { name: 'Publications', exact: true }).click();
   const paper = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Urban canopy study 1' }) });
   await paper.getByRole('button', { name: 'Preview paper' }).click();
   const dialog = page.getByRole('dialog', { name: 'Paper preview' });
@@ -71,15 +77,18 @@ test('Scholars resolves an institution, opens a distinct author, pages and saves
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Alex Rahman', exact: true })).toBeVisible();
   await page.reload();
+  await page.getByRole('button', { name: 'Publications', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Saved to Library' })).toBeDisabled();
   await page.goto('./#library');
   await expect(page.getByText('Urban canopy study 1', { exact: true }).first()).toBeVisible();
   await page.goto('./#paper-search?section=scholars&author=A1');
+  await page.getByRole('button', { name: 'Publications', exact: true }).click();
   await page.getByRole('button', { name: 'Save paper to a new project' }).click();
   await page.getByLabel('Working title').fill('Urban Forestry Study');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.getByText('Urban canopy study 1', { exact: true }).first()).toBeVisible();
   await page.goto('./#paper-search?section=scholars&author=A1');
+  await page.getByRole('button', { name: 'Publications', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Saved to project' })).toBeDisabled();
 });
 
@@ -95,6 +104,7 @@ test('interrupted publications remain usable across rate limit, offline and retr
     return route.fallback();
   });
   await page.goto('./#paper-search?section=scholars&author=A1');
+  await page.getByRole('button', { name: 'Publications', exact: true }).click();
   const more = page.getByRole('button', { name: 'Load more publications' });
   const first = page.getByRole('heading', { name: 'Urban canopy study 1' });
   await expect(first).toBeVisible();
@@ -155,4 +165,54 @@ test('topic and researcher search, filter sheet, cancellation and responsive wid
     await page.setViewportSize({ width, height: 810 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   }
+});
+
+test('live suggestions choose canonical entities and show licensed portraits', async ({ page }) => {
+  await mockScholars(page);
+  await page.goto('./#paper-search?section=scholars');
+  await expect(page.getByRole('heading', { name: 'Suggested institutions' })).toBeVisible();
+  const institution = page.getByRole('combobox', { name: 'Institution name' });
+  await institution.fill('University of Dha');
+  await expect(page.getByRole('option', { name: /University of Dhaka/ })).toBeVisible();
+  await institution.press('ArrowDown');
+  await expect(institution).toHaveAttribute('aria-activedescendant', /.+/);
+  await institution.press('Enter');
+  await expect(page.getByRole('region', { name: 'Researchers', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Researchers', exact: true }).click();
+  const author = page.getByRole('combobox', { name: 'Researcher name' });
+  await author.fill('Yoshua Ben');
+  await expect(page.getByRole('option', { name: /Yoshua Bengio/ })).toBeVisible();
+  await author.press('Escape');
+  await expect(author).toHaveAttribute('aria-expanded', 'false');
+  await author.press('ArrowDown');
+  await page.getByRole('option', { name: /Yoshua Bengio/ }).click();
+  await expect(page).toHaveURL(/author=A5086198262/);
+  const portrait = page.getByRole('link', { name: /Portrait credit/ }).locator('img');
+  await expect.poll(async () => await portrait.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Profiles & IDs' }).click();
+  await expect(page.getByRole('link', { name: 'Official university profile' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to scholars' }).click();
+  await page.getByRole('button', { name: 'Topics', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Topic keywords' }).fill('Urban arbo');
+  await page.getByRole('option', { name: /Urban Arborization/ }).click();
+  await expect(page.getByText('Researcher associations · Urban Arborization')).toBeVisible();
+});
+
+test('analyze an explicit sample and reuse the detailed result on return', async ({ page }) => {
+  await mockScholars(page);
+  await page.goto('./#paper-search?section=scholars');
+  await page.getByRole('button', { name: 'Researchers', exact: true }).click();
+  await search(page, 'Researcher name', 'Alex Rahman');
+  const first = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'View researcher Alex Rahman A1' }) });
+  await first.getByRole('button', { name: 'Analyze portfolio for Alex Rahman' }).click();
+  await expect(first.getByText(/Retrieved sample/)).toBeVisible();
+  await first.getByRole('button', { name: 'Show citations' }).click();
+  await expect(first.getByText(/Known lifetime citations/)).toBeVisible();
+  await first.getByRole('button', { name: 'View researcher Alex Rahman A1' }).click();
+  await page.getByRole('button', { name: 'Metrics', exact: true }).click();
+  await expect(page.getByRole('img', { name: 'Citations received by year, OpenAlex author activity' })).toBeVisible();
+  await page.getByRole('button', { name: 'Analyze portfolio' }).click();
+  await expect(page.getByText('Complete OpenAlex retrieval')).toBeVisible();
+  await page.getByRole('button', { name: 'Back to scholars' }).click();
+  await expect(first.getByText(/Full OpenAlex retrieval/)).toBeVisible();
 });

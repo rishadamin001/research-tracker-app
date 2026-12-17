@@ -1,9 +1,9 @@
 import { BarChart3 } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { portfolioYears, rankPortfolio, retrievePortfolio, type PortfolioRetrieval } from '@/lib/scholar-portfolio';
 import { useScholarTask } from './useScholarTask';
+import { cachedDetails, rememberDetails, ScholarDistribution, type PortfolioAnalysis } from './ScholarQuickPortfolio';
 
-type Analysis = { retrieval: PortfolioRetrieval; stats: Awaited<ReturnType<typeof rankPortfolio>> };
 const format = new Intl.NumberFormat();
 const percentage = new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 1 });
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
@@ -16,14 +16,16 @@ function citationLabel({ total, missing }: { total: number; missing: number }, c
 
 export function ScholarPortfolio({ author }: { author: string }) {
   const [years] = useState(portfolioYears);
-  const portfolio = useScholarTask<Analysis>();
-  const mask = useId();
-  const { stats, retrieval } = portfolio.data ?? {};
+  const portfolio = useScholarTask<PortfolioAnalysis>();
+  const [citations, setCitations] = useState(false);
+  const { stats, retrieval } = portfolio.data ?? cachedDetails(author) ?? {};
   const continueFrom = retrieval?.nextPage ? retrieval : undefined;
   function analyze(previous?: PortfolioRetrieval) {
     void portfolio.run(async signal => {
       const retrieval = await retrievePortfolio(author, years, signal, previous);
-      return { retrieval, stats: await rankPortfolio(retrieval.works, years, signal) };
+      const result = { retrieval, stats: await rankPortfolio(retrieval.works, years, signal) };
+      rememberDetails(author, result);
+      return result;
     }, true);
   }
   const groups = stats ? [
@@ -33,7 +35,6 @@ export function ScholarPortfolio({ author }: { author: string }) {
     })),
     { key: 'unknown', label: 'Unranked or unknown', official: stats.unknown, provisional: 0, total: stats.unknown, citations: undefined },
   ] : [];
-  let offset = 0;
 
   return <section className="panel scholar-search scholar-portfolio" aria-label="Journal portfolio">
     <div className="scholar-list-heading"><div><h2>Journal portfolio</h2>
@@ -53,16 +54,11 @@ export function ScholarPortfolio({ author }: { author: string }) {
       {stats.eligible > 0 ? <>
         <p><strong>{format.format(stats.official + stats.provisional)} ranked</strong> · {percentage.format(stats.coverage ?? 0)} coverage
           {stats.provisional > 0 && ' · Includes ' + format.format(stats.provisional) + ' provisional'}</p>
-        <svg className="scholar-quartile-bar" viewBox="0 0 1000 24" preserveAspectRatio="none" aria-hidden="true">
-          <defs><pattern id={mask} width="11" height="8" patternUnits="userSpaceOnUse"><path d="M-1 5L6 -2M2 10L13 -1M10 10L15 5" /></pattern></defs>
-          {groups.flatMap(group => ([['official', group.official], ['provisional', group.provisional]] as const).flatMap(([kind, count]) => {
-            if (!count) return [];
-            const width = count * 1000 / stats.eligible, x = offset;
-            offset += width;
-            return [<rect key={group.key + kind} className={'scholar-segment-' + group.key} x={x} y={0} width={width} height={24} />,
-              ...(kind === 'provisional' ? [<rect key={group.key + '-pattern'} fill={'url(#' + mask + ')'} x={x} y={0} width={width} height={24} />] : [])];
-          }))}
-        </svg>
+        <div className="scholar-modes" role="group" aria-label="Portfolio measure">
+          <button type="button" className="button secondary small" aria-pressed={!citations} onClick={() => setCitations(false)}>Journal articles</button>
+          <button type="button" className="button secondary small" aria-pressed={citations} onClick={() => setCitations(true)}>Lifetime citations</button>
+        </div>
+        <ScholarDistribution stats={stats} citations={citations} />
         <ul className="scholar-quartile-legend" aria-label="POSI Citation Quartile counts and shares">
           {groups.map(group => <li key={group.key}><span className={'scholar-segment-' + group.key} aria-hidden="true" />
             <div><strong>{group.label}</strong> · {group.total} ({percentage.format(group.total / stats.eligible)})
@@ -81,7 +77,7 @@ export function ScholarPortfolio({ author }: { author: string }) {
       </> : <p>No eligible journal articles were found in the retrieved records.</p>}
       {(stats.uncertain > 0 || stats.excluded > 0) && <small className="muted">
         {stats.excluded} outside portfolio criteria · {stats.uncertain} with eligibility unconfirmed</small>}
-      <p className="muted">POSI Citation Quartiles describe journals under the dataset snapshot. They do not measure researcher or article quality or show historical journal rank.</p>
+      <details><summary>Data and methodology</summary><p className="muted">POSI Citation Quartiles describe journals under the dataset snapshot. They do not measure researcher or article quality or show historical journal rank.</p></details>
       {stats.dataset && <small>
         <a href="https://posi.panorama-sg.com/rankings/" target="_blank" rel="noreferrer">POSI Citation Quartiles</a>
         {' · '}{stats.dataset.edition} · snapshot <time className="scholar-snapshot-date" dateTime={stats.dataset.snapshot}>{stats.dataset.snapshot}</time>
@@ -90,7 +86,11 @@ export function ScholarPortfolio({ author }: { author: string }) {
         {continueFrom && <button type="button" className="button" disabled={portfolio.pending} onClick={() => analyze(continueFrom)}>Continue analysis</button>}
         {(!retrieval.complete || stats.unavailable > 0) && <button type="button" className="button secondary" disabled={portfolio.pending}
           onClick={() => stats.unavailable > 0 && retrieval.complete
-            ? void portfolio.run(async signal => ({ retrieval, stats: await rankPortfolio(retrieval.works, years, signal) }), true)
+            ? void portfolio.run(async signal => {
+              const result = { retrieval, stats: await rankPortfolio(retrieval.works, years, signal) };
+              rememberDetails(author, result);
+              return result;
+            }, true)
             : analyze()}> {stats.unavailable > 0 && retrieval.complete ? 'Retry journal classifications' : 'Restart analysis'}</button>}
       </div>
     </>}
