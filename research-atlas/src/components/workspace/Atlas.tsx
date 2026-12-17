@@ -15,7 +15,7 @@ import { AtlasHome } from './AtlasHome';
 import { IdeaLab } from './IdeaLab';
 import { freshIdea, ideaJourney, ideaKey, ideaSummary, intents, readIdea, type IdeaDraft } from '@/lib/idea-lab';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { AtlasCommands, type AtlasCommand } from './AtlasCommands';
 import { WorkspaceModeDialog, workspaceModes } from './WorkspaceModeDialog';
 import { MobileNavigation, MobileToolbarHelp, MobileToolbarMore } from './MobileNavigation';
@@ -84,11 +84,12 @@ import { rememberRecentProject } from '@/components/auth/profileData';
 
 const supabaseAccounts = import.meta.env.VITE_SUPABASE_AUTH_ENABLED === 'true';
 const accountsAvailable = import.meta.env.VITE_ACCOUNT_FEATURES_ENABLED === 'true' || supabaseAccounts;
+const ScholarExplorer = lazy(() => import('@/components/discovery/ScholarExplorer'));
 
 export default function Atlas() {
   const account = useAtlasSession(supabaseAccounts);
   const {
-    view, searchTopic, reusedSearch, sourceSelection, setSourceSelection, currentRoute, literatureLayout,
+    view, searchTopic, scholarRoute, reusedSearch, sourceSelection, setSourceSelection, currentRoute, literatureLayout,
     setLiteratureLayout, evidenceEditing, evidenceEditingRef, zenWriting, setZenWriting,
     journeyDeparture, immersiveJourney, setImmersiveJourney, pendingJourneyExit, setPendingJourneyExit,
     notice, setNotice, publishTool, mobile, setMobile, isPhone, mobileSheet, setMobileSheet,
@@ -445,6 +446,15 @@ export default function Atlas() {
     setRetained(current => mergeRetainedReferences(current, records));
   }
 
+  function savePaperToNewProject(paper: Project['papers'][number]) {
+    openNewProjectDialog(id => {
+      setProjects(items => items.map(item => item.id === id ? addPaper(item, paper) : item));
+      go('library');
+      setNotice('Paper saved to your new project.');
+      requestAnimationFrame(() => showResearchHint('paper'));
+    });
+  }
+
   function removeProject(item: Project) {
     setProjectAction(undefined);
     if (writeBlocked.current || storageOperation) {
@@ -630,10 +640,10 @@ export default function Atlas() {
           save={saveFocus} close={() => localProfile ? setProfileDialog(undefined) : saveFocus(emptyFocus)} />}
         {policy.walkthroughs && ready && !inZen && isPhone && view === 'writing' && project && <SectionWalkthrough
           key={'mobile-writing-help:' + tutorialEpoch} view="writing" automatic={false} compact externalTrigger />}
-        {policy.walkthroughs && ready && !inZen && view !== 'writing' && view !== 'overview' && <SectionWalkthrough key={'walkthrough:' + view + ':' + tutorialEpoch}
+        {policy.walkthroughs && ready && !inZen && !scholarRoute && view !== 'writing' && view !== 'overview' && <SectionWalkthrough key={'walkthrough:' + view + ':' + tutorialEpoch}
           view={view} automatic={policy.automaticTours} compact={view === 'roadmap'}
           onExampleSearch={view === 'paper-search' ? query => { setDiscoverySection('search'); go('paper-search', query); } : undefined} />}
-        {['paper-search', 'library'].includes(view) && <button type="button" className="text-button" aria-pressed={policy.compact} onClick={() => changePreferences({
+        {!scholarRoute && ['paper-search', 'library'].includes(view) && <button type="button" className="text-button" aria-pressed={policy.compact} onClick={() => changePreferences({
           compactResults: !policy.compact,
         })}>Compact results</button>}
         {ready && !inZen && view !== 'writing' && policy.contextual && <ContextualGuidance key={'hints:' + view} openLibrary={()=>go('library')}/>}
@@ -668,15 +678,27 @@ export default function Atlas() {
             search={query => { setIdeaOpen(false); setDiscoverySection('search'); go('paper-search', query); }}
             create={createFromIdea} journey={openJourneyFromIdea} />}
         {view === 'paper-search' && <>
-          <div className="page-heading"><div><span className="eyebrow">LITERATURE</span><h1>Paper search</h1><p>Search a topic or title across scholarly databases.</p></div></div>
-          <nav className="discover-tools" aria-label="Discovery tools"><button className="button secondary" aria-pressed={discoverySection === 'search'} onClick={() => setDiscoverySection('search')}>Search</button><button className="button secondary" onClick={() => go('library')}>Explore connections</button><button className="button secondary" aria-pressed={discoverySection === 'notebook'} onClick={() => setDiscoverySection('notebook')}>Search history</button><button className="text-button" onClick={() => go('explore')}>Explore disciplines</button></nav>
-          {discoverySection === 'notebook' ? <SearchNotebook project={project} onReuse={(query, run) => { setDiscoverySection('search'); go('paper-search', query, run); }} /> : ready ? <PaperSearch defaultOpenAccess={focus.openAccess} examples={policy.guided}
+          <div className="page-heading"><div><span className="eyebrow">{scholarRoute ? 'DISCOVER' : 'LITERATURE'}</span><h1>{scholarRoute ? 'Scholar & Institution Explorer' : 'Paper search'}</h1><p>{scholarRoute ? 'Find a research institution, look up an author or explore a topic.' : 'Search a topic or title across scholarly databases.'}</p></div></div>
+          <nav className="discover-tools" aria-label="Discovery tools"><button className="button secondary" aria-pressed={!scholarRoute && discoverySection === 'search'} onClick={() => { setDiscoverySection('search'); if (scholarRoute) go('paper-search'); }}>Search</button><button className="button secondary" aria-pressed={Boolean(scholarRoute)} onClick={() => { if (!scholarRoute) go('paper-search', undefined, undefined, undefined, {}); }}>Scholars</button><button className="button secondary" onClick={() => go('library')}>Explore connections</button><button className="button secondary" aria-pressed={!scholarRoute && discoverySection === 'notebook'} onClick={() => { setDiscoverySection('notebook'); if (scholarRoute) go('paper-search'); }}>Search history</button><button className="text-button" onClick={() => go('explore')}>Explore disciplines</button></nav>
+          {scholarRoute ? <Suspense fallback={<p role="status">Opening Scholar Explorer…</p>}>
+            {ready && <ScholarExplorer route={scholarRoute} navigate={route => go('paper-search', undefined, undefined, undefined, route)}
+              onSaveLibrary={paper => { saveLibraryPapers([paper]); setNotice('Paper saved to your Library.'); }}
+              inLibrary={paper => retained.some(record => record.key === libraryIdentity(paper))}
+              hasProject={Boolean(project)} projectFull={(project?.papers.length ?? 0) >= 2000}
+              inProject={paper => Boolean(project?.papers.some(item => item.id === paper.id || libraryIdentity(item) === libraryIdentity(paper)))}
+              onSaveProject={paper => {
+                if (project) {
+                  const next = addPaper(project, paper);
+                  if (next === project) return;
+                  update({ papers: next.papers });
+                  setNotice('Paper saved to your project library and evidence matrix.');
+                  showResearchHint('paper');
+                } else savePaperToNewProject(paper);
+              }} />}
+          </Suspense> : discoverySection === 'notebook' ? <SearchNotebook project={project} onReuse={(query, run) => { setDiscoverySection('search'); go('paper-search', query, run); }} /> : ready ? <PaperSearch defaultOpenAccess={focus.openAccess} examples={policy.guided}
               suggestedTopic={policy.focus ? (project?.domain || (project?.discipline && !focus.disciplines.includes(project.discipline) ? undefined : focus.interests[0]))?.slice(0,300) : undefined} onSaveToLibrary={paper => {
               saveLibraryPapers([paper]); setNotice('Paper saved to your Library.');
-            }} isSavedToLibrary={paper => retained.some(record => record.key === libraryIdentity(paper))} key={`${project?.id ?? 'standalone'}-${searchTopic ?? ''}-${reusedSearch?.id ?? ''}`} project={project} initialQuery={searchTopic} initialRun={reusedSearch} update={project ? update : undefined} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} openProjects={() => go('projects')} onCreateForPaper={paper=>openNewProjectDialog(id=>{
-              setProjects(items=>items.map(item=>item.id===id ? addPaper(item,paper) : item));
-              go('library'); setNotice('Paper saved to your new project.'); requestAnimationFrame(()=>showResearchHint('paper'));
-            })} />
+            }} isSavedToLibrary={paper => retained.some(record => record.key === libraryIdentity(paper))} key={`${project?.id ?? 'standalone'}-${searchTopic ?? ''}-${reusedSearch?.id ?? ''}`} project={project} initialQuery={searchTopic} initialRun={reusedSearch} update={project ? update : undefined} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} openProjects={() => go('projects')} onCreateForPaper={savePaperToNewProject} />
             : <p className="panel" role="status">Opening paper search…</p>}
         </>}
         {view === 'library' && <AtlasLibrary onSaveLibraryPapers={saveLibraryPapers} retained={retained} onChangeRetained={records => { markDirty(); setRetained(records); }} projects={projects} activeProjectId={active} ready={ready} onChangeProjects={items => { markDirty(); setProjects(current => items.map(item => { const previous = current.find(p => p.id === item.id); return previous && previous !== item ? updateProject(previous, item) : item; })); }} onOpenProject={screenSavedPaper} onCreateProject={openNewProjectDialog} onFindPapers={() => setDiscoverySection('search')} notify={setNotice} />}

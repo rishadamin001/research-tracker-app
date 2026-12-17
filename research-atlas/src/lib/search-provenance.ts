@@ -70,7 +70,7 @@ export type SearchQuota = z.infer<typeof quotaSchema>;
 export type SearchProvider = SearchRun['provider'];
 
 export class PaperSearchError extends Error {
-  constructor(message: string, readonly run?: SearchRun) {
+  constructor(message: string, readonly run?: SearchRun, readonly status?: number) {
     super(message);
     this.name = 'PaperSearchError';
   }

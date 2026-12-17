@@ -11,9 +11,12 @@ export type JournalQuartile = {
   provisional?: boolean;
 };
 
+export type QuartileSnapshot = { edition: string; snapshot: string; year: number };
 type QuartileIndex = {
   source: string;
   year: number;
+  edition?: string;
+  snapshot?: string;
   categories: string[];
   rows: string;
 };
@@ -54,14 +57,39 @@ function validIssns(values: readonly (string | null | undefined)[]): string[] {
 
 /** Supply the venue's ISSN-L first. Print and electronic ISSNs are exact fallback keys. */
 export async function findJournalQuartile(issns: readonly (string | null | undefined)[]): Promise<JournalQuartile | undefined> {
+  return (await gradeIssns(issns)).find(entry => entry.rank)?.rank;
+}
+
+async function gradeIssns(issns: readonly (string | null | undefined)[]) {
   const identifiers = [...new Set(validIssns(issns))];
-  const matches = await Promise.all(identifiers.map(async issn => {
+  return Promise.all(identifiers.map(async issn => {
     const compact = issn.replace('-', '');
     const bucket = [...compact.slice(0, 7)].reduce((sum, digit) => sum + Number(digit), 0) % bucketCount;
     const index = await loadIndex(bucket);
-    return index && findInIndex(index, compact);
+    return { index, rank: index && findInIndex(index, compact) };
   }));
-  return matches.find(match => match !== undefined);
+}
+
+export type QuartileLookup = {
+  rank?: JournalQuartile; dataset?: QuartileSnapshot;
+  status: 'ranked' | 'unranked' | 'no-issn' | 'unavailable';
+};
+
+/** Strict ranked portfolio lookup. A missing higher-priority shard can hide a preferred match. */
+export async function classifyJournal(issns: readonly string[]): Promise<QuartileLookup> {
+  const matches = await gradeIssns(issns);
+  if (!matches.length) return { status: 'no-issn' };
+  let dataset: QuartileSnapshot | undefined;
+  for (const { index, rank } of matches) {
+    if (!index || typeof index.edition !== 'string' || !index.edition || typeof index.snapshot !== 'string'
+      || !/^\d{4}-\d{2}-\d{2}$/.test(index.snapshot)) return { dataset, status: 'unavailable' };
+    if (dataset && (dataset.edition !== index.edition || dataset.snapshot !== index.snapshot || dataset.year !== index.year)) {
+      return { dataset, status: 'unavailable' };
+    }
+    dataset = { edition: index.edition, snapshot: index.snapshot, year: index.year };
+    if (rank) return { rank, dataset, status: 'ranked' };
+  }
+  return { dataset, status: 'unranked' };
 }
 
 function findInIndex(index: QuartileIndex, compact: string): JournalQuartile | undefined {

@@ -1,5 +1,13 @@
 # Research Atlas development status
 
+## 0.41.0 Scholar & Institution Explorer · release candidate
+
+- Discover → Scholars adds ROR institution identification with exact OpenAlex mapping, name and topic discovery, publication-derived affiliations, researcher profiles, publication browsing, and the existing Library, project and Paper Preview workflows.
+- On-demand overall portfolios cover the ten preceding complete calendar years. The installed POSI `ranking-2026-r1` dataset (2026-09-28 snapshot) supplies journal-level C-Q1–C-Q4 classifications. Official, provisional, unmatched and unavailable results remain distinguishable. Citations use lifetime OpenAlex counts to eligible articles and disclose missing values.
+- Portfolios request at most five pages per user action, up to 2,500 source records per person. The complete label requires stable provider counts and successful processing of every distinct OpenAlex record. Interruption, unreadable records, count drift or reaching the cap leaves the analysis partial. Journal rank assets fail independently. No new services, dependencies, credentials, institution-wide aggregation, or historical quartiles.
+- Focused identity/portfolio tests (9), shared provider tests (6), production policy check, and the six desktop/mobile Scholar browser tests passed. The browser tests use controlled responses for isolation, pagination, rate-limit/503 recovery, offline, stale requests, keyboard focus, filters, paper preview, existing Library/project saving and narrow layouts.
+- Browser-origin feasibility resolved University of Dhaka (`I205746353`), Bangladesh University of Engineering and Technology (`I183697816`) and The University of Melbourne (`I165779595`) through ROR and OpenAlex. OpenAlex returned urban-forestry topic associations and two basic work pages without a key. The next step is the required GitHub gate, then Pages deployment and fresh public smoke verification.
+
 ## 0.40.0 Guided evidence and manuscript tools · shipped
 
 - [PR #58](https://github.com/rishadamin001/research-tracker-app/pull/58) adds a compact Notebook empty state, staged Research Gap Explorer, side-by-side synthesis, an advanced matrix, and manuscript Find, Versions, insertion and comment actions. Existing source IDs, review records, contradictions, comments and manuscripts use their existing formats.
