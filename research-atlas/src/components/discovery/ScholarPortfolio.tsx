@@ -84,7 +84,7 @@ export function ScholarPortfolio({ author }: { author: string }) {
       <p className="muted">POSI Citation Quartiles describe journals under the dataset snapshot. They do not measure researcher or article quality or show historical journal rank.</p>
       {stats.dataset && <small>
         <a href="https://posi.panorama-sg.com/rankings/" target="_blank" rel="noreferrer">POSI Citation Quartiles</a>
-        {' · '}{stats.dataset.edition} · snapshot {stats.dataset.snapshot}
+        {' · '}{stats.dataset.edition} · snapshot <time className="scholar-snapshot-date" dateTime={stats.dataset.snapshot}>{stats.dataset.snapshot}</time>
       </small>}
       <div className="button-row">
         {continueFrom && <button type="button" className="button" disabled={portfolio.pending} onClick={() => analyze(continueFrom)}>Continue analysis</button>}

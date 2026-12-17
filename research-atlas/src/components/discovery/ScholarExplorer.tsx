@@ -44,6 +44,12 @@ function InstitutionOptions({ institutions, onSelect }: { institutions: Institut
   </li>)}</ul>;
 }
 
+function cardAffiliations(scholar: Scholar, selectedId?: string) {
+  const selected = selectedId ? scholar.affiliations.find(item => item.openAlex === selectedId) : undefined;
+  const affiliations = selected ? [selected, ...scholar.affiliations.filter(item => item !== selected)] : scholar.affiliations;
+  return affiliations.slice(0, 2).map(item => item.name).join(', ');
+}
+
 function ScholarFilterDialog({ initial, close, apply }: { initial: Refinements; close: () => void; apply: (selected: Refinements) => void }) {
   const [draft, setDraft] = useState(initial);
   const [query, setQuery] = useState('');
@@ -222,7 +228,7 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
           {authors.data.skipped > 0 && ' · Some provider records could not be read.'}</p>}
         <ul className="scholar-results">{authors.data?.records.map(scholar => <li className="panel scholar-card" key={scholar.id}>
           <div className="scholar-card-title"><ScholarIdentity scholar={scholar} /><div><h3>{scholar.name}</h3>
-            <p className="muted">{scholar.id}{scholar.affiliations.length > 0 && ' · ' + scholar.affiliations.slice(0, 2).map(item => item.name).join(', ')}</p>
+            <p className="muted">{scholar.id}{scholar.affiliations.length > 0 && ' · ' + cardAffiliations(scholar, institutionId)}</p>
           </div></div>
           {scholar.topics.length > 0 && <p>{scholar.topics.slice(0, 2).map(topic => topic.name).join(' · ')}</p>}
           <ScholarMetrics scholar={scholar} />
