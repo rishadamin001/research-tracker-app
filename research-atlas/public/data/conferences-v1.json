@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "attempted": "2026-12-16T06:13:43+00:00",
+  "attempted": "2026-12-17T11:00:45+00:00",
   "sources": {
     "iafor": {
       "events": [
@@ -641,6 +641,93 @@
       "success": "2026-12-15T17:28:36+00:00",
       "status": "ok"
     },
+    "gazipur-agriculture": {
+      "events": [
+        {
+          "id": "gauic-2027",
+          "title": "Gazipur Agricultural University International Conference",
+          "organizer": "Gazipur Agricultural University",
+          "url": "https://gauic.gau.edu.bd/",
+          "source": "https://gauic.gau.edu.bd/",
+          "edition": 2027,
+          "start": "2027-01-30",
+          "end": "2027-01-31",
+          "country": "Bangladesh",
+          "countryCode": "BD",
+          "city": "Gazipur",
+          "location": "Gazipur, Bangladesh",
+          "region": "bangladesh",
+          "field": "Natural sciences",
+          "disciplines": [
+            "Natural sciences"
+          ],
+          "deadlines": [
+            {
+              "date": "2026-12-25",
+              "opens": "2026-11-19",
+              "kind": "abstract",
+              "label": "Early abstract submission"
+            },
+            {
+              "date": "2027-01-10",
+              "opens": "2026-12-26",
+              "kind": "abstract",
+              "label": "Regular abstract submission"
+            },
+            {
+              "date": "2027-01-13",
+              "opens": "2026-11-19",
+              "kind": "acceptance",
+              "label": "Acceptance notification"
+            },
+            {
+              "date": "2027-01-18",
+              "opens": "2026-11-19",
+              "kind": "registration",
+              "label": "Registration"
+            }
+          ],
+          "provenance": "organizer",
+          "eventType": "Conference",
+          "submissionUrl": "https://gauic.gau.edu.bd/",
+          "studentEligibility": "students",
+          "checked": "2026-12-16",
+          "publications": [
+            {
+              "organization": "Gazipur Agricultural University",
+              "outlet": "GAUIC Book of Abstracts",
+              "role": "abstract book",
+              "conditions": "The organizer announces an abstract book. Confirm which accepted abstracts it will include.",
+              "evidence": "https://gauic.gau.edu.bd/",
+              "checked": "2026-12-16"
+            },
+            {
+              "organization": "Gazipur Agricultural University",
+              "outlet": "Annals of Bangladesh Agriculture",
+              "role": "invitation",
+              "conditions": "The organizer invites a separate submission. The journal reviews submissions independently.",
+              "evidence": "https://gauic.gau.edu.bd/",
+              "checked": "2026-12-16",
+              "journal": "Annals of Bangladesh Agriculture"
+            }
+          ]
+        }
+      ],
+      "organization": "Gazipur Agricultural University",
+      "url": "https://gauic.gau.edu.bd/",
+      "broad": false,
+      "method": "Organizer announcement",
+      "area": "Bangladesh",
+      "discipline": "Natural sciences",
+      "attempted": "2026-12-16T05:25:42+00:00",
+      "frequency": "every 2 days",
+      "access": "Public event facts only. Respect robots directives.",
+      "verification": "Verify dates and submission tracks against the event organizer.",
+      "pending": [],
+      "etag": null,
+      "success": "2026-12-16T05:25:42+00:00",
+      "status": "ok"
+    },
     "egu": {
       "events": [
         {
@@ -660,7 +747,7 @@
           "start": "2027-04-04",
           "end": "2027-04-09",
           "url": "https://www.egu27.eu/",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Research meeting",
           "country": "Austria",
           "countryCode": "AT"
@@ -682,7 +769,7 @@
           "start": "2028-04-23",
           "end": "2028-04-28",
           "url": "https://www.egu.eu",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Research meeting",
           "country": "Austria",
           "countryCode": "AT"
@@ -704,7 +791,7 @@
           "start": "2029-04-08",
           "end": "2029-04-13",
           "url": "https://www.egu.eu",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Research meeting",
           "country": "Austria",
           "countryCode": "AT"
@@ -726,7 +813,7 @@
           "start": "2030-04-28",
           "end": "2030-05-03",
           "url": "https://www.egu.eu",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Research meeting",
           "country": "Austria",
           "countryCode": "AT"
@@ -748,7 +835,7 @@
           "start": "2027-06-14",
           "end": "2027-06-16",
           "url": "https://www.globalfloodpartnership.org/events/gfp-annual-conference-june-14-16-2027",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Research meeting",
           "country": "Luxembourg",
           "countryCode": "LU"
@@ -770,7 +857,7 @@
           "start": "2027-02-14",
           "end": "2027-02-17",
           "url": "https://iac.ethz.ch/group/hydrology-and-climate-impacts/Riverine_Heatwaves_Workshop.html",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Workshop",
           "country": "Switzerland",
           "countryCode": "CH"
@@ -792,7 +879,7 @@
           "start": "2027-05-10",
           "end": "2027-05-14",
           "url": "https://www.astrogeofisica.it/opsw",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "School",
           "country": "Italy",
           "countryCode": "IT"
@@ -814,7 +901,7 @@
           "start": "2027-05-24",
           "end": "2027-05-26",
           "url": "https://rhineriverbasinconference.org/",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Conference",
           "country": "Germany",
           "countryCode": "DE"
@@ -836,7 +923,7 @@
           "start": "2027-04-28",
           "end": "2027-04-30",
           "url": "https://v4air.eu/?utm_source=egu&utm_medium=listing&utm_campaign=call2027",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Research meeting",
           "country": "Czech Republic",
           "countryCode": "CZ"
@@ -858,7 +945,7 @@
           "start": "2027-07-03",
           "end": "2027-07-12",
           "url": "https://www.sgem.org/",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Other academic event",
           "country": "Bulgaria",
           "countryCode": "BG"
@@ -880,7 +967,7 @@
           "start": "2027-10-04",
           "end": "2027-10-08",
           "url": "https://8hgk.hgi-cgs.hr/en/",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Congress",
           "country": "Croatia",
           "countryCode": "HR"
@@ -924,7 +1011,7 @@
           "start": "2027-04-19",
           "end": "2027-04-23",
           "url": "https://acscc.nl/",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "School"
         },
         {
@@ -944,7 +1031,7 @@
           "start": "2027-05-25",
           "end": "2027-05-30",
           "url": "https://europeanastrobiology.eu/beacon-27/",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Conference",
           "country": "Estonia",
           "countryCode": "EE"
@@ -966,7 +1053,7 @@
           "start": "2027-06-22",
           "end": "2027-07-02",
           "url": "https://scor-saltwater.net/summerschool2027/",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "School",
           "country": "Spain",
           "countryCode": "ES"
@@ -988,7 +1075,7 @@
           "start": "2027-03-02",
           "end": "2027-03-05",
           "url": "https://sites.google.com/view/prevenir-es/home/symposium2027?authuser=0",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Symposium",
           "country": "Argentina",
           "countryCode": "AR"
@@ -999,9 +1086,9 @@
       "method": "iCalendar",
       "area": "International",
       "discipline": "Environmental sciences",
-      "attempted": "2026-12-16T06:13:43+00:00",
-      "etag": "\"4babaf058e8804fb6c978d9e855bf082\"",
-      "success": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
+      "etag": "\"64384f1ebd5c59fdc1d6ffd5ee69be65\"",
+      "success": "2026-12-17T11:00:45+00:00",
       "status": "ok",
       "pending": [],
       "frequency": "daily",
@@ -1030,7 +1117,7 @@
           "countryCode": "US",
           "country": "United States",
           "url": "https://www.aeaweb.org/conference/future-annual-meetings",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Research meeting"
         },
         {
@@ -1052,7 +1139,7 @@
           "countryCode": "US",
           "country": "United States",
           "url": "https://www.aeaweb.org/conference/future-annual-meetings",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Research meeting"
         },
         {
@@ -1074,7 +1161,7 @@
           "countryCode": "US",
           "country": "United States",
           "url": "https://www.aeaweb.org/conference/future-annual-meetings",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Research meeting"
         }
       ],
@@ -1083,9 +1170,9 @@
       "method": "Future meeting schedule",
       "area": "United States",
       "discipline": "Economics and finance",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "etag": null,
-      "success": "2026-12-16T06:13:43+00:00",
+      "success": "2026-12-17T11:00:45+00:00",
       "status": "ok",
       "pending": [],
       "frequency": "daily",
@@ -1135,7 +1222,7 @@
           "url": "https://itd.green.edu.bd/",
           "start": "2027-01-29",
           "end": "2027-01-30",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Conference"
         }
       ],
@@ -1144,10 +1231,10 @@
       "method": "Official announcement",
       "area": "Bangladesh",
       "discipline": "Social sciences",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "pending": [],
       "etag": null,
-      "success": "2026-12-16T06:13:43+00:00",
+      "success": "2026-12-17T11:00:45+00:00",
       "status": "ok",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
@@ -1161,7 +1248,7 @@
       "method": "Official announcement",
       "area": "Bangladesh",
       "discipline": "Multidisciplinary research",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "pending": [
         {
           "organizer": "Daffodil International University",
@@ -1181,11 +1268,11 @@
           "url": "https://icmria.daffodilvarsity.edu.bd/",
           "edition": 2027,
           "reason": "Organizer pages give conflicting dates. Confirm the event interval before planning.",
-          "checked": "2026-12-16"
+          "checked": "2026-12-17"
         }
       ],
       "etag": null,
-      "success": "2026-12-16T06:13:43+00:00",
+      "success": "2026-12-17T11:00:45+00:00",
       "status": "ok",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
@@ -1225,7 +1312,7 @@
           "countryCode": "BD",
           "url": "https://icerie2027.sust.edu/",
           "venue": "Shahjalal University of Science and Technology (SUST)",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "eventType": "Conference",
           "publications": [
             {
@@ -1234,7 +1321,7 @@
               "role": "proceedings",
               "conditions": "The organizer lists accepted papers for the proceedings.",
               "evidence": "https://icerie2027.sust.edu/",
-              "checked": "2026-12-16"
+              "checked": "2026-12-17"
             }
           ]
         }
@@ -1244,9 +1331,9 @@
       "method": "Event JSON-LD",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "etag": null,
-      "success": "2026-12-16T06:13:43+00:00",
+      "success": "2026-12-17T11:00:45+00:00",
       "status": "ok",
       "pending": [],
       "frequency": "daily",
@@ -1300,7 +1387,7 @@
           ],
           "start": "2027-11-18",
           "end": "2027-11-19",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "publications": [
             {
               "organization": "ICBA",
@@ -1308,7 +1395,7 @@
               "role": "proceedings",
               "conditions": "The organizer lists accepted and presented papers for the proceedings.",
               "evidence": "https://www.icba.kyau.edu.bd/",
-              "checked": "2026-12-16"
+              "checked": "2026-12-17"
             },
             {
               "organization": "ICBA",
@@ -1316,7 +1403,7 @@
               "role": "invitation",
               "conditions": "Presented work may be considered for a separate journal publication.",
               "evidence": "https://www.icba.kyau.edu.bd/",
-              "checked": "2026-12-16"
+              "checked": "2026-12-17"
             }
           ]
         }
@@ -1327,12 +1414,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Natural sciences",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-16T06:13:43+00:00",
+      "success": "2026-12-17T11:00:45+00:00",
       "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -1373,7 +1460,7 @@
           ],
           "start": "2027-01-31",
           "end": "2027-02-01",
-          "checked": "2026-12-16"
+          "checked": "2026-12-17"
         }
       ],
       "organization": "University of Dhaka",
@@ -1382,12 +1469,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Economics and finance",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-16T06:13:43+00:00",
+      "success": "2026-12-17T11:00:45+00:00",
       "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -1461,12 +1548,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": "\"o00ddxtsrnwv2\"",
-      "success": "2026-12-16T06:13:43+00:00",
+      "success": "2026-12-17T11:00:45+00:00",
       "status": "unchanged",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -1502,7 +1589,7 @@
           ],
           "start": "2027-01-29",
           "end": "2027-01-30",
-          "checked": "2026-12-16"
+          "checked": "2026-12-17"
         }
       ],
       "organization": "Sylhet Agricultural University",
@@ -1511,12 +1598,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Medicine and health sciences",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-16T06:13:43+00:00",
+      "success": "2026-12-17T11:00:45+00:00",
       "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -1566,7 +1653,7 @@
           ],
           "start": "2027-03-31",
           "end": "2027-04-03",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "publications": [
             {
               "organization": "IEEE",
@@ -1574,7 +1661,7 @@
               "role": "platform",
               "conditions": "The organizer plans to submit eligible papers to IEEE Xplore. Check presentation and quality requirements. Inclusion is subject to review.",
               "evidence": "https://qpain.org/",
-              "checked": "2026-12-16"
+              "checked": "2026-12-17"
             }
           ]
         }
@@ -1585,12 +1672,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-16T06:13:43+00:00",
+      "success": "2026-12-17T11:00:45+00:00",
       "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -1638,13 +1725,13 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Computer science and information technology",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
       "success": "2026-12-16T06:13:43+00:00",
-      "status": "ok",
+      "status": "<urlopen error timed out>",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
     "ncim": {
@@ -1693,7 +1780,7 @@
           ],
           "start": "2027-06-18",
           "end": "2027-06-19",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "publications": [
             {
               "organization": "IEEE",
@@ -1701,7 +1788,7 @@
               "role": "platform",
               "conditions": "The organizer plans to submit eligible papers to IEEE Xplore. Check presentation and quality requirements. Inclusion is subject to review.",
               "evidence": "https://confncim.org/",
-              "checked": "2026-12-16"
+              "checked": "2026-12-17"
             }
           ]
         }
@@ -1712,12 +1799,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Computer science and information technology",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-16T06:13:43+00:00",
+      "success": "2026-12-17T11:00:45+00:00",
       "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -1757,7 +1844,7 @@
           ],
           "start": "2027-06-26",
           "end": "2027-06-28",
-          "checked": "2026-12-16",
+          "checked": "2026-12-17",
           "publications": [
             {
               "organization": "IEEE",
@@ -1765,7 +1852,7 @@
               "role": "platform",
               "conditions": "The organizer plans to submit eligible papers to IEEE Xplore. Check presentation and quality requirements. Inclusion is subject to review.",
               "evidence": "https://icdret.uiu.ac.bd/",
-              "checked": "2026-12-16"
+              "checked": "2026-12-17"
             }
           ]
         }
@@ -1776,12 +1863,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-16T06:13:43+00:00",
+      "success": "2026-12-17T11:00:45+00:00",
       "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -1832,7 +1919,7 @@
           ],
           "start": "2027-01-14",
           "end": "2027-01-15",
-          "checked": "2026-12-16"
+          "checked": "2026-12-17"
         }
       ],
       "organization": "Khulna Agricultural University",
@@ -1841,12 +1928,12 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Natural sciences",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
       "etag": null,
-      "success": "2026-12-16T06:13:43+00:00",
+      "success": "2026-12-17T11:00:45+00:00",
       "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -1905,7 +1992,7 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Engineering and technology",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [],
@@ -1922,7 +2009,7 @@
       "method": "Organizer announcement",
       "area": "Bangladesh",
       "discipline": "Medicine and health sciences",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [
@@ -1948,11 +2035,11 @@
           "eventType": "Conference",
           "deadlines": [],
           "reason": "The main announcement says 26–27 January 2027. The schedule and footer give conflicting dates. Confirm with the organizer.",
-          "checked": "2026-12-16"
+          "checked": "2026-12-17"
         }
       ],
       "etag": null,
-      "success": "2026-12-16T06:13:43+00:00",
+      "success": "2026-12-17T11:00:45+00:00",
       "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -1964,7 +2051,7 @@
       "method": "Department conference list",
       "area": "Bangladesh",
       "discipline": "Humanities and arts",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "frequency": "daily",
       "access": "Public event facts only. Respect robots directives.",
       "pending": [
@@ -1987,11 +2074,11 @@
           "url": "https://deh.ulab.edu.bd/international_conference_2027",
           "deadlines": [],
           "reason": "The department index and conference page disagree on dates. Check with ULAB.",
-          "checked": "2026-12-16"
+          "checked": "2026-12-17"
         }
       ],
       "etag": null,
-      "success": "2026-12-16T06:13:43+00:00",
+      "success": "2026-12-17T11:00:45+00:00",
       "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
     },
@@ -2044,7 +2131,7 @@
           "eventType": "Conference",
           "countryCode": "GR",
           "country": "Greece",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-aaai27",
@@ -2090,7 +2177,7 @@
           "eventType": "Conference",
           "countryCode": "CA",
           "country": "Canada",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-aamas27",
@@ -2155,7 +2242,7 @@
           "eventType": "Conference",
           "countryCode": "VN",
           "country": "Vietnam",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-acisp27",
@@ -2204,7 +2291,7 @@
           "eventType": "Conference",
           "countryCode": "AU",
           "country": "Australia",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-acl27",
@@ -2245,7 +2332,7 @@
           "eventType": "Research meeting",
           "countryCode": "JP",
           "country": "Japan",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-acns27",
@@ -2302,7 +2389,7 @@
           "eventType": "Other academic event",
           "countryCode": "GB",
           "country": "United Kingdom",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-aistats27",
@@ -2348,7 +2435,7 @@
           "eventType": "Conference",
           "countryCode": "CA",
           "country": "Canada",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-alt2027",
@@ -2387,7 +2474,7 @@
           "eventType": "Conference",
           "countryCode": "NL",
           "country": "Netherlands",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-apweb27",
@@ -2440,7 +2527,7 @@
           "eventType": "Conference",
           "countryCode": "CN",
           "country": "China",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-asiaccs27",
@@ -2497,7 +2584,7 @@
           "eventType": "Conference",
           "countryCode": "CN",
           "country": "China",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-aspdac27",
@@ -2543,7 +2630,7 @@
           "eventType": "Conference",
           "countryCode": "JP",
           "country": "Japan",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-asplos27",
@@ -2584,7 +2671,7 @@
           "eventType": "Conference",
           "countryCode": "GR",
           "country": "Greece",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-atc2027",
@@ -2623,7 +2710,7 @@
           "eventType": "Conference",
           "countryCode": "FR",
           "country": "France",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-bis2027",
@@ -2655,7 +2742,7 @@
           "eventType": "Conference",
           "countryCode": "PL",
           "country": "Poland",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-blocksys2027",
@@ -2712,7 +2799,7 @@
           "eventType": "Conference",
           "countryCode": "CN",
           "country": "China",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-cade27",
@@ -2758,7 +2845,7 @@
           "eventType": "Conference",
           "countryCode": "NL",
           "country": "Netherlands",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-caise27",
@@ -2804,7 +2891,7 @@
           "eventType": "Conference",
           "countryCode": "ES",
           "country": "Spain",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-casa2027",
@@ -2836,7 +2923,7 @@
           "eventType": "Conference",
           "countryCode": "CN",
           "country": "China",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-cav27",
@@ -2875,7 +2962,7 @@
           "eventType": "Conference",
           "countryCode": "NL",
           "country": "Netherlands",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-cc27",
@@ -2916,7 +3003,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ccc27",
@@ -2955,7 +3042,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ccgrid27",
@@ -3001,7 +3088,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ccs27",
@@ -3058,7 +3145,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-cec2027",
@@ -3097,7 +3184,7 @@
           "eventType": "Congress",
           "countryCode": "GB",
           "country": "United Kingdom",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-cf2027",
@@ -3143,7 +3230,7 @@
           "eventType": "Conference",
           "countryCode": "IT",
           "country": "Italy",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-cgi27",
@@ -3184,7 +3271,7 @@
           "eventType": "Other academic event",
           "countryCode": "AU",
           "country": "Australia",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-cgo2027",
@@ -3225,7 +3312,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-chase27",
@@ -3264,7 +3351,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ches27",
@@ -3321,7 +3408,7 @@
           "eventType": "Conference",
           "countryCode": "MX",
           "country": "Mexico",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-chi27",
@@ -3360,7 +3447,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-chiir27",
@@ -3406,7 +3493,7 @@
           "eventType": "Conference",
           "countryCode": "DE",
           "country": "Germany",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-cidr27",
@@ -3445,7 +3532,7 @@
           "eventType": "Conference",
           "countryCode": "NL",
           "country": "Netherlands",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-clef27",
@@ -3467,7 +3554,7 @@
           "provenance": "discovery lead",
           "deadlines": [],
           "eventType": "Conference",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-codaspy2027",
@@ -3513,7 +3600,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-cog27",
@@ -3570,7 +3657,7 @@
           "eventType": "Conference",
           "countryCode": "JP",
           "country": "Japan",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-cogsci27",
@@ -3594,7 +3681,7 @@
           "eventType": "Research meeting",
           "countryCode": "ES",
           "country": "Spain",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-colt27",
@@ -3635,7 +3722,7 @@
           "eventType": "Conference",
           "countryCode": "JP",
           "country": "Japan",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-compsac27",
@@ -3674,7 +3761,7 @@
           "eventType": "Conference",
           "countryCode": "JP",
           "country": "Japan",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-computing27",
@@ -3731,7 +3818,7 @@
           "eventType": "Conference",
           "countryCode": "GB",
           "country": "United Kingdom",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-concur27",
@@ -3755,7 +3842,7 @@
           "eventType": "Conference",
           "countryCode": "IT",
           "country": "Italy",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-cpal27",
@@ -3794,7 +3881,7 @@
           "eventType": "Conference",
           "countryCode": "JP",
           "country": "Japan",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-cscw27",
@@ -3818,7 +3905,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-cscwd27",
@@ -3859,7 +3946,7 @@
           "eventType": "Conference",
           "countryCode": "AU",
           "country": "Australia",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-csfw27",
@@ -3908,7 +3995,7 @@
           "eventType": "Symposium",
           "countryCode": "JP",
           "country": "Japan",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ct-rsa27",
@@ -3941,7 +4028,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-cvc27",
@@ -3979,26 +4066,42 @@
               "at": "2026-10-02T11:59:59Z"
             },
             {
-              "date": "2026-12-15",
+              "date": "2026-12-01",
               "label": "Submission",
               "kind": "paper",
               "cutoff": "23:59:59 AoE",
               "track": "Round 2",
-              "at": "2026-12-16T11:59:59Z"
+              "at": "2026-12-02T11:59:59Z"
             },
             {
-              "date": "2027-01-15",
+              "date": "2027-01-05",
               "label": "Decision",
               "kind": "acceptance",
               "cutoff": "23:59:59 AoE",
               "track": "Round 2",
+              "at": "2027-01-06T11:59:59Z"
+            },
+            {
+              "date": "2027-01-15",
+              "label": "Submission",
+              "kind": "paper",
+              "cutoff": "23:59:59 AoE",
+              "track": "Late Breaking Round",
               "at": "2027-01-16T11:59:59Z"
+            },
+            {
+              "date": "2027-02-15",
+              "label": "Decision",
+              "kind": "acceptance",
+              "cutoff": "23:59:59 AoE",
+              "track": "Late Breaking Round",
+              "at": "2027-02-16T11:59:59Z"
             }
           ],
           "eventType": "Conference",
           "countryCode": "NL",
           "country": "Netherlands",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-cvpr27",
@@ -4044,7 +4147,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-dac27",
@@ -4088,7 +4191,7 @@
             }
           ],
           "eventType": "Conference",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-dasfaa27",
@@ -4129,7 +4232,7 @@
           "eventType": "Other academic event",
           "countryCode": "CN",
           "country": "China",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-date2027",
@@ -4175,7 +4278,7 @@
           "eventType": "Other academic event",
           "countryCode": "DE",
           "country": "Germany",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-dcc2027",
@@ -4212,7 +4315,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-dfrws27",
@@ -4261,7 +4364,7 @@
           "eventType": "Workshop",
           "countryCode": "GB",
           "country": "United Kingdom",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-dis27",
@@ -4300,7 +4403,7 @@
           "eventType": "Conference",
           "countryCode": "SE",
           "country": "Sweden",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-dsn27",
@@ -4346,7 +4449,7 @@
           "eventType": "Conference",
           "countryCode": "DE",
           "country": "Germany",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-eacl27",
@@ -4395,7 +4498,7 @@
           "eventType": "Conference",
           "countryCode": "GR",
           "country": "Greece",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ease27",
@@ -4444,7 +4547,7 @@
           "eventType": "Conference",
           "countryCode": "VN",
           "country": "Vietnam",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ecaf27",
@@ -4468,7 +4571,7 @@
           "eventType": "Conference",
           "countryCode": "LT",
           "country": "Lithuania",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ecai27",
@@ -4517,7 +4620,7 @@
           "eventType": "Conference",
           "countryCode": "GR",
           "country": "Greece",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ecir27",
@@ -4563,7 +4666,7 @@
           "eventType": "Conference",
           "countryCode": "GB",
           "country": "United Kingdom",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ecmlpkdd2027",
@@ -4612,7 +4715,7 @@
           "eventType": "Conference",
           "countryCode": "NL",
           "country": "Netherlands",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ecoop27",
@@ -4669,7 +4772,7 @@
           "eventType": "Conference",
           "countryCode": "IT",
           "country": "Italy",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ecscw27",
@@ -4693,7 +4796,7 @@
           "eventType": "Conference",
           "countryCode": "CY",
           "country": "Cyprus",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-edbt27",
@@ -4747,7 +4850,7 @@
           "eventType": "Conference",
           "countryCode": "FR",
           "country": "France",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-eg27",
@@ -4793,7 +4896,7 @@
           "eventType": "Other academic event",
           "countryCode": "IT",
           "country": "Italy",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-egsr2027",
@@ -4817,7 +4920,7 @@
           "eventType": "Symposium",
           "countryCode": "CH",
           "country": "Switzerland",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-esann27",
@@ -4854,7 +4957,7 @@
             }
           ],
           "eventType": "Symposium",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-esorics27",
@@ -4911,7 +5014,7 @@
           "eventType": "Symposium",
           "countryCode": "AT",
           "country": "Austria",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-eswc27",
@@ -4960,7 +5063,7 @@
           "eventType": "Conference",
           "countryCode": "CY",
           "country": "Cyprus",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-etaps27",
@@ -5017,7 +5120,7 @@
           "eventType": "Other academic event",
           "countryCode": "DK",
           "country": "Denmark",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ets2027",
@@ -5041,7 +5144,7 @@
           "eventType": "Symposium",
           "countryCode": "GB",
           "country": "United Kingdom",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-eurocrypt27",
@@ -5080,7 +5183,7 @@
           "eventType": "Conference",
           "countryCode": "NL",
           "country": "Netherlands",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-eurogp27",
@@ -5121,7 +5224,7 @@
           "eventType": "Conference",
           "countryCode": "DE",
           "country": "Germany",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-eurosp27",
@@ -5167,7 +5270,7 @@
           "eventType": "Symposium",
           "countryCode": "ES",
           "country": "Spain",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-eurosys2027",
@@ -5224,7 +5327,7 @@
           "eventType": "Conference",
           "countryCode": "MA",
           "country": "Morocco",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-eurovis2027",
@@ -5273,7 +5376,7 @@
           "eventType": "Conference",
           "countryCode": "DE",
           "country": "Germany",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-eusipco27",
@@ -5305,7 +5408,7 @@
           "eventType": "Conference",
           "countryCode": "DE",
           "country": "Germany",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-evoapps27",
@@ -5346,7 +5449,7 @@
           "eventType": "Conference",
           "countryCode": "DE",
           "country": "Germany",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-evocop27",
@@ -5387,7 +5490,7 @@
           "eventType": "Conference",
           "countryCode": "DE",
           "country": "Germany",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-evomusart27",
@@ -5428,7 +5531,7 @@
           "eventType": "Conference",
           "countryCode": "DE",
           "country": "Germany",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-fast27",
@@ -5485,7 +5588,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-fast28",
@@ -5542,7 +5645,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-fc27",
@@ -5581,7 +5684,7 @@
             }
           ],
           "eventType": "Other academic event",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-fccm27",
@@ -5627,7 +5730,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-fg27",
@@ -5673,7 +5776,7 @@
           "eventType": "Conference",
           "countryCode": "MA",
           "country": "Morocco",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-fm27",
@@ -5697,7 +5800,7 @@
           "eventType": "Symposium",
           "countryCode": "GR",
           "country": "Greece",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-fpga2027",
@@ -5743,7 +5846,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-fscd27",
@@ -5789,7 +5892,7 @@
           "eventType": "Conference",
           "countryCode": "NL",
           "country": "Netherlands",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-fse27",
@@ -5828,7 +5931,7 @@
           "eventType": "Conference",
           "countryCode": "CN",
           "country": "China",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ftc27",
@@ -5885,7 +5988,7 @@
           "eventType": "Conference",
           "countryCode": "FR",
           "country": "France",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-gecco27",
@@ -5931,7 +6034,7 @@
           "eventType": "Conference",
           "countryCode": "PL",
           "country": "Poland",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-gi27",
@@ -5970,7 +6073,7 @@
           "eventType": "Other academic event",
           "countryCode": "CA",
           "country": "Canada",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-gmp27",
@@ -6016,7 +6119,7 @@
           "eventType": "Conference",
           "countryCode": "SG",
           "country": "Singapore",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-group27",
@@ -6073,7 +6176,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-hicss27",
@@ -6114,7 +6217,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-hipeac27",
@@ -6146,7 +6249,7 @@
           "eventType": "Conference",
           "countryCode": "GB",
           "country": "United Kingdom",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-hotos27",
@@ -6185,7 +6288,7 @@
           "eventType": "Workshop",
           "countryCode": "DE",
           "country": "Germany",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-hpca27",
@@ -6229,7 +6332,7 @@
             }
           ],
           "eventType": "Symposium",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-hpdc2027",
@@ -6275,7 +6378,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-hscc27",
@@ -6324,7 +6427,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-iacr-fse27",
@@ -6373,7 +6476,7 @@
           "eventType": "Other academic event",
           "countryCode": "NL",
           "country": "Netherlands",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icalp27",
@@ -6414,7 +6517,7 @@
           "eventType": "Other academic event",
           "countryCode": "PL",
           "country": "Poland",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icann2027",
@@ -6453,7 +6556,7 @@
           "eventType": "Conference",
           "countryCode": "SE",
           "country": "Sweden",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icaps27",
@@ -6499,7 +6602,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icassp27",
@@ -6538,7 +6641,7 @@
           "eventType": "Conference",
           "countryCode": "CA",
           "country": "Canada",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icassp28",
@@ -6562,7 +6665,7 @@
           "eventType": "Conference",
           "countryCode": "JP",
           "country": "Japan",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icc27",
@@ -6594,7 +6697,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-iccv27",
@@ -6618,7 +6721,7 @@
           "eventType": "Conference",
           "countryCode": "CN",
           "country": "China",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icdar2027",
@@ -6683,7 +6786,7 @@
           "eventType": "Conference",
           "countryCode": "MY",
           "country": "Malaysia",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icdcs27",
@@ -6729,7 +6832,7 @@
           "eventType": "Conference",
           "countryCode": "AU",
           "country": "Australia",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icde27",
@@ -6782,7 +6885,7 @@
           "eventType": "Conference",
           "countryCode": "DK",
           "country": "Denmark",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icdf2c27",
@@ -6823,7 +6926,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icdm2027",
@@ -6864,7 +6967,7 @@
           "eventType": "Conference",
           "countryCode": "AU",
           "country": "Australia",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icdt27",
@@ -6931,7 +7034,7 @@
           "eventType": "Conference",
           "countryCode": "FR",
           "country": "France",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icfp27",
@@ -6970,7 +7073,7 @@
           "eventType": "Conference",
           "countryCode": "NL",
           "country": "Netherlands",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icip27",
@@ -7009,7 +7112,7 @@
           "eventType": "Conference",
           "countryCode": "SG",
           "country": "Singapore",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-iclr27",
@@ -7055,7 +7158,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icme27",
@@ -7094,7 +7197,7 @@
           "eventType": "Conference",
           "countryCode": "CN",
           "country": "China",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icml27",
@@ -7140,7 +7243,7 @@
           "eventType": "Conference",
           "countryCode": "BR",
           "country": "Brazil",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icmla27",
@@ -7179,7 +7282,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icmr27",
@@ -7218,7 +7321,7 @@
           "eventType": "Conference",
           "countryCode": "SG",
           "country": "Singapore",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icpc27",
@@ -7264,7 +7367,7 @@
           "eventType": "Conference",
           "countryCode": "IE",
           "country": "Ireland",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icra27",
@@ -7305,7 +7408,7 @@
           "eventType": "Conference",
           "countryCode": "KR",
           "country": "South Korea",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ics27",
@@ -7351,7 +7454,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icse-chase27",
@@ -7397,7 +7500,7 @@
           "eventType": "Conference",
           "countryCode": "IE",
           "country": "Ireland",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icse27",
@@ -7446,7 +7549,7 @@
           "eventType": "Conference",
           "countryCode": "IE",
           "country": "Ireland",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icsme27",
@@ -7495,7 +7598,7 @@
           "eventType": "Conference",
           "countryCode": "CA",
           "country": "Canada",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-icst2027",
@@ -7534,7 +7637,7 @@
           "eventType": "Conference",
           "countryCode": "ES",
           "country": "Spain",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-idc27",
@@ -7575,7 +7678,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ifip119-27",
@@ -7616,7 +7719,7 @@
           "eventType": "Conference",
           "countryCode": "IN",
           "country": "India",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ijcai27",
@@ -7665,7 +7768,7 @@
           "eventType": "Conference",
           "countryCode": "JP",
           "country": "Japan",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ijcb2027",
@@ -7704,7 +7807,7 @@
           "eventType": "Conference",
           "countryCode": "BR",
           "country": "Brazil",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ijcnn2027",
@@ -7743,7 +7846,7 @@
           "eventType": "Conference",
           "countryCode": "ZA",
           "country": "South Africa",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-imc27",
@@ -7816,7 +7919,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-infocom27",
@@ -7855,7 +7958,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-intellisys27",
@@ -7912,7 +8015,7 @@
           "eventType": "Conference",
           "countryCode": "NL",
           "country": "Netherlands",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-interact27",
@@ -7949,7 +8052,7 @@
             }
           ],
           "eventType": "Conference",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-interspeech27",
@@ -7973,7 +8076,7 @@
           "eventType": "Conference",
           "countryCode": "BR",
           "country": "Brazil",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ipdps27",
@@ -8019,7 +8122,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-iros27",
@@ -8043,7 +8146,7 @@
           "eventType": "Conference",
           "countryCode": "IT",
           "country": "Italy",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-isca27",
@@ -8116,7 +8219,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-iscas27",
@@ -8148,7 +8251,7 @@
           "eventType": "Symposium",
           "countryCode": "FR",
           "country": "France",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-isit27",
@@ -8187,7 +8290,7 @@
           "eventType": "Symposium",
           "countryCode": "IT",
           "country": "Italy",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ismar2027",
@@ -8211,7 +8314,7 @@
           "eventType": "Symposium",
           "countryCode": "JP",
           "country": "Japan",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ismb27",
@@ -8235,7 +8338,7 @@
           "eventType": "Conference",
           "countryCode": "DK",
           "country": "Denmark",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ispass27",
@@ -8281,7 +8384,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ispd27",
@@ -8327,7 +8430,7 @@
           "eventType": "Symposium",
           "countryCode": "TW",
           "country": "Taiwan",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-issre27",
@@ -8351,7 +8454,7 @@
           "eventType": "Symposium",
           "countryCode": "CN",
           "country": "China",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-issta27",
@@ -8397,7 +8500,7 @@
           "eventType": "Symposium",
           "countryCode": "SG",
           "country": "Singapore",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-iswc27",
@@ -8419,7 +8522,7 @@
           "provenance": "discovery lead",
           "deadlines": [],
           "eventType": "Conference",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-iui27",
@@ -8465,7 +8568,7 @@
           "eventType": "Conference",
           "countryCode": "FI",
           "country": "Finland",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-iwqos27",
@@ -8511,7 +8614,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-krd27",
@@ -8560,7 +8663,7 @@
           "eventType": "Conference",
           "countryCode": "AR",
           "country": "Argentina",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-lics27",
@@ -8606,7 +8709,7 @@
           "eventType": "Symposium",
           "countryCode": "CA",
           "country": "Canada",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-mdm27",
@@ -8645,7 +8748,7 @@
           "eventType": "Conference",
           "countryCode": "NZ",
           "country": "New Zealand",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-miccai27",
@@ -8688,7 +8791,7 @@
           "eventType": "Conference",
           "countryCode": "NZ",
           "country": "New Zealand",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-miccai28",
@@ -8712,7 +8815,7 @@
           "eventType": "Conference",
           "countryCode": "BR",
           "country": "Brazil",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-middleware27",
@@ -8769,7 +8872,7 @@
           "eventType": "Conference",
           "countryCode": "JP",
           "country": "Japan",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-mlsys27",
@@ -8808,7 +8911,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-mm27",
@@ -8832,7 +8935,7 @@
           "eventType": "Conference",
           "countryCode": "CN",
           "country": "China",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-mmm27",
@@ -8871,7 +8974,7 @@
             }
           ],
           "eventType": "Conference",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-mmsys27",
@@ -8944,7 +9047,7 @@
           "eventType": "Conference",
           "countryCode": "BE",
           "country": "Belgium",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-mobicom27",
@@ -8991,7 +9094,7 @@
             }
           ],
           "eventType": "Conference",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-mobilehci27",
@@ -9037,7 +9140,7 @@
           "eventType": "Conference",
           "countryCode": "CY",
           "country": "Cyprus",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-mobisys27",
@@ -9061,7 +9164,7 @@
           "eventType": "Conference",
           "countryCode": "VN",
           "country": "Vietnam",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-msr27",
@@ -9107,7 +9210,7 @@
           "eventType": "Conference",
           "countryCode": "IE",
           "country": "Ireland",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-msst2027",
@@ -9129,7 +9232,7 @@
           "provenance": "discovery lead",
           "deadlines": [],
           "eventType": "Conference",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-naacl27",
@@ -9178,7 +9281,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ndss27",
@@ -9235,7 +9338,7 @@
           "eventType": "Symposium",
           "countryCode": "KR",
           "country": "South Korea",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-networking27",
@@ -9281,7 +9384,7 @@
           "eventType": "Conference",
           "countryCode": "IE",
           "country": "Ireland",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-noms27",
@@ -9320,7 +9423,7 @@
           "eventType": "Symposium",
           "countryCode": "CA",
           "country": "Canada",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-nossdav27",
@@ -9359,7 +9462,7 @@
           "eventType": "Workshop",
           "countryCode": "BE",
           "country": "Belgium",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-nsdi27",
@@ -9412,7 +9515,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-nsdi28",
@@ -9436,7 +9539,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-oopsla27",
@@ -9491,7 +9594,7 @@
             }
           ],
           "eventType": "Conference",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-osdi2027",
@@ -9537,7 +9640,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-pacificvis27",
@@ -9610,7 +9713,7 @@
           "eventType": "Symposium",
           "countryCode": "KR",
           "country": "South Korea",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-pakdd27",
@@ -9649,7 +9752,7 @@
           "eventType": "Conference",
           "countryCode": "NZ",
           "country": "New Zealand",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-pepm27",
@@ -9681,7 +9784,7 @@
           "eventType": "Workshop",
           "countryCode": "MX",
           "country": "Mexico",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-percom27",
@@ -9730,7 +9833,7 @@
           "eventType": "Conference",
           "countryCode": "IN",
           "country": "India",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-pets27",
@@ -9787,7 +9890,7 @@
           "eventType": "Symposium",
           "countryCode": "NL",
           "country": "Netherlands",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-pg27",
@@ -9811,7 +9914,7 @@
           "eventType": "Conference",
           "countryCode": "CN",
           "country": "China",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-pkc27",
@@ -9843,7 +9946,7 @@
           "eventType": "Conference",
           "countryCode": "TW",
           "country": "Taiwan",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-pldi27",
@@ -9882,7 +9985,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-pods27",
@@ -9955,7 +10058,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-popl27",
@@ -9994,7 +10097,7 @@
             }
           ],
           "eventType": "Symposium",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ppopp27",
@@ -10033,7 +10136,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-prcv27",
@@ -10072,7 +10175,7 @@
           "eventType": "Conference",
           "countryCode": "CN",
           "country": "China",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-re27",
@@ -10121,7 +10224,7 @@
           "eventType": "Conference",
           "countryCode": "IT",
           "country": "Italy",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-recomb27",
@@ -10167,7 +10270,7 @@
           "eventType": "Conference",
           "countryCode": "CA",
           "country": "Canada",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-recsys27",
@@ -10213,7 +10316,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-refsq27",
@@ -10262,7 +10365,7 @@
           "eventType": "Other academic event",
           "countryCode": "CH",
           "country": "Switzerland",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-rss27",
@@ -10303,7 +10406,7 @@
           "eventType": "Other academic event",
           "countryCode": "GR",
           "country": "Greece",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-rtas2027",
@@ -10342,7 +10445,7 @@
             }
           ],
           "eventType": "Symposium",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-sacmat27",
@@ -10399,7 +10502,7 @@
           "eventType": "Symposium",
           "countryCode": "GB",
           "country": "United Kingdom",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-sais27",
@@ -10432,7 +10535,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-saner2027",
@@ -10481,7 +10584,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-sat27",
@@ -10527,7 +10630,7 @@
           "eventType": "Conference",
           "countryCode": "ES",
           "country": "Spain",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-satml27",
@@ -10571,7 +10674,7 @@
             }
           ],
           "eventType": "Conference",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-sc27",
@@ -10617,7 +10720,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-sec27",
@@ -10658,7 +10761,7 @@
           "eventType": "Conference",
           "countryCode": "SE",
           "country": "Sweden",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-secon27",
@@ -10697,7 +10800,7 @@
           "eventType": "Conference",
           "countryCode": "PT",
           "country": "Portugal",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-securecomm27",
@@ -10754,7 +10857,7 @@
           "eventType": "Conference",
           "countryCode": "CN",
           "country": "China",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-sensys27",
@@ -10827,7 +10930,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-sgp27",
@@ -10851,7 +10954,7 @@
           "eventType": "Symposium",
           "countryCode": "SG",
           "country": "Singapore",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-sigcomm27",
@@ -10883,7 +10986,7 @@
           "eventType": "Conference",
           "countryCode": "TH",
           "country": "Thailand",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-sigcse27",
@@ -10922,7 +11025,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-siggraph27",
@@ -10961,7 +11064,7 @@
             }
           ],
           "eventType": "Conference",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-siggrapha27",
@@ -10985,7 +11088,7 @@
           "eventType": "Conference",
           "countryCode": "JP",
           "country": "Japan",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-sigir27",
@@ -11031,7 +11134,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-sigkdd27",
@@ -11080,7 +11183,7 @@
           "eventType": "Other academic event",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-sigmetrics27",
@@ -11153,7 +11256,7 @@
           "eventType": "Other academic event",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-sigmod27",
@@ -11242,7 +11345,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-smi27",
@@ -11291,7 +11394,7 @@
           "eventType": "Other academic event",
           "countryCode": "SG",
           "country": "Singapore",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-socg27",
@@ -11332,7 +11435,7 @@
           "eventType": "Symposium",
           "countryCode": "IN",
           "country": "India",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-soda27",
@@ -11364,7 +11467,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-soups27",
@@ -11388,7 +11491,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-sp27",
@@ -11459,7 +11562,7 @@
             }
           ],
           "eventType": "Symposium",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-spaa27",
@@ -11532,7 +11635,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-spm27",
@@ -11581,7 +11684,7 @@
           "eventType": "Symposium",
           "countryCode": "SG",
           "country": "Singapore",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-sstd27",
@@ -11622,7 +11725,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-stoc27",
@@ -11661,7 +11764,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-uai27",
@@ -11700,7 +11803,7 @@
           "eventType": "Conference",
           "countryCode": "CA",
           "country": "Canada",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-ubicomp27",
@@ -11724,7 +11827,7 @@
           "eventType": "Conference",
           "countryCode": "KR",
           "country": "South Korea",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-uist2027",
@@ -11763,7 +11866,7 @@
           "eventType": "Symposium",
           "countryCode": "AT",
           "country": "Austria",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-uss27",
@@ -11836,7 +11939,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-vis27",
@@ -11882,7 +11985,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-vldb27",
@@ -11955,7 +12058,7 @@
           "eventType": "Conference",
           "countryCode": "GR",
           "country": "Greece",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-vmcai27",
@@ -12004,7 +12107,7 @@
           "eventType": "Conference",
           "countryCode": "MX",
           "country": "Mexico",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-vr27",
@@ -12050,7 +12153,7 @@
           "eventType": "Other academic event",
           "countryCode": "AU",
           "country": "Australia",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-wacv27",
@@ -12123,7 +12226,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-wcnc27",
@@ -12145,7 +12248,7 @@
           "provenance": "discovery lead",
           "deadlines": [],
           "eventType": "Conference",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-whc27",
@@ -12191,7 +12294,7 @@
           "eventType": "Conference",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-wowmom27",
@@ -12230,7 +12333,7 @@
           "eventType": "Symposium",
           "countryCode": "US",
           "country": "United States",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-wsdm27",
@@ -12295,7 +12398,7 @@
           "eventType": "Conference",
           "countryCode": "CN",
           "country": "China",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         },
         {
           "id": "ccf-www27",
@@ -12341,7 +12444,7 @@
           "eventType": "Other academic event",
           "countryCode": "IE",
           "country": "Ireland",
-          "checked": "2026-12-15"
+          "checked": "2026-12-17"
         }
       ],
       "organization": "CCFDDL contributors",
@@ -12350,101 +12453,14 @@
       "method": "MIT-licensed public dataset",
       "area": "International",
       "discipline": "Computer science and information technology",
-      "attempted": "2026-12-16T06:13:43+00:00",
+      "attempted": "2026-12-17T11:00:45+00:00",
       "frequency": "daily",
       "access": "MIT",
       "pending": [],
-      "etag": "\"bf4ac218030994fbd5b3072adf74e348a7fcc13b217b96a0e2d160dda0c035ee\"",
-      "success": "2026-12-16T06:13:43+00:00",
-      "status": "unchanged",
+      "etag": "\"061282bb65ed7862d1746d63f474ab7af9243cc3c6f6089f4e300301ee8e4631\"",
+      "success": "2026-12-17T11:00:45+00:00",
+      "status": "ok",
       "verification": "Verify dates and submission tracks against the event organizer."
-    },
-    "gazipur-agriculture": {
-      "events": [
-        {
-          "id": "gauic-2027",
-          "title": "Gazipur Agricultural University International Conference",
-          "organizer": "Gazipur Agricultural University",
-          "url": "https://gauic.gau.edu.bd/",
-          "source": "https://gauic.gau.edu.bd/",
-          "edition": 2027,
-          "start": "2027-01-30",
-          "end": "2027-01-31",
-          "country": "Bangladesh",
-          "countryCode": "BD",
-          "city": "Gazipur",
-          "location": "Gazipur, Bangladesh",
-          "region": "bangladesh",
-          "field": "Natural sciences",
-          "disciplines": [
-            "Natural sciences"
-          ],
-          "deadlines": [
-            {
-              "date": "2026-12-25",
-              "opens": "2026-11-19",
-              "kind": "abstract",
-              "label": "Early abstract submission"
-            },
-            {
-              "date": "2027-01-10",
-              "opens": "2026-12-26",
-              "kind": "abstract",
-              "label": "Regular abstract submission"
-            },
-            {
-              "date": "2027-01-13",
-              "opens": "2026-11-19",
-              "kind": "acceptance",
-              "label": "Acceptance notification"
-            },
-            {
-              "date": "2027-01-18",
-              "opens": "2026-11-19",
-              "kind": "registration",
-              "label": "Registration"
-            }
-          ],
-          "provenance": "organizer",
-          "eventType": "Conference",
-          "submissionUrl": "https://gauic.gau.edu.bd/",
-          "studentEligibility": "students",
-          "checked": "2026-12-16",
-          "publications": [
-            {
-              "organization": "Gazipur Agricultural University",
-              "outlet": "GAUIC Book of Abstracts",
-              "role": "abstract book",
-              "conditions": "The organizer announces an abstract book. Confirm which accepted abstracts it will include.",
-              "evidence": "https://gauic.gau.edu.bd/",
-              "checked": "2026-12-16"
-            },
-            {
-              "organization": "Gazipur Agricultural University",
-              "outlet": "Annals of Bangladesh Agriculture",
-              "role": "invitation",
-              "conditions": "The organizer invites a separate submission. The journal reviews submissions independently.",
-              "evidence": "https://gauic.gau.edu.bd/",
-              "checked": "2026-12-16",
-              "journal": "Annals of Bangladesh Agriculture"
-            }
-          ]
-        }
-      ],
-      "organization": "Gazipur Agricultural University",
-      "url": "https://gauic.gau.edu.bd/",
-      "broad": false,
-      "method": "Organizer announcement",
-      "area": "Bangladesh",
-      "discipline": "Natural sciences",
-      "attempted": "2026-12-16T05:25:42+00:00",
-      "frequency": "every 2 days",
-      "access": "Public event facts only. Respect robots directives.",
-      "verification": "Verify dates and submission tracks against the event organizer.",
-      "pending": [],
-      "etag": null,
-      "success": "2026-12-16T05:25:42+00:00",
-      "status": "ok"
     },
     "reviewed-alhc-2027": {
       "organization": "Thammasat University",
