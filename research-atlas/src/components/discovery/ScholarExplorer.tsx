@@ -1,13 +1,17 @@
-import { Building2, Filter, Search, Tags, Users } from 'lucide-react';
+import { Building2, Filter, Tags, Users } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import type { Paper } from '@/lib/model';
 import {
-  findInstitutions, hasScholarPage, institutionById, resolveInstitution, scholarPageLimit, searchScholars, searchScholarTopics,
-  type Institution, type Scholar, type ScholarFilters, type ScholarPage, type ScholarTopic, type TopicScope,
+  disciplineTopics, findInstitutions, hasScholarPage, institutionById, resolveInstitution, scholarPageLimit, searchScholars, searchScholarTopics,
+  type Institution, type Scholar, type ScholarFilters, type ScholarPage, type ScholarTopic, type TopicScope, type ScholarSuggestion,
 } from '@/lib/scholars';
 import type { ScholarRoute } from '@/components/workspace/useAtlasNavigation';
-import { ScholarIdentity, ScholarMetrics, ScholarProfile, scholarAffiliationNote } from './ScholarProfile';
+import { ScholarMetrics, ScholarProfile, scholarAffiliationNote } from './ScholarProfile';
+import { ScholarPortrait } from './ScholarPortrait';
+import { ScholarSearchBox } from './ScholarSearchBox';
+import { InstitutionArtwork, ScholarDisciplines, ScholarLanding } from './ScholarLanding';
+import { analyzeScholarSample, cachedSummary, ScholarQuickPortfolio } from './ScholarQuickPortfolio';
 import { useScholarTask } from './useScholarTask';
 import './scholars.css';
 
@@ -101,9 +105,18 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
   const [recentInstitution, setRecentInstitution] = useState<Institution>();
   const [profilePreview, setProfilePreview] = useState<Scholar>();
   const [mapped, setMapped] = useState<Institution>();
+  const [cohortSort, setCohortSort] = useState(false);
+  const [analysisRun, setAnalysisRun] = useState<string[]>([]);
+  const [recent, setRecent] = useState<string[]>(() => {
+    try { const value: unknown = JSON.parse(localStorage.getItem('atlas-scholar-recent') ?? '[]');
+      return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string' && item.length <= 150).slice(0, 5) : [];
+    } catch { return []; }
+  });
+  const analyses = useScholarTask<string[]>();
   const institutions = useScholarTask<Institution[]>();
   const resolution = useScholarTask<Institution[]>();
   const topics = useScholarTask<ScholarTopic[]>();
+  const disciplineSuggestions = useScholarTask<ScholarTopic[]>();
   const authors = useScholarTask<ScholarPage<Scholar>>();
   const restoreTrigger = useRef<HTMLButtonElement>(null);
   const profileWasOpen = useRef(false);
@@ -120,12 +133,19 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
     if (!institutionKey) { resetResolution(); return; }
     void runResolution(async signal => {
       const source = lastInstitution ?? await institutionById(institutionKey, signal);
+      if (source?.source === 'OpenAlex' && source.ror && source.openAlex) {
+        try {
+          const canonical = await institutionById(source.ror, signal);
+          if (canonical) return [{ ...canonical, openAlex: source.openAlex }];
+        } catch { signal.throwIfAborted(); }
+      }
       return source ? resolveInstitution(source, signal) : [];
     });
     return cancelResolution;
   }, [institutionKey, lastInstitution, runResolution, resetResolution, cancelResolution]);
 
-  const resolved = activeInstitution ?? (resolution.data?.length === 1 ? resolution.data[0] : undefined);
+  const currentMatches = resolution.data?.filter(item => item.openAlex === institutionKey || item.ror === institutionKey);
+  const resolved = currentMatches?.length === 1 ? currentMatches[0] : activeInstitution;
   const institutionId = resolved?.openAlex;
   const researcherName = mode === 'researcher' ? name : undefined;
   const scope = filters.scope, topicId = selectedTopic?.id, { country, sort } = filters;
@@ -141,6 +161,25 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
     profileWasOpen.current = Boolean(route.author);
   }, [route.author]);
 
+  function remember(term: string) {
+    const next = [term, ...recent.filter(item => item !== term)].slice(0, 5);
+    setRecent(next);
+    try { localStorage.setItem('atlas-scholar-recent', JSON.stringify(next)); } catch { /* History is optional. */ }
+  }
+
+  function chooseSuggestion(item: ScholarSuggestion) {
+    setQuery(item.name);
+    remember(item.name);
+    if (item.institution) selectInstitution(item.institution);
+    else if (mode === 'researcher') navigate({ institution: institutionKey, author: item.id });
+    else setFilters(current => ({ ...current, topic: item, scope: 'topic' }));
+  }
+
+  function pickDiscipline(field: { id: string; name: string }) {
+    setFilters(current => ({ ...current, topic: { ...field, field }, scope: 'field' }));
+    void disciplineSuggestions.run(signal => disciplineTopics(field.id, signal));
+  }
+
   function selectInstitution(item: Institution) {
     setRecentInstitution(item);
     setMapped(undefined);
@@ -151,7 +190,8 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
   function switchMode(next: Mode) {
     setMode(next); setQuery(''); setName(''); setFilters(defaultFilters);
     setConfirmed(undefined); setMapped(undefined); setRecentInstitution(undefined);
-    institutions.reset(); topics.reset(); authors.reset();
+    institutions.reset(); topics.reset(); authors.reset(); disciplineSuggestions.reset();
+    analyses.reset(); setAnalysisRun([]); setCohortSort(false);
     if (institutionKey) navigate({});
   }
 
@@ -159,6 +199,7 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
     event.preventDefault();
     const term = query.trim();
     if (term.length < 2) return;
+    remember(term);
     if (mode === 'institution') {
       setConfirmed(undefined); setMapped(undefined); setRecentInstitution(undefined);
       if (institutionKey) navigate({});
@@ -182,21 +223,67 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
     }, true);
   }
 
+  function analyze(ids: string[]) {
+    setAnalysisRun(ids);
+    void analyses.run(async signal => {
+      for (const id of ids) {
+        await analyzeScholarSample(id, signal);
+        signal.throwIfAborted();
+        setAnalysisRun(remaining => remaining.filter(item => item !== id));
+      }
+      return ids;
+    }, true);
+  }
+
+  const records = authors.data?.records ?? [];
+  const batch = records.filter(item => !cachedSummary(item.id)).slice(0, 5).map(item => item.id);
+  const comparable = records.filter(item => {
+    const summary = cachedSummary(item.id);
+    return summary?.kind === 'sample' && Boolean(summary.stats.dataset) && !summary.stats.unavailable && summary.stats.eligible > 0;
+  });
+  const editions = new Set(comparable.map(item => JSON.stringify(cachedSummary(item.id)?.stats.dataset)));
+  const showSorted = cohortSort && editions.size === 1 && comparable.length > 1;
+  const display = showSorted ? [...comparable].sort((a, b) =>
+    (cachedSummary(b.id)?.stats.quartileCounts.Q1.official ?? 0) - (cachedSummary(a.id)?.stats.quartileCounts.Q1.official ?? 0)) : records;
+  const landing = !institutionKey && !researcherName && !selectedTopic && !institutions.data && !topics.data;
+
   return <section className="scholar-explorer" aria-label="Scholar Explorer">
     {route.author && <ScholarProfile key={route.author} id={route.author} initial={profilePreview?.id === route.author ? profilePreview : undefined}
       onBack={() => navigate({ institution: institutionKey })} {...actions} />}
-    <div hidden={Boolean(route.author)}>
+    <div hidden={Boolean(route.author)} className="scholar-discovery">
+      {resolved && <section className="panel scholar-institution-hero">
+        <InstitutionArtwork />
+        <div><p className="eyebrow">Discover / Institutions</p><h2>{resolved.name}</h2>
+          <p>{[resolved.city, resolved.country, resolved.types[0]].filter(Boolean).join(' · ')}</p>
+          {resolved.website && <a href={resolved.website} target="_blank" rel="noreferrer">Official website</a>}
+          <details><summary>Institution sources</summary><p>{scholarAffiliationNote}</p>
+            <p className="scholar-external">{resolved.ror && <a href={resolved.ror} target="_blank" rel="noreferrer">ROR record</a>}
+              <a href={'https://openalex.org/' + resolved.openAlex} target="_blank" rel="noreferrer">OpenAlex · {resolved.openAlex}</a></p>
+          </details>
+        </div>
+      </section>}
       <section className="panel scholar-search" aria-label="Find institutions and researchers">
         <div className="scholar-modes" role="group" aria-label="Find by">
           {modes.map(({ id, title, icon: Icon }) => <button type="button" className="button secondary"
             key={id} aria-pressed={mode === id} onClick={() => switchMode(id)}><Icon size={17} aria-hidden="true" />{title}</button>)}
         </div>
-        <form onSubmit={search} className="scholar-search-line">
-          <label>{currentMode.label}<input type="search" placeholder={currentMode.placeholder} value={query} required minLength={2} maxLength={150} onChange={event => setQuery(event.target.value)} /></label>
-          <button type="submit" className="button"><Search size={17} aria-hidden="true" />Search</button>
-        </form>
-        <small className="muted">Atlas sends the name or keywords you enter to ROR or OpenAlex.</small>
+        <ScholarSearchBox key={mode} mode={mode} label={currentMode.label} placeholder={currentMode.placeholder}
+          query={query} change={setQuery} submit={search} choose={chooseSuggestion} />
       </section>
+      {landing && <ScholarLanding explore={selectInstitution} />}
+      {(landing || (!resolved && selectedTopic)) && <ScholarDisciplines selected={filters.scope === 'field' ? selectedTopic?.id : undefined} choose={pickDiscipline} />}
+      {resolved && <details className="scholar-discipline-disclosure"><summary>Browse this institution by discipline</summary>
+        <ScholarDisciplines selected={filters.scope === 'field' ? selectedTopic?.id : undefined} choose={pickDiscipline} />
+      </details>}
+      {filters.scope === 'field' && selectedTopic && <div className="button-row" role="group" aria-label="Topics in this discipline">
+        {disciplineSuggestions.pending && <p role="status">Finding related topics…</p>}
+        {disciplineSuggestions.error && <p role="status">{disciplineSuggestions.error}</p>}
+        {disciplineSuggestions.data?.map(topic => <button type="button" key={topic.id} className="button secondary small"
+          onClick={() => setFilters({ ...filters, topic, scope: 'topic' })}>{topic.name}</button>)}
+      </div>}
+      {landing && recent.length > 0 && <section className="scholar-browse"><div className="scholar-list-heading"><h2>Recent searches</h2>
+        <button className="text-button" type="button" onClick={() => { setRecent([]); try { localStorage.removeItem('atlas-scholar-recent'); } catch { /* Optional history. */ } }}>Clear history</button></div>
+        <div className="button-row">{recent.map(term => <button type="button" className="button secondary" key={term} onClick={() => setQuery(term)}>{term}</button>)}</div></section>}
       {(institutions.pending || topics.pending || resolution.pending) && <p role="status">Searching scholarly records…</p>}
       {[institutions.error, topics.error, resolution.error].filter(Boolean).map(error => <p key={error} role="alert">{error}</p>)}
       {!institutionKey && institutions.data && (institutions.data.length ? <section aria-label="Institution matches">
@@ -214,24 +301,42 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
       </ul></section> : <p role="status">No OpenAlex topics found. Try related keywords.</p>)}
       {(resolved || researcherName || selectedTopic) && <section aria-label="Researchers" className="scholar-list">
         <div className="scholar-list-heading"><div>
-          <h2>{resolved?.name ?? 'Researchers'}</h2>
-          {resolved && <p className="muted">{[resolved.country, resolved.types.join(', '), resolved.openAlex].filter(Boolean).join(' · ')}
-            {resolved.ror && <> · <a href={resolved.ror} target="_blank" rel="noreferrer">ROR record</a></>}</p>}
+          <h2>Researchers</h2>
           {selectedTopic && <p className="muted">Researcher associations · {selectedTopic.name}</p>}
           {country && <p className="muted">Affiliation country · {new Intl.DisplayNames(['en'], { type: 'region' }).of(country)}</p>}
-        </div><button className="button secondary" type="button" aria-haspopup="dialog" onClick={() => setFilterOpen(true)}><Filter size={17} aria-hidden="true" />Filters</button></div>
-        <p className="muted">{scholarAffiliationNote}</p>
+        </div><div className="scholar-actions">
+          <label className="scholar-inline-sort">Sort <select value={sort} onChange={event => { setCohortSort(false); setFilters({ ...filters, sort: event.target.value as ScholarFilters['sort'] }); }}>
+            <option value="default">OpenAlex default</option><option value="citations">Lifetime citations</option><option value="publications">Lifetime publications</option>
+          </select></label>
+          <button className="button secondary" type="button" aria-haspopup="dialog" onClick={() => setFilterOpen(true)}><Filter size={17} aria-hidden="true" />Filters</button>
+        </div></div>
+        {(selectedTopic || country || sort !== 'default') && <div className="button-row">
+          {selectedTopic && <button className="button secondary small" type="button" onClick={() => setFilters({ ...filters, topic: undefined })}>Remove {selectedTopic.name}</button>}
+          {country && <button className="button secondary small" type="button" onClick={() => setFilters({ ...filters, country: '' })}>Remove country</button>}
+          <button className="text-button" type="button" onClick={() => { setFilters(defaultFilters); setCohortSort(false); }}>Clear filters</button>
+        </div>}
+        {records.length > 0 && <div className="button-row">
+          {batch.length > 0 && !analyses.pending && <button type="button" className="button secondary" onClick={() => analyze(batch)}>Analyze visible researchers ({batch.length})</button>}
+          {analyses.pending && <button type="button" className="button secondary" onClick={() => { analyses.reset(); setAnalysisRun([]); }}>Cancel analysis</button>}
+          {comparable.length > 1 && editions.size === 1 && <button type="button" className="button secondary" aria-pressed={showSorted}
+            onClick={() => setCohortSort(!cohortSort)}>Sort analyzed samples by official C-Q1</button>}
+        </div>}
+        {analyses.error && <p role="alert">{analyses.error}</p>}
+        {showSorted && <p className="muted">{display.length} comparable samples from loaded results · remaining researchers are hidden in this view.</p>}
         {authors.pending && <p role="status">Loading researchers…</p>}
         {authors.error && <p role="alert">{authors.error}{!authors.data && <button type="button" className="text-button" onClick={() => void authors.run(signal =>
           searchScholars({ institution: institutionId, name: researcherName, country, sort, topic: topicId ? { scope, id: topicId } : undefined }, 1, signal))}>Retry researchers</button>}</p>}
         {authors.data && <p role="status">{authors.data.records.length ? format.format(authors.data.records.length) + ' loaded' : 'No matching researchers. Try broadening your search.'}
           {authors.data.skipped > 0 && ' · Some provider records could not be read.'}</p>}
-        <ul className="scholar-results">{authors.data?.records.map(scholar => <li className="panel scholar-card" key={scholar.id}>
-          <div className="scholar-card-title"><ScholarIdentity scholar={scholar} /><div><h3>{scholar.name}</h3>
-            <p className="muted">{scholar.id}{scholar.affiliations.length > 0 && ' · ' + cardAffiliations(scholar, institutionId)}</p>
+        <ul className="scholar-results">{display.map(scholar => <li className="panel scholar-card" key={scholar.id}>
+          <div className="scholar-card-title"><ScholarPortrait key={scholar.id} scholar={scholar} /><div><h3>{scholar.name}</h3>
+            <p className="muted">{cardAffiliations(scholar, institutionId) || 'Affiliation unavailable'}</p>
+            {scholar.topics.length > 0 && <p className="scholar-card-topics">{scholar.topics.slice(0, 2).map(topic => topic.name).join(' · ')}</p>}
+            {records.some(item => item.id !== scholar.id && item.name === scholar.name) && <small>OpenAlex · {scholar.id}</small>}
           </div></div>
-          {scholar.topics.length > 0 && <p>{scholar.topics.slice(0, 2).map(topic => topic.name).join(' · ')}</p>}
           <ScholarMetrics scholar={scholar} />
+          <ScholarQuickPortfolio summary={cachedSummary(scholar.id)} analyze={() => analyze([scholar.id])}
+            pending={analyses.pending && analysisRun.includes(scholar.id)} disabled={analyses.pending} name={scholar.name} />
           <button className="button secondary" type="button" aria-label={'View researcher ' + scholar.name + ' ' + scholar.id}
             onClick={event => { restoreTrigger.current = event.currentTarget; setProfilePreview(scholar); navigate({ institution: institutionKey, author: scholar.id }); }}>View researcher</button>
         </li>)}</ul>

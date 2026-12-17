@@ -1,4 +1,4 @@
-import { ArrowLeft, GraduationCap, Plus } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Paper } from '@/lib/model';
 import { hasScholarPage, researcherById, scholarPageLimit, scholarPageSize, scholarWorks, uniqueWorks, type Scholar, type ScholarPage, type ScholarWork } from '@/lib/scholars';
@@ -7,14 +7,12 @@ import { PaperPreview } from './PaperPreview';
 import { ScholarPortfolio } from './ScholarPortfolio';
 import { useScholarTask } from './useScholarTask';
 import type { ScholarPaperActions } from './ScholarExplorer';
+import { ScholarPortrait, verifiedScholarIdentity } from './ScholarPortrait';
+import { ScholarActivity } from './ScholarActivity';
+import { cachedSummary, ScholarQuickPortfolio } from './ScholarQuickPortfolio';
 
 const format = new Intl.NumberFormat();
 export const scholarAffiliationNote = 'Researchers are associated with institutions through scholarly publication records. This is not an official staff directory.';
-
-export function ScholarIdentity({ scholar }: { scholar: Scholar }) {
-  const initials = scholar.name.split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toLocaleUpperCase();
-  return <span className="scholar-initials" aria-hidden="true">{initials || <GraduationCap size={23} />}</span>;
-}
 
 export function ScholarMetrics({ scholar, detailed }: { scholar: Scholar; detailed?: boolean }) {
   const metrics: [string, number | undefined][] = [['Publications', scholar.works], ['Citations', scholar.citations]];
@@ -37,6 +35,13 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
   const heading = useRef<HTMLHeadingElement>(null);
   const nextHeading = useRef<HTMLHeadingElement>(null);
   const [firstAdded, setFirstAdded] = useState('');
+  const [tab, setTab] = useState('Overview');
+  const [title, setTitle] = useState('');
+  const [year, setYear] = useState('');
+  const [type, setType] = useState('');
+  const [quartile, setQuartile] = useState('');
+  const [access, setAccess] = useState(false);
+  const [order, setOrder] = useState('newest');
   const { run: fetchIdentity, cancel: cancelIdentity } = identity;
   const { run: fetchWorks, cancel: cancelWorks } = works;
   useEffect(() => {
@@ -48,7 +53,22 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
   useEffect(() => { nextHeading.current?.focus(); }, [firstAdded]);
 
   const scholar = identity.data ?? initial;
+  const verified = scholar && verifiedScholarIdentity(scholar);
   const papers = works.data ? uniqueWorks(works.data.records) : [];
+  const visible = papers.filter(({ paper }) => paper.title.toLowerCase().includes(title.trim().toLowerCase())
+    && (!year || String(paper.year) === year) && (!type || paper.workType === type)
+    && (!access || Boolean(paper.oa)) && (!quartile || (paper.journalQuartile?.quartile ?? 'unknown') === quartile));
+  if (order === 'citations') visible.sort((a, b) => (b.paper.citedByCount ?? -1) - (a.paper.citedByCount ?? -1));
+  const summary = cachedSummary(id);
+  function saveActions(paper: Paper) {
+    return <>
+      <button type="button" className="button secondary small" disabled={actions.inLibrary(paper)} onClick={() => actions.onSaveLibrary(paper)}>
+        {actions.inLibrary(paper) ? 'Saved to Library' : 'Save to Library'}</button>
+      <button type="button" className="button secondary small" disabled={actions.inProject(paper) || actions.projectFull}
+        onClick={() => { if (!actions.hasProject) setPreview(undefined); actions.onSaveProject(paper); }}><Plus size={15} aria-hidden="true" />
+        {actions.inProject(paper) ? 'Saved to project' : actions.hasProject ? 'Save to project' : 'Save paper to a new project'}</button>
+    </>;
+  }
   function loadMore() {
     const previous = works.data;
     if (!previous || !hasScholarPage(previous)) return;
@@ -62,16 +82,22 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
 
   return <div className="scholar-profile">
     <button type="button" className="text-button scholar-back" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" />Back to scholars</button>
-    <section className="panel scholar-search" aria-label="Researcher overview">
+    <section className="panel scholar-search scholar-profile-hero" aria-label="Researcher identity">
       <div className="scholar-card-title">
-        {scholar && <ScholarIdentity scholar={scholar} />}
+        {scholar && <ScholarPortrait key={id} scholar={scholar} />}
         <div><h2 ref={heading} tabIndex={-1}>{scholar?.name ?? 'Researcher profile'}</h2>
-          <p className="scholar-external"><a href={'https://openalex.org/' + id} target="_blank" rel="noreferrer">OpenAlex · {id}</a>
+          {verified && <p>{verified.position.role} · {verified.position.institution}</p>}
+          <p className="scholar-external"><a href={'https://openalex.org/' + id} target="_blank" rel="noreferrer">OpenAlex record</a>
             {scholar?.orcid && <a href={scholar.orcid} target="_blank" rel="noreferrer">ORCID · {scholar.orcid.split('/').at(-1)}</a>}</p>
         </div>
       </div>
       {identity.pending && <p role="status">Loading researcher details…</p>}
       {identity.error && <p role="alert">{identity.error} <button type="button" className="text-button" onClick={() => void fetchIdentity(signal => researcherById(id, signal), true)}>Retry profile</button></p>}
+    </section>
+    <div className="scholar-modes scholar-profile-nav" role="group" aria-label="Researcher profile views">
+      {['Overview', 'Publications', 'Metrics', 'Profiles & IDs'].map(view => <button key={view} type="button" className="button secondary" aria-pressed={tab === view} onClick={() => setTab(view)}>{view}</button>)}
+    </div>
+    {tab === 'Overview' && <section className="panel scholar-search" aria-label="Researcher overview">
       {scholar && <>
         <ScholarMetrics scholar={scholar} detailed />
         <div><h3>Publication-derived affiliations</h3>
@@ -83,34 +109,68 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
         </div>
         {scholar.topics.length > 0 && <div><h3>Research topics</h3><p className="scholar-topics">{scholar.topics.slice(0, 6).map(topic => <span className="tag" key={topic.id}>{topic.name}</span>)}</p></div>}
       </>}
-    </section>
-    <ScholarPortfolio author={id} />
-    <section className="scholar-list" aria-label="Researcher publications">
+      {summary && <ScholarQuickPortfolio summary={summary} pending={false} name={scholar?.name ?? ''} analyze={() => setTab('Metrics')} />}
+      {papers.length > 0 && <div className="scholar-selected-publications"><h3>Recent publications</h3>
+        <ul>{papers.slice(0, 3).map(({ id, paper }) => <li key={id}><button className="text-button" type="button" onClick={() => setPreview(paper)}>{paper.title}</button></li>)}</ul>
+        <button type="button" className="button secondary" onClick={() => setTab('Publications')}>Browse publications</button></div>}
+    </section>}
+    <div hidden={tab !== 'Metrics'} className="scholar-metric-view">
+      <ScholarPortfolio author={id} />
+      {scholar?.activity?.length ? <ScholarActivity activity={scholar.activity} /> : null}
+    </div>
+    {tab === 'Profiles & IDs' && <section className="panel scholar-search" aria-label="Profiles & IDs">
+      <h2>Profiles &amp; IDs</h2>
+      <ul className="scholar-link-list">
+        <li><a href={'https://openalex.org/' + id} target="_blank" rel="noreferrer">OpenAlex · {id} <ExternalLink size={14} /></a><small>OpenAlex researcher record</small></li>
+        {scholar?.orcid && <li><a href={scholar.orcid} target="_blank" rel="noreferrer">ORCID <ExternalLink size={14} /></a><small>Identifier supplied by OpenAlex</small></li>}
+        {verified && <>
+          <li><a href={verified.position.source} target="_blank" rel="noreferrer">Official university profile <ExternalLink size={14} /></a>
+            <small>{verified.position.role} · {verified.position.department} · checked {verified.verifiedAt}</small></li>
+          <li><a href={verified.scopus} target="_blank" rel="noreferrer">Scopus author profile <ExternalLink size={14} /></a><small>Matched via Wikidata and ORCID</small></li>
+          <li><a href={verified.wikidata} target="_blank" rel="noreferrer">Wikidata identity match</a>
+            <small><a href={verified.source} target="_blank" rel="noreferrer">Portrait by {verified.attribution}</a> · <a href={verified.license} target="_blank" rel="noreferrer">{verified.licenseName}</a></small></li>
+        </>}
+        {scholar && <>
+          <li><a href={'https://scholar.google.com/scholar?' + new URLSearchParams({ q: 'author:"' + scholar.name + '"' })} target="_blank" rel="noreferrer">Search Google Scholar <ExternalLink size={14} /></a><small>Search by name</small></li>
+          <li><a href={'https://www.researchgate.net/search/researcher?' + new URLSearchParams({ query: scholar.name })} target="_blank" rel="noreferrer">Search ResearchGate <ExternalLink size={14} /></a><small>Search by name</small></li>
+        </>}
+      </ul>
+    </section>}
+    {tab === 'Publications' && <section className="scholar-list" aria-label="Researcher publications">
       <h2>Publications</h2>
+      {papers.length > 0 && <div className="scholar-publication-filters">
+        <label>Search loaded titles<input type="search" value={title} onChange={event => setTitle(event.target.value)} /></label>
+        <label>Year<select value={year} onChange={event => setYear(event.target.value)}><option value="">All years</option>
+          {[...new Set(papers.flatMap(({ paper }) => paper.year ? [paper.year] : []))].sort((a,b) => b-a).map(value => <option key={value}>{value}</option>)}</select></label>
+        <label>Type<select value={type} onChange={event => setType(event.target.value)}><option value="">All types</option>
+          {[...new Set(papers.flatMap(({ paper }) => paper.workType ? [paper.workType] : []))].sort().map(value => <option key={value}>{value}</option>)}</select></label>
+        <label>POSI quartile<select value={quartile} onChange={event => setQuartile(event.target.value)}><option value="">All quartiles</option>
+          {['Q1', 'Q2', 'Q3', 'Q4', 'unknown'].map(value => <option key={value} value={value}>{value === 'unknown' ? 'Unknown' : 'C-' + value}</option>)}</select></label>
+        <label>Sort loaded papers<select value={order} onChange={event => setOrder(event.target.value)}><option value="newest">Newest first</option><option value="citations">Citations</option></select></label>
+        <label className="scholar-checkbox"><input type="checkbox" checked={access} onChange={event => setAccess(event.target.checked)} />Open-access links</label>
+      </div>}
       {works.pending && <p role="status">Loading publications…</p>}
       {works.error && <p role="alert">{works.error}
         {!works.data && <button type="button" className="text-button" onClick={() => void fetchWorks(signal => scholarWorks(id, 1, signal))}>Retry publications</button>}
       </p>}
-      {works.data && <p role="status">{papers.length ? papers.length + ' loaded · newest first' : 'No readable publications found.'}
+      {works.data && <p role="status">{papers.length ? visible.length + ' of ' + papers.length + ' loaded publications shown' : 'No readable publications found.'}
         {works.data.skipped > 0 && ' Some provider records could not be read.'}</p>}
-      <ul className="scholar-results">{papers.map(({ paper, id: workId }) => <li className="panel scholar-paper" key={workId}>
+      <ul className="scholar-results">{visible.map(({ paper, id: workId }) => <li className="panel scholar-paper" key={workId}>
+        <div className="scholar-publication-label">
         <h3 tabIndex={-1} ref={firstAdded === workId ? nextHeading : undefined}>{paper.title}</h3>
         <p className="muted">{[paper.year, paper.authors].filter(Boolean).join(' · ')}</p>
         <PublicationIdentity title={paper.journal} publisher={paper.publisher} type={paper.venueType} />
+        </div>
         <PaperImpact paper={paper} compact />
         <div className="search-save-actions">
           <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setPreview(paper)}>Preview paper</button>
-          <button type="button" className="button secondary small" disabled={actions.inLibrary(paper)} onClick={() => actions.onSaveLibrary(paper)}>
-            {actions.inLibrary(paper) ? 'Saved to Library' : 'Save to Library'}</button>
-          <button type="button" className="button secondary small" disabled={actions.inProject(paper) || actions.projectFull}
-            onClick={() => actions.onSaveProject(paper)}><Plus size={15} aria-hidden="true" />
-            {actions.inProject(paper) ? 'Saved to project' : actions.hasProject ? 'Save to project' : 'Save paper to a new project'}</button>
+          {saveActions(paper)}
         </div>
       </li>)}</ul>
       {works.data && hasScholarPage(works.data) && <button type="button" className="button secondary" disabled={works.pending} onClick={loadMore}>Load more publications</button>}
       {works.data?.page === scholarPageLimit && <p className="muted">Atlas stopped at {scholarPageLimit * scholarPageSize} provider records. See the OpenAlex profile for more publications.</p>}
       {actions.projectFull && <p className="muted">This project has reached its source limit. You can still save papers to your Library.</p>}
-    </section>
-    {preview && <PaperPreview paper={preview} onClose={() => setPreview(undefined)} />}
+    </section>}
+    {preview && <PaperPreview paper={preview} onClose={() => setPreview(undefined)} actions={<div className="button-row">{saveActions(preview)}</div>} />}
   </div>;
 }

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { normalizeDoi, type Paper } from './model';
 import { requestProviderData } from './provider-search-request';
 import { parseWorks } from './providers';
+import { findJournalQuartile } from './quartiles';
 import { PaperSearchError } from './search-provenance';
 
 type Entity = 'A' | 'I' | 'T' | 'W';
@@ -40,6 +41,8 @@ export type Institution = {
   ror?: string;
   openAlex?: string;
   country?: string;
+  city?: string;
+  website?: string;
   types: string[];
   aliases: string[];
   relationships: { name: string; ror: string; type: 'parent' | 'child' }[];
@@ -49,7 +52,8 @@ export type Institution = {
 const rorSchema = z.object({
   id: label, names: z.array(z.object({ value: label, types: z.array(z.string()) })).min(1),
   types: z.array(label).catch([]),
-  locations: z.array(z.object({ geonames_details: z.object({ country_name: optionalLabel }).nullish() })).catch([]),
+  locations: z.array(z.object({ geonames_details: z.object({ country_name: optionalLabel, name: optionalLabel }).nullish() })).catch([]),
+  links: z.array(z.object({ type: label, value: z.url().refine(value => value.startsWith('https://')) })).catch([]),
   relationships: z.array(z.object({ id: label, label, type: z.string() })).catch([]),
 });
 
@@ -61,7 +65,8 @@ export function parseRorInstitutions(raw: unknown): Institution[] {
     if (!ror) return [];
     const name = (item.names.find(entry => entry.types.includes('ror_display')) ?? item.names[0]).value;
     return [{
-      name, ror, country: item.locations[0]?.geonames_details?.country_name ?? undefined, types: item.types,
+      name, ror, country: item.locations[0]?.geonames_details?.country_name ?? undefined,
+      city: item.locations[0]?.geonames_details?.name ?? undefined, website: item.links.find(link => link.type === 'website')?.value, types: item.types,
       aliases: [...new Set(item.names.map(entry => entry.value))].filter(value => value !== name),
       relationships: item.relationships.flatMap(entry => {
         const id = rorId(entry.id);
@@ -113,7 +118,11 @@ const authorSchema = z.object({
 export type Scholar = {
   id: string; name: string; orcid?: string; works?: number; citations?: number; hIndex?: number;
   topics: ScholarTopic[]; affiliations: (Institution & { years: number[] })[];
+  activity?: { year: number; publications: number; citations?: number }[];
 };
+
+const yearlyCounts = z.object({ counts_by_year: z.array(z.object({ year: z.number().int().min(1000).max(9999),
+  works_count: z.number().int().nonnegative(), cited_by_count: count })).catch([]) });
 
 function scholarFromOpenAlex(raw: unknown): Scholar[] {
   const result = authorSchema.safeParse(raw);
@@ -130,7 +139,8 @@ function scholarFromOpenAlex(raw: unknown): Scholar[] {
   }
   return [{ id, name: item.display_name, orcid: orcidUrl(item.orcid), works: item.works_count ?? undefined,
     citations: item.cited_by_count ?? undefined, hIndex: item.summary_stats?.h_index ?? undefined,
-    topics: scholarTopics(item.topics), affiliations: [...affiliations.values()] }];
+    topics: scholarTopics(item.topics), affiliations: [...affiliations.values()],
+    activity: yearlyCounts.parse(raw).counts_by_year.map(row => ({ year: row.year, publications: row.works_count, citations: row.cited_by_count ?? undefined })) }];
 }
 
 export type ScholarPage<T> = { records: T[]; total?: number; received: number; page: number; retrievedAt: string; skipped: number };
@@ -182,6 +192,50 @@ export async function resolveInstitution(item: Institution, signal: AbortSignal)
 export function searchScholarTopics(query: string, signal: AbortSignal) {
   return requestProviderData('OpenAlex', oa('topics', new URLSearchParams({ search: checkedQuery(query), per_page: '12' })),
     raw => scholarTopics(openAlexList.parse(raw).results), signal);
+}
+
+export function disciplineTopics(id: string, signal: AbortSignal) {
+  if (!/^[1-9]\d{0,5}$/.test(id)) throw new Error('Invalid OpenAlex field.');
+  return requestProviderData('OpenAlex', oa('topics', new URLSearchParams({ filter: 'field.id:' + id, per_page: '6' })),
+    raw => scholarTopics(openAlexList.parse(raw).results), signal);
+}
+
+export type ScholarMode = 'institution' | 'researcher' | 'topic';
+export type ScholarSuggestion = { id: string; name: string; hint?: string; institution?: Institution };
+const suggestionCache = new Map<string, { until: number; items: ScholarSuggestion[] }>();
+
+export async function scholarSuggestions(mode: ScholarMode, query: string, signal: AbortSignal) {
+  const term = checkedQuery(query), key = mode + ':' + term.toLowerCase();
+  const cached = suggestionCache.get(key);
+  if (cached && cached.until > Date.now()) return cached.items;
+  const entity = mode === 'institution' ? 'institutions' : mode === 'researcher' ? 'authors' : 'topics';
+  let items: ScholarSuggestion[];
+  try {
+    items = await requestProviderData('OpenAlex', oa('autocomplete/' + entity, new URLSearchParams({ q: term })), raw =>
+      openAlexList.parse(raw).results.flatMap(entry => {
+        const result = z.object({ id: label, display_name: label, hint: optionalLabel, external_id: optionalLabel }).safeParse(entry);
+        if (!result.success) return [];
+        const row = result.data, id = openAlexId(row.id, mode === 'institution' ? 'I' : mode === 'researcher' ? 'A' : 'T');
+        if (!id) return [];
+        const hint = row.hint?.slice(0, 140);
+        const institution: Institution | undefined = mode === 'institution' ? {
+          name: row.display_name, openAlex: id, ror: rorId(row.external_id), country: hint, types: [], aliases: [],
+          relationships: [], source: 'OpenAlex',
+        } : undefined;
+        return [{ id, name: row.display_name, hint, institution }];
+      }).slice(0, 7), signal);
+  } catch (error) {
+    signal.throwIfAborted();
+    if (mode !== 'institution') throw error;
+    const params = new URLSearchParams({ query: term });
+    items = (await requestProviderData('ROR', rorEndpoint + '?' + params, parseRorInstitutions, signal)).slice(0, 7)
+      .map(item => ({ id: item.ror!, name: item.name, hint: [item.city, item.country, item.types[0]].filter(Boolean).join(' · '), institution: item }));
+  }
+  signal.throwIfAborted();
+  suggestionCache.delete(key);
+  if (suggestionCache.size >= 48) suggestionCache.delete(suggestionCache.keys().next().value!);
+  suggestionCache.set(key, { until: Date.now() + 300_000, items });
+  return items;
 }
 
 export type ScholarFilters = {
@@ -251,16 +305,22 @@ function scholarWork(raw: unknown): ScholarWork[] {
   }
 }
 
-export function scholarWorks(author: string, page: number, signal: AbortSignal, years?: Years) {
+export function scholarWorks(author: string, page: number, signal: AbortSignal, years?: Years, quick = false) {
   const id = openAlexId(author, 'A');
   if (!id) throw new Error('Invalid researcher identifier.');
-  const params = paging(page, years ? 100 : scholarPageSize);
+  const params = paging(page, quick ? 50 : years ? 100 : scholarPageSize);
   const filter = ['authorships.author.id:' + id];
   if (years) filter.push('from_publication_date:' + years.from + '-01-01', 'to_publication_date:' + years.to + '-12-31');
   params.set('filter', filter.join(','));
-  params.set('sort', 'publication_date:desc');
+  params.set('sort', quick ? 'cited_by_count:desc' : 'publication_date:desc');
   if (years) params.set('select', 'id,doi,display_name,publication_year,publication_date,type,is_retracted,cited_by_count,primary_location');
-  return requestProviderData('OpenAlex', oa('works', params), raw => parsePage(raw, page, scholarWork), signal);
+  return requestProviderData('OpenAlex', oa('works', params), async raw => {
+    const result = parsePage(raw, page, scholarWork);
+    if (years) return result;
+    const records = await Promise.all(result.records.map(async work => work.paper.venueType === 'journal' && work.issns.length
+      ? { ...work, paper: { ...work.paper, journalQuartile: await findJournalQuartile(work.issns) } } : work));
+    return { ...result, records };
+  }, signal);
 }
 
 export function hasScholarPage<T>(page: ScholarPage<T>, size = scholarPageSize) {
