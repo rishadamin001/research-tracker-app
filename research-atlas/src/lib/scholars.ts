@@ -15,7 +15,7 @@ const label = z.string().trim().min(1).max(500);
 const optionalLabel = label.nullish().catch(undefined);
 const count = z.number().int().nonnegative().nullish().catch(undefined);
 const rows = (key: 'items' | 'results') => z.object({ [key]: z.array(z.unknown()) });
-const openAlexList = z.object({ results: z.array(z.unknown()), meta: z.object({ count, next_cursor: z.string().max(4096).nullish() }).nullish() });
+const openAlexList = z.object({ results: z.array(z.unknown()), meta: z.object({ count }).nullish() });
 
 export function openAlexId(value: unknown, kind: Entity) {
   if (typeof value !== 'string') return undefined;
@@ -143,11 +143,11 @@ function scholarFromOpenAlex(raw: unknown): Scholar[] {
     activity: yearlyCounts.parse(raw).counts_by_year.map(row => ({ year: row.year, publications: row.works_count, citations: row.cited_by_count ?? undefined })) }];
 }
 
-export type ScholarPage<T> = { size?: number; cursor?: string | null; records: T[]; total?: number; received: number; page: number; retrievedAt: string; skipped: number };
+export type ScholarPage<T> = { size?: number; records: T[]; total?: number; received: number; page: number; retrievedAt: string; skipped: number };
 function parsePage<T>(raw: unknown, page: number, parse: (item: unknown) => T[]): ScholarPage<T> {
   const { results, meta } = openAlexList.parse(raw);
   const records = results.flatMap(parse);
-  return { records, cursor: meta?.next_cursor, total: meta?.count ?? undefined, received: results.length, page, retrievedAt: new Date().toISOString(), skipped: results.length - records.length };
+  return { records, total: meta?.count ?? undefined, received: results.length, page, retrievedAt: new Date().toISOString(), skipped: results.length - records.length };
 }
 
 const oa = (entity: string, params?: URLSearchParams) => openAlexHost + '/' + entity + (params ? '?' + params : '');
@@ -245,9 +245,9 @@ export type ScholarFilters = {
 };
 const topicFilters = { topic: 'topics.id', domain: 'topics.domain.id', field: 'topics.field.id', subfield: 'topics.subfield.id' } as const;
 
-export function searchScholars(filters: ScholarFilters, page: number, signal: AbortSignal, size = scholarPageSize, cursor?: string) {
+export function searchScholars(filters: ScholarFilters, page: number, signal: AbortSignal, size = scholarPageSize) {
   const params = paging(page, z.union([z.literal(20),z.literal(50),z.literal(100)]).parse(size)), terms: string[] = [];
-  if (cursor) { params.delete('page'); params.set('cursor', cursor); }
+  // Anonymous OpenAlex cursor continuation requires a key. Our 25 × 100 cap fits numbered pages.
   if (filters.name) params.set('search', checkedQuery(filters.name));
   const institution = openAlexId(filters.institution, 'I');
   if (institution) terms.push('last_known_institutions.id:' + institution);
@@ -325,7 +325,7 @@ export function scholarWorks(author: string, page: number, signal: AbortSignal, 
 }
 
 export function hasScholarPage<T>(page: ScholarPage<T>, size = page.size ?? scholarPageSize) {
-  return page.cursor !== null && page.received > 0 && page.page < scholarPageLimit && (page.total == null ? page.received === size : page.page * size < page.total);
+  return page.received > 0 && page.page < scholarPageLimit && (page.total == null ? page.received === size : page.page * size < page.total);
 }
 
 export function uniqueWorks(works: readonly ScholarWork[]) {

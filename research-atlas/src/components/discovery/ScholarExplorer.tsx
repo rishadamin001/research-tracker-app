@@ -156,7 +156,7 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
   useEffect(() => {
     if (!institutionId && !researcherName && !topicId) { resetAuthors(); return; }
     void runAuthors(signal => searchScholars({ institution: institutionId, name: researcherName,
-      topic: topicId ? { scope, id: topicId } : undefined, country, sort }, 1, signal, size, '*'));
+      topic: topicId ? { scope, id: topicId } : undefined, country, sort }, 1, signal, size));
   }, [institutionId, researcherName, topicId, scope, country, sort, size, runAuthors, resetAuthors]);
 
   useEffect(() => {
@@ -208,7 +208,7 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
       if (institutionKey) navigate({});
       void institutions.run(signal => findInstitutions(term, signal));
     } else if (mode === 'researcher') {
-      if (name === term) void authors.run(signal => searchScholars({ name: term, country, sort, topic: topicId ? { scope, id: topicId } : undefined }, 1, signal, size, '*'));
+      if (name === term) void authors.run(signal => searchScholars({ name: term, country, sort, topic: topicId ? { scope, id: topicId } : undefined }, 1, signal, size));
       else setName(term);
     } else {
       setFilters(current => ({ ...current, topic: undefined }));
@@ -221,7 +221,7 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
     if (!previous || !hasScholarPage(previous)) return;
     void authors.run(async signal => {
       const next = await searchScholars({ institution: institutionId, name: researcherName, country, sort,
-        topic: topicId ? { scope, id: topicId } : undefined }, previous.page + 1, signal, size, previous.cursor ?? undefined);
+        topic: topicId ? { scope, id: topicId } : undefined }, previous.page + 1, signal, size);
       return { ...next, skipped: previous.skipped + next.skipped, records: [...new Map([...previous.records, ...next.records].map(item => [item.id, item])).values()] };
     }, true);
   }
@@ -328,7 +328,7 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
         {showSorted && <p className="muted">{display.length} comparable samples from loaded results · remaining researchers are hidden in this view.</p>}
         {authors.pending && <p role="status">Loading researchers…</p>}
         {authors.error && <p role="alert">{authors.error}{!authors.data && <button type="button" className="text-button" onClick={() => void authors.run(signal =>
-          searchScholars({ institution: institutionId, name: researcherName, country, sort, topic: topicId ? { scope, id: topicId } : undefined }, 1, signal, size, '*'))}>Retry researchers</button>}</p>}
+          searchScholars({ institution: institutionId, name: researcherName, country, sort, topic: topicId ? { scope, id: topicId } : undefined }, 1, signal, size))}>Retry researchers</button>}</p>}
         {authors.data && <p role="status">{authors.data.records.length ? format.format(authors.data.records.length) + ' loaded' + (authors.data.total == null ? '' : ' of ' + format.format(authors.data.total)) : 'No matching researchers. Try broadening your search.'}
           {authors.data.skipped > 0 && ' · Some provider records could not be read.'}</p>}
         <ul className="scholar-results">{display.map(scholar => <li className="panel scholar-card" key={scholar.id}>
