@@ -1,0 +1,7 @@
+# Account deletion preview only
+
+Keep this SQL outside the migration chain. Never run the fixtures on a shared project. The local PG18 test used simulated auth tables and cascades. The December 18 read-only schema check found one public profile table with owner policies, cascading user, profile, identity, session and refresh-token relationships, and a nullable SCIM reference. Recheck any new data stores, triggers, Auth permissions and storage object ownership before promotion.
+
+In an isolated Supabase clone with disposable identities only, apply the profile schema then the candidate in a transaction. Run tests/profile_isolation.sql and tests/account_deletion.sql with stop-on-error. Verify recent Google identity timestamps and OAuth claims, multi-session revocation, rollback, stale token denial, a second account, export and local project retention. Check that signing in again creates a fresh account. Verify provider backup/log retention and publish a private support path. Obtain separate owner review before any hosted changes.
+
+For local fixtures set VITE_SUPABASE_AUTH_ENABLED and VITE_DELETION_PREVIEW to true for both npm run build and node scripts/check-supabase-auth.mjs. Use the intercepted test only. The app still points at the existing Supabase project. Before a real isolated trial change the preview endpoint and public client configuration to the approved clone. Never enable this preview on Pages. Re-run all gates before any future release.

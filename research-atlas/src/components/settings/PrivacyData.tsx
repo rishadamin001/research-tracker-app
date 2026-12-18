@@ -1,3 +1,4 @@
+import { deletionEnabled } from '@/lib/auth/deletion-config';
 import { PrivacyContact } from './PrivacyContact';
 import { useState } from 'react';
 import { Database, Download, LockKeyhole } from 'lucide-react';
@@ -58,7 +59,7 @@ export function PrivacyData({ backupDate, onBackup }: { backupDate: string; onBa
       </details>
       {import.meta.env.VITE_ACCOUNT_FEATURES_ENABLED==='true' && <><h3>Optional online storage</h3><p>Opening sign-in contacts Google. After sign-in the Atlas server keeps your account identity and a revocable session. Only projects you explicitly upload or save online are sent to private server storage. The server operator can technically read those files. Account deletion removes the active server records. Downloaded exports, device copies and independent backups have their own retention.</p></>}
       <h3>Sent when you use a lookup</h3>
-      {import.meta.env.VITE_SUPABASE_AUTH_ENABLED === 'true' && <><h3>Google sign-in and private profile</h3><p>Google and Supabase process your name, email, Google ID and avatar information. Supabase manages your sessions. Supabase saves your profile edits for use across devices. Export your profile or hide this browser’s activity from My Profile. Projects, recent project history and lessons stay on this device.</p><p>Signing out and clearing browser data leave your online profile intact. Self-service account deletion is unavailable on this site.</p></>}
+      {import.meta.env.VITE_SUPABASE_AUTH_ENABLED === 'true' && <><h3>Google sign-in and private profile</h3><p>Google and Supabase process your name, email, Google ID and avatar information. Supabase manages your sessions. Supabase saves your profile edits for use across devices. Export your profile or hide this browser’s activity from My Profile. Projects, recent project history and lessons stay on this device.</p><p>Signing out and clearing browser data leave your online profile intact. {deletionEnabled ? <a href="#account-deletion">Delete account</a> : 'Self-service account deletion is unavailable on this site.'}</p></>}
       <ul>
         <li>Literature keywords and supported filters go to the provider you select: OpenAlex, Europe PMC or Crossref. Results can include public abstract metadata saved with a reference.</li>
         <li>Work identifiers and journal ISSNs go to OpenAlex for related-work, journal and open-access lookups. DOIs go to Crossref for bibliographic checks.</li>

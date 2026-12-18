@@ -1,3 +1,4 @@
+import { deletionEnabled } from '@/lib/auth/deletion-config';
 import { useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { BadgeCheck, Download, Pencil, Shield } from 'lucide-react';
@@ -96,7 +97,7 @@ export function AccountProfile({ user, projects, ready, continueProject, openPro
         <div className="button-row">
           <button className="button secondary" onClick={() => download('research-atlas-profile.json',
             JSON.stringify({ profile, verifiedEmail: user.email_confirmed_at ? user.email : null, joinedAt: user.created_at }, null, 2), 'application/json')}><Download size={16} />Export profile</button>
-          <button className="button secondary" onClick={openPrivacy}><Shield size={16} />Privacy & data</button>
+          <button className="button secondary" onClick={openPrivacy}><Shield size={16} />Privacy & data</button>{deletionEnabled && <a className="button secondary" href="#account-deletion">Delete account</a>}
         </div>
       </section>
       {editing && <EditProfile profile={profile} save={save} close={() => setEditing(false)} />}

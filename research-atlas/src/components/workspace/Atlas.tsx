@@ -1,3 +1,4 @@
+import { deletionEnabled } from '@/lib/auth/deletion-config';
 'use client';
 import './project-tools.css';
 import { Today, useToolViews } from './Today';
@@ -79,6 +80,7 @@ import { ResearchNotebook } from '@/components/evidence/ResearchNotebook';
 import { TaskStatusBadge } from './TaskStatusBadge';
 import { AccountAccess } from '@/components/auth/AccountAccess';
 import { SupabaseAccount } from '@/components/auth/SupabaseAccount';
+import { AccountDeletion } from '@/components/auth/AccountDeletion';
 import { AccountProfile } from '@/components/auth/AccountProfile';
 import { useAtlasSession } from '@/components/auth/useAtlasSession';
 import { rememberRecentProject } from '@/components/auth/profileData';
@@ -643,7 +645,7 @@ export default function Atlas() {
       </header>
       {isPhone && view !== 'writing' && !evidenceEditing && !(view === 'primer' && immersiveJourney) &&
         <MobileNavigation active={primaryDestination(view)} navigate={go} openNew={() => setMobileSheet('new')} openMore={() => setMobileSheet('more')} />}
-      <main data-page={view} id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
+      <main data-page={view} id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'account-deletion', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
         {manuscriptEntry && <WritingLoadBoundary close={() => setManuscriptEntry(false)}><ManuscriptEntry projects={projects} close={() => setManuscriptEntry(false)}
           create={() => { setManuscriptEntry(false); requestAnimationFrame(() => openNewProjectDialog(() => go('writing'),true)); }}
           select={id => { setManuscriptEntry(false); selectProject(id); go('writing'); }} /></WritingLoadBoundary>}
@@ -769,6 +771,7 @@ export default function Atlas() {
         {view === 'publish-hub' && <PublishHub focus={policy.focus} tool={publishTool} onTool={tool => go('publish-hub', undefined, undefined, tool)}
           project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} />}
         {view === 'conferences' && <ConferencePlanner project={project} initialQuery={searchTopic} focus={policy.focus} key={project?.id} />}
+        {view === 'account-deletion' && deletionEnabled && <AccountDeletion user={account.user} loading={account.loading} />}
         {view === 'account-profile' && (account.user ? <AccountProfile key={account.user.id} user={account.user} projects={projects} ready={ready}
           continueProject={item => { selectProject(item.id); go(nextTask(item)?.id ?? 'roadmap'); }}
           openProjects={() => go('projects')} openLesson={lesson => go('guide', lesson)}
