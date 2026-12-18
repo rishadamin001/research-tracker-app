@@ -1,5 +1,14 @@
 # Research Atlas development status
 
+## PR #48 reconciliation · December 18
+
+Original Play draft at 7c3d649 (implementation 444687f) diverged from e6c466c by 2 unique and 85 behind. Keep the original branch and historical 0.32 screenshots. Reviewed all 26 paths.
+
+- #65 replaces privacy and support documents and components, optional contact workflow variable and backup migration notes. Supersedes the two package files with 0.45.1. The old version, whole workspace replacement, historical gate and old listing assets are unsuitable for release.
+- #66 (a8ecd34, draft) adapts AccountDeletion, AccountProfile, privacy/support links, Atlas and navigation, Supabase client, main entry and auth fixtures. SQL stays outside migrations. Local PG18 synthetic schema passed both SQL files including isolation and rollback. Intercepted OAuth built preview passed. Next obtain isolated hosted approval, verify real sessions and support, then re-review before any activation.
+- #67 (a4b1cde, draft) recovers Gradle and Android README. Debug signature and unsigned bundle validation passed. Next approve ID and signing, publish approved root association and run physical tests. No device attached.
+- [Play checklist](docs/PLAY-READINESS.md) replaces PLAY-032-RELEASE, recovers Data Safety, store copy and template. No owner action or Play publication implied. The old status is superseded by this record.
+
 ## 0.45.1 · privacy recovery from #48
 
 Public disclosures, contact fallback and migration guidance only. Set ATLAS_PRIVACY_CONTACT_EMAIL to a monitored public mailbox before Play review. No hosted deletion or SQL changes.
