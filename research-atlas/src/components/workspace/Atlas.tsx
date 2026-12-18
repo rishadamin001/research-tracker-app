@@ -153,12 +153,13 @@ export default function Atlas() {
     try { return sessionStorage.getItem('atlas-return-journey') || ''; } catch {return '';}
   });
   const returning = view === 'paper-search' && journeySearch ? readJourney() : undefined;
-  const journeyTarget = returning?.transferId===journeySearch && returning.step==='papers' ? returning : undefined;
+  const journeyTarget = returning?.transferId===journeySearch && returning.step==='papers' &&
+    new URLSearchParams(window.location.hash.split('?')[1]).get('plan')==='1' ? returning : undefined;
   function searchFromJourney(query:string) {
     if (!journeyDeparture.current?.()) return;
     const id=readJourney().transferId;
     try { sessionStorage.setItem('atlas-return-journey',id); } catch { /* In-memory return still works. */ }
-    setJourneySearch(id);setDiscoverySection('search');go('paper-search',query);
+    setJourneySearch(id);setDiscoverySection('search');go('paper-search',query,undefined,undefined,undefined,true);
   }
   function returnToJourney(){
     try {sessionStorage.removeItem('atlas-return-journey');} catch { /* optional */ }
@@ -752,7 +753,7 @@ export default function Atlas() {
           </Suspense> : discoverySection === 'notebook' ? <SearchNotebook project={project} onReuse={(query, run) => { setDiscoverySection('search'); go('paper-search', query, run); }} /> : ready ? <PaperSearch defaultOpenAccess={focus.openAccess} examples={policy.guided}
               suggestedTopic={policy.focus ? (project?.domain || (project?.discipline && !focus.disciplines.includes(project.discipline) ? undefined : focus.interests[0]))?.slice(0,300) : undefined} onSaveToLibrary={paper => {
               saveLibraryPapers([paper]); setNotice('Paper saved to your Library.');
-            }} isSavedToLibrary={paper => retained.some(record => record.key === libraryIdentity(paper))} key={`${project?.id ?? 'standalone'}-${searchTopic ?? ''}-${reusedSearch?.id ?? ''}`} project={project} initialQuery={searchTopic ?? journeyTarget?.paperQuery} initialRun={reusedSearch} update={project ? update : undefined} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} openProjects={() => go('projects')} onCreateForPaper={savePaperToNewProject} onJourneyPaper={journeyTarget?addToJourney:undefined} />
+            }} isSavedToLibrary={paper => retained.some(record => record.key === libraryIdentity(paper))} key={`${project?.id ?? 'standalone'}-${searchTopic ?? ''}-${reusedSearch?.id ?? ''}`} project={journeyTarget ? undefined : project} initialQuery={searchTopic ?? journeyTarget?.paperQuery} initialRun={reusedSearch} update={project && !journeyTarget ? update : undefined} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} openProjects={() => go('projects')} onCreateForPaper={journeyTarget ? undefined : savePaperToNewProject} onJourneyPaper={journeyTarget?addToJourney:undefined} />
             : <p className="panel" role="status">Opening paper search…</p>}
         </>}
         {view === 'library' && <AtlasLibrary resumeImport={resumeImport} onSaveLibraryPapers={saveLibraryPapers} retained={retained} onChangeRetained={records => { markDirty(); setRetained(records); }} projects={projects} activeProjectId={active} ready={ready} onChangeProjects={items => { markDirty(); setProjects(current => items.map(item => { const previous = current.find(p => p.id === item.id); return previous && previous !== item ? updateProject(previous, item) : item; })); }} onOpenProject={screenSavedPaper} onCreateProject={callback=>openNewProjectDialog(callback)} onFindPapers={() => setDiscoverySection('search')} notify={setNotice} />}

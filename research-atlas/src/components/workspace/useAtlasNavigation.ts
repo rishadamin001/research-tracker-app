@@ -137,13 +137,13 @@ export function useAtlasNavigation() {
     };
   }, []);
 
-  function go(destination: View, topic?: string, reuse?: Project['searches'][number]['run'], tool?: PublishTool, scholars?: ScholarRoute) {
+  function go(destination: View, topic?: string, reuse?: Project['searches'][number]['run'], tool?: PublishTool, scholars?: ScholarRoute, journey = false) {
     if (evidenceEditingRef.current) { setMobileSheet(undefined); setNotice('Save or cancel your open edits before leaving this view.'); return; }
     const carriedSource = ['screen', 'extract'].includes(destination) && ['screen', 'extract'].includes(view) ? sourceSelection : undefined;
     const scholarParams = destination === 'paper-search' && scholars ? new URLSearchParams({
       section: 'scholars', ...(scholars.institution ? { institution: scholars.institution } : {}), ...(scholars.author ? { author: scholars.author } : {}),
     }) : undefined;
-    const hash = scholarParams ? `#paper-search?${scholarParams}` : destination === 'publish-hub' && tool && tool !== 'guide' ? '#publish-hub?tool=' + tool : topic ? `#${destination}?${new URLSearchParams({ topic })}` : carriedSource ? `#${destination}?${new URLSearchParams({ paper: carriedSource.paperId })}` : `#${destination}`;
+    const hash = journey && destination==='paper-search' ? '#paper-search?'+new URLSearchParams({plan:'1',topic:topic??''}) : scholarParams ? `#paper-search?${scholarParams}` : destination === 'publish-hub' && tool && tool !== 'guide' ? '#publish-hub?tool=' + tool : topic ? `#${destination}?${new URLSearchParams({ topic })}` : carriedSource ? `#${destination}?${new URLSearchParams({ paper: carriedSource.paperId })}` : `#${destination}`;
     function navigate() {
       routeScroll.current.set(routePosition.current, window.scrollY);
       const immersive = destination === 'primer' && (view === 'primer' ? immersiveJourney : isPhone);

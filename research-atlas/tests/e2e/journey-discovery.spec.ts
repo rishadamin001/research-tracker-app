@@ -32,6 +32,7 @@ test('guided creation reuses saved papers and returns from full search without c
   await page.getByLabel('Search terms').fill('campus apps');
   await page.getByText('Search options and full paper search').click();
   await page.getByRole('button',{name:'Full paper search'}).click();
+  await expect(page).toHaveURL(/plan=1/);
   await page.reload();
   await expect(page.getByLabel('Search literature',{exact:true})).toHaveValue('campus apps');
   await page.getByRole('button',{name:'Search papers',exact:true}).click();
