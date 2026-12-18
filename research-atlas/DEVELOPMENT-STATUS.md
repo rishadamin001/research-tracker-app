@@ -1,17 +1,17 @@
 # Research Atlas development status
 
-## 0.45.0 Research Quest · candidate
+## 0.45.0 Research Quest · shipped
 
 - Guided My Research groups the existing ten tasks into four chapters. Learn or review a mission from the path, practice with Academy, then apply work using the existing project tools. Focus retains its compact queue. No Manuscript Studio changes.
 - Existing work keeps its current workflow status. Confirming a completed, saved milestone adds a unique stage ID to the optional version-one project ledger. Previously earned IDs survive review flags. A chapter requires all its stages to be complete and confirmed. No retroactive celebrations. Existing Academy skills remain device-local. The XP display waits for successful storage. Preferences can turn off rewards and celebrations.
-- Passed typecheck, targeted lint, production package and 16 compiled browser cases, including dark mode, mobile, 11 widths, 1024×768 landscape, practice, confirmation, reload and single-panel regression. Unit checks covered failed-save eligibility, old data, chapter credit, restore and review. Anonymous researcher paging now uses numbered requests within the existing 25-page limit. Next verify CI, public Dhaka pagination and Quest on desktop and mobile.
+- Passed typecheck, targeted lint, production package and 16 compiled browser cases, including dark mode, mobile, 11 widths, 1024×768 landscape, practice, confirmation, reload and single-panel regression. Unit checks covered failed-save eligibility, old data, chapter credit, restore and review. Anonymous researcher paging now uses numbered requests within the existing 25-page limit. PR #64 checks 50287569281 and Pages 50292817251 passed at 8d0038ead86560f245a423273978a1979a70886c (671 browser passes, one skip). Live providers 50292817207 passed. Public 1440 and 390 sessions verified the build, chooser, recommended searches, project creation, Quest and practice. Dhaka expanded from 50 to 100 on desktop. Urban forestry returned 37 journals from 95 eligible papers in 100 records. Device widths emulated. Next expand portraits only after identity and license review. Numerical QS data still requires authorization.
 
 
-## 0.44.0 Beginner Journey · candidate
+## 0.44.0 Beginner Journey · shipped
 
 - Guided creation offers Journey, Idea Lab, saved sources and manual setup. Focus and manuscript-specific creation stay direct. Existing drafts, transfer IDs, citation data and Library records remain intact.
 - Added context-based searches, searchable Library selection with project annotations removed from copies, explicit add/return from Discover and an unfinished-task route. The tab remembers the draft ID and the draft stores its edited query.
-- 24 focused checks passed plus two compiled mobile/desktop scenarios covering saved-paper reuse, full-search reload, deduplication and continuation. Production packaging passed. Checks 50236986500 and live providers passed. PR #63 merged at c041934, verify Pages 50287364627.
+- 24 focused checks passed plus two compiled mobile/desktop scenarios covering saved-paper reuse, full-search reload, deduplication and continuation. Production packaging passed. Checks 50236986500 and live providers passed. PR #63 merged at c0419342e1f5207f0d8ca817060486cf775d1d63. Pages 50287364627 passed (667 browser passes, one skip). Public creation and Journey passed at 390 and 1440.
 
 
 ## 0.43.0 Expanded Discovery · shipped
@@ -19,7 +19,7 @@
 - Publication discovery now initially used bounded cursor batches for researchers and selectable publication sizes. QS links use institution IDs or the official directory. No rights to import numerical ranks were supplied.
 - 26 pilot entries, 15 stable identity matches including Bengio, 12 reviewed licensed thumbnails including Saleemul Huq, one conflicting or incomplete identifier pair rejected and ten without usable IDs or entries. Three matched records lacked a unique eligible image. Run scripts/portrait-pilot.py with a fresh temporary directory and review candidates before updating portraits-v1.json. The optional maintainer tool uses Python requests. No runtime dependencies.
 - Journal Match retains completed pages, offers 20/100/200 records on direct OpenAlex, publisher and ISSN lookup and comparison. The optional gateway retains its 100-record ceiling. Only journal shortlist positions and record counts now accept 200, with the existing 20 supporting examples per saved journal. Older versions may reject new deep matches. Ordinary saved searches are unchanged.
-- Targeted desktop/mobile checks covered 39 unique researchers across two overlapping pages, retry after 429, 100-row batches, 200 articles and 15 journal candidates, publisher filtering and opt-in search suggestions. Production package verified. PR #62 and Pages 50236604557 passed. Verified 2f1722e live at 390 and 1440. Urban forestry examined 100 records, 95 eligible papers and 37 journals. OpenAlex returned 401 for cursor continuation. Numbered page 2 returned 200. Correction included in 0.45.0.
+- Targeted desktop/mobile checks covered 39 unique researchers across two overlapping pages, retry after 429, 100-row batches, 200 articles and 15 journal candidates, publisher filtering and opt-in search suggestions. Production package verified. PR #62 and Pages 50236604557 passed. 663 browser passes, one skip. Verified 2f1722e0f03de16a033fceeb8d8ee592c74e4b55 live at 390 and 1440. Urban forestry examined 100 records, 95 eligible papers and 37 journals. OpenAlex returned 401 for cursor continuation. Numbered page 2 returned 200. Correction included in 0.45.0.
 
 
 ## 0.42.0 Scholar Explorer V2 · shipped
