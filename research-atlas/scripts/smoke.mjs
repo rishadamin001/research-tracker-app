@@ -70,7 +70,7 @@ try {
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: /Build a solution/ }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: 'Continue without more papers' }).click();
+  await page.getByRole('button', { name: 'Continue for now' }).click();
   await page.getByRole('heading', { name: 'Who would use the solution?' }).waitFor();
   await page.reload();
   await page.getByRole('heading', { name: 'Who would use the solution?' }).waitFor();

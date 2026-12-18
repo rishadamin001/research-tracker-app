@@ -317,15 +317,15 @@ export default function Atlas() {
   }
 
   function beginJourney(papers:boolean) {
-    if(journeyDeparture.current && !journeyDeparture.current()){setChoosing(false);return;}
+    if(journeyDeparture.current && !journeyDeparture.current()){setChoosing(false);setSeedPaper(undefined);return;}
     const draft=readJourney();
     if(papers)draft.step='papers';
     if(seedPaper && !draft.papers.some(p=>journeyPaperKey(p)===journeyPaperKey(seedPaper))){
-      if(draft.papers.length>=30){setNotice('Your plan already has 30 papers. Choose manual setup or remove a paper first.');setChoosing(false);return;}
+      if(draft.papers.length>=30){setNotice('Your plan already has 30 papers. Choose manual setup or remove a paper first.');setChoosing(false);setSeedPaper(undefined);return;}
       draft.papers.push(libraryPaper(seedPaper));
     }
     try {localStorage.setItem(journeyKey,JSON.stringify(draft));}
-    catch {setNotice('Could not save the draft. Check your browser storage.');setChoosing(false);return;}
+    catch {setNotice('Could not save the draft. Check your browser storage.');setChoosing(false);setSeedPaper(undefined);return;}
     setChoosing(false);setSeedPaper(undefined);setJourneyEpoch(value=>value+1);go('primer');
   }
   const [journeyEpoch,setJourneyEpoch]=useState(0);
@@ -565,7 +565,7 @@ export default function Atlas() {
   ];
 
   const projectList = <div className="project-grid">{projects.map(item => <article key={item.id} className="panel journey-project"><h2>{item.title}</h2><p>{item.discipline} · {item.papers.length} saved references</p>
-    <div className="button-row"><button className="button" onClick={() => { selectProject(item.id); finishGuidedCreation(); }}>Open roadmap</button><button className="button secondary" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'export',project:item})}>Export project</button><button className="text-button danger" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'remove',project:item})}>Delete project</button></div>
+    <div className="button-row"><button className="button" onClick={() => { selectProject(item.id); go('roadmap'); }}>Open roadmap</button><button className="button secondary" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'export',project:item})}>Export project</button><button className="text-button danger" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'remove',project:item})}>Delete project</button></div>
   </article>)}</div>;
   const recovery = <StorageRecovery revision={diskRevision.current} disabled={saveRevision.current !== savedLocalRevision.current || saveState === 'Saving…' || loadFailed.current || storageConflict} onBusyChange={setStorageOperation} onRestored={workspace => {
     diskRevision.current = workspace.revision;
