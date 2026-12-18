@@ -83,7 +83,7 @@ export function JourneyLiterature({ topic, goal, library, remember, initialQuery
       <button className="button" onClick={()=>setPicker(false)}>Done</button>
     </AtlasDialog>}
     <h3>Search another topic</h3>
-    <form className="atlas-journey-search"  onSubmit={event => { event.preventDefault(); void search(query); }}>
+    <form className="atlas-journey-search" onSubmit={event => { event.preventDefault(); void search(query); }}>
       <label className="field"><span>Search terms</span><input value={query} maxLength={300} onChange={event => change(event.target.value)} placeholder="e.g. campus food waste" /></label>
       <button className="button" disabled={busy || query.trim().length < 3}><Search size={17} aria-hidden="true" />Find papers</button>
     </form>
