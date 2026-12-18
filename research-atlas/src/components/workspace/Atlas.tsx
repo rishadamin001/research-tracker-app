@@ -59,6 +59,7 @@ import { DuplicateReview } from '@/components/evidence/DuplicateReview';
 import { PublicInformation } from '@/components/settings/PublicInformation';
 import { projectContext } from '@/lib/project-context';
 import { CompanionActivity } from './CompanionActivity';
+import { ResearchQuest } from './ResearchQuest';
 import { CompanionOverview } from './CompanionOverview';
 import { NextAction, ProjectShell, ResearchDashboard } from './CoherentWorkspace';
 import { primaryDestination } from '@/lib/workspace-navigation';
@@ -565,7 +566,7 @@ export default function Atlas() {
   ];
 
   const projectList = <div className="project-grid">{projects.map(item => <article key={item.id} className="panel journey-project"><h2>{item.title}</h2><p>{item.discipline} · {item.papers.length} saved references</p>
-    <div className="button-row"><button className="button" onClick={() => { selectProject(item.id); finishGuidedCreation(); }}>Open roadmap</button><button className="button secondary" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'export',project:item})}>Export project</button><button className="text-button danger" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'remove',project:item})}>Delete project</button></div>
+    <div className="button-row"><button className="button" onClick={() => { selectProject(item.id); go('roadmap'); }}>Open roadmap</button><button className="button secondary" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'export',project:item})}>Export project</button><button className="text-button danger" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'remove',project:item})}>Delete project</button></div>
   </article>)}</div>;
   const recovery = <StorageRecovery revision={diskRevision.current} disabled={saveRevision.current !== savedLocalRevision.current || saveState === 'Saving…' || loadFailed.current || storageConflict} onBusyChange={setStorageOperation} onRestored={workspace => {
     diskRevision.current = workspace.revision;
@@ -845,17 +846,17 @@ export default function Atlas() {
             postponed={new Set(postponed.filter(item => item.projectId === project.id).map(item => item.token))}
             onPostpone={token => setPostponed(items => [...items.slice(-23), { projectId: project.id, token }])} />
           <ProjectShell project={project} view={view} onNavigate={go} />
-          <CompanionOverview context={context} onNavigate={go} onOpenSource={id => screenSavedPaper(project.id, id)}
-            onPractice={guidedCompanion && (!context.included.length || activity) ? startCompanionSearch : undefined} />
           <div className="roadmap-toolbar" data-tour="project-tasks"><h2>Research roadmap</h2><label className="preference-check"><input type="checkbox" checked={preferences.openTasksOnly} onChange={event => changePreferences({ openTasksOnly: event.target.checked })} /> Show unfinished tasks only</label></div>
           {!visibleTasks.length && <p className="notice">All tasks have recorded progress. Turn off the filter to see them.</p>}
-          <div className="roadmap-grid refined-roadmap">{[...new Set(visibleTasks.map(task => task.group))].map(group => {
+          {policy.guided ? <ResearchQuest key={'quest:'+project.id} project={project} go={go} update={update} saved={saveState==='Saved on this device'} unfinished={Boolean(preferences.openTasksOnly)} rewards={preferences.questRewards!==false} celebrate={preferences.questCelebrations!==false}/> : <div className="roadmap-grid refined-roadmap">{[...new Set(visibleTasks.map(task => task.group))].map(group => {
             const tasks = visibleTasks.filter(task => task.group === group);
             const phases = {Define: ['Define', Compass], 'Gather evidence': ['Gather evidence', LibraryBig], 'Run the study': ['Conduct the study', ClipboardCheck], 'Share results': ['Write and publish', FilePenLine]} as const;
             const [title, Icon] = phases[group as keyof typeof phases] ?? [group, Compass];
             return <details open className="panel roadmap-group" key={group}>
             <summary><span className="refined-phase-icon"><Icon size={18} aria-hidden="true"/></span><strong>{title}</strong><small>{tasks.filter(task => task.status === 'Complete').length}/{tasks.length} complete</small></summary><ul>{tasks.map(task => <li key={task.id}><button className="task-link" onClick={() => go(task.id)}><span><strong>{task.title}</strong><small className="roadmap-task-description">{task.detail}</small></span><TaskStatusBadge status={task.status} /></button></li>)}</ul>
-          </details>})}</div>
+          </details>})}</div>}
+          <CompanionOverview context={context} onNavigate={go} onOpenSource={id => screenSavedPaper(project.id, id)}
+            onPractice={guidedCompanion && (!context.included.length || activity) ? startCompanionSearch : undefined} />
           <details className="panel"><summary>Project activity and backups</summary>
             <ResearchDashboard context={context} onNavigate={go} onOpenSource={id => screenSavedPaper(project.id, id)} backupDate={backupDate} />
           </details>
@@ -874,6 +875,7 @@ export default function Atlas() {
 
         {project && current && <>
           {view !== 'writing' && <div className="page-heading"><div><span className="eyebrow">{current.group.toUpperCase()} · {project.title}</span><h1 data-tour="project-task-heading">{current.title}</h1><p>{current.detail}</p></div>{status && <TaskStatusBadge status={status} />}</div>}
+          {policy.guided && view!=='writing' && <ResearchQuest key={'quest:'+project.id+current.id} stage={current.id} project={project} go={go} update={update} saved={saveState==='Saved on this device'} unfinished={Boolean(preferences.openTasksOnly)} rewards={preferences.questRewards!==false} celebrate={preferences.questCelebrations!==false}/>}
           {status === 'Needs review' && <div className="review-banner" role="status"><p>Your question changed. Check this work against the revised question before proceeding.</p><button className="button secondary" onClick={() => update({ needsReview: project.needsReview.filter(id => id !== current.id) })}><Check size={16} />Mark reviewed</button></div>}
           {policy.guided && view !== 'discover' && view !== 'writing' && <ContextGuide stage={current.id} expanded={policy.guided && !['question', 'methods', 'data', 'screen', 'extract'].includes(current.id)} />}
           {view === 'screen' && <DuplicateReview project={project} update={update} disabled={evidenceEditing} />}

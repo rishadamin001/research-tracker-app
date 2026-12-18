@@ -10,6 +10,7 @@ const preferencesSchema = z.object({
   theme: z.enum(['light', 'dark', 'system']), density: z.enum(['comfortable', 'compact']),
   motion: z.enum(['system', 'off']), openTasksOnly: z.boolean(),
   interfaceMode: z.enum(['guided', 'expert']).optional(),
+  questRewards:z.boolean().optional(), questCelebrations:z.boolean().optional(),
   autoTours: z.boolean().optional(), contextHelp: z.boolean().optional(), showNavigator: z.boolean().optional(), compactResults: z.boolean().optional(),
 });
 const originSchema = z.string().max(1200).refine(value => {

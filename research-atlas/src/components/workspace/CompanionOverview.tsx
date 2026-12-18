@@ -13,7 +13,7 @@ export function CompanionOverview({ context, onNavigate, onOpenSource, onPractic
     {(hasWork || onPractice) && <div className="companion-overview">
       {hasWork &&
       <section className="panel" aria-labelledby="companion-resume">
-        <h2 id="companion-resume">Resume work</h2>
+        <h2 id="companion-resume">Your research materials</h2>
         <div className="button-row">
           <button className="text-button" onClick={() => onNavigate('question')}>{project.question.trim() || project.questionDraft?.trim() ? 'Open research question' : 'Draft a question'}</button>
           {recentPaper && <button className="text-button" onClick={() => onOpenSource(recentPaper.id)}>Reopen latest saved paper</button>}

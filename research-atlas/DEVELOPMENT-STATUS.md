@@ -1,5 +1,12 @@
 # Research Atlas development status
 
+## 0.45.0 Research Quest · candidate
+
+- Guided My Research groups the existing ten tasks into four chapters. Learn or review a mission from the path, practice with Academy, then apply work using the existing project tools. Focus retains its compact queue. No Manuscript Studio changes.
+- Existing work keeps its current workflow status. Confirming a completed, saved milestone adds a unique stage ID to the optional version-one project ledger. Previously earned IDs survive review flags. A chapter requires all its stages to be complete and confirmed. No retroactive celebrations. Existing Academy skills remain device-local. The XP display waits for successful storage. Preferences can turn off rewards and celebrations.
+- Passed typecheck, targeted lint, production package and 16 compiled browser cases, including dark mode, mobile, 11 widths, 1024×768 landscape, practice, confirmation, reload and single-panel regression. Unit checks covered failed-save eligibility, old data, chapter credit, restore and review. Next run mandatory CI after Beginner Journey.
+
+
 ## 0.44.0 Beginner Journey · candidate
 
 - Guided creation offers Journey, Idea Lab, saved sources and manual setup. Focus and manuscript-specific creation stay direct. Existing drafts, transfer IDs, citation data and Library records remain intact.

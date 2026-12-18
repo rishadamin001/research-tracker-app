@@ -37,6 +37,8 @@ export function WorkspacePreferences({ value, onChange, onReplayTutorials }: {
       </section>
       <section className="panel">
         <h2>Project tracking</h2>
+        <label className="preference-check"><input type="checkbox" checked={value.questRewards!==false} onChange={event=>onChange({questRewards:event.target.checked})}/> Research XP and achievements in Guided Explorer</label>
+        <label className="preference-check"><input type="checkbox" disabled={value.questRewards===false} checked={value.questCelebrations!==false} onChange={event=>onChange({questCelebrations:event.target.checked})}/> Celebrate new milestones</label>
         <label className="preference-check"><input type="checkbox" checked={value.autoTours !== false} onChange={event => onChange({ autoTours: event.target.checked })} /> Offer tutorials in Guided Explorer</label>
         <label className="preference-check"><input type="checkbox" checked={value.contextHelp !== false} onChange={event => onChange({ contextHelp: event.target.checked })} /> Show contextual guidance</label>
         <label className="preference-check"><input type="checkbox" checked={value.showNavigator !== false} onChange={event => onChange({ showNavigator: event.target.checked })} /> Show Research Navigator in Guided Explorer</label>

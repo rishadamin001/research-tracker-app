@@ -103,6 +103,7 @@ export const projectSchema=z.object({id:z.string(),title:text,discipline:text,do
   questionDraftReason: z.string().max(2000).optional(),
   projectEvents: z.array(projectEventSchema).max(projectEventLimit).optional(),
   gapSearchLimits: text.default(''),
+  quest:z.object({version:z.literal(1),missions:z.array(workflowStage).max(10),chapters:z.array(z.number().int().min(1).max(4)).max(4)}).optional(),
   needsReview:z.array(workflowStage).default([]),
   decisions:z.array(decisionRecord).max(300).default([]),
   updatedAt:z.string(),createdAt:z.string()});

@@ -26,7 +26,7 @@ export function NextAction({ compactQueue, context, onNavigate, showNavigator = 
   </section>;
   return <div className={showNavigator ? 'research-next-grid' : undefined}>
     <section data-tour="project-next" className="next-task contextual-next" aria-label="Your next action">
-      <div><span className="eyebrow"><Compass size={16} aria-hidden="true" /> CONTINUE RESEARCH</span>
+      <div><span className="eyebrow"><Compass size={16} aria-hidden="true" /> ATLAS RESEARCH QUEST</span>
         <h2>{action?.title ?? 'Review your research plan'}</h2>
         {explain && <p>{action?.detail ?? 'Open the roadmap to decide where to continue.'}</p>}
       </div>
