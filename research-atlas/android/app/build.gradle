@@ -20,12 +20,22 @@ plugins {
     id 'com.android.application'
 }
 
+def production = providers.gradleProperty('atlasProduction').orNull == 'true'
+def atlasVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json')).version
+def uploadRequested = providers.gradleProperty('atlasSignUpload').orNull == 'true'
+def signing = ['ATLAS_UPLOAD_KEYSTORE', 'ATLAS_UPLOAD_STORE_PASSWORD', 'ATLAS_UPLOAD_KEY_ALIAS', 'ATLAS_UPLOAD_KEY_PASSWORD']
+    .collectEntries { [(it): providers.environmentVariable(it).orNull] }
+def signingCount = signing.values().count { it }
+if (uploadRequested && (!production || signingCount != signing.size())) {
+    throw new GradleException('Upload signing requires atlasProduction and all four private signing environment variables.')
+}
+
 def twaManifest = [
-    applicationId: 'com.researchatlas.devicecheck',
+    applicationId: production ? 'com.researchatlas.app' : 'com.researchatlas.devicecheck',
     hostName: 'rishadamin001.github.io', // The domain being opened in the TWA.
     launchUrl: '/research-tracker-app/', // The start path for the TWA. Must be relative to the domain.
-    name: 'Research Atlas Device Check', // The application name.
-    launcherName: 'Atlas Check', // The name shown on the Android Launcher.
+    name: production ? 'Research Atlas' : 'Research Atlas Device Check', // The application name.
+    launcherName: production ? 'Research Atlas' : 'Atlas Check', // The name shown on the Android Launcher.
     themeColor: '#163657', // The color used for the status bar.
     themeColorDark: '#163657', // The color used for the dark status bar.
     navigationColor: '#163657', // The color used for the navigation bar.
@@ -55,11 +65,11 @@ android {
     buildToolsVersion '36.0.0'
     namespace "com.researchatlas.devicecheck"
     defaultConfig {
-        applicationId "com.researchatlas.devicecheck"
+        applicationId twaManifest.applicationId
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 1
-        versionName "0.11.3-device-check"
+        versionCode 2
+        versionName (production ? atlasVersion : atlasVersion + '-device-check')
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
@@ -151,9 +161,21 @@ android {
 
         
     }
+    if (uploadRequested) {
+        signingConfigs {
+            upload {
+                storeFile file(signing.ATLAS_UPLOAD_KEYSTORE)
+                storePassword signing.ATLAS_UPLOAD_STORE_PASSWORD
+                keyAlias signing.ATLAS_UPLOAD_KEY_ALIAS
+                keyPassword signing.ATLAS_UPLOAD_KEY_PASSWORD
+            }
+        }
+    }
     buildTypes {
+        debug { if (production) applicationIdSuffix ".debug" }
         release {
             minifyEnabled true
+            if (uploadRequested) signingConfig signingConfigs.upload
         }
     }
     compileOptions {
@@ -191,7 +213,7 @@ task generateShorcutsFile {
                     'intent'(
                             'android:action': 'android.intent.action.MAIN',
                             'android:targetPackage': twaManifest.applicationId,
-                            'android:targetClass': twaManifest.applicationId + '.LauncherActivity',
+                            'android:targetClass': android.namespace + '.LauncherActivity',
                             'android:data': s.url)
                     'categories'('android:name': 'android.intent.category.LAUNCHER')
                 }
