@@ -1,3 +1,11 @@
+# Current device and origin checklist
+
+- Verify a portable project backup on the original site. Encrypt it if needed and store the passphrase separately. Check questions, evidence, citations and manuscript versions after import.
+- Keep the exact original PDFs and export Reader notes separately. Project backups exclude PDF attachments, Reader page notes, local recovery snapshots and separate Journey drafts. Reattach PDFs on the destination and keep the original browser profile for access to its saved annotations.
+- Review preferences on the destination. Import does not automatically apply them. Device-local conference tracker, Reader state and separate drafts can require separate handling.
+- Sign in with the same optional Google account to reach the private profile. Research projects do not sync with that account.
+- The Android candidate targets the existing GitHub Pages origin. Browser profiles can still differ. Keep that site available as the source of existing browser data.
+
 # Manuscript recovery
 
 This checkout reads local workspace formats 1–8. Format 8 protects daily objectives, contradiction records, submission status history and section comments, including comments inside manuscript versions. Saving a named manuscript version uses format 7 so older tabs cannot silently discard versions. Workspaces with writing materials and no versions may use format 6. Named versions use the existing portable project backup format and count toward the 10 MB file limit. Export individual projects if a whole workspace is too large. Restore with a build that supports versions.

@@ -1,3 +1,4 @@
+import { PrivacyContact } from './PrivacyContact';
 import { useState } from 'react';
 import { Database, Download, LockKeyhole } from 'lucide-react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
@@ -57,12 +58,13 @@ export function PrivacyData({ backupDate, onBackup }: { backupDate: string; onBa
       </details>
       {import.meta.env.VITE_ACCOUNT_FEATURES_ENABLED==='true' && <><h3>Optional online storage</h3><p>Opening sign-in contacts Google. After sign-in the Atlas server keeps your account identity and a revocable session. Only projects you explicitly upload or save online are sent to private server storage. The server operator can technically read those files. Account deletion removes the active server records. Downloaded exports, device copies and independent backups have their own retention.</p></>}
       <h3>Sent when you use a lookup</h3>
-      {import.meta.env.VITE_SUPABASE_AUTH_ENABLED === 'true' && <><h3>Google sign-in and private profile</h3><p>Google and Supabase process your account identity. Supabase saves your profile edits for use across devices. Export your profile or hide this browser’s activity from My Profile. Projects, recent project history and lessons stay on this device.</p></>}
+      {import.meta.env.VITE_SUPABASE_AUTH_ENABLED === 'true' && <><h3>Google sign-in and private profile</h3><p>Google and Supabase process your name, email, Google ID and avatar information. Supabase manages your sessions. Supabase saves your profile edits for use across devices. Export your profile or hide this browser’s activity from My Profile. Projects, recent project history and lessons stay on this device.</p><p>Signing out and clearing browser data leave your online profile intact. Self-service account deletion is unavailable on this site.</p></>}
       <ul>
         <li>Literature keywords and supported filters go to the provider you select: OpenAlex, Europe PMC or Crossref. Results can include public abstract metadata saved with a reference.</li>
         <li>Work identifiers and journal ISSNs go to OpenAlex for related-work, journal and open-access lookups. DOIs go to Crossref for bibliographic checks.</li>
         <li>Google Scholar, PubMed, ResearchGate and Semantic Scholar search links send your query when you open their sites; they do not import results. Other external links open the provider’s site. Calendar links send the event details you choose to add.</li>
       </ul>
+      <p>Scholar searches send names, institution queries and filters to OpenAlex or ROR. Optional online search suggestions send typed terms to OpenAlex. Conference Finder downloads a public catalogue. Your tracker and checklists stay in this browser.</p>
       <p>Keep private notes, participant identifiers, and manuscript text out of scholarly searches. Downloaded backups and exports can contain your private project notes.</p>
       <p>Atlas does not use product analytics, advertising trackers, or marketing cookies in this release. External services, including Europe PMC, apply their own privacy and retention policies and receive ordinary connection information such as IP address and browser details. Their processing may take place outside your country. Private notes and section drafts are not sent to an AI or document-conversion service.</p>
       <h3>Third-party policies</h3><div className="button-row"><External href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy</External><External href="https://openalex.org/OpenAlex_privacy_policy.pdf">OpenAlex privacy</External><External href="https://www.crossref.org/privacy/">Crossref privacy</External></div>
@@ -80,6 +82,6 @@ export function PrivacyData({ backupDate, onBackup }: { backupDate: string; onBa
     <section className="panel" aria-labelledby="atlas-about"><h2 id="atlas-about">About Research Atlas</h2>
       <p>Version {appVersion}</p>
       {buildCommit && <p>Build commit <code style={{overflowWrap:'anywhere'}}>{buildCommit}</code></p>}
-      <p>Effective 7 November 2026. Research Atlas is maintained through the <External href="https://github.com/rishadamin001/research-tracker-app">rishadamin001/research-tracker-app repository</External>. Policy changes are recorded there.</p><p><a href="#terms">Terms &amp; limitations</a> · <a href="#support">Support &amp; recovery</a></p><p>For support or privacy questions, use the repository’s public support channel with a general description only. Do not post participant data, private backups, manuscripts, or identifying details.</p></section>
+      <p>Updated 18 December 2026. Research Atlas is maintained through the <External href="https://github.com/rishadamin001/research-tracker-app">rishadamin001/research-tracker-app repository</External>. Policy changes are recorded there.</p><p><a href="#terms">Terms &amp; limitations</a> · <a href="#support">Support &amp; recovery</a></p><p>For support or privacy questions, use the repository’s public support channel with a general description only. Do not post participant data, private backups, manuscripts, or identifying details.</p><PrivacyContact /></section>
   </>;
 }
