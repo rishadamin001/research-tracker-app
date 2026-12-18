@@ -1,7 +1,10 @@
 begin;
 insert into auth.users (id) values ('785bc8d1-8591-40f0-a726-a285f49c6f10'), ('785bc8d1-8591-40f0-a726-a285f49c6f11');
+insert into auth.sessions (id, user_id, created_at) values
+ ('785bc8d1-8591-40f0-a726-a285f49c6f20','785bc8d1-8591-40f0-a726-a285f49c6f10',now()),
+ ('785bc8d1-8591-40f0-a726-a285f49c6f21','785bc8d1-8591-40f0-a726-a285f49c6f11',now());
 set local role authenticated;
-select set_config('request.jwt.claim.sub','785bc8d1-8591-40f0-a726-a285f49c6f10',true);
+select set_config('request.jwt.claims','{"sub":"785bc8d1-8591-40f0-a726-a285f49c6f10","session_id":"785bc8d1-8591-40f0-a726-a285f49c6f20"}',true);
 insert into public.atlas_profiles values (auth.uid(), 'Fixture A', '', '', '', '', '{}', '', '', '', false);
 do $$
 begin
@@ -12,7 +15,7 @@ begin
   exception when insufficient_privilege then null;
   end;
 end $$;
-select set_config('request.jwt.claim.sub','785bc8d1-8591-40f0-a726-a285f49c6f11',true);
+select set_config('request.jwt.claims','{"sub":"785bc8d1-8591-40f0-a726-a285f49c6f11","session_id":"785bc8d1-8591-40f0-a726-a285f49c6f21"}',true);
 insert into public.atlas_profiles values (auth.uid(), 'Fixture B', '', '', '', '', '{}', '', '', '', false);
 do $$
 begin
@@ -22,7 +25,7 @@ begin
   update public.atlas_profiles set display_name = 'Edited B' where user_id = auth.uid();
   if not found then raise exception 'Owner update not allowed'; end if;
 end $$;
-select set_config('request.jwt.claim.sub','785bc8d1-8591-40f0-a726-a285f49c6f10',true);
+select set_config('request.jwt.claims','{"sub":"785bc8d1-8591-40f0-a726-a285f49c6f10","session_id":"785bc8d1-8591-40f0-a726-a285f49c6f20"}',true);
 do $$
 begin
   if (select display_name from public.atlas_profiles) is distinct from 'Fixture A' then raise exception 'Account A changed or could read B'; end if;
