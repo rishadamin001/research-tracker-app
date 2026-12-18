@@ -70,7 +70,7 @@ try {
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: /Build a solution/ }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: 'Continue without more papers' }).click();
+  await page.getByRole('button', { name: 'Continue for now' }).click();
   await page.getByRole('heading', { name: 'Who would use the solution?' }).waitFor();
   await page.reload();
   await page.getByRole('heading', { name: 'Who would use the solution?' }).waitFor();
@@ -78,6 +78,7 @@ try {
   await page.screenshot({ path: '../atlas-' + label + '-learn.png' });
   checked('Atlas Journey supports branched decisions, reload and exit');
   await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await page.getByRole('button',{name:/^Set up manually/}).click();
   await page.getByLabel('Working title').fill('Release verification fixture');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.goto(route('question'));

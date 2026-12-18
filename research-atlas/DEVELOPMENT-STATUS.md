@@ -1,5 +1,12 @@
 # Research Atlas development status
 
+## 0.44.0 Beginner Journey · candidate
+
+- Guided creation offers Journey, Idea Lab, saved sources and manual setup. Focus and manuscript-specific creation stay direct. Existing drafts, transfer IDs, citation data and Library records remain intact.
+- Added context-based searches, searchable Library selection with project annotations removed from copies, explicit add/return from Discover and an unfinished-task route. The tab remembers the draft ID and the draft stores its edited query.
+- 24 focused checks passed plus two compiled mobile/desktop scenarios covering saved-paper reuse, full-search reload, deduplication and continuation. Production packaging passed. Next verify the release gate after Expanded Discovery.
+
+
 ## 0.43.0 Expanded Discovery · candidate
 
 - Publication discovery now uses bounded cursor batches for researchers and selectable publication sizes. QS links use institution IDs or the official directory. No rights to import numerical ranks were supplied.

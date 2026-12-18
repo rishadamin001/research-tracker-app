@@ -12,7 +12,7 @@ test('Atlas Journey branches, restores a draft and keeps independent choices whe
   await next.click();
   await page.getByRole('button', { name: /Explore experiences/ }).click();
   await next.click();
-  await page.getByRole('button', { name: 'Continue without more papers' }).click();
+  await page.getByRole('button', { name: 'Continue for now' }).click();
   await page.getByRole('button', { name: 'Students', exact: true }).click();
   await next.click();
   await page.getByRole('button', { name: 'Interviews', exact: true }).click();
@@ -26,7 +26,7 @@ test('Atlas Journey branches, restores a draft and keeps independent choices whe
   await page.getByRole('button', { name: /Build a solution/ }).click();
   await next.click();
   await expect(page.getByLabel('Search terms')).toHaveValue('Accessible campus apps');
-  await page.getByRole('button', { name: 'Continue without more papers' }).click();
+  await page.getByRole('button', { name: 'Continue for now' }).click();
   await expect(page.getByRole('heading', { name: 'Who would use the solution?' })).toBeVisible();
   const skip = page.getByRole('button', { name: 'Skip for now', exact: true });
   await skip.click();

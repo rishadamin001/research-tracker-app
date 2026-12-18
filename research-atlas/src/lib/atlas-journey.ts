@@ -12,7 +12,7 @@ type Question = {
 };
 type Answers = Record<string, string[]>;
 export type JourneyDraft = {
-  step: string; answers: Answers; papers: Paper[]; searches: Project['searches']; transferId: string;
+  paperQuery?: string; step: string; answers: Answers; papers: Paper[]; searches: Project['searches']; transferId: string;
 };
 const choice = (value: string, detail = '', icon?: string): Choice => ({ value, detail, icon });
 const objective = [
@@ -60,7 +60,7 @@ export function journeyQuestions(answers: Answers): Question[] {
       choices: [...disciplines.map((field, index) => choice(field.name, field.domains.slice(0, 3).join(' · '), areaIcons[index])), choice('Interdisciplinary research', 'Connect ideas from different fields.', 'network'), choice('I’m not sure yet', 'Start with a broad view.', 'spark')] },
     { id: 'topic', stage: 0, title: 'What would you like to look at more closely?', detail: 'Pick a starting topic or use your own words.', choices: (topics.length ? [...new Set(topics)] : ['Student wellbeing', 'Technology use', 'Environmental change']).map(value => choice(value)), custom: true, dependsOn: ['interest'] },
     { id: 'goal', stage: 1, title: 'What would you like to discover or accomplish?', detail: 'Choose what you want to get out of this project.', choices: objective, custom: true },
-    { id: 'papers', stage: 2, title: 'Meet the research', detail: 'Look for papers that help you decide what to explore next.' },
+    { id: 'papers', stage: 2, title: 'Find your first research papers', detail: 'Research papers help you discover what other researchers have already studied.' },
     ...shared.filter(question => !('when' in question) || question.when?.(answers)),
     { id: 'plan', stage: 4, title: 'Shape your research plan', detail: 'Edit what you’d like to take into your workspace.' },
   ];
@@ -78,7 +78,7 @@ export function reviseJourney(draft: JourneyDraft, id: string, values: string[])
     }
   }
   if (['interest', 'topic', 'goal', 'context'].some(key => changed.has(key))) delete answers.suggestion;
-  return { ...draft, answers };
+  return { ...draft, answers, ...((changed.has('interest')||changed.has('topic')) && {paperQuery:undefined}) };
 }
 
 export function questionDirections(answers: Answers) {
@@ -144,6 +144,7 @@ export function parseJourney(raw: unknown): JourneyDraft | undefined {
   const choices = journeyQuestions(answers);
   const saved = projectSchema.pick({ papers: true, searches: true }).safeParse(raw);
   return {
+    ...('paperQuery' in raw && typeof raw.paperQuery==='string' ? {paperQuery:raw.paperQuery.slice(0,300)} : {}),
     answers, step: 'step' in raw && choices.some(question => question.id === raw.step) ? String(raw.step) : 'interest',
     papers: saved.success ? saved.data.papers.slice(0, 30) : [], searches: saved.success ? saved.data.searches.slice(-20) : [],
     transferId: 'transferId' in raw && typeof raw.transferId === 'string' && /^[a-f0-9-]{36}$/.test(raw.transferId) ? raw.transferId : crypto.randomUUID(),

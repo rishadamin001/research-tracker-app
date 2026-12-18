@@ -12,8 +12,8 @@ const choiceIcons = { business: BriefcaseBusiness, compute: Cpu, leaf: Leaf, peo
 const stageIcons = [Compass, Sparkles, BookOpen, GitCompareArrows, Check];
 const tones = ['violet', 'blue', 'green', 'rose', 'amber'] as const;
 
-export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit, onReturnToProject, immersive, onToggleImmersive, departureCheck }: {
-  ready: boolean; projects: { id: string; title: string }[];
+export function AtlasJourney({ ready, projects, library, onTransfer, onOpenSearch, onExit, onReturnToProject, immersive, onToggleImmersive, departureCheck }: {
+  ready: boolean; library:Paper[]; projects: { id: string; title: string }[];
   onTransfer: (draft: JourneyDraft, destination: string) => string | undefined;
   onOpenSearch: (query: string) => void; onExit: () => void; onReturnToProject?: () => void; immersive: boolean; onToggleImmersive: () => void;
   departureCheck: RefObject<(() => boolean) | null>;
@@ -158,7 +158,7 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
         <div className="atlas-journey-step" key={current.id}>
           <div className="atlas-journey-symbol"><Icon size={24} aria-hidden="true" /></div>
           <h1 id="journey-question" data-tour="journey-decisions" tabIndex={-1} ref={heading}>{current.title}</h1>
-          {(!mobile || showHelp) && <p className="journey-intro">{current.detail}</p>}
+          {(!mobile || showHelp || current.id==='papers') && <p className="journey-intro">{current.detail}</p>}
           {current.choices && <fieldset className="atlas-journey-choices">
             <legend className="visually-hidden">{current.multiple ? 'Choose any that fit' : 'Choose one'}</legend>
             {current.choices.map(({ value, detail, icon }, position) => {
@@ -177,7 +177,8 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
             {!mobile && <button className="text-button" aria-expanded={showHelp} onClick={() => setShowHelp(!showHelp)}><CircleHelp size={16} aria-hidden="true" />{showHelp ? 'Hide example' : 'See an example'}</button>}
             {showHelp && <p className="journey-example">{current.example || current.help}</p>}
           </>}
-          {current.id === 'papers' && <JourneyLiterature initialQuery={interest(draft.answers) || ''} saved={draft.papers} togglePaper={togglePaper}
+          {current.id === 'papers' && <JourneyLiterature initialQuery={draft.paperQuery ?? interest(draft.answers) ?? ''} topic={interest(draft.answers) || ''} goal={answer(draft.answers,'goal')} library={library}
+            remember={paperQuery=>setDraft(previous=>({...previous,paperQuery}))} saved={draft.papers} togglePaper={togglePaper}
             record={item => setDraft(previous => ({ ...previous, searches: [...previous.searches.filter(search => search.run?.id !== item.run?.id), item].slice(-20) }))}
             openSearch={onOpenSearch} />}
           {current.id === 'plan' && <div className="atlas-journey-plan">
@@ -199,9 +200,12 @@ export function AtlasJourney({ ready, projects, onTransfer, onOpenSearch, onExit
           {index > 0 && <button className="button secondary" onClick={() => go(questions[index - 1].id)}><ArrowLeft size={16} aria-hidden="true" />Back</button>}
           {current.id === 'plan' ? <>
             <button className="button" aria-haspopup="dialog" disabled={!ready} onClick={() => { setTransferError(''); setDestination(transferred ? draft.transferId : ''); setConfirm(true); }}>Review project transfer <ArrowRight size={17} aria-hidden="true" /></button>
+          </> : current.id==='papers' ? <>
+            <small>{seed.papers.length ? seed.papers.length+' added to your plan' : 'You can find papers later. This task stays unfinished.'}</small>
+            <button className="button" onClick={()=>go(questions[index+1].id)}>{seed.papers.length ? 'Continue to research direction' : 'Continue for now'} <ArrowRight size={16}/></button>
           </> : <>
-            <button className="text-button" onClick={() => go(questions[index + 1].id)}>{current.id === 'papers' ? 'Continue without more papers' : 'Skip for now'}</button>
-            <button className="button" disabled={current.id === 'papers' ? !seed.papers.length : !picked.length && !custom.trim()} onClick={() => { if (custom.trim()) addCustom(); go(questions[index + 1].id); }}>Continue <ArrowRight size={17} aria-hidden="true" /></button>
+            <button className="text-button" onClick={() => go(questions[index + 1].id)}>Skip for now</button>
+            <button className="button" disabled={!picked.length && !custom.trim()} onClick={() => { if (custom.trim()) addCustom(); go(questions[index + 1].id); }}>Continue <ArrowRight size={17} aria-hidden="true" /></button>
           </>}
         </footer>
       </section>
