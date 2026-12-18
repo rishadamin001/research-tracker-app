@@ -14,6 +14,7 @@ export function ResearchTopicForm({ project, update, next, interfaceMode = 'guid
   const discipline = disciplines.find(item => item.name === project.discipline);
   const [subject, setSubject] = useState(project.discipline);
   const [area, setArea] = useState(project.domain);
+  const [origin,setOrigin]=useState('');
   const [custom, setCustom] = useState('');
   const [comparison, compare] = useState<string[]>([]);
   const [ratings, setRatings] = useState<Record<string, Record<string, string>>>({});
@@ -36,6 +37,13 @@ export function ResearchTopicForm({ project, update, next, interfaceMode = 'guid
       <section className="panel">
         <h2>{interfaceMode === 'guided' ? 'Topic Explorer' : 'Compare possible topics'}</h2>
         {interfaceMode === 'guided' ? <div className="guided-draft">
+          <details><summary>Start with something you know</summary>
+            <ChoiceCards label="Where did your idea come from?" options={['A curiosity','A problem I noticed','A topic from my course','A paper I found','My selected topic'].map(value=>({value,label:value}))} selected={[origin]} onChoose={setOrigin}/>
+            {origin==='A paper I found' ? project.papers.length ? <ChoiceCards label="Add a paper title as a starting point" options={project.papers.slice(-5).map(p=>({value:p.id,label:p.title}))} onChoose={id=>addTopic(project.papers.find(p=>p.id===id)?.title??'')}/> : <p>Save a source in Discover first, or explore a subject below.</p>
+            : origin==='My selected topic' && project.topic ? <button className="button secondary" type="button" onClick={()=>addTopic(project.topic)}>Shortlist {project.topic}</button>
+            : origin && <><PlanningTextField label={origin} value={custom} onChange={setCustom} hint={origin==='A problem I noticed'?'Who experiences the problem and where?':'Name one specific idea you want to investigate.'}/>
+            <button className="button secondary" type="button" disabled={!custom.trim()} onClick={()=>addTopic(custom)}>Add to shortlist</button></>}
+          </details>
           <label className="field"><span>Subject for exploration</span><select value={subject} onChange={event => { setSubject(event.target.value); setArea(''); }}>
             <option value="">Choose a subject</option>{subject && !subjects.some(item => item.name === subject) && <option>{subject}</option>}
             {subjects.map(item => <option key={item.name}>{item.name}</option>)}

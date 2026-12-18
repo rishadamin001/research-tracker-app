@@ -159,6 +159,7 @@ export function ResearchNotebook({ project, onSaveNotes, initialPaperId, guided 
 
     <section className="panel" aria-labelledby="notebook-editor-title">
       <h2 id="notebook-editor-title">{draft.id ? 'Edit my note' : 'Add my note'}</h2>
+      {guided && !entries.length && !initialPaper && !started && <p className="muted">Start with one question or observation. Link a saved paper so you can revisit its evidence later.</p>}
       {initialPaper && <p>Opened from <strong>{initialPaper.title}</strong>.</p>}
       {guided && !initialPaper && !started && !editing ? <ChoiceCards label="What would you like to record?" options={noteTypes}
         onChoose={noteKind => { setMessage(''); changeDraft({ kind:noteKind }); setStarted(true); }} /> :

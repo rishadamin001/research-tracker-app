@@ -6,6 +6,8 @@ export type Preferences = {
   motion: 'system' | 'off';
   openTasksOnly: boolean;
   interfaceMode?: 'guided' | 'expert';
+  questRewards?: boolean;
+  questCelebrations?: boolean;
   autoTours?: boolean;
   contextHelp?: boolean;
   showNavigator?: boolean;
@@ -34,6 +36,7 @@ export function readPreferences(): Preferences {
       motion: saved.motion === 'off' ? 'off' : 'system',
       openTasksOnly: saved.openTasksOnly === true,
       interfaceMode: saved.interfaceMode === 'expert' ? 'expert' : 'guided',
+      questRewards:saved.questRewards!==false, questCelebrations:saved.questCelebrations!==false,
       autoTours: saved.autoTours !== false,
       contextHelp: saved.contextHelp !== false,
       showNavigator: saved.showNavigator !== false,

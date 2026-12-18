@@ -1,0 +1,38 @@
+.quest { container-type:inline-size; min-width:0; margin-block:.65rem; }
+.quest-track,.quest-path { display:grid; gap:1rem; }
+.quest-track { align-items:start; font-size:.87rem; margin-block:1rem; }
+.quest-track progress { width:100%; height:.55rem; display:block; margin-top:.5rem; accent-color:var(--ref-teal); }
+.quest-track > div+div progress {accent-color:var(--ref-violet)}
+.quest-track details { background:var(--ref-lavender); color:var(--ref-violet); border-radius:16px; padding:.75rem; }
+.quest-track summary,.quest-chapter header,.quest-row,.quest-row .task-link {display:flex;align-items:center;gap:.65rem;}
+.quest-track summary {cursor:pointer;font-weight:700}
+.quest-chapter {min-width:0; border:1px solid var(--ref-line);background:var(--ref-panel);border-radius:18px;overflow:hidden;box-shadow:var(--ref-shadow)}
+.quest-chapter header {background:var(--ref-soft);color:var(--ref-teal);padding:.9rem 1rem}
+.quest-chapter:is(:first-child,:last-child) header {background:var(--ref-lavender);color:var(--ref-violet)}
+.quest-chapter h3 {font-size:1.06rem;color:inherit;margin:0}
+.quest-row {padding:.45rem .75rem;border-top:1px solid var(--ref-line);gap:.25rem}
+.quest-row[data-next=true] {box-shadow:inset 4px 0 var(--ref-teal);background:color-mix(in srgb,var(--ref-soft) 55%,transparent)}
+.quest-row .task-link {min-width:0;flex:1;text-align:left;padding:.4rem 0;justify-content:start;background:none;border:0;color:var(--ref-ink);font-size:.94rem}
+.quest-row button {min-height:44px}
+.quest-row small {display:block;color:var(--ref-muted);font-size:.8rem;margin-top:.15rem}
+.quest-step {display:grid;place-items:center;background:var(--ref-soft);border-radius:50%;width:2rem;height:2rem;flex:none;color:var(--ref-teal);font-weight:700}
+.quest-review,.quest-success {overflow-wrap:anywhere}
+.quest-review .refined-art {width:6rem;float:right;margin-left:.75rem}
+.quest-review h3 {clear:both;margin-top:1.25rem}
+.quest-success {text-align:center;background:var(--ref-soft);padding:1rem;border-radius:1rem;color:var(--ref-teal)}
+.quest-success button {margin:.35rem}
+@container (min-width:36rem) {
+ .quest-path {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quest-track {grid-template-columns:repeat(2,minmax(0,1fr)) minmax(10rem,auto)}
+ .quest-track:has(details[open]),.quest-track:not(:has(details)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quest-track details[open] {grid-column:1/-1}
+}
+@container (max-width:19rem) {
+ .quest-row {flex-wrap:wrap}
+ .quest-row .task-link {flex-basis:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .journey-shell:not([data-motion="reduced"]) .quest-success {animation:quest-in .24s ease-out}
+ .quest-row {transition:background .18s ease-out}
+}
+@keyframes quest-in {from {opacity:.6; transform:translateY(4px)}}

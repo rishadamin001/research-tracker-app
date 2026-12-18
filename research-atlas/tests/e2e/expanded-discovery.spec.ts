@@ -1,17 +1,18 @@
 import {expect,test} from '@playwright/test';
 import portraits from '../../src/lib/portraits-v1.json';
 
-test('verified portraits and cursor batches retain results on rate limits',async({page},info)=>{
+test('verified portraits and numbered batches retain results on rate limits',async({page},info)=>{
   let blocked=true;
   await page.route('https://api.openalex.org/authors?**',route=>{
     const params=new URL(route.request().url()).searchParams;
-    const size=Number(params.get('per_page')), more=params.get('cursor')==='continue';
+    const size=Number(params.get('per_page')), more=params.get('page')==='2';
+    expect(params.has('cursor')).toBe(false);
     if(more && blocked)return route.fulfill({status:429});
     const results=Array.from({length:size},(_,index)=>{
       const i=index+(more?size-1:0), record=portraits[i];
       return {id:'https://openalex.org/'+(record?.id ?? 'A'+i),display_name:'Researcher '+i,orcid:i===4?portraits[0].orcid:record?.orcid};
     });
-    return route.fulfill({json:{results,meta:{count:240,next_cursor:'continue'}}});
+    return route.fulfill({json:{results,meta:{count:240}}});
   });
   await page.goto('./#paper-search?section=scholars');
   await expect(page.getByRole('link',{name:/View QS ranking/}).first()).toHaveAttribute('href',/university-dhaka/);
