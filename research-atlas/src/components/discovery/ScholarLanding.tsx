@@ -1,4 +1,5 @@
 import { ArrowRight, Building2, Code2, BriefcaseBusiness, Cog, HeartPulse, Leaf, Users, MapPin } from 'lucide-react';
+import { InstitutionRank } from './InstitutionRank';
 import type { Institution } from '@/lib/scholars';
 
 const institutions: (Institution & { tone: string })[] = [
@@ -28,7 +29,7 @@ export function ScholarLanding({ explore }: { explore: (item: Institution) => vo
   return <section className="scholar-browse"><h2>Suggested institutions</h2><div className="scholar-featured">
     {institutions.map(({ tone, ...item }) => <article key={item.ror} className="panel scholar-feature">
       <InstitutionArtwork tone={tone} />
-      <div><h3>{item.name}</h3><p className="scholar-place"><MapPin size={14} aria-hidden="true" />{item.city}, {item.country}</p>
+      <div><h3>{item.name}</h3><p className="scholar-place"><MapPin size={14} aria-hidden="true" />{item.city}, {item.country}</p><InstitutionRank item={item}/>
         <button type="button" className="text-button" aria-label={'Explore institution ' + item.name} onClick={() => explore(item)}>
           Explore institution <ArrowRight size={15} aria-hidden="true" />
         </button></div>

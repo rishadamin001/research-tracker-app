@@ -15,7 +15,7 @@ const label = z.string().trim().min(1).max(500);
 const optionalLabel = label.nullish().catch(undefined);
 const count = z.number().int().nonnegative().nullish().catch(undefined);
 const rows = (key: 'items' | 'results') => z.object({ [key]: z.array(z.unknown()) });
-const openAlexList = z.object({ results: z.array(z.unknown()), meta: z.object({ count }).nullish() });
+const openAlexList = z.object({ results: z.array(z.unknown()), meta: z.object({ count, next_cursor: z.string().max(4096).nullish() }).nullish() });
 
 export function openAlexId(value: unknown, kind: Entity) {
   if (typeof value !== 'string') return undefined;
@@ -143,11 +143,11 @@ function scholarFromOpenAlex(raw: unknown): Scholar[] {
     activity: yearlyCounts.parse(raw).counts_by_year.map(row => ({ year: row.year, publications: row.works_count, citations: row.cited_by_count ?? undefined })) }];
 }
 
-export type ScholarPage<T> = { records: T[]; total?: number; received: number; page: number; retrievedAt: string; skipped: number };
+export type ScholarPage<T> = { size?: number; cursor?: string | null; records: T[]; total?: number; received: number; page: number; retrievedAt: string; skipped: number };
 function parsePage<T>(raw: unknown, page: number, parse: (item: unknown) => T[]): ScholarPage<T> {
   const { results, meta } = openAlexList.parse(raw);
   const records = results.flatMap(parse);
-  return { records, total: meta?.count ?? undefined, received: results.length, page, retrievedAt: new Date().toISOString(), skipped: results.length - records.length };
+  return { records, cursor: meta?.next_cursor, total: meta?.count ?? undefined, received: results.length, page, retrievedAt: new Date().toISOString(), skipped: results.length - records.length };
 }
 
 const oa = (entity: string, params?: URLSearchParams) => openAlexHost + '/' + entity + (params ? '?' + params : '');
@@ -204,18 +204,18 @@ export type ScholarMode = 'institution' | 'researcher' | 'topic';
 export type ScholarSuggestion = { id: string; name: string; hint?: string; institution?: Institution };
 const suggestionCache = new Map<string, { until: number; items: ScholarSuggestion[] }>();
 
-export async function scholarSuggestions(mode: ScholarMode, query: string, signal: AbortSignal) {
+export async function scholarSuggestions(mode: ScholarMode | 'work', query: string, signal: AbortSignal) {
   const term = checkedQuery(query), key = mode + ':' + term.toLowerCase();
   const cached = suggestionCache.get(key);
   if (cached && cached.until > Date.now()) return cached.items;
-  const entity = mode === 'institution' ? 'institutions' : mode === 'researcher' ? 'authors' : 'topics';
+  const entity = mode === 'institution' ? 'institutions' : mode === 'researcher' ? 'authors' : mode === 'work' ? 'works' : 'topics';
   let items: ScholarSuggestion[];
   try {
     items = await requestProviderData('OpenAlex', oa('autocomplete/' + entity, new URLSearchParams({ q: term })), raw =>
       openAlexList.parse(raw).results.flatMap(entry => {
         const result = z.object({ id: label, display_name: label, hint: optionalLabel, external_id: optionalLabel }).safeParse(entry);
         if (!result.success) return [];
-        const row = result.data, id = openAlexId(row.id, mode === 'institution' ? 'I' : mode === 'researcher' ? 'A' : 'T');
+        const row = result.data, id = openAlexId(row.id, mode === 'institution' ? 'I' : mode === 'researcher' ? 'A' : mode === 'work' ? 'W' : 'T');
         if (!id) return [];
         const hint = row.hint?.slice(0, 140);
         const institution: Institution | undefined = mode === 'institution' ? {
@@ -245,8 +245,9 @@ export type ScholarFilters = {
 };
 const topicFilters = { topic: 'topics.id', domain: 'topics.domain.id', field: 'topics.field.id', subfield: 'topics.subfield.id' } as const;
 
-export function searchScholars(filters: ScholarFilters, page: number, signal: AbortSignal) {
-  const params = paging(page, scholarPageSize), terms: string[] = [];
+export function searchScholars(filters: ScholarFilters, page: number, signal: AbortSignal, size = scholarPageSize, cursor?: string) {
+  const params = paging(page, z.union([z.literal(20),z.literal(50),z.literal(100)]).parse(size)), terms: string[] = [];
+  if (cursor) { params.delete('page'); params.set('cursor', cursor); }
   if (filters.name) params.set('search', checkedQuery(filters.name));
   const institution = openAlexId(filters.institution, 'I');
   if (institution) terms.push('last_known_institutions.id:' + institution);
@@ -259,7 +260,7 @@ export function searchScholars(filters: ScholarFilters, page: number, signal: Ab
   if (terms.length) params.set('filter', terms.join(','));
   if (filters.sort !== 'default') params.set('sort', filters.sort === 'citations' ? 'cited_by_count:desc' : 'works_count:desc');
   params.set('select', 'id,display_name,orcid,last_known_institutions,topics,works_count,cited_by_count');
-  return requestProviderData('OpenAlex', oa('authors', params), raw => parsePage(raw, page, scholarFromOpenAlex), signal);
+  return requestProviderData('OpenAlex', oa('authors', params), raw => ({ ...parsePage(raw, page, scholarFromOpenAlex), size }), signal);
 }
 
 export function researcherById(value: string, signal: AbortSignal) {
@@ -305,10 +306,10 @@ function scholarWork(raw: unknown): ScholarWork[] {
   }
 }
 
-export function scholarWorks(author: string, page: number, signal: AbortSignal, years?: Years, quick = false) {
+export function scholarWorks(author: string, page: number, signal: AbortSignal, years?: Years, quick = false, size = scholarPageSize) {
   const id = openAlexId(author, 'A');
   if (!id) throw new Error('Invalid researcher identifier.');
-  const params = paging(page, quick ? 50 : years ? 100 : scholarPageSize);
+  const params = paging(page, quick ? 50 : years ? 100 : size);
   const filter = ['authorships.author.id:' + id];
   if (years) filter.push('from_publication_date:' + years.from + '-01-01', 'to_publication_date:' + years.to + '-12-31');
   params.set('filter', filter.join(','));
@@ -319,12 +320,12 @@ export function scholarWorks(author: string, page: number, signal: AbortSignal, 
     if (years) return result;
     const records = await Promise.all(result.records.map(async work => work.paper.venueType === 'journal' && work.issns.length
       ? { ...work, paper: { ...work.paper, journalQuartile: await findJournalQuartile(work.issns) } } : work));
-    return { ...result, records };
+    return { ...result, records, size };
   }, signal);
 }
 
-export function hasScholarPage<T>(page: ScholarPage<T>, size = scholarPageSize) {
-  return page.page < scholarPageLimit && (page.total == null ? page.received === size : page.page * size < page.total);
+export function hasScholarPage<T>(page: ScholarPage<T>, size = page.size ?? scholarPageSize) {
+  return page.cursor !== null && page.received > 0 && page.page < scholarPageLimit && (page.total == null ? page.received === size : page.page * size < page.total);
 }
 
 export function uniqueWorks(works: readonly ScholarWork[]) {

@@ -7,6 +7,7 @@ import { PaperPreview } from './PaperPreview';
 import { ScholarPortfolio } from './ScholarPortfolio';
 import { useScholarTask } from './useScholarTask';
 import type { ScholarPaperActions } from './ScholarExplorer';
+import { BatchSize } from './InstitutionRank';
 import { ScholarPortrait, verifiedScholarIdentity } from './ScholarPortrait';
 import { ScholarActivity } from './ScholarActivity';
 import { cachedSummary, ScholarQuickPortfolio } from './ScholarQuickPortfolio';
@@ -30,6 +31,7 @@ function yearLabel(years: number[]) {
 
 export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaperActions & { id: string; initial?: Scholar; onBack: () => void }) {
   const identity = useScholarTask<Scholar>();
+  const [size,setSize] = useState(scholarPageSize);
   const works = useScholarTask<ScholarPage<ScholarWork>>();
   const [preview, setPreview] = useState<Paper>();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -47,9 +49,12 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
   useEffect(() => {
     heading.current?.focus();
     void fetchIdentity(signal => researcherById(id, signal));
-    void fetchWorks(signal => scholarWorks(id, 1, signal));
-    return () => { cancelIdentity(); cancelWorks(); };
-  }, [id, fetchIdentity, cancelIdentity, fetchWorks, cancelWorks]);
+    return cancelIdentity;
+  }, [id, fetchIdentity, cancelIdentity]);
+  useEffect(() => {
+    void fetchWorks(signal => scholarWorks(id, 1, signal, undefined, false, size));
+    return cancelWorks;
+  }, [id, size, fetchWorks, cancelWorks]);
   useEffect(() => { nextHeading.current?.focus(); }, [firstAdded]);
 
   const scholar = identity.data ?? initial;
@@ -73,7 +78,7 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
     const previous = works.data;
     if (!previous || !hasScholarPage(previous)) return;
     void works.run(async signal => {
-      const next = await scholarWorks(id, previous.page + 1, signal);
+      const next = await scholarWorks(id, previous.page + 1, signal, undefined, false, size);
       const records = uniqueWorks([...previous.records, ...next.records]);
       setFirstAdded(records[uniqueWorks(previous.records).length]?.id ?? '');
       return { ...next, records, skipped: previous.skipped + next.skipped };
@@ -86,7 +91,7 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
       <div className="scholar-card-title">
         {scholar && <ScholarPortrait key={id} scholar={scholar} />}
         <div><h2 ref={heading} tabIndex={-1}>{scholar?.name ?? 'Researcher profile'}</h2>
-          {verified && <p>{verified.position.role} · {verified.position.institution}</p>}
+          {verified?.position && <p>{verified.position.role} · {verified.position.institution}</p>}
           <p className="scholar-external"><a href={'https://openalex.org/' + id} target="_blank" rel="noreferrer">OpenAlex record</a>
             {scholar?.orcid && <a href={scholar.orcid} target="_blank" rel="noreferrer">ORCID · {scholar.orcid.split('/').at(-1)}</a>}</p>
         </div>
@@ -124,9 +129,9 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
         <li><a href={'https://openalex.org/' + id} target="_blank" rel="noreferrer">OpenAlex · {id} <ExternalLink size={14} /></a><small>OpenAlex researcher record</small></li>
         {scholar?.orcid && <li><a href={scholar.orcid} target="_blank" rel="noreferrer">ORCID <ExternalLink size={14} /></a><small>Identifier supplied by OpenAlex</small></li>}
         {verified && <>
-          <li><a href={verified.position.source} target="_blank" rel="noreferrer">Official university profile <ExternalLink size={14} /></a>
-            <small>{verified.position.role} · {verified.position.department} · checked {verified.verifiedAt}</small></li>
-          <li><a href={verified.scopus} target="_blank" rel="noreferrer">Scopus author profile <ExternalLink size={14} /></a><small>Matched via Wikidata and ORCID</small></li>
+          {verified.position && <li><a href={verified.position.source} target="_blank" rel="noreferrer">Official university profile <ExternalLink size={14} /></a>
+            <small>{verified.position.role} · {verified.position.department} · checked {verified.verifiedAt}</small></li>}
+          {verified.scopus && <li><a href={verified.scopus} target="_blank" rel="noreferrer">Scopus author profile <ExternalLink size={14} /></a><small>Matched via Wikidata and ORCID</small></li>}
           <li><a href={verified.wikidata} target="_blank" rel="noreferrer">Wikidata identity match</a>
             <small><a href={verified.source} target="_blank" rel="noreferrer">Portrait by {verified.attribution}</a> · <a href={verified.license} target="_blank" rel="noreferrer">{verified.licenseName}</a></small></li>
         </>}
@@ -139,7 +144,7 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
     {tab === 'Publications' && <section className="scholar-list" aria-label="Researcher publications">
       <h2>Publications</h2>
       {papers.length > 0 && <div className="scholar-publication-filters">
-        <label>Search loaded titles<input type="search" value={title} onChange={event => setTitle(event.target.value)} /></label>
+        <BatchSize label="Publications" value={size} change={setSize}/><label>Search loaded titles<input type="search" value={title} onChange={event => setTitle(event.target.value)} /></label>
         <label>Year<select value={year} onChange={event => setYear(event.target.value)}><option value="">All years</option>
           {[...new Set(papers.flatMap(({ paper }) => paper.year ? [paper.year] : []))].sort((a,b) => b-a).map(value => <option key={value}>{value}</option>)}</select></label>
         <label>Type<select value={type} onChange={event => setType(event.target.value)}><option value="">All types</option>
@@ -151,7 +156,7 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
       </div>}
       {works.pending && <p role="status">Loading publications…</p>}
       {works.error && <p role="alert">{works.error}
-        {!works.data && <button type="button" className="text-button" onClick={() => void fetchWorks(signal => scholarWorks(id, 1, signal))}>Retry publications</button>}
+        {!works.data && <button type="button" className="text-button" onClick={() => void fetchWorks(signal => scholarWorks(id, 1, signal, undefined, false, size))}>Retry publications</button>}
       </p>}
       {works.data && <p role="status">{papers.length ? visible.length + ' of ' + papers.length + ' loaded publications shown' : 'No readable publications found.'}
         {works.data.skipped > 0 && ' Some provider records could not be read.'}</p>}
@@ -168,7 +173,7 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
         </div>
       </li>)}</ul>
       {works.data && hasScholarPage(works.data) && <button type="button" className="button secondary" disabled={works.pending} onClick={loadMore}>Load more publications</button>}
-      {works.data?.page === scholarPageLimit && <p className="muted">Atlas stopped at {scholarPageLimit * scholarPageSize} provider records. See the OpenAlex profile for more publications.</p>}
+      {works.data?.page === scholarPageLimit && <p className="muted">Atlas stopped at {scholarPageLimit * size} provider records. See the OpenAlex profile for more publications.</p>}
       {actions.projectFull && <p className="muted">This project has reached its source limit. You can still save papers to your Library.</p>}
     </section>}
     {preview && <PaperPreview paper={preview} onClose={() => setPreview(undefined)} actions={<div className="button-row">{saveActions(preview)}</div>} />}

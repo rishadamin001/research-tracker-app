@@ -142,7 +142,8 @@ export async function runPaperSearch(query: string, year: string, oa: boolean, s
   const executedQuery = query.trim();
   if (executedQuery.length < 3 || query.length > 300) throw new PaperSearchError('Use a search between 3 and 300 characters.');
   if (/\b(AND|OR|NOT)\b|[()*]/.test(query)) throw new PaperSearchError('Atlas searches keyword phrases. OpenAlex’s website supports advanced Boolean syntax.');
-  const params = new URLSearchParams({ search: executedQuery, per_page: String(openAlexSearch.pageSize) });
+  const pageSize = options.sourceType === 'journal' && (previous?.pageSize ?? options.journalBatch) === 40 && !API ? 40 : openAlexSearch.pageSize;
+  const params = new URLSearchParams({ search: executedQuery, per_page: String(pageSize) });
   const filters: string[] = [];
   if (year) {
     if (!/^\d{4}$/.test(year) || Number(year) < 1800 || Number(year) > new Date().getFullYear()) throw new PaperSearchError('Enter a valid starting year.');
@@ -163,17 +164,17 @@ export async function runPaperSearch(query: string, year: string, oa: boolean, s
   const run: SearchRun = {
     id: crypto.randomUUID(), provider: 'OpenAlex', mode: API ? 'gateway-first-page' : 'anonymous-first-page',
     userQuery: query, executedQuery, filters, supportedOperators: [], unsupportedOperators: openAlexSearch.unsupportedOperators,
-    startedAt, completedAt: startedAt, pageSize: openAlexSearch.pageSize, cursorState: 'not-requested',
+    startedAt, completedAt: startedAt, pageSize, cursorState: 'not-requested',
     pages: [...(previous?.pages ?? []), page], providerDocsDate: openAlexSearch.docsDate,
     pagingMode: 'basic', parserVersion: 'atlas-openalex-parser-1', providerSort: 'provider-default-relevance',
     ...(previous && { id: previous.id, startedAt: previous.startedAt, resultCountReported: previous.resultCountReported, resultIds: previous.resultIds, nextPage: pageNumber }),
   };
   const { papers, count } = await requestProviderPage('OpenAlex', requestUrl, async raw => ({
     count: searchMeta.parse(raw).meta?.count,
-    papers: await parseRankedWorks(raw),
+    papers: await parseRankedWorks(raw, pageSize),
   }), { signal, run, page, previousQuota: previous?.quota });
   page.returnedCount = papers.length;
-  const reachedEnd = papers.length < openAlexSearch.pageSize || (count !== undefined && pageNumber * openAlexSearch.pageSize >= count);
+  const reachedEnd = papers.length < pageSize || (count !== undefined && pageNumber * pageSize >= count);
   return { papers, run: { ...run, completedAt: new Date(Date.now()).toISOString(), resultCountReported: count,
     nextPage: !reachedEnd && pageNumber < openAlexSearch.maxPages ? pageNumber + 1 : undefined,
     stopReason: reachedEnd ? 'provider-end' : pageNumber >= openAlexSearch.maxPages ? 'app-limit' : undefined,
@@ -196,8 +197,8 @@ export async function relatedPapers(paper: Paper, relation: 'references' | 'cita
   return papers;
 }
 
-function parseRankedWorks(raw: unknown) {
-  const papers = parseWorks(raw).slice(0, openAlexSearch.pageSize);
+function parseRankedWorks(raw: unknown, size:number = openAlexSearch.pageSize) {
+  const papers = parseWorks(raw).slice(0, size);
   return Promise.all(papers.map(async paper => paper.venueType === 'journal' && paper.issns?.length ? { ...paper, journalQuartile: await findJournalQuartile(paper.issns) } : paper));
 }
 

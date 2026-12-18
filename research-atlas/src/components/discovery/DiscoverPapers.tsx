@@ -7,6 +7,7 @@ import { matchingPaperTerms } from '@/lib/paper-relevance';
 import { EditableExample } from '@/components/shared/EditableExample';
 
 import { ChevronDown, Plus, Search } from 'lucide-react';
+import { PaperHints } from './PaperHints';
 import { useCallback, useState } from 'react';
 import { scholarlySearchLinks, searchWebsiteUrl } from '@/lib/links';
 import { addPaper, type Paper } from '@/lib/model';
@@ -106,6 +107,9 @@ export function DiscoverPapers(props: DiscoveryProps) {
             />
             <button type="submit" className="button" disabled={busy}>{busy ? 'Searching…' : 'Search papers'}</button>
           </div>
+          {!embedded && !busy && <PaperHints query={query} change={setQuery} topic={project?.topic} recent={(project?.searches ?? localSearches).map(s=>s.run?.userQuery ?? s.query)}
+            review={provider==='Crossref'?undefined:()=>setDocumentType('review')} recentStudies={()=>setYear(String(new Date().getFullYear()-2))}
+            openAccess={provider==='Crossref'?undefined:()=>setOpenAccess(true)}/>}
           {examples && <EditableExample text="student housing insecurity" value={query} apply={setQuery} disabled={busy} />}
           {embedded && project?.topic.trim() && <button type="button" className="text-button" disabled={busy} onClick={() => setQuery(project.topic.slice(0, 300))}>Use project topic as keywords</button>}
           {!mobile && searchSettings}

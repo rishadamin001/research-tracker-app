@@ -71,8 +71,8 @@ const journalMetrics = z.object({
 export type JournalMetrics = z.infer<typeof journalMetrics>;
 const journalMatchEvidence = z.object({
   provider: z.literal('OpenAlex'), query: z.string().min(3).max(300), retrievedAt: z.iso.datetime(),
-  retrievedRecords: z.number().int().min(0).max(100), identityBasis: z.enum(['ISSN', 'title and publisher']),
-  articles: z.array(z.object({ id: z.string().max(500), title: text, doi: z.string().nullable(), url: z.string(), year: z.number().nullable(), position: z.number().int().min(1).max(100) })).min(1).max(20),
+  retrievedRecords: z.number().int().min(0).max(200), identityBasis: z.enum(['ISSN', 'title and publisher']),
+  articles: z.array(z.object({ id: z.string().max(500), title: text, doi: z.string().nullable(), url: z.string(), year: z.number().nullable(), position: z.number().int().min(1).max(200) })).min(1).max(20),
 });
 const journalCandidate = z.object({id:z.string(),title:text,url:text,scope:text,cost:text,checks:z.array(z.string()).max(30),verification:text,metrics:journalMetrics.optional(),matchEvidence:journalMatchEvidence.optional()});
 const decisionRecord = z.object({at:z.string(),note:text});
