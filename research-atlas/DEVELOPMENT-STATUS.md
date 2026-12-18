@@ -9,7 +9,11 @@ Original Play draft at 7c3d649 (implementation 444687f) diverged from e6c466c by
 - #67 (a4b1cde, draft) recovers Gradle and Android README. Debug signature and unsigned bundle validation passed. Next approve ID and signing, publish approved root association and run physical tests. No device attached.
 - [Play checklist](docs/PLAY-READINESS.md) replaces PLAY-032-RELEASE, recovers Data Safety, store copy and template. No owner action or Play publication implied. The old status is superseded by this record.
 
-## 0.45.1 · privacy recovery from #48
+## 0.45.1 - shipped from #65
+
+- Pages 50311648899 deployed 6f759c5c43c4e6e6ad97ae6ee141275a09565502. Required checks and live providers passed. 671 browser cases passed, one skipped. Fresh desktop and mobile sessions confirmed public build metadata, disclosures, support, Back and no deletion entry. The 390px browser reopened a saved project offline.
+- #68 merged documentation only at 7752380. Closed #48 without merging after confirming all four replacements. Original branch verified intact. #66 and #67 remain drafts. Next confirm the support mailbox, isolated testing environment and owner signing decisions. The origin-root association still returns 404. No physical device was available.
+
 
 Public disclosures, contact fallback and migration guidance only. Set ATLAS_PRIVACY_CONTACT_EMAIL to a monitored public mailbox before Play review. No hosted deletion or SQL changes.
 
