@@ -1,5 +1,9 @@
 # Research Atlas development status
 
+## 0.45.1 · privacy recovery from #48
+
+Public disclosures, contact fallback and migration guidance only. Set ATLAS_PRIVACY_CONTACT_EMAIL to a monitored public mailbox before Play review. No hosted deletion or SQL changes.
+
 ## 0.45.0 Research Quest · shipped
 
 - Guided My Research groups the existing ten tasks into four chapters. Learn or review a mission from the path, practice with Academy, then apply work using the existing project tools. Focus retains its compact queue. No Manuscript Studio changes.

@@ -70,6 +70,7 @@ jobs:
           ATLAS_PUBLIC_SITE_URL: ${{ inputs.upload_pages && 'https://rishadamin001.github.io/research-tracker-app/' || '' }}
           VITE_ACCOUNT_FEATURES_ENABLED: 'false'
           VITE_SUPABASE_AUTH_ENABLED: 'true'
+          VITE_PRIVACY_CONTACT_EMAIL: ${{ vars.ATLAS_PRIVACY_CONTACT_EMAIL }}
       - name: Verify production content policy
         run: node scripts/check-production-policy.mjs
       - run: npx playwright install --with-deps chromium firefox webkit
