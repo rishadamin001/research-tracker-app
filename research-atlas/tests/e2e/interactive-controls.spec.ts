@@ -16,6 +16,7 @@ test('project actions and navigation stay recognizable at supported widths', asy
   await renderedControl(create);
   await renderedControl(guide);
   await create.click();
+  await page.getByRole('button',{name:/^Set up manually/}).click();
   await page.getByLabel('Working title').fill('Control verification project');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   const workspace = page.getByRole('navigation', { name: 'Project workspace' });
@@ -47,6 +48,7 @@ test('manuscript formatting and Research Desk communicate their control states i
   })));
   await page.goto('./#roadmap');
   await page.getByRole('button', { name: 'Start a project', exact: true }).click();
+  await page.getByRole('button',{name:/^Set up manually/}).click();
   await page.getByLabel('Working title').fill('Manuscript control verification');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page).toHaveURL(/#profile/);

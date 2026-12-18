@@ -84,6 +84,7 @@ test('Scholars resolves an institution, opens a distinct author, pages and saves
   await page.goto('./#paper-search?section=scholars&author=A1');
   await page.getByRole('button', { name: 'Publications', exact: true }).click();
   await page.getByRole('button', { name: 'Save paper to a new project' }).click();
+  await page.getByRole('button',{name:/^Set up manually/}).click();
   await page.getByLabel('Working title').fill('Urban Forestry Study');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.getByText('Urban canopy study 1', { exact: true }).first()).toBeVisible();

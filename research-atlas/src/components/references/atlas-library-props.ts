@@ -6,6 +6,7 @@ export type Props = {
   retained: RetainedReference[];
   onSaveLibraryPapers: (papers: Project['papers']) => void;
   onChangeRetained: (references: RetainedReference[]) => void;
+  resumeImport?:boolean;
   activeProjectId: string;
   ready: boolean;
   onChangeProjects: (projects: Project[]) => void;

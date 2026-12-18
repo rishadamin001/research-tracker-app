@@ -30,6 +30,7 @@ test('beginner explores actual records before confirming transfer of an uncommit
   await expect(ranked.locator('img[src$="publisher-marks/elsevier.svg"]')).toBeVisible();
   await expect(unranked.getByText('Quartile unavailable', { exact: true })).toBeVisible();
   await expect(unranked.getByText('Publisher not supplied', { exact: true })).toBeVisible();
+  await page.getByText('Search options and full paper search').click();
   await page.locator('.atlas-journey-tools select').nth(2).selectOption('Q1');
   await expect(unranked).toHaveCount(0);
   await ranked.getByRole('button', { name: 'Preview record' }).click();
@@ -42,7 +43,7 @@ test('beginner explores actual records before confirming transfer of an uncommit
   await page.getByText('Project activity and backups', { exact: true }).click();
   await expect(page.getByText('Save a promising paper to start your evidence trail.')).toBeVisible();
   await page.goto('/#primer');
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue to research direction', exact: true }).click();
   for (let index = 0; index < 3; index++) await skip.click();
   await page.getByRole('textbox', { name: 'Working title', exact: true }).fill('Commuter project');
   await page.getByRole('button', { name: /What patterns can I investigate/ }).click();

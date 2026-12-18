@@ -25,6 +25,7 @@ export interface PaperSearchProps {
   openProjects: () => void;
   onSaveToLibrary?: (paper: Project['papers'][number]) => void;
   isSavedToLibrary?: (paper: Project['papers'][number]) => boolean;
+  onJourneyPaper?: (paper:Project['papers'][number], search?:Project['searches'][number])=>void;
   onCreateForPaper?: (paper: Project['papers'][number]) => void;
   onNote?: (paperId: string) => void;
   onScreen?: (paperId: string) => void;

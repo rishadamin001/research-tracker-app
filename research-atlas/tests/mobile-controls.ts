@@ -8,6 +8,9 @@ export async function openProjectDialog(page: Page) {
     await page.getByRole('button', { name: 'New', exact: true }).click();
   }
   await page.getByRole('button', { name: 'New project', exact: true }).click();
+  const manual=page.getByRole('button',{name:/^Set up manually/});
+  await manual.or(page.getByLabel('Working title',{exact:true})).first().waitFor();
+  if(await manual.isVisible())await manual.click();
 }
 
 export async function startJourney(page: Page) {

@@ -20,7 +20,7 @@ export function AtlasLibrary(props: Props) {
   const [kind, setKind] = useState<SavedCollection['kind']>('');
   const [year, setYear] = useState('');
   const [page, setPage] = useState(0);
-  const [importProjectId, setImportProjectId] = useState<string>();
+  const [importProjectId, setImportProjectId] = useState<string|undefined>(props.resumeImport ? activeProjectId : undefined);
   const [order, setOrder] = usePaperOrder();
   const entries = useMemo(() => collectLibrary(projects, retained), [projects, retained]);
   const recent = useMemo(() => new Set(projects.flatMap(project => project.papers.slice(-10))), [projects]);

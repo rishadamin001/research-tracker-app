@@ -7,6 +7,7 @@ import { matchingPaperTerms } from '@/lib/paper-relevance';
 import { EditableExample } from '@/components/shared/EditableExample';
 
 import { ChevronDown, Plus, Search } from 'lucide-react';
+import { beginnerSearchRecord } from '@/lib/beginner-exploration';
 import { PaperHints } from './PaperHints';
 import { useCallback, useState } from 'react';
 import { scholarlySearchLinks, searchWebsiteUrl } from '@/lib/links';
@@ -230,6 +231,7 @@ export function DiscoverPapers(props: DiscoveryProps) {
             {onSaveToLibrary && <button type="button" className="button secondary small" disabled={isSavedToLibrary?.(paper)} onClick={() => onSaveToLibrary(paper)}>
               {isSavedToLibrary?.(paper) ? 'Saved to Library' : 'Save to Library'}
             </button>}
+            {props.onJourneyPaper && <button className="button secondary small" type="button" onClick={()=>props.onJourneyPaper?.(paper,results?.run && beginnerSearchRecord(results.run))}>Add to journey</button>}
             {!project && onCreateForPaper && <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={()=>onCreateForPaper(paper)}><Plus size={15}/>Save paper to a new project</button>}
             {project && <>
               {update && <button
