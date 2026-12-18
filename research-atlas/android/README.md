@@ -7,15 +7,18 @@
 Use JDK 17, SDK Platform 36, Build Tools 36.0.0, and Platform Tools. Install the SDK packages and review their licenses in Android Studio. In this directory, set `JAVA_HOME` to the JDK and `ANDROID_HOME` to the SDK for the current shell. Maven Central and Google's Maven repository supply the dependencies. The wrapper verifies the Gradle distribution checksum. [Android Gradle Plugin compatibility](https://developer.android.com/build/releases/agp-8-10-0-release-notes) · [Gradle Java compatibility](https://docs.gradle.org/current/userguide/compatibility.html)
 
 ```powershell
-.\gradlew.bat :app:assembleDebug :app:bundleRelease
+.\gradlew.bat :app:assembleDebug
+.\gradlew.bat -PatlasProduction=true :app:bundleRelease
 ```
 
-On macOS or Linux run `sh ./gradlew :app:assembleDebug :app:bundleRelease`. The first build downloads Gradle 8.11.1. The app uses Android Gradle Plugin 8.10.1, Android Browser Helper 2.7.4, minimum SDK 24 as required by that library, and target SDK 36. Build outputs are local.
+On macOS or Linux use `sh ./gradlew` with the same tasks and options. The first build downloads Gradle 8.11.1. The app uses Android Gradle Plugin 8.10.1, Android Browser Helper 2.7.4, minimum SDK 24 as required by that library, and target SDK 36. Build outputs are local. See [the release checklist](../docs/PLAY-READINESS.md) for owner-controlled signing, Digital Asset Links and testing.
 
 | Output | Purpose |
 | --- | --- |
 | `app/build/outputs/apk/debug/app-debug.apk` | Debug-signed device test |
-| `app/build/outputs/bundle/release/app-release.aab` | Unsigned bundle for inspecting the packaging |
+| `app/build/outputs/bundle/release/app-release.aab` | Proposed production package `com.researchatlas.app`, version from package.json, version code 2. Unsigned unless upload signing is explicitly configured. |
+
+Upload signing requires both -PatlasProduction=true and -PatlasSignUpload=true with ATLAS_UPLOAD_KEYSTORE, ATLAS_UPLOAD_STORE_PASSWORD, ATLAS_UPLOAD_KEY_ALIAS and ATLAS_UPLOAD_KEY_PASSWORD set privately. Keep the keystore outside Git. Verify the next code against Play before use. This proposal registers nothing.
 
 ## Install on a test device
 

@@ -49,6 +49,12 @@ public class LauncherActivity
 
         
 
-        return uri;
+        // Explicit intents can bypass the manifest filter. Keep launches on the Atlas path.
+        if (uri != null && "https".equals(uri.getScheme())
+                && getString(R.string.hostName).equals(uri.getEncodedAuthority())
+                && getString(R.string.launchUrl).equals(uri.buildUpon().clearQuery().fragment(null).build().toString())) {
+            return uri;
+        }
+        return Uri.parse(getString(R.string.launchUrl));
     }
 }
