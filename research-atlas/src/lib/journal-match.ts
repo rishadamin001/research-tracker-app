@@ -30,12 +30,12 @@ function paperIdentity(paper: Paper) {
 
 export function journalSuggestions(papers: Paper[], run: SearchRun): JournalSuggestion[] {
   const groups: JournalSuggestion[] = [], seen = new Set<string>();
-  papers.slice(0, 100).forEach((paper, index) => {
+  papers.slice(0, 200).forEach((paper, index) => {
     if (paper.venueType !== 'journal' || !paper.journal.trim() || paper.journal === 'Source not supplied') return;
     const issns = checkedIssns(paper.issns);
     // A title alone cannot distinguish similarly named or cloned journals.
     if (!issns.length && !paper.publisher?.trim()) return;
-    const id = paperIdentity(paper); if (seen.has(id)) return; seen.add(id);
+    const id = paperIdentity(paper); if (seen.has(id) || seen.has(paper.id)) return; seen.add(id); seen.add(paper.id);
     const titleKey = `${normalized(paper.journal)}|${normalized(paper.publisher ?? '')}`;
     const matches = groups.filter(group => issns.length ? group.issns.some(issn => issns.includes(issn)) : !group.issns.length && group.key === titleKey);
     let group = matches[0];
@@ -84,6 +84,6 @@ export function suggestionCandidate(suggestion: JournalSuggestion, identity?: Jo
     cost: identity?.fee ? `${identity.fee.amount} ${identity.fee.currency} listed open-access APC (OpenAlex); verify current fees, waivers and other routes.` : 'Fee unknown — check current author instructions and waivers.',
     checks: [], verification: 'Article-backed suggestion only. Editorial suitability, indexing claims and legitimacy have not been independently verified.',
     ...(identity ? { metrics: { sourceId: identity.sourceId, title: identity.title, issn: identity.issns[0], checkedAt: identity.checkedAt, journalQuartile: suggestion.papers[0].paper.journalQuartile, journalFee: identity.fee } } : {}),
-    matchEvidence: { provider: 'OpenAlex', query: suggestion.run.userQuery, retrievedAt: suggestion.run.completedAt, retrievedRecords: suggestion.run.resultIds?.length ?? suggestion.papers.length, identityBasis: suggestion.identityBasis, articles },
+    matchEvidence: { provider: 'OpenAlex', query: suggestion.run.userQuery, retrievedAt: suggestion.run.completedAt, retrievedRecords: suggestion.run.pages.reduce((sum,p)=>sum+(p.returnedCount ?? 0),0) || suggestion.run.resultIds?.length || suggestion.papers.length, identityBasis: suggestion.identityBasis, articles },
   };
 }

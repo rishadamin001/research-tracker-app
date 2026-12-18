@@ -1,5 +1,13 @@
 # Research Atlas development status
 
+## 0.43.0 Expanded Discovery · candidate
+
+- Publication discovery now uses bounded cursor batches for researchers and selectable publication sizes. QS links use institution IDs or the official directory. No rights to import numerical ranks were supplied.
+- 26 pilot entries, 15 stable identity matches including Bengio, 12 reviewed licensed thumbnails including Saleemul Huq, one conflicting or incomplete identifier pair rejected and ten without usable IDs or entries. Three matched records lacked a unique eligible image. Run scripts/portrait-pilot.py with a fresh temporary directory and review candidates before updating portraits-v1.json. The optional maintainer tool uses Python requests. No runtime dependencies.
+- Journal Match retains completed pages, offers 20/100/200 records on direct OpenAlex, publisher and ISSN lookup and comparison. The optional gateway retains its 100-record ceiling. Only journal shortlist positions and record counts now accept 200, with the existing 20 supporting examples per saved journal. Older versions may reject new deep matches. Ordinary saved searches are unchanged.
+- Targeted desktop/mobile checks covered 39 unique researchers across two overlapping pages, retry after 429, 100-row batches, 200 articles and 15 journal candidates, publisher filtering and opt-in search suggestions. Production package verified. Next run required CI and verify Pages before Beginner Journey.
+
+
 ## 0.42.0 Scholar Explorer V2 · shipped
 
 - Discover → Scholars now opens with three verified institution entry points and six OpenAlex fields. The typeahead uses documented OpenAlex endpoints, a 360 ms debounce, seven visible suggestions, cancellation, and a 48-entry five-minute cache. Institutions retain ROR resolution and ROR fallback. Recent search terms stay in this browser and have a clear action.

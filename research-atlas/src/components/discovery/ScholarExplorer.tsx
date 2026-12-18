@@ -10,6 +10,7 @@ import type { ScholarRoute } from '@/components/workspace/useAtlasNavigation';
 import { ScholarMetrics, ScholarProfile, scholarAffiliationNote } from './ScholarProfile';
 import { ScholarPortrait } from './ScholarPortrait';
 import { ScholarSearchBox } from './ScholarSearchBox';
+import { InstitutionRank, BatchSize } from './InstitutionRank';
 import { InstitutionArtwork, ScholarDisciplines, ScholarLanding } from './ScholarLanding';
 import { analyzeScholarSample, cachedSummary, ScholarQuickPortfolio } from './ScholarQuickPortfolio';
 import { useScholarTask } from './useScholarTask';
@@ -39,7 +40,7 @@ const defaultFilters: Refinements = { country: '', sort: 'default', scope: 'topi
 
 function InstitutionOptions({ institutions, onSelect }: { institutions: Institution[]; onSelect: (item: Institution) => void }) {
   return <ul className="scholar-results">{institutions.map(item => <li key={item.openAlex ?? item.ror} className="panel scholar-option">
-    <button type="button" className="text-button" onClick={() => onSelect(item)}>{item.name}</button>
+    <button type="button" className="text-button" onClick={() => onSelect(item)}>{item.name}</button><InstitutionRank item={item}/>
     <p className="muted">{[item.country, item.types.join(', '), item.openAlex, item.source].filter(Boolean).join(' · ')}</p>
     {item.aliases.length > 0 && <small>Also known as {item.aliases.slice(0, 3).join(', ')}</small>}
     {item.relationships.length > 0 && <details><summary>Parent and child organizations</summary>
@@ -117,6 +118,8 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
   const resolution = useScholarTask<Institution[]>();
   const topics = useScholarTask<ScholarTopic[]>();
   const disciplineSuggestions = useScholarTask<ScholarTopic[]>();
+  const [size,setSize] = useState(()=>window.innerWidth >= 900 ? 50 : 20);
+  const scroll = useRef(0);
   const authors = useScholarTask<ScholarPage<Scholar>>();
   const restoreTrigger = useRef<HTMLButtonElement>(null);
   const profileWasOpen = useRef(false);
@@ -153,11 +156,11 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
   useEffect(() => {
     if (!institutionId && !researcherName && !topicId) { resetAuthors(); return; }
     void runAuthors(signal => searchScholars({ institution: institutionId, name: researcherName,
-      topic: topicId ? { scope, id: topicId } : undefined, country, sort }, 1, signal));
-  }, [institutionId, researcherName, topicId, scope, country, sort, runAuthors, resetAuthors]);
+      topic: topicId ? { scope, id: topicId } : undefined, country, sort }, 1, signal, size, '*'));
+  }, [institutionId, researcherName, topicId, scope, country, sort, size, runAuthors, resetAuthors]);
 
   useEffect(() => {
-    if (!route.author && profileWasOpen.current) restoreTrigger.current?.focus();
+    if (!route.author && profileWasOpen.current) { restoreTrigger.current?.focus({preventScroll:true}); window.scrollTo(0,scroll.current); }
     profileWasOpen.current = Boolean(route.author);
   }, [route.author]);
 
@@ -205,7 +208,7 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
       if (institutionKey) navigate({});
       void institutions.run(signal => findInstitutions(term, signal));
     } else if (mode === 'researcher') {
-      if (name === term) void authors.run(signal => searchScholars({ name: term, country, sort, topic: topicId ? { scope, id: topicId } : undefined }, 1, signal));
+      if (name === term) void authors.run(signal => searchScholars({ name: term, country, sort, topic: topicId ? { scope, id: topicId } : undefined }, 1, signal, size, '*'));
       else setName(term);
     } else {
       setFilters(current => ({ ...current, topic: undefined }));
@@ -218,8 +221,8 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
     if (!previous || !hasScholarPage(previous)) return;
     void authors.run(async signal => {
       const next = await searchScholars({ institution: institutionId, name: researcherName, country, sort,
-        topic: topicId ? { scope, id: topicId } : undefined }, previous.page + 1, signal);
-      return { ...next, records: [...new Map([...previous.records, ...next.records].map(item => [item.id, item])).values()] };
+        topic: topicId ? { scope, id: topicId } : undefined }, previous.page + 1, signal, size, previous.cursor ?? undefined);
+      return { ...next, skipped: previous.skipped + next.skipped, records: [...new Map([...previous.records, ...next.records].map(item => [item.id, item])).values()] };
     }, true);
   }
 
@@ -253,7 +256,7 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
     <div hidden={Boolean(route.author)} className="scholar-discovery">
       {resolved && <section className="panel scholar-institution-hero">
         <InstitutionArtwork />
-        <div><p className="eyebrow">Discover / Institutions</p><h2>{resolved.name}</h2>
+        <div><p className="eyebrow">Discover / Institutions</p><h2>{resolved.name}</h2><InstitutionRank item={resolved}/>
           <p>{[resolved.city, resolved.country, resolved.types[0]].filter(Boolean).join(' · ')}</p>
           {resolved.website && <a href={resolved.website} target="_blank" rel="noreferrer">Official website</a>}
           <details><summary>Institution sources</summary><p>{scholarAffiliationNote}</p>
@@ -301,7 +304,7 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
       </ul></section> : <p role="status">No OpenAlex topics found. Try related keywords.</p>)}
       {(resolved || researcherName || selectedTopic) && <section aria-label="Researchers" className="scholar-list">
         <div className="scholar-list-heading"><div>
-          <h2>Researchers</h2>
+          <h2>Researchers</h2><BatchSize label="Researchers" value={size} change={setSize}/>
           {selectedTopic && <p className="muted">Researcher associations · {selectedTopic.name}</p>}
           {country && <p className="muted">Affiliation country · {new Intl.DisplayNames(['en'], { type: 'region' }).of(country)}</p>}
         </div><div className="scholar-actions">
@@ -325,8 +328,8 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
         {showSorted && <p className="muted">{display.length} comparable samples from loaded results · remaining researchers are hidden in this view.</p>}
         {authors.pending && <p role="status">Loading researchers…</p>}
         {authors.error && <p role="alert">{authors.error}{!authors.data && <button type="button" className="text-button" onClick={() => void authors.run(signal =>
-          searchScholars({ institution: institutionId, name: researcherName, country, sort, topic: topicId ? { scope, id: topicId } : undefined }, 1, signal))}>Retry researchers</button>}</p>}
-        {authors.data && <p role="status">{authors.data.records.length ? format.format(authors.data.records.length) + ' loaded' : 'No matching researchers. Try broadening your search.'}
+          searchScholars({ institution: institutionId, name: researcherName, country, sort, topic: topicId ? { scope, id: topicId } : undefined }, 1, signal, size, '*'))}>Retry researchers</button>}</p>}
+        {authors.data && <p role="status">{authors.data.records.length ? format.format(authors.data.records.length) + ' loaded' + (authors.data.total == null ? '' : ' of ' + format.format(authors.data.total)) : 'No matching researchers. Try broadening your search.'}
           {authors.data.skipped > 0 && ' · Some provider records could not be read.'}</p>}
         <ul className="scholar-results">{display.map(scholar => <li className="panel scholar-card" key={scholar.id}>
           <div className="scholar-card-title"><ScholarPortrait key={scholar.id} scholar={scholar} /><div><h3>{scholar.name}</h3>
@@ -338,10 +341,10 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
           <ScholarQuickPortfolio summary={cachedSummary(scholar.id)} analyze={() => analyze([scholar.id])}
             pending={analyses.pending && analysisRun.includes(scholar.id)} disabled={analyses.pending} name={scholar.name} />
           <button className="button secondary" type="button" aria-label={'View researcher ' + scholar.name + ' ' + scholar.id}
-            onClick={event => { restoreTrigger.current = event.currentTarget; setProfilePreview(scholar); navigate({ institution: institutionKey, author: scholar.id }); }}>View researcher</button>
+            onClick={event => { scroll.current = window.scrollY; restoreTrigger.current = event.currentTarget; setProfilePreview(scholar); navigate({ institution: institutionKey, author: scholar.id }); }}>View researcher</button>
         </li>)}</ul>
         {authors.data && hasScholarPage(authors.data) && <button className="button secondary" type="button" onClick={nextPage} disabled={authors.pending}>Load more researchers</button>}
-        {authors.data?.page === scholarPageLimit && <p className="muted">Refine the search to browse more matching researchers.</p>}
+        {authors.data?.page === scholarPageLimit && <p className="muted">Atlas displays up to {size * scholarPageLimit} provider records. Refine your search for more.</p>}
       </section>}
       <p className="scholar-attribution muted">Institution identities from <a href="https://ror.org/" target="_blank" rel="noreferrer">ROR</a> · Researcher and publication records from <a href="https://openalex.org/" target="_blank" rel="noreferrer">OpenAlex</a></p>
     </div>

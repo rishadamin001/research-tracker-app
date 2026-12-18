@@ -1,6 +1,7 @@
 import { PaperSearchError, type SearchProvider, type SearchRun } from './search-provenance';
 
 export type SearchOptions = {
+  journalBatch?: 40;
   documentType?: 'article' | 'review';
   sourceType?: 'journal' | 'repository' | 'medline' | 'pmc';
 };
