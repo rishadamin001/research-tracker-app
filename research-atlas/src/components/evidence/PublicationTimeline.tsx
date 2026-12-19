@@ -1,8 +1,10 @@
 'use client';
+import {useStudyLabels} from '@/components/guided/studyLabels';
 
 import { type Paper } from '@/lib/model';
 
 export function PublicationTimeline({ papers }: { papers: Paper[] }) {
+  const studyLabel=useStudyLabels();
   if (!papers.length) return null;
   const years = new Map<number, number>();
   let unknown = 0;
@@ -15,7 +17,7 @@ export function PublicationTimeline({ papers }: { papers: Paper[] }) {
 
   return (
     <details className="panel">
-      <summary>Publication timeline</summary>
+      <summary>{studyLabel("Publication timeline")}</summary>
       <p>Explore the publication years in your saved library. The bars count saved records. Citation relationships require separate data.</p>
       <ul>
         {counts.map(([year, count]) => (

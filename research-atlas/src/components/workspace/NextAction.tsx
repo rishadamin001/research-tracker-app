@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { ArrowRight, Compass } from 'lucide-react';
 import type { ProjectContext } from '@/lib/project-context';
 import { nextUsefulAction, type Recommendation } from '@/lib/workspace-navigation';
@@ -9,6 +10,7 @@ export function NextAction({ compactQueue, context, onNavigate, showNavigator = 
   compactQueue?: boolean; context: ProjectContext; onNavigate: Navigate; showNavigator?: boolean; explain?: boolean; postponed?: ReadonlySet<string>;
   onPostpone?: (key: string) => void; onOpenSource?: (target: 'screen' | 'extract', id: string) => void;
 }) {
+  const studyLabel=useStudyLabels();
   const actions = nextUsefulAction(context.project, context);
   const available = actions.filter(action => !postponed?.has(token(action)));
   const [action, ...alternatives] = available;
@@ -18,10 +20,10 @@ export function NextAction({ compactQueue, context, onNavigate, showNavigator = 
     else onNavigate(item.target);
   }
   if (compactQueue) return <section className="fs-queue" aria-label="Your next action">
-    <h2>Work queue</h2>
+    <h2>{studyLabel("Work queue")}</h2>
     <div className="fs-chips">
       {available.map(item => <button type="button" key={item.id} onClick={() => open(item)}>{item.title}<ArrowRight size={15} aria-hidden="true"/></button>)}
-      {!available.length && <small>Choose a project task below.</small>}
+      {!available.length && <small>{studyLabel("Choose a project task below.")}</small>}
     </div>
   </section>;
   return <div className={showNavigator ? 'research-next-grid' : undefined}>
@@ -32,10 +34,10 @@ export function NextAction({ compactQueue, context, onNavigate, showNavigator = 
       </div>
       <div className="companion-next-tools">
         <button className="button" onClick={() => action ? open(action) : onNavigate('roadmap')}>{action ? 'Continue' : 'Open roadmap'} <ArrowRight size={16} aria-hidden="true" /></button>
-        {action && onPostpone && <button type="button" className="text-button" onClick={() => onPostpone(token(action))}>Set aside until reload</button>}
+        {action && onPostpone && <button type="button" className="text-button" onClick={() => onPostpone(token(action))}>{studyLabel("Set aside until reload")}</button>}
       </div>
     </section>
-    {showNavigator && <details className="panel research-navigator"><summary>Research Navigator</summary>
+    {showNavigator && <details className="panel research-navigator"><summary>{studyLabel("Research Navigator")}</summary>
       <label>Project steps recorded as complete <progress value={completed} max={context.milestones.length} /> {completed} of {context.milestones.length}</label>
       {context.project.needsReview.length > 0 && <p>{context.project.needsReview.length} project steps need review after a question change.</p>}
       <div className="button-row">{alternatives.map(item => <button className="text-button" key={item.id} onClick={() => open(item)}>{item.title}</button>)}</div>

@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import type { Project } from '@/lib/model';
@@ -17,6 +18,7 @@ export function Today({ project, update, commands, focus, preferences }: {
   project?: Project; update: (patch: Partial<Project>) => void; commands: AtlasCommand[];
   focus: boolean; preferences: ReturnType<typeof useToolViews>;
 }) {
+  const studyLabel=useStudyLabels();
   const [prefs, save, error] = preferences;
   const [name, rename] = useState('');
   const [task, edit] = useState('');
@@ -44,13 +46,13 @@ export function Today({ project, update, commands, focus, preferences }: {
     {focus && <details><summary>Customize workspace</summary>
       <div className="tool-grid">{commands.map(c => <label key={c.label}><input type="checkbox" checked={prefs.pins.includes(c.label)}
         onChange={e => save({ ...prefs, pins: e.target.checked ? [...prefs.pins, c.label] : prefs.pins.filter(p => p !== c.label) })} />Pin {c.label}</label>)}</div>
-      <label><input type="checkbox" checked={prefs.activity} onChange={() => save({...prefs, activity: !prefs.activity})} />Recent activity</label>
-      <label><input type="checkbox" checked={prefs.deadlines} onChange={() => save({...prefs, deadlines: !prefs.deadlines})} />Upcoming deadlines</label>
+      <label><input type="checkbox" checked={prefs.activity} onChange={() => save({...prefs, activity: !prefs.activity})} />{studyLabel("Recent activity")}</label>
+      <label><input type="checkbox" checked={prefs.deadlines} onChange={() => save({...prefs, deadlines: !prefs.deadlines})} />{studyLabel("Upcoming deadlines")}</label>
       <label className="field">View name<input value={name} maxLength={40} onChange={e => rename(e.target.value)} /></label>
       <button className="button" disabled={!name.trim() || prefs.views.length >= 10} onClick={() => {
         if (save({...prefs, views: [...prefs.views.filter(v => v.name !== name.trim()), { ...layout.parse(prefs), name: name.trim() }] })) rename('');
       }}>Save view</button>
-      {prefs.views.map(v => <div className="button-row" key={v.name}><button className="button secondary" onClick={() => save({...prefs, ...layout.parse(v)})}>Load {v.name}</button><button className="text-button" onClick={() => save({...prefs, views: prefs.views.filter(x => x !== v)})}>Remove {v.name}</button></div>)}
+      {prefs.views.map(v => <div className="button-row" key={v.name}><button className="button secondary" onClick={() => save({...prefs, ...layout.parse(v)})}>Load {v.name}</button><button className="text-button" onClick={() => save({...prefs, views: prefs.views.filter(x => x !== v)})}>{studyLabel("Remove")} {v.name}</button></div>)}
       {error && <p role="alert">{error}</p>}
     </details>}
     <div className="tool-grid">
@@ -59,9 +61,9 @@ export function Today({ project, update, commands, focus, preferences }: {
         <form onSubmit={e => { e.preventDefault(); if (task.trim()) {
           update({ dailyObjectives: [...goals.slice(-364), {id: crypto.randomUUID(), date: today, text: task.trim(), done: false}] }); edit('');
         } }}><label className="field">Objective for {project.title}<input maxLength={200} value={task} onChange={e => edit(e.target.value)} placeholder={project.papers.length ? 'Review a saved paper' : 'Find a first source'} /></label>
-          <button className="button secondary" disabled={!task.trim()}>Add objective</button></form></div>}
-      {(!focus || prefs.activity) && project && <div><strong>Recent activity</strong>{recent.map(e => <p key={e.id}>{new Date(e.updatedAt).toLocaleDateString()} · {e.detail}</p>)}</div>}
-      {(!focus || prefs.deadlines) && <div><strong>Upcoming deadlines</strong>{upcoming.map((d,i) => <p key={i}>{d.date} · {d.name}</p>)}{!upcoming.length && <p>Set a project deadline or track a conference.</p>}</div>}
+          <button className="button secondary" disabled={!task.trim()}>{studyLabel("Add objective")}</button></form></div>}
+      {(!focus || prefs.activity) && project && <div><strong>{studyLabel("Recent activity")}</strong>{recent.map(e => <p key={e.id}>{new Date(e.updatedAt).toLocaleDateString()} · {e.detail}</p>)}</div>}
+      {(!focus || prefs.deadlines) && <div><strong>{studyLabel("Upcoming deadlines")}</strong>{upcoming.map((d,i) => <p key={i}>{d.date} · {d.name}</p>)}{!upcoming.length && <p>{studyLabel("Set a project deadline or track a conference.")}</p>}</div>}
     </div>
   </section>;
 }

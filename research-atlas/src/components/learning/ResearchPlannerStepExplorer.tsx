@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { useState } from 'react';
 import { ArrowRight, Check, type LucideIcon } from 'lucide-react';
 import type { journeySteps } from '@/lib/planner-guide';
@@ -9,6 +10,7 @@ export function ResearchPlannerStepExplorer({ steps, icons, label, openSection }
   label: string;
   openSection?: OpenSection;
 }) {
+  const studyLabel=useStudyLabels();
   const [current, setCurrent] = useState(0);
   const step = steps[current];
   const Icon = icons[current];
@@ -33,8 +35,8 @@ export function ResearchPlannerStepExplorer({ steps, icons, label, openSection }
       </div>
       <p>{step.summary}</p>
       <ul className="planner-task-list">{step.tasks.map(task => <li key={task}>{task}</li>)}</ul>
-      <div className="planner-example"><strong>What it looks like</strong><p>{step.example}</p></div>
-      <p className="planner-deliverable"><Check size={16} aria-hidden="true" /><span><strong>What you’ll have</strong><br />{step.output}</span></p>
+      <div className="planner-example"><strong>{studyLabel("What it looks like")}</strong><p>{step.example}</p></div>
+      <p className="planner-deliverable"><Check size={16} aria-hidden="true" /><span><strong>{studyLabel("What you’ll have")}</strong><br />{step.output}</span></p>
       {openSection && <button type="button" className="button secondary small" onClick={() => openSection(step.action.target)}>
         {step.action.label}<ArrowRight size={15} aria-hidden="true" />
       </button>}

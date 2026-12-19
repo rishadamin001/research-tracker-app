@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { useState } from 'react';
 import { BookOpen, FileText, ShieldCheck, CalendarDays, ArrowRight } from 'lucide-react';
 import { ResearchGuideFormats } from './ResearchGuideFormats';
@@ -14,6 +15,7 @@ const chapters = [
 ] as const;
 
 export function ResearchGuide({ onStart, onConferences, embedded = false }: { onStart: () => void; onConferences: () => void; embedded?: boolean }) {
+  const studyLabel=useStudyLabels();
   const [chapter, setChapter] = useState<typeof chapters[number]['id']>('formats');
   const [checked, setChecked] = useState<string[]>([]);
 
@@ -23,10 +25,10 @@ export function ResearchGuide({ onStart, onConferences, embedded = false }: { on
 
   return <div className="research-guide">
     {!embedded && <header className="guide-hero">
-      <div><span className="eyebrow">RESEARCH GUIDE</span><h1>Make sense of scholarly research</h1><p>Learn what you’re looking at, what to read first, and how to decide whether a paper or conference belongs in your plans.</p></div>
-      <button type="button" className="button secondary" onClick={onStart}>Try the starter exercise <ArrowRight size={16} aria-hidden="true" /></button>
+      <div><span className="eyebrow">RESEARCH GUIDE</span><h1>{studyLabel("Make sense of scholarly research")}</h1><p>Learn what you’re looking at, what to read first, and how to decide whether a paper or conference belongs in your plans.</p></div>
+      <button type="button" className="button secondary" onClick={onStart}>{studyLabel("Try the starter exercise")} <ArrowRight size={16} aria-hidden="true" /></button>
     </header>}
-    <label className="mobile-chapters field"><span>Research guide chapter</span>
+    <label className="mobile-chapters field"><span>{studyLabel("Research guide chapter")}</span>
       <select value={chapter} onChange={event => setChapter(event.target.value as typeof chapter)}>
         {chapters.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
       </select>

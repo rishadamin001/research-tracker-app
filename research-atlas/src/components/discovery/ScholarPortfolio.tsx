@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { BarChart3 } from 'lucide-react';
 import { useState } from 'react';
 import { portfolioYears, rankPortfolio, retrievePortfolio, type PortfolioRetrieval } from '@/lib/scholar-portfolio';
@@ -15,6 +16,7 @@ function citationLabel({ total, missing }: { total: number; missing: number }, c
 }
 
 export function ScholarPortfolio({ author }: { author: string }) {
+  const studyLabel=useStudyLabels();
   const [years] = useState(portfolioYears);
   const portfolio = useScholarTask<PortfolioAnalysis>();
   const [citations, setCitations] = useState(false);
@@ -36,11 +38,11 @@ export function ScholarPortfolio({ author }: { author: string }) {
     { key: 'unknown', label: 'Unranked or unknown', official: stats.unknown, provisional: 0, total: stats.unknown, citations: undefined },
   ] : [];
 
-  return <section className="panel scholar-search scholar-portfolio" aria-label="Journal portfolio">
-    <div className="scholar-list-heading"><div><h2>Journal portfolio</h2>
+  return <section className="panel scholar-search scholar-portfolio" aria-label={studyLabel("Journal portfolio")}>
+    <div className="scholar-list-heading"><div><h2>{studyLabel("Journal portfolio")}</h2>
       <p className="muted">All topics and affiliations · {years.from}–{years.to}</p></div>
       {!stats && <button type="button" className="button secondary" disabled={portfolio.pending} onClick={() => analyze()}>
-        <BarChart3 size={17} aria-hidden="true" />Analyze portfolio</button>}
+        <BarChart3 size={17} aria-hidden="true" />{studyLabel("Analyze portfolio")}</button>}
     </div>
     {!stats && !portfolio.pending && <p>See journal quartiles for this researcher’s articles over the last ten complete calendar years.</p>}
     {portfolio.pending && <p role="status">Retrieving records and checking journal identifiers…</p>}
@@ -55,8 +57,8 @@ export function ScholarPortfolio({ author }: { author: string }) {
         <p><strong>{format.format(stats.official + stats.provisional)} ranked</strong> · {percentage.format(stats.coverage ?? 0)} coverage
           {stats.provisional > 0 && ' · Includes ' + format.format(stats.provisional) + ' provisional'}</p>
         <div className="scholar-modes" role="group" aria-label="Portfolio measure">
-          <button type="button" className="button secondary small" aria-pressed={!citations} onClick={() => setCitations(false)}>Journal articles</button>
-          <button type="button" className="button secondary small" aria-pressed={citations} onClick={() => setCitations(true)}>Lifetime citations</button>
+          <button type="button" className="button secondary small" aria-pressed={!citations} onClick={() => setCitations(false)}>{studyLabel("Journal articles")}</button>
+          <button type="button" className="button secondary small" aria-pressed={citations} onClick={() => setCitations(true)}>{studyLabel("Lifetime citations")}</button>
         </div>
         <ScholarDistribution stats={stats} citations={citations} />
         <ul className="scholar-quartile-legend" aria-label="POSI Citation Quartile counts and shares">
@@ -71,19 +73,19 @@ export function ScholarPortfolio({ author }: { author: string }) {
           {[stats.unmatched && stats.unmatched + ' without a POSI match', stats.noIssn && stats.noIssn + ' without a valid ISSN',
             stats.unavailable && stats.unavailable + ' with unavailable classification data'].filter(Boolean).join(' · ')}</p>}
         {stats.eligible < 10 && <small className="muted">A few articles can change these shares substantially.</small>}
-        {stats.activity.length > 0 && <details><summary>Journal articles by publication year</summary>
+        {stats.activity.length > 0 && <details><summary>{studyLabel("Journal articles by publication year")}</summary>
           <ul className="scholar-year-counts">{stats.activity.map(([year, count]) => <li key={year}><strong>{year}</strong> · {count}</li>)}</ul>
           <p className="muted">Shows years with eligible articles in the retrieved set.</p></details>}
       </> : <p>No eligible journal articles were found in the retrieved records.</p>}
       {(stats.uncertain > 0 || stats.excluded > 0) && <small className="muted">
         {stats.excluded} outside portfolio criteria · {stats.uncertain} with eligibility unconfirmed</small>}
-      <details><summary>Data and methodology</summary><p className="muted">POSI Citation Quartiles describe journals under the dataset snapshot. They do not measure researcher or article quality or show historical journal rank.</p></details>
+      <details><summary>{studyLabel("Data and methodology")}</summary><p className="muted">POSI Citation Quartiles describe journals under the dataset snapshot. They do not measure researcher or article quality or show historical journal rank.</p></details>
       {stats.dataset && <small>
         <a href="https://posi.panorama-sg.com/rankings/" target="_blank" rel="noreferrer">POSI Citation Quartiles</a>
         {' · '}{stats.dataset.edition} · snapshot <time className="scholar-snapshot-date" dateTime={stats.dataset.snapshot}>{stats.dataset.snapshot}</time>
       </small>}
       <div className="button-row">
-        {continueFrom && <button type="button" className="button" disabled={portfolio.pending} onClick={() => analyze(continueFrom)}>Continue analysis</button>}
+        {continueFrom && <button type="button" className="button" disabled={portfolio.pending} onClick={() => analyze(continueFrom)}>{studyLabel("Continue analysis")}</button>}
         {(!retrieval.complete || stats.unavailable > 0) && <button type="button" className="button secondary" disabled={portfolio.pending}
           onClick={() => stats.unavailable > 0 && retrieval.complete
             ? void portfolio.run(async signal => {

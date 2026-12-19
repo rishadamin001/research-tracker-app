@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { ArrowLeft, ExternalLink, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Paper } from '@/lib/model';
@@ -16,10 +17,11 @@ const format = new Intl.NumberFormat();
 export const scholarAffiliationNote = 'Researchers are associated with institutions through scholarly publication records. This is not an official staff directory.';
 
 export function ScholarMetrics({ scholar, detailed }: { scholar: Scholar; detailed?: boolean }) {
+  const studyLabel=useStudyLabels();
   const metrics: [string, number | undefined][] = [['Publications', scholar.works], ['Citations', scholar.citations]];
   if (detailed) metrics.push(['H-index', scholar.hIndex]);
   return metrics.some(([, value]) => value != null) ? <div>
-    <small className="muted">Lifetime OpenAlex metrics</small>
+    <small className="muted">{studyLabel("Lifetime OpenAlex metrics")}</small>
     <dl className="scholar-metrics">{metrics.map(([label, value]) => value != null && <div key={label}><dt>{label}</dt><dd>{format.format(value)}</dd></div>)}</dl>
   </div> : null;
 }
@@ -30,6 +32,7 @@ function yearLabel(years: number[]) {
 }
 
 export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaperActions & { id: string; initial?: Scholar; onBack: () => void }) {
+  const studyLabel=useStudyLabels();
   const identity = useScholarTask<Scholar>();
   const [size,setSize] = useState(scholarPageSize);
   const works = useScholarTask<ScholarPage<ScholarWork>>();
@@ -86,18 +89,18 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
   }
 
   return <div className="scholar-profile">
-    <button type="button" className="text-button scholar-back" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" />Back to scholars</button>
+    <button type="button" className="text-button scholar-back" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" />{studyLabel("Back to scholars")}</button>
     <section className="panel scholar-search scholar-profile-hero" aria-label="Researcher identity">
       <div className="scholar-card-title">
         {scholar && <ScholarPortrait key={id} scholar={scholar} />}
         <div><h2 ref={heading} tabIndex={-1}>{scholar?.name ?? 'Researcher profile'}</h2>
           {verified?.position && <p>{verified.position.role} · {verified.position.institution}</p>}
-          <p className="scholar-external"><a href={'https://openalex.org/' + id} target="_blank" rel="noreferrer">OpenAlex record</a>
+          <p className="scholar-external"><a href={'https://openalex.org/' + id} target="_blank" rel="noreferrer">{studyLabel("OpenAlex record")}</a>
             {scholar?.orcid && <a href={scholar.orcid} target="_blank" rel="noreferrer">ORCID · {scholar.orcid.split('/').at(-1)}</a>}</p>
         </div>
       </div>
       {identity.pending && <p role="status">Loading researcher details…</p>}
-      {identity.error && <p role="alert">{identity.error} <button type="button" className="text-button" onClick={() => void fetchIdentity(signal => researcherById(id, signal), true)}>Retry profile</button></p>}
+      {identity.error && <p role="alert">{identity.error} <button type="button" className="text-button" onClick={() => void fetchIdentity(signal => researcherById(id, signal), true)}>{studyLabel("Retry profile")}</button></p>}
     </section>
     <div className="scholar-modes scholar-profile-nav" role="group" aria-label="Researcher profile views">
       {['Overview', 'Publications', 'Metrics', 'Profiles & IDs'].map(view => <button key={view} type="button" className="button secondary" aria-pressed={tab === view} onClick={() => setTab(view)}>{view}</button>)}
@@ -105,7 +108,7 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
     {tab === 'Overview' && <section className="panel scholar-search" aria-label="Researcher overview">
       {scholar && <>
         <ScholarMetrics scholar={scholar} detailed />
-        <div><h3>Publication-derived affiliations</h3>
+        <div><h3>{studyLabel("Publication-derived affiliations")}</h3>
           {scholar.affiliations.length ? <ul className="scholar-affiliations">{scholar.affiliations.slice(0, 3).map(item =>
             <li key={item.openAlex}>{item.name}{item.years.length > 0 && <small className="muted"> · {yearLabel(item.years)}</small>}</li>)}</ul> : <p className="muted">OpenAlex has no affiliations for this record.</p>}
           <p className="muted">{scholarAffiliationNote}</p>
@@ -117,7 +120,7 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
       {summary && <ScholarQuickPortfolio summary={summary} pending={false} name={scholar?.name ?? ''} analyze={() => setTab('Metrics')} />}
       {papers.length > 0 && <div className="scholar-selected-publications"><h3>Recent publications</h3>
         <ul>{papers.slice(0, 3).map(({ id, paper }) => <li key={id}><button className="text-button" type="button" onClick={() => setPreview(paper)}>{paper.title}</button></li>)}</ul>
-        <button type="button" className="button secondary" onClick={() => setTab('Publications')}>Browse publications</button></div>}
+        <button type="button" className="button secondary" onClick={() => setTab('Publications')}>{studyLabel("Browse publications")}</button></div>}
     </section>}
     <div hidden={tab !== 'Metrics'} className="scholar-metric-view">
       <ScholarPortfolio author={id} />
@@ -126,37 +129,37 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
     {tab === 'Profiles & IDs' && <section className="panel scholar-search" aria-label="Profiles & IDs">
       <h2>Profiles &amp; IDs</h2>
       <ul className="scholar-link-list">
-        <li><a href={'https://openalex.org/' + id} target="_blank" rel="noreferrer">OpenAlex · {id} <ExternalLink size={14} /></a><small>OpenAlex researcher record</small></li>
-        {scholar?.orcid && <li><a href={scholar.orcid} target="_blank" rel="noreferrer">ORCID <ExternalLink size={14} /></a><small>Identifier supplied by OpenAlex</small></li>}
+        <li><a href={'https://openalex.org/' + id} target="_blank" rel="noreferrer">OpenAlex · {id} <ExternalLink size={14} /></a><small>{studyLabel("OpenAlex researcher record")}</small></li>
+        {scholar?.orcid && <li><a href={scholar.orcid} target="_blank" rel="noreferrer">ORCID <ExternalLink size={14} /></a><small>{studyLabel("Identifier supplied by OpenAlex")}</small></li>}
         {verified && <>
-          {verified.position && <li><a href={verified.position.source} target="_blank" rel="noreferrer">Official university profile <ExternalLink size={14} /></a>
+          {verified.position && <li><a href={verified.position.source} target="_blank" rel="noreferrer">{studyLabel("Official university profile")} <ExternalLink size={14} /></a>
             <small>{verified.position.role} · {verified.position.department} · checked {verified.verifiedAt}</small></li>}
-          {verified.scopus && <li><a href={verified.scopus} target="_blank" rel="noreferrer">Scopus author profile <ExternalLink size={14} /></a><small>Matched via Wikidata and ORCID</small></li>}
-          <li><a href={verified.wikidata} target="_blank" rel="noreferrer">Wikidata identity match</a>
+          {verified.scopus && <li><a href={verified.scopus} target="_blank" rel="noreferrer">{studyLabel("Scopus author profile")} <ExternalLink size={14} /></a><small>{studyLabel("Matched via Wikidata and ORCID")}</small></li>}
+          <li><a href={verified.wikidata} target="_blank" rel="noreferrer">{studyLabel("Wikidata identity match")}</a>
             <small><a href={verified.source} target="_blank" rel="noreferrer">Portrait by {verified.attribution}</a> · <a href={verified.license} target="_blank" rel="noreferrer">{verified.licenseName}</a></small></li>
         </>}
         {scholar && <>
-          <li><a href={'https://scholar.google.com/scholar?' + new URLSearchParams({ q: 'author:"' + scholar.name + '"' })} target="_blank" rel="noreferrer">Search Google Scholar <ExternalLink size={14} /></a><small>Search by name</small></li>
-          <li><a href={'https://www.researchgate.net/search/researcher?' + new URLSearchParams({ query: scholar.name })} target="_blank" rel="noreferrer">Search ResearchGate <ExternalLink size={14} /></a><small>Search by name</small></li>
+          <li><a href={'https://scholar.google.com/scholar?' + new URLSearchParams({ q: 'author:"' + scholar.name + '"' })} target="_blank" rel="noreferrer">{studyLabel("Search Google Scholar")} <ExternalLink size={14} /></a><small>{studyLabel("Search by name")}</small></li>
+          <li><a href={'https://www.researchgate.net/search/researcher?' + new URLSearchParams({ query: scholar.name })} target="_blank" rel="noreferrer">{studyLabel("Search ResearchGate")} <ExternalLink size={14} /></a><small>{studyLabel("Search by name")}</small></li>
         </>}
       </ul>
     </section>}
     {tab === 'Publications' && <section className="scholar-list" aria-label="Researcher publications">
-      <h2>Publications</h2>
+      <h2>{studyLabel("Publications")}</h2>
       {papers.length > 0 && <div className="scholar-publication-filters">
-        <BatchSize label="Publications" value={size} change={setSize}/><label>Search loaded titles<input type="search" value={title} onChange={event => setTitle(event.target.value)} /></label>
-        <label>Year<select value={year} onChange={event => setYear(event.target.value)}><option value="">All years</option>
+        <BatchSize label="Publications" value={size} change={setSize}/><label>{studyLabel("Search loaded titles")}<input type="search" value={title} onChange={event => setTitle(event.target.value)} /></label>
+        <label>{studyLabel("Year")}<select value={year} onChange={event => setYear(event.target.value)}><option value="">{studyLabel("All years")}</option>
           {[...new Set(papers.flatMap(({ paper }) => paper.year ? [paper.year] : []))].sort((a,b) => b-a).map(value => <option key={value}>{value}</option>)}</select></label>
-        <label>Type<select value={type} onChange={event => setType(event.target.value)}><option value="">All types</option>
+        <label>{studyLabel("Type")}<select value={type} onChange={event => setType(event.target.value)}><option value="">{studyLabel("All types")}</option>
           {[...new Set(papers.flatMap(({ paper }) => paper.workType ? [paper.workType] : []))].sort().map(value => <option key={value}>{value}</option>)}</select></label>
-        <label>POSI quartile<select value={quartile} onChange={event => setQuartile(event.target.value)}><option value="">All quartiles</option>
+        <label>POSI quartile<select value={quartile} onChange={event => setQuartile(event.target.value)}><option value="">{studyLabel("All quartiles")}</option>
           {['Q1', 'Q2', 'Q3', 'Q4', 'unknown'].map(value => <option key={value} value={value}>{value === 'unknown' ? 'Unknown' : 'C-' + value}</option>)}</select></label>
-        <label>Sort loaded papers<select value={order} onChange={event => setOrder(event.target.value)}><option value="newest">Newest first</option><option value="citations">Citations</option></select></label>
-        <label className="scholar-checkbox"><input type="checkbox" checked={access} onChange={event => setAccess(event.target.checked)} />Open-access links</label>
+        <label>{studyLabel("Sort loaded papers")}<select value={order} onChange={event => setOrder(event.target.value)}><option value="newest">{studyLabel("Newest first")}</option><option value="citations">{studyLabel("Citations")}</option></select></label>
+        <label className="scholar-checkbox"><input type="checkbox" checked={access} onChange={event => setAccess(event.target.checked)} />{studyLabel("Open-access links")}</label>
       </div>}
       {works.pending && <p role="status">Loading publications…</p>}
       {works.error && <p role="alert">{works.error}
-        {!works.data && <button type="button" className="text-button" onClick={() => void fetchWorks(signal => scholarWorks(id, 1, signal, undefined, false, size))}>Retry publications</button>}
+        {!works.data && <button type="button" className="text-button" onClick={() => void fetchWorks(signal => scholarWorks(id, 1, signal, undefined, false, size))}>{studyLabel("Retry publications")}</button>}
       </p>}
       {works.data && <p role="status">{papers.length ? visible.length + ' of ' + papers.length + ' loaded publications shown' : 'No readable publications found.'}
         {works.data.skipped > 0 && ' Some provider records could not be read.'}</p>}
@@ -168,11 +171,11 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
         </div>
         <PaperImpact paper={paper} compact />
         <div className="search-save-actions">
-          <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setPreview(paper)}>Preview paper</button>
+          <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setPreview(paper)}>{studyLabel("Preview paper")}</button>
           {saveActions(paper)}
         </div>
       </li>)}</ul>
-      {works.data && hasScholarPage(works.data) && <button type="button" className="button secondary" disabled={works.pending} onClick={loadMore}>Load more publications</button>}
+      {works.data && hasScholarPage(works.data) && <button type="button" className="button secondary" disabled={works.pending} onClick={loadMore}>{studyLabel("Load more publications")}</button>}
       {works.data?.page === scholarPageLimit && <p className="muted">Atlas stopped at {scholarPageLimit * size} provider records. See the OpenAlex profile for more publications.</p>}
       {actions.projectFull && <p className="muted">This project has reached its source limit. You can still save papers to your Library.</p>}
     </section>}

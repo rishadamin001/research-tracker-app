@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { useState } from 'react';
 import { CalendarDays, Coins, ClipboardCheck, FileText, MessageSquare, FolderOpen } from 'lucide-react';
 import type { Project } from '@/lib/model';
@@ -24,11 +25,12 @@ export function PlannerWorkbench({ project, update, onStart, onProjects, ready }
   onProjects: () => void;
   ready: boolean;
 }) {
+  const studyLabel=useStudyLabels();
   const [tool, setTool] = useState<typeof tools[number]['id']>('timeline');
   if (!project) return <section className="panel planner-empty">
-    <FolderOpen size={26} aria-hidden="true" /><h3>Start a plan you can save</h3>
+    <FolderOpen size={26} aria-hidden="true" /><h3>{studyLabel("Start a plan you can save")}</h3>
     <p>Pick an existing project or create one to save a timeline, budget, submission documents and reviewer replies.</p>
-    <div className="button-row"><button type="button" className="button" disabled={!ready} aria-haspopup="dialog" onClick={onStart}>Create a project</button><button type="button" className="button secondary" onClick={onProjects}>Open My projects</button></div>
+    <div className="button-row"><button type="button" className="button" disabled={!ready} aria-haspopup="dialog" onClick={onStart}>{studyLabel("Create a project")}</button><button type="button" className="button secondary" onClick={onProjects}>{studyLabel("Open My projects")}</button></div>
   </section>;
 
   const plan = project.researchPlan;

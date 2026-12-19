@@ -1,10 +1,12 @@
 'use client';
+import {useStudyLabels} from '@/components/guided/studyLabels';
 
 import { useState } from 'react';
 import { type Paper } from '@/lib/model';
 import { External } from '@/components/shared/External';
 
 export function CitationNeighborhood({ papers }: { papers: Paper[] }) {
+  const studyLabel=useStudyLabels();
   const [selectedId, setSelectedId] = useState('');
   if (!papers.length) return null;
   const selected = papers.find(paper => paper.id === selectedId) ?? papers[0];
@@ -18,11 +20,11 @@ export function CitationNeighborhood({ papers }: { papers: Paper[] }) {
 
   return (
     <details className="panel">
-      <summary>Citation connections</summary>
+      <summary>{studyLabel("Citation connections")}</summary>
       <p>Choose a source to see which papers in your library cite it and which papers it cites. The map uses up to 500 matched references from each OpenAlex record.</p>
       {selected.referenceIds === undefined && <p className="muted">This saved record has no outgoing citation data. Search for it again to refresh its citation links if OpenAlex supplies them.</p>}
       <label className="field">
-        <span>Focus source</span>
+        <span>{studyLabel("Focus source")}</span>
         <select value={selected.id} onChange={event => setSelectedId(event.target.value)}>
           {papers.map(paper => <option key={paper.id} value={paper.id}>{paper.title}</option>)}
         </select>
@@ -37,7 +39,7 @@ export function CitationNeighborhood({ papers }: { papers: Paper[] }) {
                   <li key={paper.id}><button type="button" className="text-button" onClick={() => setSelectedId(paper.id)}>{paper.title}</button></li>
                 ))}
               </ul>
-            ) : <p>No matches in your saved library.</p>}
+            ) : <p>{studyLabel("No matches in your saved library.")}</p>}
           </section>
         ))}
       </div>

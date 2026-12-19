@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { useState, type FormEvent } from 'react';
 import { decisionLabels, screeningEventLimit, screeningStages, type ScreeningEvent } from '@/lib/evidence-ledger';
 import type { Paper, Project } from '@/lib/model';
@@ -8,6 +9,7 @@ type Batch = Map<string, { before: Paper; event: ScreeningEvent }>;
 const pageSize = 20;
 
 export function BulkScreening({ project, update }: { project: Project; update: (patch: Partial<Project>) => void }) {
+  const studyLabel=useStudyLabels();
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
@@ -70,12 +72,12 @@ export function BulkScreening({ project, update }: { project: Project; update: (
   }
 
   return <details className="panel">
-    <summary>Screen multiple papers</summary>
+    <summary>{studyLabel("Screen multiple papers")}</summary>
     <form onSubmit={apply}>
-      <label className="field"><span>Find papers for bulk screening</span><input type="search" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} /></label>
+      <label className="field"><span>{studyLabel("Find papers for bulk screening")}</span><input type="search" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} /></label>
       <div className="button-row">
-        <button type="button" className="button secondary small" disabled={!matching.length} onClick={() => setSelected(new Set([...selected, ...matching.map(paper => paper.id)]))}>Select all matching papers</button>
-        <button type="button" className="button secondary small" disabled={!selected.size} onClick={() => setSelected(new Set())}>Clear selection</button>
+        <button type="button" className="button secondary small" disabled={!matching.length} onClick={() => setSelected(new Set([...selected, ...matching.map(paper => paper.id)]))}>{studyLabel("Select all matching papers")}</button>
+        <button type="button" className="button secondary small" disabled={!selected.size} onClick={() => setSelected(new Set())}>{studyLabel("Clear selection")}</button>
       </div>
       {matching.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map(paper => <label key={paper.id} className="reference-select">
         <input type="checkbox" checked={selected.has(paper.id)} onChange={event => {
@@ -89,17 +91,17 @@ export function BulkScreening({ project, update }: { project: Project; update: (
       <p role="status">{chosen.length} selected · {matching.length} matching papers</p>
       {eligible.length < project.papers.length && <p className="muted">Papers need a unique ID and room in their decision history to use bulk screening.</p>}
       <div className="two-col">
-        <label className="field"><span>Bulk decision</span><select value={decision} onChange={event => setDecision(event.target.value as Decision)}>
-          <option value="include">Include</option><option value="maybe">Maybe</option><option value="exclude">Exclude</option>
+        <label className="field"><span>{studyLabel("Bulk decision")}</span><select value={decision} onChange={event => setDecision(event.target.value as Decision)}>
+          <option value="include">{studyLabel("Include")}</option><option value="maybe">{studyLabel("Maybe")}</option><option value="exclude">{studyLabel("Exclude")}</option>
         </select></label>
-        <label className="field"><span>Material reviewed for selected papers</span><select value={stage} onChange={event => setStage(event.target.value as ScreeningEvent['stage'])}>
+        <label className="field"><span>{studyLabel("Material reviewed for selected papers")}</span><select value={stage} onChange={event => setStage(event.target.value as ScreeningEvent['stage'])}>
           {Object.entries(screeningStages).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select></label>
       </div>
-      <label className="field"><span>Reason for all selected papers</span><textarea required maxLength={20000} rows={2} value={reason} onChange={event => setReason(event.target.value)} /></label>
+      <label className="field"><span>{studyLabel("Reason for all selected papers")}</span><textarea required maxLength={20000} rows={2} value={reason} onChange={event => setReason(event.target.value)} /></label>
       <div className="button-row">
-        <button type="submit" className="button" disabled={!chosen.length || !reason.trim()}>Apply bulk decision</button>
-        {batch && <button type="button" className="button secondary" onClick={undo}>Undo last bulk decision</button>}
+        <button type="submit" className="button" disabled={!chosen.length || !reason.trim()}>{studyLabel("Apply bulk decision")}</button>
+        {batch && <button type="button" className="button secondary" onClick={undo}>{studyLabel("Undo last bulk decision")}</button>}
       </div>
       {message && <p role="status">{message}</p>}
     </form>

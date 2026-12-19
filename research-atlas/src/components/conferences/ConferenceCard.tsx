@@ -1,3 +1,5 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
+import { useGuided } from '../guided/context';
 import { PublicationIdentity } from '@/components/shared/publication/PublicationIdentity';
 import { useState } from 'react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
@@ -11,6 +13,8 @@ import { indexEvidenceKey, indexingStrength, publicationKey, publicationLabel, p
 export function ConferenceCard({ event, today, isSaved, inTracker, scheduleChanged, onSave, onEdit }: {
   event: Conference; today: string; isSaved: boolean; inTracker: boolean; scheduleChanged?: boolean; onSave: () => void; onEdit: () => void;
 }) {
+  const studyLabel=useStudyLabels();
+  const {bn} = useGuided();
   const [details,setDetails]=useState(false);
   const submission = nextDeadline(event, today, true);
   const deadline = submission ?? nextDeadline(event, today);
@@ -41,7 +45,7 @@ export function ConferenceCard({ event, today, isSaved, inTracker, scheduleChang
     <div className="conference-deadline">
       <Clock3 size={17} aria-hidden="true" />
       {deadline ? <div><strong>{deadline.personal && 'Personal target · '}{deadline.label}{deadline.track && ' · '+deadline.track}</strong><span>{showDate(deadline.date)}{deadline.cutoff ? ` · ${deadline.cutoff}` : ''}</span></div>
-        : <div>No upcoming deadline listed</div>}
+        : <div>{studyLabel("No upcoming deadline listed")}</div>}
     </div>
     {!submission && event.checked && <small>{event.submissionStatus === 'closed' ? 'Submissions closed' :
       event.submissionStatus === 'attendance only' ? 'Attendance only' : submitted ? 'Listed submission deadlines passed' : 'Submission dates unknown'}</small>}
@@ -49,12 +53,12 @@ export function ConferenceCard({ event, today, isSaved, inTracker, scheduleChang
     {event.studentEligibility && <small>{event.studentEligibility === 'undergraduates' ? 'Undergraduate opportunity' : 'Students welcome'}</small>}
     {publications.length ? <div className="conference-publication">
       {publications.slice(0,2).map(route => <PublicationIdentity key={publicationKey(route)} publisher={route.organization} title={route.outlet} relationship={publicationLabel(route)} />)}
-      {publications.length > 2 && <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setDetails(true)}>More publication options</button>}
-    </div> : <small className="conference-muted">Publication details unavailable</small>}
+      {publications.length > 2 && <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setDetails(true)}>{bn?"প্রকাশের আরও সুযোগ":"More publication options"}</button>}
+    </div> : <small className="conference-muted">{studyLabel("Publication details unavailable")}</small>}
     {indexing[0] && <small className="conference-muted">{indexing[0].database} · {indexing[0].status}</small>}
     {event.notes && <p className="conference-notes">{event.notes}</p>}
     {inTracker && <details>
-      <summary>Your conference checks</summary>
+      <summary>{bn?"আপনার যাচাই":"Your conference checks"}</summary>
       <p>Use “Edit tracker entry” to record sources and follow up on open questions. These notes reflect your own review.</p>
       <dl>{conferenceCheckKeys.map(key => <div key={key}><dt>{conferenceChecks[key]}</dt><dd>{event.reviewNotes?.[key] || 'Still to check'}</dd></div>)}</dl>
     </details>}
@@ -65,25 +69,25 @@ export function ConferenceCard({ event, today, isSaved, inTracker, scheduleChang
       {event.submissionUrl && <External href={event.submissionUrl}>Online submission instructions</External>}
     </div>
     <div className="conference-actions">
-      {inTracker ? <button type="button" className="button secondary" onClick={onEdit}>Edit tracker entry</button>
-        : <button type="button" className="button secondary" disabled={isSaved} onClick={onSave}>{isSaved ? <Check size={16} aria-hidden="true" /> : <Bookmark size={16} aria-hidden="true" />}{isSaved ? 'Saved' : 'Save to tracker'}</button>}
+      {inTracker ? <button type="button" className="button secondary" onClick={onEdit}>{bn?"সম্পাদনা করুন":"Edit tracker entry"}</button>
+        : <button type="button" className="button secondary" disabled={isSaved} onClick={onSave}>{isSaved ? <Check size={16} aria-hidden="true" /> : <Bookmark size={16} aria-hidden="true" />}{isSaved ? (bn?"রাখা হয়েছে":"Saved") : (bn?"তালিকায় রাখুন":"Save to tracker")}</button>}
     </div>
-    <button type="button" className="text-button" aria-haspopup="dialog" onClick={()=>setDetails(true)}>Conference details</button>
+    <button type="button" className="text-button" aria-haspopup="dialog" onClick={()=>setDetails(true)}>{bn?"বিস্তারিত":"Conference details"}</button>
     {details && <AtlasDialog title="Conference details" sheet onClose={()=>setDetails(false)}><h3>{event.title}</h3><dl className="venue-facts">
-      <dt>Organizer</dt><dd>{event.organizer || 'Check the official announcement'}</dd><dt>When</dt><dd>{dates}</dd><dt>Where</dt><dd>{event.location || 'Location unconfirmed'}</dd>
-      <dt>Disciplines</dt><dd>{event.disciplines?.join(', ') || event.field || 'Unspecified'}</dd>
-      {event.venue && <><dt>Venue</dt><dd>{event.venue}</dd></>}
-      {event.fees?.length ? <><dt>Registration rates</dt><dd>{event.fees.map(conferenceFeeLabel).join(' · ')}</dd></> : null}
-      <dt>Source check</dt><dd>{event.checked ? showDate(event.checked) : 'No independent check recorded'}</dd></dl>
-      {publications.length ? <section className="conference-publication"><h4>Publication relationships</h4>
+      <dt>{studyLabel("Organizer")}</dt><dd>{event.organizer || 'Check the official announcement'}</dd><dt>{studyLabel("When")}</dt><dd>{dates}</dd><dt>{studyLabel("Where")}</dt><dd>{event.location || 'Location unconfirmed'}</dd>
+      <dt>{studyLabel("Disciplines")}</dt><dd>{event.disciplines?.join(', ') || event.field || 'Unspecified'}</dd>
+      {event.venue && <><dt>{studyLabel("Venue")}</dt><dd>{event.venue}</dd></>}
+      {event.fees?.length ? <><dt>{studyLabel("Registration rates")}</dt><dd>{event.fees.map(conferenceFeeLabel).join(' · ')}</dd></> : null}
+      <dt>{studyLabel("Source check")}</dt><dd>{event.checked ? showDate(event.checked) : 'No independent check recorded'}</dd></dl>
+      {publications.length ? <section className="conference-publication"><h4>{studyLabel("Publication relationships")}</h4>
         {publications.map(p => <section key={publicationKey(p)}><PublicationIdentity title={p.outlet} publisher={p.organization} relationship={publicationLabel(p)} />
           <p>{p.conditions}</p>
           {[p.series && `Series ${p.series}`, p.journal && `Journal ${p.journal}`, p.doi && `DOI ${p.doi}`, p.isbn && `ISBN ${p.isbn}`, p.issn && `ISSN ${p.issn}`].filter(Boolean).join(' · ') || null}
           <div><External href={p.evidence}>Publication evidence · {showDate(p.checked)}</External></div>
-        </section>)}</section> : <p>Publication details unavailable</p>}
-      {indexing.length ? <section><h4>Indexing evidence</h4>{indexing.map(i => <div key={indexEvidenceKey(i)}>
+        </section>)}</section> : <p>{studyLabel("Publication details unavailable")}</p>}
+      {indexing.length ? <section><h4>{studyLabel("Indexing evidence")}</h4>{indexing.map(i => <div key={indexEvidenceKey(i)}>
         <strong>{i.database} · {i.status}</strong><p>{i.detail}</p><External href={i.evidence}>Index evidence · {showDate(i.checked)}</External>
-      </div>)}</section> : <p>No edition-specific indexing evidence recorded.</p>}
+      </div>)}</section> : <p>{studyLabel("No edition-specific indexing evidence recorded.")}</p>}
       {event.deadlines.length > 0 && <ul>{event.deadlines.map((item, index) => <li key={index}>{item.personal && 'Personal target · '}{item.label}{item.track && ' · '+item.track} · {showDate(item.date)}{item.cutoff && ` · ${item.cutoff}`}</li>)}</ul>}
       {event.url && <External href={event.url}>Open event source</External>}
       {[...new Set([event.source, ...(event.sourceEvidence ?? [])])].filter((url): url is string => Boolean(url && url !== event.url))

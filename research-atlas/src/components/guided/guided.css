@@ -35,3 +35,12 @@
 @media(max-width:650px){.journey-shell .guided-compact-home .refined-feature-copy{overflow-wrap:anywhere;max-width:100%}.journey-shell .guided-language{font-size:.8rem;padding:.5rem}.journey-shell:lang(bn) .mobile-dock button{min-width:0;white-space:normal}.journey-shell:lang(bn) .mobile-dock{height:auto}}
 @media(prefers-reduced-motion:reduce){.journey-shell[data-palette] *{transition-duration:0s!important;animation-duration:0s!important}}
 .journey-shell .atlas-dialog:has(.gw-body)>header button{display:none}
+
+.guided-study-tools{display:flex;align-items:center;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;margin-block-end:.5rem}
+.guided-study-tools button{min-height:44px}
+.guided-glossary{display:grid;gap:.7rem;line-height:1.65}
+.guided-glossary div{border-inline-start:3px solid var(--ref-line);padding:.6rem .9rem;overflow-wrap:anywhere}
+.guided-glossary div:first-child{border-color:var(--ref-teal);background:var(--ref-soft)}
+.guided-glossary dt{font-weight:700}
+.guided-glossary dd{margin:0;color:var(--ref-muted)}
+.guided-glossary small{display:block;color:var(--ref-teal)}

@@ -1,0 +1,13 @@
+.gs-choices { container: scholar-choices / inline-size; margin:1.2rem 0; }
+.gs-choices > div {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; margin-top:1rem}
+.gs-choices button { display:grid; align-content:start; gap:.9rem; padding:1.25rem; font:650 1.05rem/1.45 var(--ref-font); color:var(--ref-ink); background:var(--ref-panel); border:1px solid var(--ref-line); border-radius:1rem; text-align:start; min-height:48px; overflow-wrap:anywhere }
+.gs-choices button:is(:hover,:focus-visible) {border-color:var(--ref-teal); background:var(--ref-soft)}
+.gs-choices svg {color:var(--ref-teal); background:var(--ref-soft); border-radius:30%; width:3rem; height:3rem; padding:.7rem}
+.gs-choices button:nth-child(2) svg {color:var(--ref-violet);background:var(--ref-lavender)}
+.gs-help {margin:1rem 0}
+.gs-help summary {min-height:44px;padding:.65rem .3rem;color:var(--ref-teal);font-weight:650}
+@container scholar-choices (max-width:36rem) {
+  .gs-choices > div {grid-template-columns:minmax(0,1fr)}
+  .gs-choices button {display:flex;align-items:center;padding:.8rem}
+  .gs-choices svg {flex-shrink:0}
+}

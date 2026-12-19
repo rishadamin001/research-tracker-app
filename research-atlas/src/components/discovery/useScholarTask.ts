@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useGuided } from '@/components/guided/context';
 import { scholarError } from '@/lib/scholars';
 
 export function useScholarTask<T>() {
@@ -26,5 +27,7 @@ export function useScholarTask<T>() {
     }
   }, []);
   const reset = useCallback(() => { cancel(); setData(undefined); setError(''); setPending(false); }, [cancel]);
-  return { data, pending, error, run, reset, cancel };
+  const {bn}=useGuided();
+  const message = !bn || !error ? error : /request limit/.test(error) ? 'সেবার অনুরোধসীমা শেষ হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।' : /offline/.test(error) ? 'ইন্টারনেট সংযোগ নেই। সংযোগ ফিরলে আবার চেষ্টা করুন। আগের ফলগুলো এখনো দেখতে পারবেন।' : 'তথ্য আনা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
+  return { data, pending, error:message, run, reset, cancel };
 }

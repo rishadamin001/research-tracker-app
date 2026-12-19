@@ -1,3 +1,5 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
+import { useGuided } from '@/components/guided/context';
 import { BatchCorrections } from './BatchCorrections';
 import { useMemo, useState } from 'react';
 import { BookOpen, Search } from 'lucide-react';
@@ -12,7 +14,11 @@ import type { Props } from './atlas-library-props';
 import { LibraryRecord } from './LibraryRecord';
 
 export function AtlasLibrary(props: Props) {
+  const studyLabel=useStudyLabels();
   const { projects, retained, activeProjectId, ready, onChangeProjects, onCreateProject, onFindPapers } = props;
+  const {active:guided,bn,help}=useGuided();
+  const [options,setOptions]=useState(Boolean(props.resumeImport));
+  const tools=!guided || options;
   const [libraryImportOpen, setLibraryImportOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [projectFilter, setProjectFilter] = useState('');
@@ -31,39 +37,42 @@ export function AtlasLibrary(props: Props) {
   const activeProject = projects.find(project => project.id === activeProjectId);
   const empty = entries.length === 0;
   const importing = activeProject !== undefined && importProjectId === activeProject.id;
-  return <div className="atlas-library"><div className="page-heading"><div><span className="eyebrow">YOUR SHARED SOURCE VIEW</span><h1>Atlas Library</h1><p>Find a saved source once and see every project that uses it.</p></div><BookOpen size={28} aria-hidden="true" /></div>
-    {ready && <button type="button" className="button secondary" aria-expanded={libraryImportOpen} onClick={() => setLibraryImportOpen(open => !open)}>Import into Library</button>}
+  return <div className="atlas-library"><div className="page-heading"><div><span className="eyebrow">{guided?(bn?'লাইব্রেরি':'Atlas Library'):'YOUR SHARED SOURCE VIEW'}</span><h1>{guided?(bn?'কোন গবেষণাপত্রগুলো রেখেছেন?':'What papers have I saved?'):'Atlas Library'}</h1>{!guided && <p>Find a saved source once and see every project that uses it.</p>}</div><BookOpen size={28} aria-hidden="true" /></div>
+    {help && <details lang="bn"><summary>বাংলা সাহায্য</summary><p>গবেষণাপত্রের সারাংশ দেখতে Preview চাপুন। Use in my research থেকে প্রকল্প বেছে নিন। একটি প্রকল্পের নোট বা সিদ্ধান্ত অন্যটিতে কপি হয় না।</p></details>}
+    {guided && ready && <button type="button" className="button secondary" aria-expanded={options} onClick={()=>setOptions(!options)}>{bn?'আমদানি, সাজানো ও ফিল্টার':'Import, sort & organize'}</button>}
+    {ready && tools && <button type="button" className="button secondary" aria-expanded={libraryImportOpen} onClick={() => setLibraryImportOpen(open => !open)}>{studyLabel("Import into Library")}</button>}
     {libraryImportOpen && <ReferenceExchange project={{ title: 'Atlas Library', papers: entries.map(entry => entry.paper) }} importOnlyOpen library
       onImport={papers => props.onSaveLibraryPapers(papers.slice(entries.length))} />}
     {ready && empty && <section className="panel" aria-labelledby="library-start-title">
-      <h2 id="library-start-title">Your Library starts with a source</h2>
-      <p>{activeProject ? <>Find papers to save or import a RIS or BibTeX file into <strong>{activeProject.title}</strong>.</> : 'You can search for papers now. Create a project to save papers or import a RIS or BibTeX file.'}</p>
+      <h2 id="library-start-title">{guided?(bn?'এখনো কোনো গবেষণাপত্র রাখেননি।':"You haven't saved any papers yet."):'Your Library starts with a source'}</h2>
+      <p>{guided ? (bn?'চলুন আপনার বিষয় নিয়ে একটি গবেষণাপত্র খুঁজি।':"Let's find one about your topic.") : activeProject ? <>Find papers to save or import a RIS or BibTeX file into <strong>{activeProject.title}</strong>.</> : 'You can search for papers now. Create a project to save papers or import a RIS or BibTeX file.'}</p>
       <div className="button-row">
-        <a className="button secondary" href="#paper-search" onClick={onFindPapers}>Find papers</a>
+        <a className={guided?'button':'button secondary'} href="#paper-search" onClick={onFindPapers}>{guided?(bn?'প্রথম গবেষণাপত্র খুঁজুন':'Find my first paper'):'Find papers'}</a>
+        {tools && <>
         <button type="button" className="button secondary" aria-expanded={activeProject ? importing : undefined} aria-haspopup={activeProject ? undefined : 'dialog'} onClick={() => {
           if (activeProject) setImportProjectId(importing ? undefined : activeProject.id);
           else onCreateProject(setImportProjectId);
-        }}>Import references</button>
-        <button type="button" className="button secondary" aria-haspopup="dialog" onClick={() => onCreateProject()}>Create project</button>
-        <a className="text-button" href="#guide?topic=evaluate">Practice evaluating a source</a>
+        }}>{studyLabel("Import references")}</button>
+        <button type="button" className="button secondary" aria-haspopup="dialog" onClick={() => onCreateProject()}>{studyLabel("Create project")}</button>
+        <a className="text-button" href="#guide?topic=evaluate">{studyLabel("Practice evaluating a source")}</a></>}
       </div>
     </section>}
-    {!empty && <section className="panel"><h2>All your references</h2><p role="status">{entries.length} unique reference{entries.length === 1 ? '' : 's'} in your Library.</p>
-      <label className="field"><span><Search size={15} aria-hidden="true" />Search your Library</span><input value={query} maxLength={300} onChange={event => { setQuery(event.target.value); setPage(0); }} data-tour="library-search" placeholder="Title, author, DOI, journal, or tag" /></label>
-      <div className="two-col"><label className="field"><span>Filter by project</span><select value={projectFilter} onChange={event => { setProjectFilter(event.target.value); setPage(0); }}><option value="">All projects</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}</option>)}</select></label><label className="field"><span>Filter by reading status</span><select value={readingFilter} onChange={event => { setReadingFilter(event.target.value as SavedCollection['reading']); setPage(0); }}><option value="">Any reading status</option><option value="unread">Unread</option><option value="reading">Reading</option><option value="read">Read</option></select></label></div>
+    {!empty && <section className="panel">{guided ? <p>{bn?'গবেষণাপত্রের নাম ও লেখকের তথ্য মূল ভাষায় দেখানো হচ্ছে।':'Paper titles and author names appear in their original language.'}</p> : <><h2>{studyLabel("All your references")}</h2><p role="status">{entries.length} unique reference{entries.length === 1 ? '' : 's'} in your Library.</p></> }
+      <label className="field"><span><Search size={15} aria-hidden="true" />{studyLabel("Search your Library")}</span><input value={query} maxLength={300} onChange={event => { setQuery(event.target.value); setPage(0); }} data-tour="library-search" placeholder="Title, author, DOI, journal, or tag" /></label>
+      <div hidden={!tools} className="library-tools"><div className="two-col"><label className="field"><span>{studyLabel("Filter by project")}</span><select value={projectFilter} onChange={event => { setProjectFilter(event.target.value); setPage(0); }}><option value="">{studyLabel("All projects")}</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}</option>)}</select></label><label className="field"><span>{studyLabel("Filter by reading status")}</span><select value={readingFilter} onChange={event => { setReadingFilter(event.target.value as SavedCollection['reading']); setPage(0); }}><option value="">{studyLabel("Any reading status")}</option><option value="unread">{studyLabel("Unread")}</option><option value="reading">{studyLabel("Reading")}</option><option value="read">{studyLabel("Read")}</option></select></label></div>
       <BatchCorrections shown={shown} projects={projects} onChangeProjects={onChangeProjects} notify={props.notify} />
       <LibraryCollections filters={{ query, project: projectFilter, reading: readingFilter, kind, year }} onChange={filters => {
         setQuery(filters.query); setProjectFilter(filters.project); setReadingFilter(filters.reading); setKind(filters.kind); setYear(filters.year); setPage(0);
       }} />
       <OrderSelect label="Sort Library" labels={paperOrderLabels} order={order} onChange={value => { setOrder(value); setPage(0); }} /><PaperOrderHelp />
-      <details><summary>How this Library works</summary><p>Atlas groups records with the same normalized DOI, or the same record identifier when a DOI is missing. One project copy supplies the displayed bibliography; the project records retain their original metadata. Near-matching titles are kept separate. Save papers directly from search or import a RIS or BibTeX file here. Atlas also keeps the bibliographic details of papers that lose their last project link when a project is deleted.</p><p>Notes, evidence, and screening decisions belong to their projects. Download a workspace backup to keep both project and Library records.</p></details>
+      <details><summary>{studyLabel("How this Library works")}</summary><p>Atlas groups records with the same normalized DOI, or the same record identifier when a DOI is missing. One project copy supplies the displayed bibliography; the project records retain their original metadata. Near-matching titles are kept separate. Save papers directly from search or import a RIS or BibTeX file here. Atlas also keeps the bibliographic details of papers that lose their last project link when a project is deleted.</p><p>Notes, evidence, and screening decisions belong to their projects. Download a workspace backup to keep both project and Library records.</p></details></div>
     </section>}
-    {activeProject && <ReferenceExchange key={activeProject.id} project={activeProject} importOnlyOpen={empty ? importing : undefined} onImport={papers => onChangeProjects(projects.map(project => project.id === activeProject.id ? { ...project, papers } : project))} />}
+    <div className="library-tools" hidden={!tools}>{activeProject && <ReferenceExchange key={activeProject.id} project={activeProject} importOnlyOpen={empty ? importing : undefined} onImport={papers => onChangeProjects(projects.map(project => project.id === activeProject.id ? { ...project, papers } : project))} />}</div>
     {!empty && <>
       <p role="status">Showing {shown.length ? currentPage * pageSize + 1 : 0}–{Math.min((currentPage + 1) * pageSize, filtered.length)} of {filtered.length} matching references.</p>
       {!filtered.length && <p className="panel">No references match these filters. Try a broader phrase or another project.</p>}
       {shown.map(entry => <LibraryRecord key={entry.key} {...props} entry={entry} />)}
-      {filtered.length > pageSize && <nav className="button-row" aria-label="Library pages"><button type="button" className="button secondary" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous page</button><span>Page {currentPage + 1} of {Math.ceil(filtered.length / pageSize)}</span><button type="button" className="button secondary" disabled={(currentPage + 1) * pageSize >= filtered.length} onClick={() => setPage(currentPage + 1)}>Next page</button></nav>}
+      {filtered.length > pageSize && <nav className="button-row" aria-label="Library pages"><button type="button" className="button secondary" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>{studyLabel("Previous page")}</button><span>Page {currentPage + 1} of {Math.ceil(filtered.length / pageSize)}</span><button type="button" className="button secondary" disabled={(currentPage + 1) * pageSize >= filtered.length} onClick={() => setPage(currentPage + 1)}>{studyLabel("Next page")}</button></nav>}
     </>}
   </div>;
 }

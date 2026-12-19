@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { pageNoteLength, ReaderNoteConflictError, type ReaderPageNote } from '@/lib/reader-notes';
@@ -6,6 +7,7 @@ import { download, loadLibraryPageNotes, saveLibraryPageNote } from '@/lib/stora
 export function ReaderPageNoteDialog({ referenceKey, digest, page, fileName, close }: {
   referenceKey: string; digest: string; page: number; fileName: string; close: () => void;
 }) {
+  const studyLabel=useStudyLabels();
   const field = useRef<HTMLTextAreaElement>(null);
   const keepButton = useRef<HTMLButtonElement>(null);
   const [notes, setNotes] = useState<ReaderPageNote[]>();
@@ -84,7 +86,7 @@ export function ReaderPageNoteDialog({ referenceKey, digest, page, fileName, clo
       {confirm && <div className="reader-note-confirm" role="group" aria-label="Confirm note action">
         <p>{confirm === 'discard' ? 'Discard your unsaved edits?' : dirty ? 'Delete this page note and discard your edits?' : 'Delete the saved note on this page?'}</p>
         <div className="button-row">
-          <button type="button" ref={keepButton} className="button secondary small" onClick={() => { setConfirm(undefined); field.current?.focus(); }}>Keep editing</button>
+          <button type="button" ref={keepButton} className="button secondary small" onClick={() => { setConfirm(undefined); field.current?.focus(); }}>{studyLabel("Keep editing")}</button>
           <button type="button" className="button danger small" disabled={busy}
             onClick={() => { if (confirm === 'discard') close(); else void save(null); }}>
             {confirm === 'discard' ? 'Discard edits' : 'Delete note'}
@@ -92,18 +94,18 @@ export function ReaderPageNoteDialog({ referenceKey, digest, page, fileName, clo
         </div>
       </div>}
       <div className="button-row">
-        <button className="button small" type="submit" disabled={busy || conflict || !dirty || !draft.trim()}>Save note</button>
+        <button className="button small" type="submit" disabled={busy || conflict || !dirty || !draft.trim()}>{studyLabel("Save note")}</button>
         {current && confirm !== 'delete' && <button type="button" className="text-button danger" disabled={busy || conflict}
-          onClick={() => setConfirm('delete')}>Delete page note</button>}
+          onClick={() => setConfirm('delete')}>{studyLabel("Delete page note")}</button>}
         {notes.length > 0 && <button type="button" className="text-button" onClick={() => download(
           'atlas-page-notes.txt',
           [fileName, ...notes.slice().sort((a, b) => a.page - b.page).map(note => 'Page ' + note.page + '\n' + note.text)].join('\n\n'),
-        )}>Download saved notes</button>}
+        )}>{studyLabel("Download saved notes")}</button>}
       </div>
     </form> : !error && <p role="status">Loading page notes…</p>}
     {notice && <p role="status">{notice}</p>}
     {error && <p role="alert">{error}</p>}
-    {conflict && <button type="button" className="button secondary small" onClick={reload}>Discard edits and load saved note</button>}
-    {!notes && error && <button type="button" className="button secondary small" onClick={reload}>Retry loading notes</button>}
+    {conflict && <button type="button" className="button secondary small" onClick={reload}>{studyLabel("Discard edits and load saved note")}</button>}
+    {!notes && error && <button type="button" className="button secondary small" onClick={reload}>{studyLabel("Retry loading notes")}</button>}
   </AtlasDialog>;
 }

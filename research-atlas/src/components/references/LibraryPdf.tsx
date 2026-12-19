@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { loadLibraryPdf, saveLibraryPdf } from '@/lib/storage';
@@ -16,6 +17,7 @@ class ReaderBoundary extends Component<{ children: ReactNode }, { failed: boolea
 }
 
 export function LibraryPdf({ referenceKey, locator, manage = false, inline = false, onAttached }: { referenceKey: string; locator?: string; manage?: boolean; inline?: boolean; onAttached?: () => void }) {
+  const studyLabel=useStudyLabels();
   const [file, setFile] = useState<{ pdf: File; url: string; key: string }>();
   const [readerOpen, setReaderOpen] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -64,17 +66,17 @@ export function LibraryPdf({ referenceKey, locator, manage = false, inline = fal
       </a>
       {readerOpen && (inline ? reader : <AtlasDialog title="Atlas Reader" onClose={() => setReaderOpen(false)}>
         <p>{attached.pdf.name}</p>{reader}
-        <a className="text-button" href={attached.url} download={attached.pdf.name}>Download original PDF</a>
+        <a className="text-button" href={attached.url} download={attached.pdf.name}>{studyLabel("Download original PDF")}</a>
       </AtlasDialog>)}
     </>}
     {manage && <>
-      {attached && <a className="text-button" href={attached.url} download={attached.pdf.name}>Download saved PDF</a>}
+      {attached && <a className="text-button" href={attached.url} download={attached.pdf.name}>{studyLabel("Download saved PDF")}</a>}
       <label className="field"><span>{attached ? 'Replace PDF' : 'Attach PDF'}</span><input type="file" accept=".pdf,application/pdf" disabled={busy} onChange={event => {
         const pdf = event.currentTarget.files?.[0];
         event.currentTarget.value = '';
         if (pdf) void change(pdf);
       }} /></label>
-      {attached && <button type="button" className="text-button danger" disabled={busy} onClick={() => void change()}>Remove PDF attachment</button>}
+      {attached && <button type="button" className="text-button danger" disabled={busy} onClick={() => void change()}>{studyLabel("Remove PDF attachment")}</button>}
       <p className="muted">PDFs up to 25 MB stay in this browser. Download PDFs and page notes separately to keep copies.</p>
       {error && <p role="alert">{error}</p>}
     </>}

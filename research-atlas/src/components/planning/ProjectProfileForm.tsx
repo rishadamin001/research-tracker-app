@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { disciplines } from '@/lib/content';
 import type { Project } from '@/lib/model';
 import { researchPathways, pathwayFor } from '@/lib/research-pathway';
@@ -15,6 +16,7 @@ const goals = ['Course project', 'Thesis or dissertation', 'Literature review', 
 const pathways = Object.values(researchPathways);
 
 export function ProjectProfileForm({ project, update, next, interfaceMode = 'guided' }: PlanningProps) {
+  const studyLabel=useStudyLabels();
   const domains = disciplines.find(discipline => discipline.name === project.discipline)?.domains ?? [];
   const guided = interfaceMode !== 'expert';
   const fields = disciplines.map(({ name }) => [name,name] as const);
@@ -26,7 +28,7 @@ export function ProjectProfileForm({ project, update, next, interfaceMode = 'gui
   return (
     <div className="project-profile-setup">
       <section className="panel">
-        <h2>Set up your project</h2>
+        <h2>{studyLabel("Set up your project")}</h2>
         {guided ? <TaskSteps label="Project setup steps" steps={[
           { id:'field', title:'Field', content:<>
             <ChoiceCards label="Which area interests you?" options={fields.map(([value,label]) => ({value,label}))} selected={[project.discipline]} onChoose={discipline => update({ discipline })} />
@@ -39,7 +41,7 @@ export function ProjectProfileForm({ project, update, next, interfaceMode = 'gui
           { id:'pathway', title:'Research pathway', content:<>
             <ChoiceCards label="What material might answer your question?" options={pathways.map(item=>({value:item.id,label:item.label,detail:item.evidenceExample}))}
               selected={project.studyType ? [project.studyType] : []} onChoose={studyType => update({studyType})} />
-            <button type="button" className="text-button" onClick={() => update({studyType:undefined})}>Not decided yet</button>
+            <button type="button" className="text-button" onClick={() => update({studyType:undefined})}>{studyLabel("Not decided yet")}</button>
           </> },
         ]} /> : <>
           <div className="two-col"><PlanningSelectField label="Discipline" value={project.discipline} onChange={discipline => update({ discipline })}

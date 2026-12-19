@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { BookOpenText, CalendarDays, ScanText, Users } from 'lucide-react';
 const parts = [
   {title:'Title', text:'What question is this about?', icon:BookOpenText},
@@ -6,5 +7,6 @@ const parts = [
   {title:'Abstract', text:'What did they study and find?', icon:ScanText},
 ];
 export function PaperAnatomy() {
-  return <details className="paper-anatomy"><summary>How to read a paper card</summary><dl>{parts.map(({title,text,icon:Icon})=><div key={title}><dt><Icon size={16}/>{title}</dt><dd>{text}</dd></div>)}</dl></details>;
+  const studyLabel=useStudyLabels();
+  return <details className="paper-anatomy"><summary>{studyLabel("How to read a paper card")}</summary><dl>{parts.map(({title,text,icon:Icon})=><div key={title}><dt><Icon size={16}/>{title}</dt><dd>{text}</dd></div>)}</dl></details>;
 }

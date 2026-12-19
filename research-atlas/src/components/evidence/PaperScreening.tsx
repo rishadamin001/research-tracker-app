@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { decisionLabels, screeningEventLimit, screeningStages, type ScreeningCriterion, type ScreeningDraft, type ScreeningEvent } from '@/lib/evidence-ledger';
 import { type Paper } from '@/lib/model';
 
@@ -9,6 +10,7 @@ export function PaperScreening({ paper, criteria, onDraft, onRecord, quickAction
   quickActions?: boolean;
   compact?: boolean;
 }) {
+  const studyLabel=useStudyLabels();
   const history = paper.screeningEvents ?? [];
   const latest = history.at(-1);
   const draft: ScreeningDraft = paper.screeningDraft ?? {
@@ -37,25 +39,25 @@ export function PaperScreening({ paper, criteria, onDraft, onRecord, quickAction
 
   return <>
     <fieldset disabled={locked} className="evidence-ledger-fields">
-      <legend>Record a screening decision</legend>
+      <legend>{studyLabel("Record a screening decision")}</legend>
       {!compact && <p>Write a reason, then choose Include, Maybe or Exclude. Each choice saves a dated decision.</p>}
-      <label className="field"><span>Decision reason</span><textarea aria-label="Decision reason" maxLength={20000} rows={2} placeholder="Example: The abstract does not identify the study population." value={reason} onChange={event => onDraft({ ...draft, reason: event.target.value })} /></label>
+      <label className="field"><span>{studyLabel("Decision reason")}</span><textarea aria-label={studyLabel("Decision reason")} maxLength={20000} rows={2} placeholder="Example: The abstract does not identify the study population." value={reason} onChange={event => onDraft({ ...draft, reason: event.target.value })} /></label>
       {quickActions && <div className="button-row" role="group" aria-label="Quick source review actions">{(['include', 'maybe', 'exclude'] as const).map(decision => <button key={decision} type="button" className="button secondary small" aria-pressed={paper.decision === decision} disabled={!reason.trim()} onClick={() => record(decision)}>{decision === 'include' ? 'Include' : decision === 'exclude' ? 'Exclude' : 'Maybe'}</button>)}</div>}
-      <label className="field"><span>Screening stage</span><select aria-label="Screening stage" value={stage} onChange={event => onDraft({ ...draft, stage: event.target.value === 'full_text' ? 'full_text' : 'title_abstract' })}>
+      <label className="field"><span>{studyLabel("Screening stage")}</span><select aria-label={studyLabel("Screening stage")} value={stage} onChange={event => onDraft({ ...draft, stage: event.target.value === 'full_text' ? 'full_text' : 'title_abstract' })}>
         {Object.entries(screeningStages).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </select></label>
-      <label className="field"><span>Screening criterion</span><select aria-label="Screening criterion" value={criterion?.id ?? ''} onChange={event => onDraft({ ...draft, criterionId: event.target.value })}>
-        <option value="">No saved criterion selected</option>
+      <label className="field"><span>{studyLabel("Screening criterion")}</span><select aria-label={studyLabel("Screening criterion")} value={criterion?.id ?? ''} onChange={event => onDraft({ ...draft, criterionId: event.target.value })}>
+        <option value="">{studyLabel("No saved criterion selected")}</option>
         {criteria.map(item => <option key={item.id} value={item.id}>{item.kind === 'include' ? 'Include' : 'Exclude'} · {item.rule}</option>)}
       </select></label>
-      <label className="field"><span>Reviewer name or initials</span><input maxLength={120} value={reviewer} placeholder="Local reviewer" onChange={event => onDraft({ ...draft, reviewer: event.target.value })} /></label>
-      <label className="field"><span>Screening decision</span><select aria-label="Screening decision" value={paper.decision} onChange={event => record(event.target.value as ScreeningEvent['decision'])}>
-        <option value="unreviewed">Unreviewed</option>
-        <option value="include" disabled={!reason.trim() && paper.decision !== 'include'}>Include</option>
-        <option value="exclude" disabled={!reason.trim() && paper.decision !== 'exclude'}>Exclude</option>
-        <option value="maybe" disabled={!reason.trim() && paper.decision !== 'maybe'}>Maybe</option>
+      <label className="field"><span>{studyLabel("Reviewer name or initials")}</span><input maxLength={120} value={reviewer} placeholder="Local reviewer" onChange={event => onDraft({ ...draft, reviewer: event.target.value })} /></label>
+      <label className="field"><span>{studyLabel("Screening decision")}</span><select aria-label={studyLabel("Screening decision")} value={paper.decision} onChange={event => record(event.target.value as ScreeningEvent['decision'])}>
+        <option value="unreviewed">{studyLabel("Unreviewed")}</option>
+        <option value="include" disabled={!reason.trim() && paper.decision !== 'include'}>{studyLabel("Include")}</option>
+        <option value="exclude" disabled={!reason.trim() && paper.decision !== 'exclude'}>{studyLabel("Exclude")}</option>
+        <option value="maybe" disabled={!reason.trim() && paper.decision !== 'maybe'}>{studyLabel("Maybe")}</option>
       </select></label>
-      {paper.decision !== 'unreviewed' && <button type="button" className="button secondary small" disabled={!reason.trim()} onClick={() => record(paper.decision)}>Record current decision again</button>}
+      {paper.decision !== 'unreviewed' && <button type="button" className="button secondary small" disabled={!reason.trim()} onClick={() => record(paper.decision)}>{studyLabel("Record current decision again")}</button>}
     </fieldset>
     {locked && <p role="status">This paper has 60 recorded decisions. Export a backup to preserve the complete history.</p>}
     <details>
