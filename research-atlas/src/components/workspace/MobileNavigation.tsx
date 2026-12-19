@@ -1,3 +1,4 @@
+import {useGuided} from '../guided/context';
 import { CircleHelp, Compass, Ellipsis, LibraryBig, Plus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -9,6 +10,7 @@ export function MobileNavigation({ active, navigate, openNew, openMore }: {
   openNew: () => void;
   openMore: () => void;
 }) {
+  const {t,bn}=useGuided();
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -30,15 +32,15 @@ export function MobileNavigation({ active, navigate, openNew, openMore }: {
   }, []);
   function link(view: Destination, label: string, Icon: typeof Compass) {
     return <button type="button" aria-current={active === view ? 'page' : undefined} onClick={() => navigate(view)}>
-      <Icon size={22} aria-hidden="true" />{label}
+      <Icon size={22} aria-hidden="true" />{t(label)}
     </button>;
   }
-  return <nav className="mobile-dock" data-keyboard-open={keyboardOpen} aria-label="Mobile navigation">
+  return <nav className="mobile-dock" data-keyboard-open={keyboardOpen} aria-label={bn?'মোবাইল নেভিগেশন':'Mobile navigation'}>
     {link('overview', 'Home', Compass)}
     {link('paper-search', 'Discover', Search)}
-    <button type="button" className="mobile-create" aria-haspopup="dialog" data-tour="new-project" onClick={openNew}><Plus size={22} aria-hidden="true" />New</button>
+    <button type="button" className="mobile-create" aria-haspopup="dialog" data-tour="new-project" onClick={openNew}><Plus size={22} aria-hidden="true" />{t('New')}</button>
     {link('library', 'Library', LibraryBig)}
-    <button type="button" data-tour="mobile-more" aria-haspopup="dialog" onClick={openMore}><Ellipsis size={22} aria-hidden="true" />More</button>
+    <button type="button" data-tour="mobile-more" aria-haspopup="dialog" onClick={openMore}><Ellipsis size={22} aria-hidden="true" />{t('More')}</button>
   </nav>;
 }
 
