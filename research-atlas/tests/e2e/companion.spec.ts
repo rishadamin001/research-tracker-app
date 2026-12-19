@@ -1,3 +1,4 @@
+import { openResearchTools } from './research-tools';
 import { expect, test } from '@playwright/test';
 import { openQuestionEditor, navigateWorkspace, openProjectDialog } from '../mobile-controls';
 import { setWorkspaceMode } from './workspace-mode';
@@ -28,6 +29,7 @@ test('Companion uses the selected project and recognizes a saved Academy result'
   await (await openQuestionEditor(page)).fill(question);
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
   await page.getByRole('button', { name: 'Back to roadmap', exact: true }).click();
+  await openResearchTools(page);
   await expect(next).toContainText('Find evidence');
   await capture('research');
   await next.getByRole('button', { name: 'Set aside until reload' }).click();

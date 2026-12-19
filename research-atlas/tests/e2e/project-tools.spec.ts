@@ -1,3 +1,4 @@
+import { openResearchTools } from './research-tools';
 import { expect, test } from '@playwright/test';
 import { createProject, paperSchema } from '../../src/lib/model';
 import { showBackups } from '../mobile-controls';
@@ -32,6 +33,7 @@ test('daily plan, views, evidence, library and publication tools persist', async
   await expect(page.getByRole('button', { name: /Continue Research.*Urban studies/ })).toBeVisible();
   await expect(dailyPlan).toHaveCount(0);
   await go('roadmap');
+  await openResearchTools(page);
   await page.getByText('My plan — timeline, budget & submission', { exact: true }).click();
   await expect(dailyPlan.getByText('Upcoming deadlines', { exact: true })).toBeVisible();
   await expect(dailyPlan.getByText('Recent activity', { exact: true })).toBeVisible();

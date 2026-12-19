@@ -1,3 +1,4 @@
+import { openResearchTools } from './research-tools';
 import { showResearchDesk } from "../mobile-controls";
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
@@ -96,6 +97,7 @@ test('screening keeps dated reasons and linked evidence survives reload', async 
   await page.getByRole('button', { name: 'Import as new copies', exact: true }).click();
   const imported = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Commuter housing study (imported)', exact: true }) });
   await imported.getByRole('button', { name: 'Open roadmap', exact: true }).click();
+  await openResearchTools(page);
   await page.goto('/#writing');
   await page.reload();
   await expect(page.getByLabel('Section draft', { exact: true })).toHaveText(/university commuters.*\[1\].*Table 2, page 8/);
