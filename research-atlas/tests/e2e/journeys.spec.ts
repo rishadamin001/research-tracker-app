@@ -1,4 +1,3 @@
-import {showResearchTools} from '../mobile-controls';
 import { setWorkspaceMode } from './workspace-mode';
 import { test, expect, type Page } from '@playwright/test';
 
@@ -12,7 +11,7 @@ async function start(page: Page, title = 'Dhaka digital inclusion') {
 
 async function openStage(page: Page, title: string) {
   await page.getByRole('button', { name: 'Back to roadmap' }).click();
-  await showResearchTools(page);
+  await expect(page.locator('.roadmap-grid')).toBeVisible();
   await page.getByRole('button', { name: new RegExp(`^${title}`) }).click();
 }
 
@@ -53,7 +52,7 @@ test('beginner onboarding, research plan, backup and restore', async ({ page }) 
   await openStage(page, 'Frame your question');
   await expect(page.getByLabel('Your research question')).toHaveValue(/small retailers/);
   await page.getByRole('button', { name: 'Back to roadmap' }).click();
-  await showResearchTools(page);
+  await expect(page.locator('.roadmap-grid')).toBeVisible();
   await page.getByText('Project records and export', { exact: true }).click();
   await page.getByRole('button', { name: 'Export project' }).click();
   const backup = page.waitForEvent('download');

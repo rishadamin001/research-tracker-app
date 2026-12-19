@@ -13,7 +13,8 @@
 .mp-main textarea,.mp-main select {font-size:1rem; border-radius:1rem; padding:1rem; width:100%; background:var(--ref-panel); color:var(--ref-ink)}
 .mp-main blockquote,.mp-sample {margin:0; background:var(--ref-soft); border-radius:1rem; padding:1.25rem; color:var(--ref-teal)}
 .mp-sample svg {vertical-align:middle; margin-inline-end:.65rem}
-.mp-sample p {margin-top:.5rem; color:var(--ref-ink)}
+.mp-sample p {margin-top:.5rem}
+.mp .mp-main > p,.mp-sample strong,.mp-sample p {color:var(--ref-ink)}
 .mp-symbol {width:4.3rem; height:4.3rem; display:grid; place-items:center; background:var(--ref-soft); color:var(--ref-teal); border-radius:42% 58% 53% 47%/58% 48% 52% 42%; box-shadow:inset 0 -5px #17675f17,1.75rem -.5rem 0 -1.75rem #e8bf76}
 .mp-options {display:flex; flex-wrap:wrap; gap:.55rem}
 .mp-options:empty {display:none}
@@ -37,7 +38,7 @@
 @media(prefers-reduced-motion:no-preference){
   .mp-main{animation:mp-in .19s ease-out}
   .mp-option{transition:background-color .17s,border-color .17s}
-  @keyframes mp-in {from{opacity:0;transform:translateY(5px)}}
+  @keyframes mp-in {from{transform:translateY(5px)}}
 }
 
 .mp-art{position:relative;width:min(22rem,100%);color:var(--ref-teal)}
