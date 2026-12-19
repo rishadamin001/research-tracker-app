@@ -44,3 +44,12 @@
 .guided-glossary dt{font-weight:700}
 .guided-glossary dd{margin:0;color:var(--ref-muted)}
 .guided-glossary small{display:block;color:var(--ref-teal)}
+
+/* The canvas shares the row on tablets. Size the choices by available space. */
+.journey-shell[data-palette] .atlas-journey-card { container: journey-card / inline-size; }
+@container journey-card (max-width: 32rem) {
+  .atlas-journey .atlas-journey-choices { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .journey-shell[data-palette] .atlas-journey-layout { grid-template-columns: minmax(0, 1fr) clamp(14rem, 32%, 20rem); }
+}

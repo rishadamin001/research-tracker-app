@@ -124,9 +124,22 @@ export function AtlasJourney({ ready, projects, library, onTransfer, onOpenSearc
   }
 
   const canReset = answered > 0 || index > 0 || draft.papers.length > 0 || Boolean(custom.trim());
+  function planValue(step: string, value: string) {
+    if (!value) return t('Open decision');
+    if (!bn) return value;
+    if (step === 'papers') return `${num(seed.papers.length)}টি রাখা হয়েছে`;
+    // Localize choices in the canvas only. Free text and the research record stay verbatim.
+    const source = step === 'topic' && !draft.answers.topic?.length ? 'interest' : step;
+    const choices = questions.find(question => question.id === source)?.choices;
+    const selected = draft.answers[source];
+    if (!choices || !selected) return value;
+    const names = selected.join(', ') === value ? selected : selected.filter(item => item === value);
+    if (!names.length) return value;
+    return names.map(item => choices.some(choice => choice.value === item) ? localize(item) : item).join(', ');
+  }
   const canvas = <>
     <p className="muted">{bn ? `আপনার ${num(answered)}টি সিদ্ধান্ত রাখা হয়েছে` : `${answered} ${answered===1?'decision':'decisions'} recorded`}</p>
-    <dl>{planRows.filter(([, value, step]) => value || questions.findIndex(question => question.id === step) <= index).map(([label, value, step]) => <div key={step}><dt>{localize(label)}</dt><dd>{!value ? t('Open decision') : bn && step==='papers' ? `${num(seed.papers.length)}টি রাখা হয়েছে` : value} <button type="button" className="text-button" aria-label={bn ? `${localize(label)} বদলান` : 'Edit ' + label} onClick={() => { if (mobile) setShowCanvas(false); go(step); }}>{t('Edit')}</button></dd></div>)}</dl>
+    <dl>{planRows.filter(([, value, step]) => value || questions.findIndex(question => question.id === step) <= index).map(([label, value, step]) => <div key={step}><dt>{localize(label)}</dt><dd>{planValue(step,value)} <button type="button" className="text-button" aria-label={bn ? `${localize(label)} বদলান` : 'Edit ' + label} onClick={() => { if (mobile) setShowCanvas(false); go(step); }}>{t('Edit')}</button></dd></div>)}</dl>
     {seed.questionDraft && <p><strong>{t('Draft question')}</strong><br />{seed.questionDraft}</p>}
   </>;
 
