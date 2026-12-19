@@ -58,6 +58,7 @@ test('guided project choices and edited decision rationale persist', async ({pag
   await setup.getByRole('button',{name:'Experience',exact:true}).click();
   await page.getByRole('button',{name:'I’m new to research',exact:true}).click();
   await page.getByRole('button',{name:'Back to roadmap',exact:true}).click();
+  await page.getByRole('button',{name:'Research tools',exact:true}).click();
   await page.getByText('Decision log',{exact:true}).click();
   await expect(page.getByLabel('Decision and rationale')).toHaveCount(0);
   await page.getByRole('button',{name:'Changed my question',exact:true}).click();

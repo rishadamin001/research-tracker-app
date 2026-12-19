@@ -32,6 +32,7 @@ test('daily plan, views, evidence, library and publication tools persist', async
   await expect(page.getByRole('button', { name: /Continue Research.*Urban studies/ })).toBeVisible();
   await expect(dailyPlan).toHaveCount(0);
   await go('roadmap');
+  await button('Research tools').click();
   await page.getByText('My plan — timeline, budget & submission', { exact: true }).click();
   await expect(dailyPlan.getByText('Upcoming deadlines', { exact: true })).toBeVisible();
   await expect(dailyPlan.getByText('Recent activity', { exact: true })).toBeVisible();

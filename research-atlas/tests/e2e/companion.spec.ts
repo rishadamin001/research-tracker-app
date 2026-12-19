@@ -28,6 +28,7 @@ test('Companion uses the selected project and recognizes a saved Academy result'
   await (await openQuestionEditor(page)).fill(question);
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
   await page.getByRole('button', { name: 'Back to roadmap', exact: true }).click();
+  await page.getByRole('button',{name:'Research tools',exact:true}).click();
   await expect(next).toContainText('Find evidence');
   await capture('research');
   await next.getByRole('button', { name: 'Set aside until reload' }).click();

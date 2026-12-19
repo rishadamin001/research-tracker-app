@@ -20,6 +20,7 @@ test('seven destinations, project tabs, guided mode and returning home stay conn
   await (await openQuestionEditor(page)).fill('How do commuter students choose study spaces?');
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
   await page.getByRole('button', { name: 'Back to roadmap', exact: true }).click();
+  await page.getByRole('button',{name:'Research tools',exact:true}).click();
   await navigateWorkspace(page, 'Home');
   await expect(page.getByRole('heading', { name: 'Start your research', exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Your next action' })).toHaveCount(0);
@@ -70,6 +71,7 @@ test('My Research summarizes the three most recently edited notes and opens the 
   await page.getByRole('button', { name: 'Import as new copies', exact: true }).click();
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
   await page.goto('/#roadmap');
+  await page.getByRole('button',{name:'Research tools',exact:true}).click();
   await page.getByText('Project activity and backups', { exact: true }).click();
   const summary = page.getByRole('region', { name: 'Recent notebook notes', exact: true });
   await expect(summary.getByRole('listitem').locator('p')).toHaveText([

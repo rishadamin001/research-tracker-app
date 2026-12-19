@@ -53,6 +53,7 @@ test('one source moves through screening and located evidence while workspace mo
   await expect(extracted.getByText('Travel time constrained access to study spaces.', { exact: true })).toBeVisible();
   await expect(extracted.getByText('Full text · Results, Table 3, page 8 · Marked reviewed', { exact: false })).toBeVisible();
   await page.goto('/#roadmap');
+  await page.getByRole('button',{name:'Research tools',exact:true}).click();
   await page.getByText('Export Research Passport', { exact: true }).click();
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export passport JSON', exact: true }).click();

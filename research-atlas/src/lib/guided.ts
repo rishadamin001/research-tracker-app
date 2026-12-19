@@ -9,7 +9,7 @@ export const guidedSchema=z.object({
   university:label, institutionId:label, department:label,
   area:z.enum(['','business','computing','engineering','science','health','social','humanities','law','environment','other']).catch(''),
   experience:z.enum(['','first','class','research']).catch(''),
-  goal:label, step:z.number().int().min(0).max(7).catch(0),
+  tools:z.boolean().catch(false), goal:label, step:z.number().int().min(0).max(7).catch(0),
   status:z.enum(['new','paused','done','skipped']).catch('new'),
 });
 export type GuidedPrefs=z.infer<typeof guidedSchema>;

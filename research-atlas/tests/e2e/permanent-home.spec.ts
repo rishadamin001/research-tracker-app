@@ -1,3 +1,4 @@
+import {showResearchTools} from '../mobile-controls';
 import { expect, test } from '@playwright/test';
 import { isMobileLayout, journeyOptions, navigateWorkspace } from '../mobile-controls';
 
@@ -12,6 +13,7 @@ test('Home, projects and Atlas Journey remain independent through switching and 
     await dialog.getByRole('button', { name: 'Create project', exact: true }).click();
     await page.goto('/#roadmap');
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    await showResearchTools(page);
   }
   async function navigate(name: string) {
     await navigateWorkspace(page, name);

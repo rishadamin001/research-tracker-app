@@ -4,7 +4,8 @@ import type { Project } from '@/lib/model';
 import { hasStructuredDraft } from '@/lib/writing-studio';
 import {useGuided} from '../guided/context';
 import {Personalize} from '../guided/Setup';
-import {nextTask} from '@/lib/workflow';
+import {resumeStage} from '@/lib/mission';
+import {lessons} from '../guided/MissionContent';
 import { AtlasArtwork } from './AtlasArtwork';
 
 export function AtlasHome({ project, ready, hasDraft, ideaDraft, animateRecommendation, onJourney, onCreate, onSearch, onResearch, onWriting }: {
@@ -21,7 +22,7 @@ export function AtlasHome({ project, ready, hasDraft, ideaDraft, animateRecommen
   const writing = project && (project.manuscript.trim() || hasStructuredDraft(project));
   const {bn,active,prefs}=useGuided();
   const returning=active&&project;
-  const task=project&&nextTask(project);
+  const task=returning&&lessons[resumeStage(project)];
   const area=prefs.department||prefs.university;
   return <div className={'refined-home'+(active?' guided-compact-home':'')}>
     <header className="refined-home-heading"><h1>{returning?(bn?'যেখানে থেমেছিলেন':'Continue where you stopped'):active?(bn?'গবেষণার যাত্রা শুরু করবেন?':'Ready to start your research journey?'):'Start your research'}</h1><Personalize/></header>
@@ -30,7 +31,7 @@ export function AtlasHome({ project, ready, hasDraft, ideaDraft, animateRecommen
         <span className="refined-feature-copy">
           <strong>{returning?project.title:bn?'প্রথম গবেষণা শুরু করি':'I’m new to research'}</strong>
           <span className="refined-feature-badge">{returning?(bn?'আমার গবেষণা':'My Research'):active&&area?area:bn?'নতুনদের জন্য':'Recommended for beginners'}</span>
-          <span className="refined-feature-action" data-intro={animateRecommendation && firstRecommendation}>{returning?(bn?'গবেষণা চালিয়ে যান':task?.title??'Continue Research'):bn?'ধাপে ধাপে শুরু করুন':'Start guided research'} <ArrowRight size={17} aria-hidden="true" /></span>
+          <span className="refined-feature-action" data-intro={animateRecommendation && firstRecommendation}>{task?task.title[bn?1:0]:bn?'ধাপে ধাপে শুরু করুন':'Start guided research'} <ArrowRight size={17} aria-hidden="true" /></span>
         </span>
         <AtlasArtwork kind="compass" />
       </button>

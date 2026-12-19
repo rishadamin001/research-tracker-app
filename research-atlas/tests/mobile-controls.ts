@@ -68,3 +68,11 @@ export async function openQuestionEditor(page: import('@playwright/test').Page) 
   }
   return editor;
 }
+
+export async function showResearchTools(page: Page) {
+  const tools=page.getByRole('button',{name:'Research tools',exact:true});
+  const roadmap=page.getByRole('button',{name:'Resume step by step',exact:true});
+  await tools.or(roadmap).waitFor();
+  if(await tools.isVisible())await tools.click();
+  await roadmap.waitFor();
+}
