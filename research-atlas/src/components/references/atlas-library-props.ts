@@ -1,7 +1,14 @@
+import type { ScholarBookmarkActions } from '@/components/discovery/ScholarBookmarkButton';
+import type { ScholarRoute } from '@/components/workspace/useAtlasNavigation';
+import type { LibraryCategory } from '@/lib/scholar-bookmarks';
 import type { RetainedReference } from '@/lib/atlas-library';
 import type { Project } from '@/lib/model';
 
 export type Props = {
+  category: LibraryCategory;
+  onCategory: (category: LibraryCategory) => void;
+  scholarBookmarks: ScholarBookmarkActions;
+  onOpenScholar: (route: ScholarRoute) => void;
   projects: Project[];
   retained: RetainedReference[];
   onSaveLibraryPapers: (papers: Project['papers']) => void;

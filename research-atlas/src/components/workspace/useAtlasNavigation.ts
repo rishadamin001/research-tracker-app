@@ -1,3 +1,4 @@
+import type { LibraryCategory } from '@/lib/scholar-bookmarks';
 import { useEffect, useRef, useState } from 'react';
 import { useMobileViewport } from './mobileViewport';
 import { FilePenLine, Quote } from 'lucide-react';
@@ -10,6 +11,11 @@ import { publishToolFromHash, type PublishTool } from '@/components/publishing/P
 
 export type View = 'overview' | 'primer' | 'explore' | 'guide' | 'conferences' | 'paper-search' | 'roadmap' | 'projects' | 'preferences' | 'privacy' | 'terms' | 'support' | 'library' | 'publish-hub' | 'history' | 'notebook' | 'account-profile' | Stage;
 export type ScholarRoute = { institution?: string; author?: string };
+
+function libraryCategoryFromHash(): LibraryCategory {
+  const category = new URLSearchParams(window.location.hash.split('?')[1]).get('category');
+  return category === 'researchers' || category === 'institutions' ? category : 'papers';
+}
 
 function currentScholarRoute(): ScholarRoute | undefined {
   const [page, search] = window.location.hash.slice(1).split('?');
@@ -61,6 +67,7 @@ function currentSourceSelection() {
 export function useAtlasNavigation() {
   const [view, setView] = useState<View>(currentView);
   const [searchTopic, setSearchTopic] = useState(currentTopic);
+  const [libraryCategory, setLibraryCategory] = useState(libraryCategoryFromHash);
   const [scholarRoute, setScholarRoute] = useState(currentScholarRoute);
   const [reusedSearch, setReusedSearch] = useState<Project['searches'][number]['run']>();
   const [sourceSelection, setSourceSelection] = useState(currentSourceSelection);
@@ -124,6 +131,7 @@ export function useAtlasNavigation() {
       if (destination === 'publish-hub') setPublishTool(publishToolFromHash(hash));
       setView(destination); setSearchTopic(currentTopic()); setReusedSearch(undefined); setSourceSelection(currentSourceSelection()); setMobile(false); setMobileSheet(undefined);
       setScholarRoute(currentScholarRoute());
+      setLibraryCategory(libraryCategoryFromHash());
       setProjectAction(undefined);
       requestAnimationFrame(() => window.scrollTo({ top: scrollTop, behavior: 'instant' }));
       main.current?.focus({ preventScroll: true });
@@ -137,13 +145,13 @@ export function useAtlasNavigation() {
     };
   }, []);
 
-  function go(destination: View, topic?: string, reuse?: Project['searches'][number]['run'], tool?: PublishTool, scholars?: ScholarRoute, journey = false) {
+  function go(destination: View, topic?: string, reuse?: Project['searches'][number]['run'], tool?: PublishTool, scholars?: ScholarRoute, journey = false, category: LibraryCategory = 'papers') {
     if (evidenceEditingRef.current) { setMobileSheet(undefined); setNotice('Save or cancel your open edits before leaving this view.'); return; }
     const carriedSource = ['screen', 'extract'].includes(destination) && ['screen', 'extract'].includes(view) ? sourceSelection : undefined;
     const scholarParams = destination === 'paper-search' && scholars ? new URLSearchParams({
       section: 'scholars', ...(scholars.institution ? { institution: scholars.institution } : {}), ...(scholars.author ? { author: scholars.author } : {}),
     }) : undefined;
-    const hash = journey && destination==='paper-search' ? '#paper-search?'+new URLSearchParams({plan:'1',topic:topic??''}) : scholarParams ? `#paper-search?${scholarParams}` : destination === 'publish-hub' && tool && tool !== 'guide' ? '#publish-hub?tool=' + tool : topic ? `#${destination}?${new URLSearchParams({ topic })}` : carriedSource ? `#${destination}?${new URLSearchParams({ paper: carriedSource.paperId })}` : `#${destination}`;
+    const hash = destination === 'library' && category !== 'papers' ? '#library?category=' + category : journey && destination==='paper-search' ? '#paper-search?'+new URLSearchParams({plan:'1',topic:topic??''}) : scholarParams ? `#paper-search?${scholarParams}` : destination === 'publish-hub' && tool && tool !== 'guide' ? '#publish-hub?tool=' + tool : topic ? `#${destination}?${new URLSearchParams({ topic })}` : carriedSource ? `#${destination}?${new URLSearchParams({ paper: carriedSource.paperId })}` : `#${destination}`;
     function navigate() {
       routeScroll.current.set(routePosition.current, window.scrollY);
       const immersive = destination === 'primer' && (view === 'primer' ? immersiveJourney : isPhone);
@@ -153,6 +161,7 @@ export function useAtlasNavigation() {
       if (destination === 'publish-hub') setPublishTool(tool ?? 'guide');
       setView(destination);
       setSearchTopic(topic);
+      setLibraryCategory(category);
       setScholarRoute(scholarParams ? scholars : undefined);
       setReusedSearch(reuse);
       setSourceSelection(carriedSource);
@@ -190,7 +199,7 @@ export function useAtlasNavigation() {
   }
 
   return {
-    view, searchTopic, scholarRoute, reusedSearch, sourceSelection, setSourceSelection, currentRoute, literatureLayout,
+    view, searchTopic, scholarRoute, libraryCategory, reusedSearch, sourceSelection, setSourceSelection, currentRoute, literatureLayout,
     setLiteratureLayout, evidenceEditing, evidenceEditingRef, zenWriting, setZenWriting,
     journeyDeparture, immersiveJourney, setImmersiveJourney, pendingJourneyExit, setPendingJourneyExit,
     notice, setNotice, publishTool, mobile, setMobile, isPhone, mobileSheet, setMobileSheet,

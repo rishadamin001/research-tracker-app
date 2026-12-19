@@ -123,3 +123,12 @@
   .scholar-institution-hero { grid-template-columns:minmax(0,1fr); }
   .scholar-institution-hero .scholar-building { min-block-size:3.5rem; }
 }
+
+.scholar-bookmark.button { min-height:44px; }
+.scholar-bookmark-notice.notice {
+  position:fixed; inset-inline-end:max(.75rem,env(safe-area-inset-right)); bottom:max(.75rem,env(safe-area-inset-bottom)); z-index:31;
+  display:flex; align-items:center; flex-wrap:wrap; gap:.55rem; inline-size:max-content; max-inline-size:calc(100vw - 2rem);
+  margin:0; background:var(--ref-panel); box-shadow:0 .4rem 1.5rem #0002;
+}
+.scholar-bookmark-notice button { min-height:44px; }
+.journey-shell:has(.mobile-dock) .scholar-bookmark-notice.notice { bottom:var(--mobile-dock-space,5rem); }

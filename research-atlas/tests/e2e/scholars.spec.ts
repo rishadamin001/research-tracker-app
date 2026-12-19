@@ -217,3 +217,84 @@ test('analyze an explicit sample and reuse the detailed result on return', async
   await page.getByRole('button', { name: 'Back to scholars' }).click();
   await expect(first.getByText(/Full OpenAlex retrieval/)).toBeVisible();
 });
+
+test('researcher and institution bookmarks save without a project and reopen by identifier', async ({ page, context }, info) => {
+  test.setTimeout(65_000);
+  await mockScholars(page);
+  await page.goto('./#paper-search?section=scholars');
+  const save = (name: string) => page.getByRole('button', { name: 'Save to Library · ' + name, exact: true });
+  const openLibrary = () => page.getByRole('button', { name: 'View Library', exact: true }).click();
+  const institutionName = 'University of Dhaka';
+
+  const providerRequests: string[] = [];
+  page.on('request', request => {
+    if (/api[.](openalex[.]org|ror[.]org)/.test(request.url())) providerRequests.push(request.url());
+  });
+  await save(institutionName).click();
+  await expect(save(institutionName)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByText('Saved to Library', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/section=scholars$/);
+  expect(providerRequests).toEqual([]);
+  await search(page, 'Institution name', institutionName);
+  const matched = page.getByRole('button', { name: institutionName, exact: true });
+  await expect(save(institutionName)).toHaveAttribute('aria-pressed', 'true');
+  await save(institutionName).click();
+  await expect(save(institutionName)).toHaveAttribute('aria-pressed', 'false');
+  await save(institutionName).click();
+  await expect(page.getByText('Saved to Library', { exact: true })).toBeVisible();
+  await matched.click();
+  const institutionHeader = page.locator('.scholar-institution-hero');
+  const institutionSave = institutionHeader.getByRole('button', { name: 'Save to Library · ' + institutionName });
+  await expect(institutionSave).toHaveAttribute('aria-pressed', 'true');
+  await institutionSave.click();
+  await institutionSave.click();
+  await expect(institutionSave).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Save to Library · Alex Rahman' })).toHaveCount(2);
+  const firstAuthor = page.locator('.scholar-card').filter({ has: page.getByRole('button', { name: 'View researcher Alex Rahman A1', exact: true }) });
+  const secondAuthor = page.locator('.scholar-card').filter({ has: page.getByRole('button', { name: 'View researcher Alex Rahman A2', exact: true }) });
+  await firstAuthor.getByRole('button', { name: 'Save to Library · Alex Rahman', exact: true }).click();
+  await expect(secondAuthor.getByRole('button', { name: 'Save to Library · Alex Rahman', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await firstAuthor.getByRole('button', { name: 'View researcher Alex Rahman A1', exact: true }).click();
+  await expect(save('Alex Rahman')).toHaveAttribute('aria-pressed', 'true');
+  await save('Alex Rahman').click();
+  await expect(save('Alex Rahman')).toHaveAttribute('aria-pressed', 'false');
+  await save('Alex Rahman').click();
+  await openLibrary();
+
+  const cards = page.locator('.library-scholar-card');
+  await expect(page).toHaveURL(/#library\?category=researchers$/);
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Urban Arborization');
+  await expect(cards).toContainText(institutionName);
+  await page.reload();
+  await expect(cards).toHaveCount(1);
+  // Provider outages do not remove the locally stored metadata.
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Institutions', exact: true }).click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Bangladesh');
+  await page.getByRole('button', { name: 'Researchers', exact: true }).click();
+  await expect(cards).toContainText('Alex Rahman');
+  await context.setOffline(false);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  if (process.env.ATLAS_CAPTURE) await page.screenshot({ path: process.env.ATLAS_CAPTURE + '/' + info.project.name + '-bookmarks.png' });
+  await page.getByRole('button', { name: 'View profile · Alex Rahman', exact: true }).click();
+  await expect(page).toHaveURL(/section=scholars&author=A1$/);
+  await expect(save('Alex Rahman')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto('./#library?category=institutions');
+  await expect(cards).toHaveCount(1);
+  await page.getByRole('button', { name: 'Explore institution · ' + institutionName }).click();
+  await expect(page).toHaveURL(/institution=https%3A%2F%2Fror[.]org%2F05wv2vq37$/);
+  await expect(institutionHeader.getByRole('heading', { name: institutionName })).toBeVisible();
+  await page.goto('./#library?category=institutions');
+  await page.getByRole('button', { name: 'Unsave from Library · ' + institutionName }).click();
+  await expect(page.getByText('No saved institutions yet')).toBeVisible();
+  await expect(page.locator('.is-saved')).toBeAttached();
+  await page.reload();
+  await expect(page.getByText('No saved institutions yet')).toBeVisible();
+  await page.goto('./#library');
+  await expect(page.getByRole('button', { name: 'Papers', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Your Library starts with a source')).toBeVisible();
+});

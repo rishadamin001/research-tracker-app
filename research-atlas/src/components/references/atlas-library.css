@@ -12,3 +12,21 @@
 .library-connections { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 10px; }
 .atlas-library .field > span svg { vertical-align: middle; margin-right: 6px; }
 @media (max-width: 600px) { .library-link-control { align-items: stretch; flex-direction: column; } .atlas-library .library-record-heading { flex-direction: column; } }
+
+.library-categories { display:flex; flex-wrap:wrap; gap:.35rem; margin-block:0 .85rem; }
+.library-categories .button, .scholar-bookmark.button { min-height:44px; }
+.library-categories [aria-pressed="true"], .scholar-bookmark[aria-pressed="true"] {
+  color:var(--ref-teal); border-color:var(--ref-teal); background:var(--ref-soft);
+}
+#library-scholars-heading { margin-block:0 .65rem; }
+.library-scholar-list { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap:.65rem; }
+.library-scholar-card { margin:0; min-width:0; display:flex; flex-direction:column; gap:.55rem; }
+.library-scholar-title { display:flex; align-items:center; gap:.75rem; overflow-wrap:anywhere; }
+.library-scholar-title p { margin-block:.15rem; }
+.library-scholar-card .button-row { margin-top:auto; }
+.library-scholar-title :is(.scholar-portrait,.scholar-initials,.scholar-building) {
+  flex:none; display:grid; place-items:center; width:3.25rem; height:3.25rem; overflow:hidden;
+  border-radius:.65rem; background:var(--ref-soft); color:var(--ref-teal);
+}
+.library-scholar-title .scholar-portrait img { width:100%; height:100%; object-fit:cover; }
+.library-scholar-title .scholar-building svg { width:1.5rem; height:1.5rem; }

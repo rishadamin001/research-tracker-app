@@ -27,7 +27,7 @@ export function ScholarDisciplines({ selected, choose }: { selected?: string; ch
   </div></section>;
 }
 
-export function ScholarLanding({ explore }: { explore: (item: Institution) => void }) {
+export function ScholarLanding({ explore, bookmark }: { explore: (item: Institution) => void; bookmark: (item: Institution) => React.ReactNode }) {
   const studyLabel=useStudyLabels();
   return <section className="scholar-browse"><h2>{studyLabel("Suggested institutions")}</h2><div className="scholar-featured">
     {institutions.map(({ tone, ...item }) => <article key={item.ror} className="panel scholar-feature">
@@ -35,7 +35,7 @@ export function ScholarLanding({ explore }: { explore: (item: Institution) => vo
       <div><h3>{item.name}</h3><p className="scholar-place"><MapPin size={14} aria-hidden="true" />{item.city}, {item.country}</p><InstitutionRank item={item}/>
         <button type="button" className="text-button" aria-label={'Explore institution ' + item.name} onClick={() => explore(item)}>
           Explore institution <ArrowRight size={15} aria-hidden="true" />
-        </button></div>
+        </button>{bookmark(item)}</div>
     </article>)}
   </div></section>;
 }
