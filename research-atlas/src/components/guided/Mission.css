@@ -1,0 +1,49 @@
+.mp { max-width:46rem; margin:auto; color:var(--ref-ink); font-size:1rem; line-height:1.65; padding-block:1rem; }
+.mp-bar,.mp-count,.mp-bar strong,.mp-map h3,.mp-map p { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
+.mp-context {display:flex; gap:.6rem; align-items:baseline; justify-content:space-between; flex-wrap:wrap; margin-block-start:1rem; color:var(--ref-muted)}
+.mp-context h2 {font:inherit; font-weight:600; max-width:100%; overflow-wrap:anywhere; margin:0}
+.mp-bar strong {margin-inline-end:auto}
+.mp-bar .button,.mp-bar .text-button {min-height:44px; white-space:normal; font-size:.92rem}
+.mp-count {justify-content:space-between; color:var(--ref-muted); font-size:.87rem; margin-top:1rem}
+.mp progress {accent-color:var(--ref-teal); width:100%; height:.6rem}
+.mp-main {display:grid; grid-template-columns:minmax(0,1fr); gap:1.1rem; margin-block:clamp(1rem,4vh,3rem); overflow-wrap:anywhere; align-content:start}
+.mp-main h1 {font-size:clamp(1.6rem,4vw,2.5rem); line-height:1.38; color:var(--ref-ink)}
+.mp-main p,.mp-main small,.mp-map small {color:var(--ref-muted); font-size:1em; margin:0; white-space:pre-line}
+.mp-main small,.mp-map small {font-size:.88rem}
+.mp-main textarea,.mp-main select {font-size:1rem; border-radius:1rem; padding:1rem; width:100%; background:var(--ref-panel); color:var(--ref-ink)}
+.mp-main blockquote,.mp-sample {margin:0; background:var(--ref-soft); border-radius:1rem; padding:1.25rem; color:var(--ref-teal)}
+.mp-sample svg {vertical-align:middle; margin-inline-end:.65rem}
+.mp-sample p {margin-top:.5rem}
+.mp .mp-main > p,.mp-sample strong,.mp-sample p {color:var(--ref-ink)}
+.mp-symbol {width:4.3rem; height:4.3rem; display:grid; place-items:center; background:var(--ref-soft); color:var(--ref-teal); border-radius:42% 58% 53% 47%/58% 48% 52% 42%; box-shadow:inset 0 -5px #17675f17,1.75rem -.5rem 0 -1.75rem #e8bf76}
+.mp-options {display:flex; flex-wrap:wrap; gap:.55rem}
+.mp-options:empty {display:none}
+.mp-option,.mp-row {display:flex; gap:.7rem; align-items:center; text-align:start; padding:1rem 1.2rem; background:var(--ref-panel); color:var(--ref-ink); min-height:48px; border:1px solid var(--ref-line); border-radius:1rem; font-weight:600; min-width:0; overflow-wrap:anywhere; box-shadow:var(--ref-shadow)}
+.mp-option svg {flex:none; color:var(--ref-teal)}
+.mp-option:is([aria-pressed=true],[aria-current=step]),.mp-row:hover,.mp-option:hover {border-color:var(--ref-teal); background:var(--ref-soft)}
+.mp-option[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--ref-teal)}
+.mp-row {display:grid;grid-template-columns:minmax(0,1fr)}
+.mp-bottom {position:sticky; bottom:0; background:var(--ref-canvas); padding:.7rem 0 max(.7rem,env(safe-area-inset-bottom)); border-top:1px solid var(--ref-line); z-index:1}
+.mp-bottom .button {margin-inline-start:auto}
+.mp-more {justify-content:space-between}
+.mp-map section {display:grid; gap:.55rem; border-inline-start:2px dashed var(--ref-line); padding:0 0 1rem 1rem; grid-template-columns:minmax(0,1fr)}
+.mp-map h3 {color:var(--ref-teal)}
+.mp-map small {margin-inline-start:auto}
+.mp :focus-visible {outline:3px solid var(--ref-teal);outline-offset:3px}
+.mp :is(button,textarea,select) {scroll-margin-block:8rem}
+@media(max-width:480px){.mp-context {display:flex; gap:.6rem; align-items:baseline; justify-content:space-between; flex-wrap:wrap; margin-block-start:1rem; color:var(--ref-muted)}
+.mp-context h2 {font:inherit; font-weight:600; max-width:100%; overflow-wrap:anywhere; margin:0}
+.mp-bar strong {width:100%}.mp-bar{justify-content:space-between}.mp-bottom .button{flex:1 1 9rem}.mp-option,.mp-row{padding:.75rem}}
+@media(max-height:520px){.mp-bottom{position:static}}
+@media(prefers-reduced-motion:no-preference){
+  .mp-main{animation:mp-in .19s ease-out}
+  .mp-option{transition:background-color .17s,border-color .17s}
+  @keyframes mp-in {from{transform:translateY(5px)}}
+}
+
+.mp-art{position:relative;width:min(22rem,100%);color:var(--ref-teal)}
+.mp-art>svg{display:block;width:100%}
+.mp-art .mp-symbol{position:absolute;top:7%;left:1%;height:85%;width:auto;aspect-ratio:1}
+.mp-option small{display:block;font-weight:400}
+.mp-main h1{margin:0}
+@media(max-width:480px){.mp{padding-block:.25rem}.mp-main{gap:.85rem}.mp-bar strong{width:auto}.mp-bar:first-child strong{font-size:0;gap:0}.mp-bar{gap:.4rem}.mp-context{margin-top:.5rem}.mp-count{margin-top:.6rem}.mp-bar button{padding-inline:.4rem}.mp-context h2{font-size:.9rem}}

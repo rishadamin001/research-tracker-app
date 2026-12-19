@@ -20,6 +20,8 @@ import { freshIdea, ideaJourney, ideaKey, ideaSummary, intents, readIdea, type I
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { AtlasCommands, type AtlasCommand } from './AtlasCommands';
 import { WorkspaceModeDialog, workspaceModes } from './WorkspaceModeDialog';
+import { MissionPlayer } from '../guided/MissionPlayer';
+import { forgetMission } from '@/lib/mission';
 import { MobileNavigation, MobileToolbarHelp, MobileToolbarMore } from './MobileNavigation';
 import { CircleAlert, LoaderCircle, FilePenLine } from 'lucide-react';
 import { resetTutorialProgress } from '@/components/onboarding/onboardingStorage';
@@ -198,6 +200,7 @@ export default function Atlas() {
     else go('overview');
   });
   const {bn,t,prefs,active:personalized}=guided.value;
+  const mission = policy.guided && view==='roadmap' && !!project && !prefs.tools;
   const styled=personalized||guided.editing||guided.value.enabled&&prefs.step>0;
   const displayTheme=styled?prefs.appearance:preferences.theme;
   const views = useToolViews(scope);
@@ -359,7 +362,7 @@ export default function Atlas() {
     };
     markDirty();
     setProjects(items => existing ? items.map(entry => entry.id === item.id ? { ...item, updatedAt: new Date().toISOString() } : entry) : [item, ...items]);
-    selectProject(item.id); finishGuidedCreation();
+    selectProject(item.id); guided.value.change({tools:false}); finishGuidedCreation();
     return undefined;
   }
 
@@ -388,7 +391,7 @@ export default function Atlas() {
     addCreatedProject(seedPaper ? addPaper(item.data,seedPaper) : item.data);
     setSeedPaper(undefined);
     setIdeaOpen(false);
-    setNotice('Project created. Review your provisional question or explore related papers from your roadmap.');
+    setNotice('');
     finishGuidedCreation();
     return undefined;
   }
@@ -529,6 +532,7 @@ export default function Atlas() {
       return;
     }
     markDirty();
+    forgetMission(item.id);
     saveDeskSourceFilters(item.id, defaultDeskSourceFilters);
     const remaining = projects.filter(record => record.id !== item.id);
     setRetained(records => retainDeletedProjectReferences(records, item, remaining));
@@ -601,7 +605,7 @@ export default function Atlas() {
     // Safari leaves pointer-activated buttons unfocused. Native dialogs restore the active opener.
     const opener = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[aria-haspopup="dialog"]') : null;
     if (opener && document.activeElement !== opener) opener.focus({ preventScroll: true });
-  }}  data-immersive={view === 'primer' && immersiveJourney} data-zen={inZen} data-writing-nav-collapsed={view === 'writing' && writingNavCollapsed} data-focus-accent={policy.focus ? focusDefaults(focus,project).accent : undefined} data-compact-results={policy.compact} data-theme={displayTheme} data-density={preferences.density} data-motion={preferences.motion}>
+  }}  data-immersive={mission || view === 'primer' && immersiveJourney} data-zen={inZen} data-writing-nav-collapsed={view === 'writing' && writingNavCollapsed} data-focus-accent={policy.focus ? focusDefaults(focus,project).accent : undefined} data-compact-results={policy.compact} data-theme={displayTheme} data-density={preferences.density} data-motion={preferences.motion}>
     <a className="skip" href="#main" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to workspace</a>
     <aside inert={storageOperation} className={`sidebar journey-sidebar ${mobile ? 'open' : ''}`}>
       <a href="#overview" className="brand" onClick={event => { event.preventDefault(); go('overview'); }}>
@@ -631,7 +635,7 @@ export default function Atlas() {
         <span className="topbar-spacer" aria-hidden="true" />
         <span className={`saved save-indicator ${saveState === 'Saved on this device' ? 'is-saved' : /^(Saving…|Opening)/.test(saveState) ? 'is-pending' : 'is-failed'}`} role="status" title={saveState}>
           {saveState === 'Saved on this device' ? <Check size={15} aria-hidden="true" /> : /^(Saving…|Opening)/.test(saveState) ? <LoaderCircle size={15} aria-hidden="true" /> : <CircleAlert size={17} aria-hidden="true" />}
-          <span className="visually-hidden">{saveState}</span>
+          {!mission&&<span className="visually-hidden">{saveState}</span>}
         </span>
         {isPhone && ready && policy.walkthroughs && hasSectionWalkthrough(view) && <MobileToolbarHelp onClick={() => main.current?.querySelector<HTMLButtonElement>('[data-section-walkthrough]')?.click()} />}
         {isPhone && (evidenceEditing || view === 'writing') && <MobileToolbarMore onClick={() => setMobileSheet('more')} />}
@@ -654,7 +658,7 @@ export default function Atlas() {
         <button id="workspace-create-menu" className="button secondary small desktop-new-project" aria-haspopup="dialog" aria-label="Creation options" onClick={() => setMobileSheet('new')}><Plus size={17} aria-hidden="true" /><ChevronDown size={14} aria-hidden="true" /></button>
         <button className="button small desktop-new-project" data-tour="new-project" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus size={16} />{t('New project')}</button>
       </header>
-      {isPhone && view !== 'writing' && !evidenceEditing && !(view === 'primer' && immersiveJourney) &&
+      {isPhone && !mission && view !== 'writing' && !evidenceEditing && !(view === 'primer' && immersiveJourney) &&
         <MobileNavigation active={primaryDestination(view)} navigate={go} openNew={() => setMobileSheet('new')} openMore={() => setMobileSheet('more')} />}
       <main data-page={view} id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
         {manuscriptEntry && <WritingLoadBoundary close={() => setManuscriptEntry(false)}><ManuscriptEntry projects={projects} close={() => setManuscriptEntry(false)}
@@ -708,13 +712,13 @@ export default function Atlas() {
           save={saveFocus} close={() => localProfile ? setProfileDialog(undefined) : saveFocus(emptyFocus)} />}
         {policy.walkthroughs && ready && !inZen && isPhone && view === 'writing' && project && <SectionWalkthrough
           key={'mobile-writing-help:' + tutorialEpoch} view="writing" automatic={false} compact externalTrigger />}
-        {policy.walkthroughs && ready && !inZen && !scholarRoute && view !== 'writing' && view !== 'overview' && <SectionWalkthrough key={'walkthrough:' + view + ':' + tutorialEpoch}
+        {policy.walkthroughs && ready && !inZen && !mission && !scholarRoute && view !== 'writing' && view !== 'overview' && <SectionWalkthrough key={'walkthrough:' + view + ':' + tutorialEpoch}
           view={view} automatic={policy.automaticTours} compact={view === 'roadmap'}
           onExampleSearch={view === 'paper-search' ? query => { setDiscoverySection('search'); go('paper-search', query); } : undefined} />}
         {!scholarRoute && ['paper-search', 'library'].includes(view) && <button type="button" className="text-button" aria-pressed={policy.compact} onClick={() => changePreferences({
           compactResults: !policy.compact,
         })}>Compact results</button>}
-        {ready && !inZen && view !== 'writing' && policy.contextual && <ContextualGuidance key={'hints:' + view} openLibrary={()=>go('library')}/>}
+        {ready && !inZen && !mission && view !== 'writing' && policy.contextual && <ContextualGuidance key={'hints:' + view} openLibrary={()=>go('library')}/>}
         {guided.editing && <Setup/>}
         {guided.warning && <p role="alert">{guided.warning}</p>}
         {notice && <div className="notice" role="status">{notice}<button className="icon-button" onClick={() => setNotice('')} aria-label="Dismiss notice"><X size={16} /></button></div>}
@@ -851,7 +855,12 @@ export default function Atlas() {
           onEditingChange={setOpenEdits}
         />}
         {view === 'history' && project && <><div className="page-heading"><div><span className="eyebrow">RESEARCH TRAIL</span><h1>Project history</h1><p>Inspect how questions, sources and decisions shaped this project.</p></div></div>{versions}<ProjectHistory project={project} /></>}
-        {view === 'roadmap' && project && context && <>
+        {mission && project && <MissionPlayer key={project.id} project={project} go={go} update={update}
+          saved={saveState==='Saved on this device' && !storageConflict && !recoveryRaw && !storageOperation}
+          tools={()=>guided.value.change({tools:true})} exit={()=>go('overview')}
+          rewards={preferences.questRewards!==false} celebrate={preferences.questCelebrations!==false} />}
+        {!mission && view === 'roadmap' && project && context && <>
+          {policy.guided && <button type="button" className="button secondary" onClick={()=>guided.value.change({tools:false})}><Compass size={18}/>{bn?'ধাপে ধাপে গবেষণায় ফিরুন':'Resume step by step'}</button>}
           <header className="refined-project">
             <div><h1>{project.title}</h1>{project.discipline && <p>{project.discipline}</p>}
               {(project.question || project.goal) && <p className="refined-objective">{project.question || project.goal}</p>}

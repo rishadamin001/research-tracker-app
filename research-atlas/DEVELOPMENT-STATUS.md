@@ -1,5 +1,11 @@
 # Research Atlas development status
 
+## Guided Explorer · release queue
+
+- #69 · 0.46.0, df2363a + fda1d6e. Personalization, appearance, Home, Journey and Idea Lab. Production setup and first-visit runs passed 8 desktop/mobile cases. Fixed the language button accessible name after a targeted scan. Verify final Actions, Pages metadata and live onboarding before calling this released.
+- 0.47.0 · codex/guided-missions. My Research opens a ten-stage player, with Research tools as an explicit remembered choice. Drafts never contribute to XP. Local checks passed 4 unit cases, 4 desktop/mobile mission and setup cases, 7 desktop tool regressions. Check the updated revision in CI. Next verify public mission persistence and complete localization testing.
+- Bangla remains a preview with English in advanced tools. No external language or student review yet. No changes to Android, the Play drafts or account infrastructure.
+
 ## PR #48 reconciliation · December 18
 
 Original Play draft at 7c3d649 (implementation 444687f) diverged from e6c466c by 2 unique and 85 behind. Keep the original branch and historical 0.32 screenshots. Reviewed all 26 paths.
