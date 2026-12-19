@@ -1,3 +1,4 @@
+import { openResearchTools } from './research-tools';
 import { test, expect } from '@playwright/test';
 
 test('Foundations is removed; external references navigate without popup tabs', async ({ page }) => {
@@ -8,7 +9,7 @@ test('Foundations is removed; external references navigate without popup tabs', 
   await page.getByLabel('Working title').fill('Link navigation check');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.getByRole('button', { name: 'Back to roadmap' }).click();
-  await page.getByRole('button',{name:'Research tools',exact:true}).click();
+  await openResearchTools(page);
   await page.getByRole('button', { name: /^Frame your question/ }).click();
   const link = page.getByRole('link', { name: 'Research perspectives', exact: true });
   await expect(link).not.toHaveAttribute('target', '_blank');
@@ -29,7 +30,7 @@ test('copy fallback reveals an address when clipboard access is unavailable', as
   await openProjectDialog(page);
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.getByRole('button', { name: 'Back to roadmap' }).click();
-  await page.getByRole('button',{name:'Research tools',exact:true}).click();
+  await openResearchTools(page);
   await page.getByRole('button', { name: /^Frame your question/ }).click();
   await page.getByRole('button', { name: 'Copy link: Research perspectives', exact: true }).click();
   await expect(page.getByLabel('Copy this address')).toHaveValue('https://www.open.edu/openlearn/mod/oucontent/view.php?id=48638');

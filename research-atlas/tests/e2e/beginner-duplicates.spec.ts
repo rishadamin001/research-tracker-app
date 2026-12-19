@@ -1,3 +1,4 @@
+import { openResearchTools } from './research-tools';
 import { expect, test } from '@playwright/test';
 import { createProject, paperSchema } from '../../src/lib/model';
 
@@ -14,7 +15,7 @@ test('beginner explores actual records before confirming transfer of an uncommit
   await projectDialog.getByLabel('Working title').fill('Unrelated project');
   await projectDialog.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.goto('/#roadmap');
-  await page.getByRole('button',{name:'Research tools',exact:true}).click();
+  await openResearchTools(page);
   await expect(page.getByRole('heading', { name: 'Unrelated project', exact: true })).toBeVisible();
   await page.goto('/#primer');
   const skip = page.getByRole('button', { name: 'Skip for now', exact: true });
@@ -59,7 +60,7 @@ test('beginner explores actual records before confirming transfer of an uncommit
   await expect(page).toHaveURL(/#roadmap$/);
   await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
   await page.reload();
-  await page.getByRole('button',{name:'Research tools',exact:true}).click();
+  await openResearchTools(page);
   await page.getByRole('button', { name: /^Frame your question/ }).click();
   await page.getByRole('button', { name: 'Question wording', exact: true }).click();
   await expect(page.getByLabel('Your research question')).toHaveValue('How do commuters choose spaces?');
@@ -78,7 +79,7 @@ test('duplicate merge is auditable and reversible in a project after reload', as
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({ name: 'fixture.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects: [project] })) });
   await page.getByRole('button', { name: 'Import as new copies' }).click();
   await page.getByRole('button', { name: 'Open roadmap', exact: true }).click();
-  await page.getByRole('button',{name:'Research tools',exact:true}).click();
+  await openResearchTools(page);
   await page.getByRole('button', { name: /^Screen your references/ }).click();
   await page.getByText('Exact DOI: Student housing evidence review').click();
   await page.getByRole('button', { name: 'Merge into A' }).click();

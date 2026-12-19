@@ -1,3 +1,4 @@
+import { openResearchTools } from './research-tools';
 import {test,expect} from '@playwright/test';
 import {createProject} from '../../src/lib/model';
 import {showBackups} from '../mobile-controls';
@@ -11,7 +12,7 @@ test('Research Quest keeps practice separate from saved work, awards once and fi
   await page.getByLabel('Import backup',{exact:true}).setInputFiles({name:'quest.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({schemaVersion:1,exportedAt:new Date().toISOString(),projects:[p]}))});
   await page.getByRole('button',{name:'Import as new copies'}).click();
   await page.getByRole('button',{name:'Open roadmap',exact:true}).click();
-  await page.getByRole('button',{name:'Research tools',exact:true}).click();
+  await openResearchTools(page);
   const capture=async(name:string)=>{
     if(process.env.ATLAS_CAPTURE)await page.screenshot({path:process.env.ATLAS_CAPTURE+'/'+info.project.name+'-'+name+'.png'});
   };
