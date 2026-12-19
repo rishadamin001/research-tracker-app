@@ -32,6 +32,6 @@
 .journey-shell .guided-compact-home .refined-feature strong{font-size:clamp(1.45rem,2.3vw,2.15rem)}
 .journey-shell .guided-compact-home .refined-feature small{font-size:.95rem;line-height:1.5;color:#e2f6fa}
 .journey-shell .guided-compact-home .refined-tile{min-height:64px}
-@media(max-width:650px){.journey-shell .guided-compact-home .refined-feature-copy{max-width:69%}.journey-shell .guided-language{font-size:.8rem;padding:.5rem}.journey-shell:lang(bn) .mobile-dock button{min-width:0;white-space:normal}.journey-shell:lang(bn) .mobile-dock{height:auto}}
+@media(max-width:650px){.journey-shell .guided-compact-home .refined-feature-copy{overflow-wrap:anywhere;max-width:100%}.journey-shell .guided-language{font-size:.8rem;padding:.5rem}.journey-shell:lang(bn) .mobile-dock button{min-width:0;white-space:normal}.journey-shell:lang(bn) .mobile-dock{height:auto}}
 @media(prefers-reduced-motion:reduce){.journey-shell[data-palette] *{transition-duration:0s!important;animation-duration:0s!important}}
 .journey-shell .atlas-dialog:has(.gw-body)>header button{display:none}

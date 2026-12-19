@@ -37,7 +37,8 @@ export function usePersonalization(scope:string,enabled:boolean,theme:GuidedPref
 export function Language(){
  const {prefs,bn,change,active}=useGuided();
  const [show,setShow]=useState(false);
- return <><button type="button" aria-label={bn?'ভাষা বদলান':'Change language'} className="button secondary guided-language" onClick={()=>setShow(true)}><Languages size={18}/><span>{bn?'বাংলা':prefs.language==='easy-en'?'EN':'EN + বাংলা'}</span></button>
+ const label=bn?'বাংলা':prefs.language==='easy-en'?'EN':'EN + বাংলা';
+ return <><button type="button" aria-label={(bn?'ভাষা বদলান':'Change language')+' · '+label} className="button secondary guided-language" onClick={()=>setShow(true)}><Languages size={18}/><span>{label}</span></button>
  {show&&<AtlasDialog sheet title={bn?'ভাষা বেছে নিন':'Choose a language'} onClose={()=>setShow(false)}>
   {(['easy-en','en-with-bn-help','bn'] as const).map((language,i)=><button key={language} className="button secondary guided-lang-choice" aria-pressed={language===prefs.language} onClick={()=>{change({language,...(!active?{status:'skipped'}:{})});setShow(false);}}>{['Easy English','English + বাংলা সাহায্য','বাংলা · পরীক্ষামূলক'][i]}</button>)}
   <p lang="bn">কিছু সরঞ্জাম ও নির্দেশনা এখনও ইংরেজিতে আছে। আপনার লেখা ও প্রকাশিত গবেষণাপত্রের ভাষা বদলাবে না।</p>

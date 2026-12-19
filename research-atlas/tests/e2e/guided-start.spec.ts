@@ -35,7 +35,7 @@ test('an optional study profile resumes in the right language without affecting 
   await btn('Resume setup').click();await expect(p.getByLabel('Search or enter a subject')).toHaveValue('Information Systems');
   await next();await capture(p,'experience');await btn('This is my first time.').click();await next();
   await btn('Just explore').click();await capture(p,'personalized-home');
-  await btn('Change language').click();await btn(/^বাংলা ·/).click();
+  await btn(/^Change language/).click();await btn(/^বাংলা ·/).click();
   await expect(p.locator('.journey-shell')).toHaveAttribute('lang','bn-BD');
   await capture(p,'bn-home');await p.reload();await expect(p.locator('.journey-shell')).toHaveAttribute('data-palette','blue');
   await setWorkspaceMode(p,'expert');
