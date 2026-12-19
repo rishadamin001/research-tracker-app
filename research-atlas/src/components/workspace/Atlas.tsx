@@ -790,7 +790,11 @@ export default function Atlas() {
           search={topic => go('paper-search', topic)} openPrivacy={() => go('privacy')} />
           : <section className="panel"><h1>My Profile</h1>{account.loading ? <p role="status">Checking your session…</p>
             : supabaseAccounts && <button className="button" aria-haspopup="dialog" onClick={() => setAccountOpen(true)}>Sign in to view profile</button>}</section>)}
-        {view === 'preferences' && <>{policy.guided&&<Personalize heading/>}<WorkspacePreferences value={{...preferences,theme:displayTheme}} onChange={patch=>{if(guided.value.enabled && patch.theme)guided.value.change({appearance:patch.theme,status:prefs.status==='new'?'skipped':prefs.status});else changePreferences(patch);}} onReplayTutorials={() => {
+        {view === 'preferences' && <>{policy.guided&&<Personalize heading/>}<WorkspacePreferences value={{...preferences,theme:displayTheme}} onChange={patch=>{if(guided.value.enabled && patch.theme){
+            const {theme,...other}=patch;
+            guided.value.change({appearance:theme,status:prefs.status==='new'?'skipped':prefs.status});
+            if(Object.keys(other).length)changePreferences(other);
+          }else changePreferences(patch);}} onReplayTutorials={() => {
           requestGuidedActivation(false);
           const saved = resetTutorialProgress();
           setTutorialEpoch(epoch => epoch + 1);
