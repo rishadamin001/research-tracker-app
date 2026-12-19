@@ -1,11 +1,16 @@
 # Research Atlas development status
 
-## Guided Explorer · release queue
+## Guided Explorer · published releases
 
-- #69 · 0.46.0 merged at a399258. [Pages 50473329597](https://github.com/rishadamin001/research-tracker-app/actions/runs/50473329597) passed. Verified the SHA and welcome flow, language switch and reload at 390 and 1440 px. PR checks had 675 browser passes and one skip.
-- #70 · 0.47.0 at 60f23ac, merged at 9f28f08 (679 browser passes and one skip). Firefox trace showed a transition during a pending save. Tests now wait for storage confirmation before opening Research tools. All three affected Firefox scenarios passed. The full four-browser job has 45 minutes to complete and upload artifacts. Ten-stage My Research, optional Research tools, revision-aware drafts and project-based XP. Next verify Pages run 50501765571, offline mission resumption and retained projects.
-- #71 · 0.48.0 at 8487a5a plus a tablet fix. Browser checks passed 683 cases with one skip before the tablet correction. An 820 px walkthrough caught split words. The cards now use the available panel width, and the plan echoes translated choices while preserving typed text. Retested the real build with desktop Chromium and WebKit, including simulated institution lookup failure. The dark filter accessibility test now follows Something specific → Search options and passed all four local browser targets. Contextual Bangla help, Academy, tour and study labels, discovery choices and planning. Initial build passed typecheck, lint, Pages packaging, 7 unit and 8 production browser cases. 240 viewport, palette, theme and language checks passed. The follow-up catalogue check passed all 4 cases, including the roadmap and conference filters. Production retest passed all 6 affected desktop/mobile cases. Next verify final Actions, deploy and check the exact public build.
-- Bangla remains a preview with English in secondary tools. No external terminology or student review yet. [Inventory and review guide](docs/GUIDED-EXPLORER-EXPERIENCE.md). No Android, Play draft or account infrastructure changes.
+- [0.46.0 · #69](https://github.com/rishadamin001/research-tracker-app/pull/69) · a399258663083d65d1a9589f16ab13b17f409b44 · [Pages](https://github.com/rishadamin001/research-tracker-app/actions/runs/50473329597) · 675 browser passes, 1 skip. Optional personalization and language preferences.
+- [0.47.0 · #70](https://github.com/rishadamin001/research-tracker-app/pull/70) · 9f28f085ea699c1f71cbbe02d5c55107825e9171 · [Pages](https://github.com/rishadamin001/research-tracker-app/actions/runs/50501765571) · 679 browser passes, 1 skip. Ten resumable missions, project tools and saved-progress protection.
+- [0.48.0 · #71](https://github.com/rishadamin001/research-tracker-app/pull/71) · 778108988f7c188c9221344f85b237054cc0a5bb · [Pages](https://github.com/rishadamin001/research-tracker-app/actions/runs/50505779780) · 683 browser passes, 1 skip. Bangla preview, study help, Academy and guided discovery.
+
+Verified public version and SHA on fresh 390 and 1440 px browser sessions for all three releases. Both mission builds restored the same draft after an offline reload. Final checks passed 10 server, 184 app, 13 Python and 4 synthetic-account browser cases. The skipped mobile test duplicates the desktop viewport sweep. Provider checks passed.
+
+- 240 responsive checks and 24 additional Journey cases passed. The 820 px tablet now shows full-width decisions beside the plan. No changes to Android, Play drafts or account infrastructure.
+- The public tablet walkthrough saved a controlled sample paper and transferred a Bangla question. Original text and the selected source survived reload. The captured 1440 × 1000 Focus and Manuscript Studio screens each matched 0.45.1 with zero different pixels. Initial JS transfer increased from 425,923 to 535,066 bytes.
+- Next finish residual English in advanced tools, recovery messages and account/reader details. Keep Bangla in preview pending independent terminology and student usability review. [Inventory and review guide](docs/GUIDED-EXPLORER-EXPERIENCE.md).
 
 ## PR #48 reconciliation · December 18
 
