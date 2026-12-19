@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { BarChart3, FileText } from 'lucide-react';
 import { External } from '@/components/shared/External';
 
@@ -9,11 +10,12 @@ const journalChecks = [
 ];
 
 export function ResearchGuideQuality() {
+  const studyLabel=useStudyLabels();
   return <section className="guide-chapter" aria-labelledby="guide-quality">
     <h2 id="guide-quality">Use rankings to shortlist, then check the evidence</h2>
     <p className="guide-intro">Rankings summarize a venue’s citation patterns or standing in a field. When choosing a paper, start with relevance and check whether its methods and results support the claim you want to cite.</p>
     <div className="guide-metric-grid">
-      <article className="guide-card"><span className="guide-icon"><BarChart3 size={23} aria-hidden="true" /></span><h3>Venue signals</h3><p>Look at subject fit, indexing, editorial policies, and the source and year of any rank. An ISSN identifies a publication. Indexing tells you where it is listed.</p></article>
+      <article className="guide-card"><span className="guide-icon"><BarChart3 size={23} aria-hidden="true" /></span><h3>{studyLabel("Venue signals")}</h3><p>Look at subject fit, indexing, editorial policies, and the source and year of any rank. An ISSN identifies a publication. Indexing tells you where it is listed.</p></article>
       <article className="guide-card"><span className="guide-icon"><FileText size={23} aria-hidden="true" /></span><h3>Paper evidence</h3><p>Look for clear methods, suitable comparisons, enough detail to inspect the work, and open data or code where appropriate. Check limitations, funding, and ethics disclosures.</p></article>
     </div>
     <ol className="guide-check-steps">

@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { Download } from 'lucide-react';
 import { download } from '@/lib/storage';
 import { StructuredDmp } from './StudyPlanning';
@@ -22,6 +23,7 @@ const analysisTemplate = [
 ].join('\n\n');
 
 export function DataWorkspace({ project, update, interfaceMode }: WorkspaceProps) {
+  const studyLabel=useStudyLabels();
   function exportRecords() {
     download('data-and-analysis.md', [
       `# ${project.title}`,
@@ -37,7 +39,7 @@ export function DataWorkspace({ project, update, interfaceMode }: WorkspaceProps
     <div>
       <StructuredDmp project={project} update={update} interfaceMode={interfaceMode} />
       <section className="panel">
-        <h2>Plan how to manage your research materials</h2>
+        <h2>{studyLabel("Plan how to manage your research materials")}</h2>
         <p>Record what you expect to collect or reuse, where it comes from, and how it can be kept and shared.</p>
         <button className="button secondary small" disabled={Boolean(project.dataPlan.trim())} onClick={() => update({ dataPlan: dataTemplate })}>
           Add planning prompts
@@ -45,10 +47,10 @@ export function DataWorkspace({ project, update, interfaceMode }: WorkspaceProps
         <WorkspaceNotesField label="Data management plan" value={project.dataPlan} onChange={dataPlan => update({ dataPlan })} placeholder="Describe the materials, access permissions, storage, backups, and retention." />
       </section>
       <section className="panel">
-        <h2>Document what you analyzed</h2>
+        <h2>{studyLabel("Document what you analyzed")}</h2>
         <p>Record the materials and methods you actually used, the results you observed, and any differences from your plan.</p>
         {project.analysis.trim() && <details>
-          <summary>Read the analysis plan from Methodology</summary>
+          <summary>{studyLabel("Read the analysis plan from Methodology")}</summary>
           <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{project.analysis}</p>
         </details>}
         <button className="button secondary small" disabled={Boolean(project.analysisRecord.trim())} onClick={() => update({ analysisRecord: analysisTemplate })}>
@@ -62,11 +64,11 @@ export function DataWorkspace({ project, update, interfaceMode }: WorkspaceProps
     </div>
     <aside>
       <section className="panel warm">
-        <h3>Work through an example</h3>
+        <h3>{studyLabel("Work through an example")}</h3>
         <p>A survey team records the consent restrictions, who can access responses, where the codebook is stored, and which version of the data was analyzed.</p>
         <p>Describe the storage and controls here. Keep participant identifiers, credentials, and raw confidential materials in storage approved for your project.</p>
         {project.ethics.trim() && <details>
-          <summary>Read your ethics notes</summary>
+          <summary>{studyLabel("Read your ethics notes")}</summary>
           <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{project.ethics}</p>
         </details>}
       </section>

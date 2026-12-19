@@ -80,6 +80,13 @@ test('My Research resumes a bilingual draft and awards only reviewed work',async
   await capture('mission-practice');
   await click('Research tools');
   await expect(page.locator('.refined-project')).toContainText('Library use after class');
+  await click(/^Change language/);
+  await click(/^বাংলা ·/);
+  const tabs=page.getByRole('navigation',{name:'প্রকল্পের কাজ'});
+  await expect(tabs.getByRole('button',{name:'প্রশ্ন',exact:true})).toBeVisible();
+  await expect(page.locator('.refined-project')).toContainText('Library use after class');
+  await click(/^ভাষা বদলান/);
+  await click('Easy English');
   await click('Resume step by step');
   await expect(page.getByText('Fictional example')).toBeVisible();
 });

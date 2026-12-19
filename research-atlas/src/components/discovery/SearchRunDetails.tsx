@@ -1,11 +1,13 @@
 'use client';
+import {useStudyLabels} from '@/components/guided/studyLabels';
 
 import { openAlexSearch, type SearchRun } from '@/lib/search-provenance';
 import { External } from '@/components/shared/External';
 
 export function SearchRunDetails({ run }: { run: SearchRun }) {
+  const studyLabel=useStudyLabels();
   return <details>
-    <summary>Search details</summary>
+    <summary>{studyLabel("Search details")}</summary>
     {run.userQuery !== run.executedQuery && <p>Entered query <code>{run.userQuery}</code></p>}
     <p>Executed query <code>{run.executedQuery}</code></p>
     <p>Provider filters {run.filters.length ? <code>{run.filters.join(', ')}</code> : 'None'}</p>

@@ -1,7 +1,8 @@
 import {test,expect,type Page} from '@playwright/test';
 import {setWorkspaceMode} from './workspace-mode';
 
-test.use({storageState:{cookies:[],origins:[]},reducedMotion:'reduce'});
+// Route the simulated directory outage through Playwright even on the installed production build.
+test.use({serviceWorkers:'block',storageState:{cookies:[],origins:[]},reducedMotion:'reduce'});
 async function capture(p:Page,name:string){
   await expect.poll(()=>p.evaluate(()=>Math.max(document.documentElement.scrollWidth-innerWidth,...Array.from(document.querySelectorAll('dialog[open]')).map(d=>d.scrollWidth-d.clientWidth)))).toBeLessThanOrEqual(1);
   if(process.env.ATLAS_CAPTURE)await p.screenshot({path:process.env.ATLAS_CAPTURE+'/'+p.viewportSize()?.width+'-'+name+'.png',animations:'disabled'});
@@ -27,6 +28,7 @@ test('an optional study profile resumes in the right language without affecting 
   await capture(p,'university');
   await p.getByRole('combobox').fill('Dhaka');
   await expect(p.getByText(/Directory unavailable/)).toBeVisible();
+  expect(requests).toBeGreaterThan(0);
   await p.getByRole('combobox').fill('');
   await p.getByRole('combobox').press('ArrowDown');await p.getByRole('combobox').press('Enter');
   await next();await capture(p,'area');await btn('Computer Science').click();await next();
@@ -44,4 +46,14 @@ test('an optional study profile resumes in the right language without affecting 
   await setWorkspaceMode(p,'guided');
   await expect(p.locator('.journey-shell')).toHaveAttribute('data-theme','dark');
   await expect(p.locator('.journey-shell')).toHaveAttribute('lang','bn-BD');
+
+  await p.setViewportSize({width:820,height:1180});
+  await p.goto('./#primer');
+  const option=btn(/^কম্পিউটার ও প্রকৌশল/);
+  await expect(option).toBeVisible();
+  expect(await option.evaluate(node=>node.getBoundingClientRect().width)).toBeGreaterThan(300);
+  await option.click();
+  await expect(p.locator('.atlas-journey-canvas')).toContainText('কম্পিউটার ও প্রকৌশল');
+  await expect(p.locator('.atlas-journey-canvas')).not.toContainText('Computing & engineering');
+  await capture(p,'bn-journey');
 });

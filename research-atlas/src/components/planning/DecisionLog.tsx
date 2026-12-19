@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { useState } from 'react';
 import { BookOpen, ClipboardList, FileSearch, FileText, PenLine, Workflow } from 'lucide-react';
 import { ChoiceCards, type AtlasOption } from '@/components/shared/ChoiceCards';
@@ -22,6 +23,7 @@ const reasons: Record<string,string[]> = {
 export function DecisionLog({ project, update, direct }: {
   project: Project; update: (patch: Partial<Project>) => void; direct: boolean;
 }) {
+  const studyLabel=useStudyLabels();
   const [category, setCategory] = useState('');
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
@@ -36,17 +38,17 @@ export function DecisionLog({ project, update, direct }: {
     update({ decisions: [...project.decisions.slice(-299), { at: new Date().toISOString(), note: note.trim() }] });
     setCategory(''); setNote(''); setReason(''); setEdited(false);
   }
-  return <details className="panel"><summary>Decision log</summary>
-    {!direct && <ChoiceCards label="What changed?" options={categories} selected={category ? [category] : []}
+  return <details className="panel"><summary>{studyLabel("Decision log")}</summary>
+    {!direct && <ChoiceCards studyOptions label="What changed?" options={categories} selected={category ? [category] : []}
       onChoose={value => {
         setCategory(value); setReason('');
         if (!edited) setNote(value === 'other' ? '' : categories.find(item => item.value === value)?.label ?? '');
       }} />}
-    {!direct && reasons[category] && <ChoiceCards label="Why did it change? (optional)"
+    {!direct && reasons[category] && <ChoiceCards studyOptions label="Why did it change? (optional)"
       options={reasons[category].map(value => ({ value, label:value }))} selected={reason ? [reason] : []} onChoose={chooseReason} />}
     {(direct || selected || edited) && <form className="decision-form" onSubmit={event => { event.preventDefault(); record(); }}>
-      <label className="field"><span>Decision and rationale</span><input value={note} onChange={event => { setEdited(true); setNote(event.target.value); }} maxLength={20000} /></label>
-      <button className="button secondary" disabled={!note.trim()}>Record decision</button>
+      <label className="field"><span>{studyLabel("Decision and rationale")}</span><input value={note} onChange={event => { setEdited(true); setNote(event.target.value); }} maxLength={20000} /></label>
+      <button className="button secondary" disabled={!note.trim()}>{studyLabel("Record decision")}</button>
     </form>}
     {project.decisions.length > 0 && <ol className="decision-log" aria-label="Recorded decisions">{[...project.decisions].reverse().map((entry,index) =>
       <li key={`${entry.at}-${index}`}><time dateTime={entry.at}>{new Date(entry.at).toLocaleString()}</time><p>{entry.note}</p></li>)}</ol>}

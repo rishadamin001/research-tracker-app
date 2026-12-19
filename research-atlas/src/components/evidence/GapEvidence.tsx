@@ -1,7 +1,9 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { claimReviewLabels, decisionLabels, evidenceLevelLabels } from '@/lib/evidence-ledger';
 import { type Paper } from '@/lib/model';
 
 export function GapEvidence({ papers }: { papers: Paper[] }) {
+  const studyLabel=useStudyLabels();
   const entries = papers.flatMap(paper => (paper.evidenceClaims ?? []).flatMap(claim => claim.gapRole === 'none' ? [] : [{ claim, paper }]));
   return <div className="evidence-ledger-gap">
     {(['supports', 'challenges'] as const).map(role => {
@@ -12,7 +14,7 @@ export function GapEvidence({ papers }: { papers: Paper[] }) {
           <strong>{claim.claimText}</strong>
           <div>{paper.title} · {evidenceLevelLabels[claim.evidenceLevel]} · {claim.locator}</div>
           <small>{claimReviewLabels[claim.reviewStatus]} · Screening: {decisionLabels[paper.decision]}</small>
-        </li>)}</ul> : <p>Link an entry from a paper’s evidence ledger.</p>}
+        </li>)}</ul> : <p>{studyLabel("Link an entry from a paper’s evidence ledger.")}</p>}
       </section>;
     })}
   </div>;

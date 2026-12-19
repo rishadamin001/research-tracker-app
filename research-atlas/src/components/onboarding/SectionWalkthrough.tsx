@@ -1,3 +1,4 @@
+import {useGuided} from '../guided/context';
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, CircleHelp, Compass, FileText, Filter, LibraryBig, Map, Search, Send } from 'lucide-react';
 import { hasTutorialOffer, readSectionTour, rememberTutorialOffer, writeSectionTour } from './onboardingStorage';
@@ -69,6 +70,7 @@ export function hasSectionWalkthrough(view: string) {
 export function SectionWalkthrough({ view, automatic, compact = false, externalTrigger = false, onExampleSearch }: {
   view: string; automatic: boolean; compact?: boolean; externalTrigger?: boolean; onExampleSearch?: (query: string) => void;
 }) {
+  const {bn,t}=useGuided();
   const section = sectionFor(view);
   const lesson = lessons[section as keyof typeof lessons];
   const progressKey = section === 'writing' ? 'writing-021' : section;
@@ -97,6 +99,7 @@ export function SectionWalkthrough({ view, automatic, compact = false, externalT
     return () => document.removeEventListener('keydown', dismiss);
   });
   if (!lesson) return null;
+  const label=bn?({Evidence:'প্রমাণ', 'Study planning':'গবেষণার পরিকল্পনা', Publishing:'প্রকাশনা'} as Record<string,string>)[lesson.title]??t(lesson.title):lesson.title;
   function start() {
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setEligible(false);
@@ -104,15 +107,15 @@ export function SectionWalkthrough({ view, automatic, compact = false, externalT
     setOpen(true);
   }
   return <>
-    <aside hidden={externalTrigger} className={'atlas-section-help' + (invite && !compact ? ' section-tour-invite' : '')} data-section={section} aria-label={lesson.title + ' walkthrough'}>
+    <aside hidden={externalTrigger} className={'atlas-section-help' + (invite && !compact ? ' section-tour-invite' : '')} data-section={section} aria-label={bn?label+' নির্দেশনা':label+' walkthrough'}>
       {invite && !compact && <div className="section-tour-intro"><Compass size={22} aria-hidden="true"/><div>
-        <strong>Get to know {lesson.title}</strong><p>Follow {lesson.steps.length} quick steps on this page.</p>
+        <strong>{bn?label+' চিনে নিন':'Get to know '+label}</strong><p>{bn?lesson.steps.length.toLocaleString('bn-BD')+'টি ছোট ধাপে শিখুন।':<>Follow {lesson.steps.length} quick steps on this page.</>}</p>
       </div></div>}
       <div className="button-row">
         <button type="button" data-section-walkthrough className={invite ? 'button small' : 'button secondary small'} aria-haspopup="dialog" ref={trigger} onClick={start}>
-          <CircleHelp size={17} aria-hidden="true"/>{state.status === 'completed' ? 'Replay section walkthrough' : section === 'overview' && compact ? 'Home tutorial' : 'Show me how on this page'}
+          <CircleHelp size={17} aria-hidden="true"/>{bn?(state.status==='completed'?'আবার দেখুন':section==='overview'?'শুরুর নির্দেশনা':'কীভাবে কাজ করে দেখুন'):state.status === 'completed' ? 'Replay section walkthrough' : section === 'overview' && compact ? 'Home tutorial' : 'Show me how on this page'}
         </button>
-        {invite && <button className="button secondary small" type="button" onClick={() => { setEligible(false); close('skipped'); }}>Skip this walkthrough</button>}
+        {invite && <button className="button secondary small" type="button" onClick={() => { setEligible(false); close('skipped'); }}>{bn?'এখন নয়':'Skip this walkthrough'}</button>}
       </div>
     </aside>
     {open && <TourSpotlight steps={lesson.steps.map(step => ({
@@ -120,7 +123,7 @@ export function SectionWalkthrough({ view, automatic, compact = false, externalT
       example: workedExamples[step.target],
       target: mobile && step.target === 'discover-filters' ? 'discover-mobile-filters'
         : mobile && step.target === 'workspace-mode' ? 'mobile-more' : step.target,
-    }))} sectionTitle={lesson.title} index={state.step}
+    }))} sectionTitle={label} index={state.step}
       onExampleSearch={onExampleSearch && (query => { record('completed'); setOpen(false); onExampleSearch(query); })} move={step => record('in-progress', step)}
       skip={() => close('skipped')} dismiss={() => close('in-progress')} finish={() => close('completed')} />}
   </>;

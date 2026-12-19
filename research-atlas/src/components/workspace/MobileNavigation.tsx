@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import {useGuided} from '../guided/context';
 import { CircleHelp, Compass, Ellipsis, LibraryBig, Plus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -51,7 +52,8 @@ export function MobileToolbarHelp({ onClick }: { onClick: () => void }) {
 }
 
 export function MobileToolbarMore({ onClick }: { onClick: () => void }) {
-  return <button type="button" className="mobile-help icon-button" aria-label="More" aria-haspopup="dialog" onClick={onClick}>
+  const studyLabel=useStudyLabels();
+  return <button type="button" className="mobile-help icon-button" aria-label={studyLabel("More")} aria-haspopup="dialog" onClick={onClick}>
     <Ellipsis size={21} aria-hidden="true" />
   </button>;
 }

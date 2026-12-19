@@ -1,9 +1,11 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { ArrowDownToLine, Plus } from 'lucide-react';
 import { csvCell } from '@/lib/model';
 import { download } from '@/lib/storage';
 import type { ToolProps } from './PlannerWorkbenchTypes';
 
 export function PlannerReview({ plan, patch }: ToolProps) {
+  const studyLabel=useStudyLabels();
   const rows = plan.reviewerResponses;
   const headings = ['Reviewer comment', 'Reply or action taken', 'Page, line or section'];
 
@@ -13,7 +15,7 @@ export function PlannerReview({ plan, patch }: ToolProps) {
   }
 
   return <section className="panel planner-tool" aria-labelledby="plan-replies">
-    <div className="section-heading"><h3 id="plan-replies">Reply to reviewers point by point</h3><button type="button" className="button secondary" disabled={!rows.length} onClick={exportReplies}><ArrowDownToLine size={16} aria-hidden="true" /> Export replies</button></div>
+    <div className="section-heading"><h3 id="plan-replies">{studyLabel("Reply to reviewers point by point")}</h3><button type="button" className="button secondary" disabled={!rows.length} onClick={exportReplies}><ArrowDownToLine size={16} aria-hidden="true" /> Export replies</button></div>
     <p>Use one row per comment. Explain what changed and give a page, line or section. If you disagree or a request is infeasible, explain the evidence or constraint courteously.</p>
     {!rows.length && <p className="muted">Add your first comment when the decision arrives.</p>}
     {rows.map((row, index) => <fieldset className="planner-response" key={row.id}>

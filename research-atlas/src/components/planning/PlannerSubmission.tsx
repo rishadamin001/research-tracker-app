@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { ArrowDownToLine } from 'lucide-react';
 import { submissionDraft, submissionFields } from '@/lib/research-plan';
 import { download } from '@/lib/storage';
@@ -5,8 +6,9 @@ import { External } from '@/components/shared/External';
 import type { ToolProps } from './PlannerWorkbenchTypes';
 
 export function PlannerSubmission({ title, plan, patch }: ToolProps & { title: string }) {
+  const studyLabel=useStudyLabels();
   return <section className="panel planner-tool" aria-labelledby="plan-submission">
-    <div className="section-heading"><h3 id="plan-submission">Prepare the submission pack</h3><button type="button" className="button secondary" onClick={() => download('submission-pack.md', submissionDraft(title, plan), 'text/markdown;charset=utf-8')}><ArrowDownToLine size={16} aria-hidden="true" /> Download pack</button></div>
+    <div className="section-heading"><h3 id="plan-submission">{studyLabel("Prepare the submission pack")}</h3><button type="button" className="button secondary" onClick={() => download('submission-pack.md', submissionDraft(title, plan), 'text/markdown;charset=utf-8')}><ArrowDownToLine size={16} aria-hidden="true" /> Download pack</button></div>
     <p>Open any document to start drafting. The download includes templates for unwritten items.</p>
     <div className="planner-fields">
       {submissionFields.map(item => <details key={item.id}>

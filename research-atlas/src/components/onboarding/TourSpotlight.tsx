@@ -1,3 +1,5 @@
+import {useGuided} from '../guided/context';
+import {tourCopy} from '../guided/TourBn';
 import { AtlasArtwork } from '@/components/workspace/AtlasArtwork';
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
@@ -15,13 +17,14 @@ const practiceQueries = [
 type PracticeQuery = (typeof practiceQueries)[number];
 
 function SearchPractice({ selected, choose }: { selected?: PracticeQuery; choose: (query: PracticeQuery) => void }) {
+  const {bn}=useGuided();
   return <div className="tour-practice">
-    <p>Which query would you try for a study of commuter students’ campus study spaces?</p>
-    <div role="group" aria-label="Example search queries">
+    <p>{bn?'দূর থেকে আসা শিক্ষার্থীরা ক্যাম্পাসে কোথায় পড়েন তা জানতে কোন শব্দগুলো দিয়ে খুঁজবেন?':'Which query would you try for a study of commuter students’ campus study spaces?'}</p>
+    <div role="group" aria-label={bn?'অনুসন্ধানের নমুনা':'Example search queries'}>
       {practiceQueries.map(row => <button type="button" key={row.query} className="button secondary"
         aria-pressed={selected === row} onClick={() => choose(row)}>{row.query}</button>)}
     </div>
-    {selected && <p role="status">{selected.reason}</p>}
+    {selected && <p role="status">{bn?(selected===practiceQueries[0]?'শুধু শিক্ষার্থী লিখলে নানা বিষয় আসবে। স্থান ও প্রসঙ্গ যোগ করুন।':'এখানে শিক্ষার্থীদের দল ও স্থান নির্দিষ্ট করা হয়েছে। ফল দেখে শব্দ বদলে নিন।'):selected.reason}</p>}
   </div>;
 }
 
@@ -57,7 +60,9 @@ export function TourSpotlight({ steps = tourSteps, sectionTitle, index, move, sk
   const card = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const fallback = useRef<HTMLParagraphElement>(null);
+  const {bn,help}=useGuided();
   const step: Step | undefined = steps[index];
+  const copy=step&&tourCopy(step.target);
   const [practiceQuery, setPracticeQuery] = useState<PracticeQuery>();
   const practiceStep = step?.target === 'discover-query' && onExampleSearch;
   useLayoutEffect(() => {
@@ -166,29 +171,30 @@ export function TourSpotlight({ steps = tourSteps, sectionTitle, index, move, sk
     <div aria-hidden="true" ref={ring} className="tour-target-ring" hidden/>
     <div aria-hidden="true" ref={arrow} className="tour-pointer" hidden><ArrowUp size={14}/></div>
     <section role="dialog" aria-modal="false" aria-labelledby={id + '-heading'} aria-describedby={id + '-copy'} className="tour-coach" data-practice={Boolean(practiceStep)} ref={card}>
-      <header><span>{step ? (sectionTitle ?? 'Workspace tour')+' · '+(index+1)+' of '+steps.length : 'Workspace tour complete'}</span><button className="icon-button" aria-label="Close tour" onClick={dismiss}><X size={18}/></button></header>
-      {sectionTitle && step && <progress className="tour-lesson-progress" aria-label="Tutorial steps" max={steps.length} value={index+1} />}
+      <header><span>{bn?(step?(sectionTitle??'কাজের নির্দেশনা')+' · '+(index+1).toLocaleString('bn-BD')+' / '+steps.length.toLocaleString('bn-BD'):'নির্দেশনা শেষ'):step ? (sectionTitle ?? 'Workspace tour')+' · '+(index+1)+' of '+steps.length : 'Workspace tour complete'}</span><button className="icon-button" aria-label={bn?'নির্দেশনা বন্ধ করুন':'Close tour'} onClick={dismiss}><X size={18}/></button></header>
+      {sectionTitle && step && <progress className="tour-lesson-progress" aria-label={bn?'শেখার ধাপ':'Tutorial steps'} max={steps.length} value={index+1} />}
       {step && <step.icon className="coach-icon" size={22}/>}
-      <h2 ref={heading} tabIndex={-1} id={id + '-heading'}>{step?.title ?? 'Ready to begin your research?'}</h2>
-      <p id={id + '-copy'}>{step?.text ?? 'Choose a starting point for your next step.'}</p>
+      <h2 ref={heading} tabIndex={-1} id={id + '-heading'}>{bn&&copy?copy[0]:step?.title ?? (bn?'গবেষণা শুরু করবেন?':'Ready to begin your research?')}</h2>
+      <p id={id + '-copy'}>{bn&&copy?copy[1]:step?.text ?? (bn?'শুরুর পথ বাছুন।':'Choose a starting point for your next step.')}</p>
+      {help&&copy&&<details lang="bn"><summary>বাংলা সাহায্য</summary><p>{copy[1]}</p></details>}
       {step?.example && <details key={step.target} className="tour-example">
-        <summary>Worked example</summary><AtlasArtwork kind={step.target.startsWith('discover') ? 'search' : 'academy'} /><p>{step.example}</p>
+        <summary>{bn?'উদাহরণ':'Worked example'}</summary><AtlasArtwork kind={step.target.startsWith('discover') ? 'search' : 'academy'} /><p>{bn&&copy?(copy[2]??'যেমন, শিক্ষার্থীদের পড়ার অভ্যাস নিয়ে কাজ করলে কারা, কোথায় ও কখন পড়েন তা আলাদা করে ভাবুন।'):step.example}</p>
       </details>}
       {practiceStep && <details className="tour-example">
         <summary>Try a search</summary><SearchPractice selected={practiceQuery} choose={setPracticeQuery} />
       </details>}
       {sectionTitle && step && <p ref={fallback} hidden className="muted">This control is out of view or unavailable. You can continue to the next step.</p>}
       {step ? <div key="step-actions" className="button-row">
-        {practiceStep && practiceQuery && <button type="button" className="button secondary tour-run-example" onClick={() => practiceStep(practiceQuery.query)}>Run example in Discover</button>}
-        <button className="button secondary" disabled={!index} onClick={()=>move(index-1)}><ArrowLeft size={15}/>Back</button><button className="button" onClick={()=>sectionTitle && index === steps.length - 1 ? finish() : move(index+1)}>{sectionTitle && index === steps.length - 1 ? 'Finish tour' : 'Next'}<ArrowRight size={15}/></button><button className="text-button" onClick={skip}>Skip tour</button></div>
-      : sectionTitle ? <button className="button" onClick={()=>finish()}>Finish tour</button> : <div key="completion-actions" className="tour-start-actions">
+        {practiceStep && practiceQuery && <button type="button" className="button secondary tour-run-example" onClick={() => practiceStep(practiceQuery.query)}>{bn?'উদাহরণটি দিয়ে খুঁজুন':'Run example in Discover'}</button>}
+        <button className="button secondary" disabled={!index} onClick={()=>move(index-1)}><ArrowLeft size={15}/>{bn?'পেছনে':'Back'}</button><button className="button" onClick={()=>sectionTitle && index === steps.length - 1 ? finish() : move(index+1)}>{sectionTitle && index === steps.length - 1 ? (bn?'শেষ করুন':'Finish tour') : (bn?'এগিয়ে যান':'Next')}<ArrowRight size={15}/></button><button className="text-button" onClick={skip}>{bn?'এখন নয়':'Skip tour'}</button></div>
+      : sectionTitle ? <button className="button" onClick={()=>finish()}>{bn?'শেষ করুন':'Finish tour'}</button> : <div key="completion-actions" className="tour-start-actions">
         <button type="button" className="button tour-start-primary" onClick={()=>finish('journey')}>
           <Compass size={18} aria-hidden="true" />
-          <span>Start guided research<small>Recommended for beginners</small></span>
+          <span>{bn?'ধাপে ধাপে শুরু করুন':'Start guided research'}<small>{bn?'নতুনদের জন্য':'Recommended for beginners'}</small></span>
         </button>
-        <button type="button" className="button secondary" onClick={()=>finish('idea')}><Lightbulb size={17} aria-hidden="true" />Shape my idea</button>
-        <button type="button" className="button secondary" onClick={()=>finish('papers')}><Search size={17} aria-hidden="true" />Find papers</button>
-        <button type="button" className="text-button" onClick={()=>finish()}>Finish tour</button>
+        <button type="button" className="button secondary" onClick={()=>finish('idea')}><Lightbulb size={17} aria-hidden="true" />{bn?'ধারণা গুছিয়ে নিন':'Shape my idea'}</button>
+        <button type="button" className="button secondary" onClick={()=>finish('papers')}><Search size={17} aria-hidden="true" />{bn?'গবেষণাপত্র খুঁজুন':'Find papers'}</button>
+        <button type="button" className="text-button" onClick={()=>finish()}>{bn?'শেষ করুন':'Finish tour'}</button>
       </div>}
     </section>
   </div>, host);

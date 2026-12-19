@@ -1,3 +1,6 @@
+import {lessons as missionLessons,reviewBn} from '../guided/MissionContent';
+import {useGuided} from '../guided/context';
+import {useStudyLabels,useStudyText} from '@/components/guided/studyLabels';
 import type { Stage } from '@/lib/model';
 
 const lessons: Partial<Record<Stage, { concept: string; example: string; task: string; check: string }>> = {
@@ -64,13 +67,19 @@ const lessons: Partial<Record<Stage, { concept: string; example: string; task: s
 };
 
 export function ContextGuide({ stage, expanded = false, label = 'Learn and check this step' }: { stage: Stage; expanded?: boolean; label?: string }) {
-  const lesson = lessons[stage];
+  const studyLabel=useStudyLabels();
+  const ui=useStudyText();
+  const {bn}=useGuided();
+  const lesson = bn ? {
+    concept:missionLessons[stage].concept[1], example:missionLessons[stage].example[1],
+    task:reviewBn[stage][0], check:reviewBn[stage][1],
+  } : lessons[stage];
   if (!lesson) return null;
   return <details className="panel" open={expanded}>
-    <summary>{label}</summary>
-    <p><strong>Understand.</strong> {lesson.concept}</p>
-    <p><strong>See.</strong> {lesson.example}</p>
-    <p><strong>Do.</strong> {lesson.task}</p>
-    <p><strong>Review.</strong> {lesson.check}</p>
+    <summary>{ui(label)}</summary>
+    <p><strong>{studyLabel("Understand.")}</strong> {lesson.concept}</p>
+    <p><strong>{studyLabel("See.")}</strong> {lesson.example}</p>
+    <p><strong>{studyLabel("Do.")}</strong> {lesson.task}</p>
+    <p><strong>{studyLabel("Review.")}</strong> {lesson.check}</p>
   </details>;
 }

@@ -1,3 +1,4 @@
+import {useGuided} from '../guided/context';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { type Paper } from '@/lib/model';
 import { PaperSearchError } from '@/lib/providers';
@@ -36,7 +37,10 @@ export function usePublicationSearch({ suggestedTopic, embedded, openProjects, p
   const [newIds, setNewIds] = useState<Set<string>>(new Set());
   const [latestPageIds, setLatestPageIds] = useState<Set<string> | null>(null);
   const [latestOnly, setLatestOnly] = useState(false);
-  const [pageNotice, setPageNotice] = useState('');
+  const {bn}=useGuided();
+  const [notices,setNotices]=useState({en:'',bn:''});
+  const pageNotice=bn?notices.bn:notices.en;
+  function setPageNotice(en:string,bn:string){setNotices({en,bn});}
   const [requestKind, setRequestKind] = useState<'search' | 'page' | null>(null);
   const busy = requestKind !== null;
   const [error, setError] = useState('');
@@ -61,10 +65,10 @@ export function usePublicationSearch({ suggestedTopic, embedded, openProjects, p
     controller.abort();
     setRequestKind(null);
     if (requestKind === 'page') {
-      setPageNotice('Page load canceled. You can request the same page again.');
+      setPageNotice('Page load canceled. You can request the same page again.', 'পাতা আনা বন্ধ হয়েছে। আবার চেষ্টা করতে পারেন।');
       resultNotice.current?.focus();
     } else {
-      setPageNotice(results ? 'Search canceled. Your previous results are still available.' : 'Search canceled.');
+      setPageNotice(results ? 'Search canceled. Your previous results are still available.' : 'Search canceled.', results?'অনুসন্ধান থেমেছে। আগের ফল আছে।':'অনুসন্ধান থেমেছে।');
       searchInput.current?.focus();
     }
   }
@@ -76,7 +80,7 @@ export function usePublicationSearch({ suggestedTopic, embedded, openProjects, p
     if (project && update && (searches.length < 1000 || searches.some(item => item.run?.id === run.id))) update({ searches: next, gapStatus: !run.error && project.gapStatus === 'idea' ? 'search underway' : project.gapStatus });
     if (!project) {
       setLocalSearches(next.slice(-50));
-      try { localStorage.setItem(searchHistoryKey, JSON.stringify(next.slice(-50).map(item => item.run))); } catch { notify('Search history could not be saved on this browser. Export the search log to keep a copy.'); }
+      try { localStorage.setItem(searchHistoryKey, JSON.stringify(next.slice(-50).map(item => item.run))); } catch { notify(bn?'অনুসন্ধানের তথ্য রাখা যায়নি। কপি রাখতে নামিয়ে নিন।':'Search history could not be saved on this browser. Export the search log to keep a copy.'); }
     }
   }
 
@@ -92,7 +96,7 @@ export function usePublicationSearch({ suggestedTopic, embedded, openProjects, p
     setRequestKind('search');
     setError('');
     setFailedRun(undefined);
-    setPageNotice('');
+    setPageNotice('', '');
 
     try {
       const { papers, run } = await runPublicationSearch(source, terms, fromYear, onlyOpen, controller.signal, options);
@@ -131,7 +135,7 @@ export function usePublicationSearch({ suggestedTopic, embedded, openProjects, p
     const controller = new AbortController();
     request.current = controller;
     setRequestKind('page'); setError(''); setFailedRun(undefined);
-    setPageNotice(`Loading page ${results.run.nextPage}. Your ${results.papers.length} existing papers remain available.`);
+    setPageNotice(`Loading page ${results.run.nextPage}. Your ${results.papers.length} existing papers remain available.`, 'পাতা '+results.run.nextPage+' আসছে। আগের '+results.papers.length+'টি লেখা আছে।');
     try {
       const next = await continuePublicationSearch(results.run, controller.signal);
       if (request.current !== controller || controller.signal.aborted) return;
@@ -139,12 +143,12 @@ export function usePublicationSearch({ suggestedTopic, embedded, openProjects, p
       const papers = [...results.papers, ...added.papers];
       setLatestPageIds(new Set(added.papers.map(paper => paper.id)));
       setLatestOnly(true);
-      setPageNotice(added.papers.length ? `Page ${results.run.nextPage} loaded: ${added.papers.length} new records added. ${papers.length} distinct provider records are now available.` : `Page ${results.run.nextPage} returned ${next.papers.length} records and no new provider records. Earlier results are preserved.${next.run.nextPage ? ' You can request the next page or refine the search.' : ''}`);
+      setPageNotice(added.papers.length ? `Page ${results.run.nextPage} loaded: ${added.papers.length} new records added. ${papers.length} distinct provider records are now available.` : `Page ${results.run.nextPage} returned ${next.papers.length} records and no new provider records. Earlier results are preserved.${next.run.nextPage ? ' You can request the next page or refine the search.' : ''}`, added.papers.length?'পাতা '+results.run.nextPage+' থেকে '+added.papers.length+'টি নতুন লেখা এসেছে। মোট '+papers.length+'টি আলাদা লেখা।':'এই পাতায় নতুন লেখা নেই। আগের ফল আছে।');
       setResults({ run: next.run, papers, seen: added.seen });
       recordRun(next.run);
     } catch (failure) {
       if (request.current !== controller || controller.signal.aborted) return;
-      setPageNotice(`Page ${results.run.nextPage} was not added. Your ${results.papers.length} earlier papers are still available. Review the error, then retry when ready.`);
+      setPageNotice(`Page ${results.run.nextPage} was not added. Your ${results.papers.length} earlier papers are still available. Review the error, then retry when ready.`, 'পাতা '+results.run.nextPage+' যোগ হয়নি। আগের '+results.papers.length+'টি লেখা আছে। পরে আবার চেষ্টা করুন।');
       setError(failure instanceof Error ? failure.message : 'Could not load this page. Earlier results are still available.');
       if (failure instanceof PaperSearchError && failure.run) { setFailedRun(failure.run); setResults({ ...results, run: failure.run }); recordRun(failure.run); }
     } finally {

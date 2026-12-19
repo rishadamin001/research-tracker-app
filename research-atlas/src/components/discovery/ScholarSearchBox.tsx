@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { Search, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { scholarSuggestions, type ScholarSuggestion, type ScholarMode } from '@/lib/scholars';
@@ -8,10 +9,11 @@ function Match({ text, query }: { text: string; query: string }) {
   return at < 0 ? text : <>{text.slice(0, at)}<mark>{text.slice(at, at + query.length)}</mark>{text.slice(at + query.length)}</>;
 }
 
-export function ScholarSearchBox({ mode, label, placeholder, query, change, submit, choose }: {
-  mode: ScholarMode; label: string; placeholder: string; query: string; change: (value: string) => void;
+export function ScholarSearchBox({ autoFocus, mode, label, placeholder, query, change, submit, choose }: {
+  autoFocus?:boolean; mode: ScholarMode; label: string; placeholder: string; query: string; change: (value: string) => void;
   submit: (event: FormEvent) => void; choose: (item: ScholarSuggestion) => void;
 }) {
+  const studyLabel=useStudyLabels();
   const box = useRef<HTMLInputElement>(null);
   const list = useId(), input = useId();
   const [open, setOpen] = useState(false);
@@ -35,7 +37,7 @@ export function ScholarSearchBox({ mode, label, placeholder, query, change, subm
       <label htmlFor={input}>{label}</label>
       <div className="scholar-input">
         <Search size={17} aria-hidden="true" />
-        <input id={input} ref={box} role="combobox" type="search" autoComplete="off" aria-autocomplete="list" aria-expanded={shown}
+        <input autoFocus={autoFocus} id={input} ref={box} role="combobox" type="search" autoComplete="off" aria-autocomplete="list" aria-expanded={shown}
           aria-controls={shown ? list : undefined} aria-activedescendant={shown && choices[active] ? list + '-' + active : undefined}
           placeholder={placeholder} value={query} required minLength={2} maxLength={150}
           onFocus={() => setOpen(true)} onChange={event => { setActive(-1); setOpen(true); change(event.target.value); }}
@@ -59,6 +61,6 @@ export function ScholarSearchBox({ mode, label, placeholder, query, change, subm
         {task.pending ? 'Finding suggestions…' : task.error || (task.data ? choices.length ? choices.length + ' suggestions' : 'No suggestions. Try a full search.' : '')}
       </span>}
     </div>
-    <button type="submit" className="button">Search</button>
+    <button type="submit" className="button">{studyLabel("Search")}</button>
   </form>;
 }

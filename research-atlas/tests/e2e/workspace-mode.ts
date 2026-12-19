@@ -13,7 +13,7 @@ export async function setWorkspaceMode(page: Page, mode: 'guided' | 'expert', sk
     await page.getByRole('button', { name: /^(More|আরও)$/ }).click();
     await page.getByRole('dialog', { name: /^(More|আরও)$/ }).locator('[data-tour="workspace-mode"]').click();
   } else await activeMode(page).click();
-  await page.getByRole('dialog', { name: 'Choose a workspace' })
+  await page.getByRole('dialog', { name: /^(Choose a workspace|কাজের ধরন বেছে নিন)$/ })
     .getByRole('button', { name: mode === 'expert' ? 'Focus Studio' : 'Guided Explorer', exact: true }).click();
   if (mode === 'expert' && skipSetup) {
     const skip = page.getByRole('button', { name: 'Skip for now', exact: true });

@@ -31,8 +31,10 @@ test('dark filter drawer keeps its field labels readable', async ({ page }) => {
   await page.goto('/#preferences');
   await page.getByLabel('Color theme').selectOption('dark');
   await page.goto('/#paper-search');
-  await page.getByRole('button', { name: /^Filters/ }).click();
-  const panel = page.getByRole('dialog', { name: 'Filters', exact: true });
+  await expect(page.locator('.journey-shell')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Something specific', exact: true }).click();
+  await page.getByRole('button', { name: /^Search options/ }).click();
+  const panel = page.getByRole('dialog', { name: 'Search options', exact: true });
   await expect(panel.getByLabel('Document type')).toBeVisible();
   // Check the rendered colors after the drawer's entrance animation settles.
   await panel.evaluate(async drawer => {
