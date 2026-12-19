@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { useRef, useState } from 'react';
 import { z } from 'zod';
 import { useDeviceSetting } from '../shared/useDeviceSetting';
@@ -7,6 +8,7 @@ const highlights = z.array(z.object({
 })).max(100);
 
 export function ReaderHighlights({ text, storageKey, split }: { text: string; storageKey: string; split: boolean }) {
+  const studyLabel=useStudyLabels();
   const ref = useRef<HTMLParagraphElement>(null);
   const [items, save, error] = useDeviceSetting(storageKey, highlights, []);
   const [message, report] = useState('');
@@ -37,16 +39,16 @@ export function ReaderHighlights({ text, storageKey, split }: { text: string; st
     cursor = item.end;
     return <span key={item.start}>{before}<mark>{item.quote}</mark></span>;
   });
-  return <details className="atlas-tools" open={split || undefined}><summary>Page text</summary>
+  return <details className="atlas-tools" open={split || undefined}><summary>{studyLabel("Page text")}</summary>
     <p className="atlas-reader-text" ref={ref}>{parts}{text.slice(cursor)}</p>
-    <button className="button secondary" onMouseDown={e => e.preventDefault()} onClick={mark} disabled={items.length >= 100}>Highlight selection</button>
+    <button className="button secondary" onMouseDown={e => e.preventDefault()} onClick={mark} disabled={items.length >= 100}>{studyLabel("Highlight selection")}</button>
     <p role="status">{error || message}</p>
     {items.map(item => <article key={item.start}><q>{item.quote}</q>
       {item.start === selected ? <>
-        <label className="field">Annotation<textarea value={note} maxLength={1500} onChange={e => edit(e.target.value)} /></label>
-        <button className="button" onClick={() => { if (save(items.map(i => i === item ? {...i,note} : i))) select(undefined); }}>Save annotation</button>
-      </> : <><p>{item.note}</p><button className="text-button" onClick={() => {select(item.start); edit(item.note);}}>Annotate</button></>}
-      <button className="text-button" onClick={() => { if (save(items.filter(i => i !== item))) report('Highlight removed.'); }}>Remove highlight</button>
+        <label className="field">{studyLabel("Annotation")}<textarea value={note} maxLength={1500} onChange={e => edit(e.target.value)} /></label>
+        <button className="button" onClick={() => { if (save(items.map(i => i === item ? {...i,note} : i))) select(undefined); }}>{studyLabel("Save annotation")}</button>
+      </> : <><p>{item.note}</p><button className="text-button" onClick={() => {select(item.start); edit(item.note);}}>{studyLabel("Annotate")}</button></>}
+      <button className="text-button" onClick={() => { if (save(items.filter(i => i !== item))) report('Highlight removed.'); }}>{studyLabel("Remove highlight")}</button>
     </article>)}
   </details>;
 }

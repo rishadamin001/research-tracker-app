@@ -1,3 +1,4 @@
+import {useGuided} from '../guided/context';
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { backupLimitBytes, parseBackupFile, type BackupManifest, type ImportedBackup } from '@/lib/backup';
 import { createEncryptedBackup, encryptedBackupExtension, encryptedBackupLimitBytes, encryptedBackupMimeType, hasEncryptedBackupMarker, openEncryptedBackup, readEncryptedBackupFile } from '@/lib/encrypted-backup';
@@ -36,6 +37,7 @@ function downloadEncryptedBackup(bytes: Uint8Array<ArrayBuffer>) {
 }
 
 export function EncryptedBackupTools({ projects, retained, preferences, ready, onReadyToImport, onBackupStarted, onClearImport }: Props) {
+  const {bn,t}=useGuided();
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const passphrase = useRef<HTMLInputElement>(null);
@@ -187,34 +189,34 @@ export function EncryptedBackupTools({ projects, retained, preferences, ready, o
   const exporting = prompt?.action === 'export';
   const verifying = prompt?.action === 'verify';
   return <>
-    <p className="muted">Encryption protects the downloaded file. Your working projects are stored separately in this browser.</p>
+    <p className="muted">{t("Encryption protects the downloaded file. Your working projects are stored separately in this browser.")}</p>
     <div className="button-row">
       <button type="button" className="button secondary" aria-haspopup="dialog" disabled={!ready || busy || !cryptoAvailable} onClick={event => {
         if (operation.current) return;
         setFeedback(null);
         openPrompt({ action: 'export' }, event.currentTarget);
-      }}>Download encrypted backup</button>
-      <label className="button secondary upload">Verify backup<input type="file" disabled={!ready || busy} accept={`.json,application/json,${encryptedBackupExtension},${encryptedBackupMimeType}`} onChange={event => void readFile(event, 'verify')} /></label>
-      <label className="button secondary upload">Import encrypted backup<input type="file" disabled={!ready || busy || !cryptoAvailable} accept={`${encryptedBackupExtension},${encryptedBackupMimeType}`} onChange={event => void readFile(event, 'import')} /></label>
+      }}>{t("Download encrypted backup")}</button>
+      <label className="button secondary upload">{t("Verify backup")}<input type="file" disabled={!ready || busy} accept={`.json,application/json,${encryptedBackupExtension},${encryptedBackupMimeType}`} onChange={event => void readFile(event, 'verify')} /></label>
+      <label className="button secondary upload">{t("Import encrypted backup")}<input type="file" disabled={!ready || busy || !cryptoAvailable} accept={`${encryptedBackupExtension},${encryptedBackupMimeType}`} onChange={event => void readFile(event, 'import')} /></label>
     </div>
-    {!cryptoAvailable && <p className="muted">Encrypted backups require Web Crypto. Open Research Atlas over HTTPS or on localhost.</p>}
-    {busy && !prompt && <div className="button-row"><p role="status">Checking backup file…</p><button type="button" className="text-button" onClick={cancelOperation}>Cancel backup check</button></div>}
+    {!cryptoAvailable && <p className="muted">{t("Encrypted backups require Web Crypto. Open Research Atlas over HTTPS or on localhost.")}</p>}
+    {busy && !prompt && <div className="button-row"><p role="status">{t("Checking backup file…")}</p><button type="button" className="text-button" onClick={cancelOperation}>{t("Cancel backup check")}</button></div>}
     {feedback?.kind === 'checked' ? <div className="recommendation" role="status">
-      <h3>Backup checked</h3>
-      <p>Backup v{feedback.manifest.backupVersion} · {feedback.manifest.projectCount} projects · {feedback.manifest.paperCount + (feedback.manifest.retainedReferenceCount ?? 0)} references · {feedback.manifest.notebookNoteCount} notebook notes.</p>
-      <p>{feedback.encrypted ? 'The file unlocked and its checksum matched.' : feedback.manifest.integrity === 'verified' ? 'The file was readable and its checksum matched.' : 'The file was readable. This older format did not record a checksum.'} Your projects have not changed.</p>
-    </div> : feedback && <p className={feedback.kind === 'error' ? 'error' : 'muted'} role={feedback.kind === 'error' ? 'alert' : 'status'}>{feedback.text}</p>}
+      <h3>{t("Backup checked")}</h3>
+      <p>{bn?<>ব্যাকআপ {feedback.manifest.backupVersion} · প্রকল্প {feedback.manifest.projectCount.toLocaleString('bn-BD')} · তথ্যসূত্র {(feedback.manifest.paperCount+(feedback.manifest.retainedReferenceCount??0)).toLocaleString('bn-BD')} · নোট {feedback.manifest.notebookNoteCount.toLocaleString('bn-BD')}</>:<>Backup v{feedback.manifest.backupVersion} · {feedback.manifest.projectCount} projects · {feedback.manifest.paperCount + (feedback.manifest.retainedReferenceCount ?? 0)} references · {feedback.manifest.notebookNoteCount} notebook notes.</>}</p>
+      <p>{bn?<>{feedback.encrypted?'ফাইলটি খোলা গেছে ও যাচাইসংখ্যা মিলেছে।':feedback.manifest.integrity==='verified'?'ফাইলটি পড়া গেছে ও যাচাইসংখ্যা মিলেছে।':'ফাইলটি পড়া গেছে। পুরোনো ফাইলে যাচাইসংখ্যা রাখা হয়নি।'} আপনার প্রকল্প বদলায়নি।</>:<>{feedback.encrypted ? 'The file unlocked and its checksum matched.' : feedback.manifest.integrity === 'verified' ? 'The file was readable and its checksum matched.' : 'The file was readable. This older format did not record a checksum.'} Your projects have not changed.</>}</p>
+    </div> : feedback && <p className={feedback.kind === 'error' ? 'error' : 'muted'} role={feedback.kind === 'error' ? 'alert' : 'status'}>{t(feedback.text)}</p>}
     <dialog ref={dialog} className="journey-dialog" aria-labelledby={`${id}-title`} aria-describedby={`${id}-hint`} onCancel={event => { event.preventDefault(); cancelOperation(); }}>
       <form onSubmit={event => void submitPassphrase(event)}>
-        <h2 id={`${id}-title`}>{exporting ? 'Encrypt a backup' : verifying ? 'Verify an encrypted backup' : 'Unlock a backup for import'}</h2>
-        <p id={`${id}-hint`}>{exporting ? 'Choose a passphrase you can keep safe. You need it to open the downloaded file.' : verifying ? 'Enter the passphrase to check this file. Verification leaves your projects unchanged.' : 'Enter the passphrase to preview the projects before importing.'}</p>
-        <label className="field"><span>Passphrase</span><input ref={passphrase} type="password" autoComplete={exporting ? 'new-password' : 'off'} maxLength={1024} readOnly={busy && Boolean(prompt)} required /></label>
-        {exporting && <label className="field"><span>Confirm passphrase</span><input ref={confirmation} type="password" autoComplete="new-password" maxLength={1024} readOnly={busy} required /></label>}
-        {dialogError && <p className="error" role="alert">{dialogError}</p>}
-        {busy && prompt && <p role="status">{exporting ? 'Encrypting backup…' : 'Unlocking backup…'}</p>}
+        <h2 id={`${id}-title`}>{t(exporting ? 'Encrypt a backup' : verifying ? 'Verify an encrypted backup' : 'Unlock a backup for import')}</h2>
+        <p id={`${id}-hint`}>{t(exporting ? 'Choose a passphrase you can keep safe. You need it to open the downloaded file.' : verifying ? 'Enter the passphrase to check this file. Verification leaves your projects unchanged.' : 'Enter the passphrase to preview the projects before importing.')}</p>
+        <label className="field"><span>{t("Passphrase")}</span><input ref={passphrase} type="password" autoComplete={exporting ? 'new-password' : 'off'} maxLength={1024} readOnly={busy && Boolean(prompt)} required /></label>
+        {exporting && <label className="field"><span>{t("Confirm passphrase")}</span><input ref={confirmation} type="password" autoComplete="new-password" maxLength={1024} readOnly={busy} required /></label>}
+        {dialogError && <p className="error" role="alert">{t(dialogError)}</p>}
+        {busy && prompt && <p role="status">{t(exporting ? 'Encrypting backup…' : 'Unlocking backup…')}</p>}
         <div className="button-row">
-          <button type="submit" className="button" disabled={busy}>{exporting ? 'Encrypt and download' : verifying ? 'Unlock and verify' : 'Unlock and preview'}</button>
-          <button type="button" className="button secondary" onClick={cancelOperation}>Cancel</button>
+          <button type="submit" className="button" disabled={busy}>{t(exporting ? 'Encrypt and download' : verifying ? 'Unlock and verify' : 'Unlock and preview')}</button>
+          <button type="button" className="button secondary" onClick={cancelOperation}>{t("Cancel")}</button>
         </div>
       </form>
     </dialog>

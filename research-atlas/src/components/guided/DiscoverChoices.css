@@ -1,0 +1,12 @@
+.gd-choices { container: discover / inline-size }
+.gd-choices > div { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.7rem; margin:1rem 0 }
+.gd-choices button { display:flex; flex-direction:column; gap:.8rem; align-items:start; padding:1rem; color:var(--ref-ink); background:var(--ref-panel); border:1px solid var(--ref-line); border-radius:1rem; font-weight:650; line-height:1.55; text-align:start; overflow-wrap:anywhere }
+.gd-choices button:is(:hover,:focus-visible) {border-color:var(--ref-teal); background:var(--ref-soft)}
+.gd-choices svg { flex:none; width:2.6rem; height:2.6rem; padding:.6rem; border-radius:.8rem; color:var(--ref-teal); background:var(--ref-soft) }
+.gd-choices button:nth-child(even) svg {color:var(--ref-violet);background:var(--ref-lavender)}
+.gd-examples { display:flex; gap:.25rem .9rem; align-items:center; flex-wrap:wrap; margin-block:.5rem }
+.gd-examples button { text-align:start; min-height:44px; overflow-wrap:anywhere }
+@container discover (max-width:44rem){
+ .gd-choices > div { grid-template-columns:minmax(0,1fr) }
+ .gd-choices button { flex-direction:row; align-items:center; padding:.65rem }
+}

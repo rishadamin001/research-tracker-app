@@ -1,14 +1,16 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { type ResearchPlan, budgetCurrencies, budgetItems } from '@/lib/research-plan';
 import type { ToolProps } from './PlannerWorkbenchTypes';
 
 export function PlannerBudget({ plan, patch }: ToolProps) {
+  const studyLabel=useStudyLabels();
   const entered = Object.values(plan.budget).filter(amount => amount !== undefined);
   const total = entered.reduce((sum, amount) => sum + Math.round(amount * 100), 0) / 100;
   const displayTotal = new Intl.NumberFormat(undefined, { style: 'currency', currency: plan.currency, currencyDisplay: 'code' }).format(total);
   return <section className="panel planner-tool" aria-labelledby="plan-budget">
-    <h3 id="plan-budget">Price the project before you commit</h3>
+    <h3 id="plan-budget">{studyLabel("Price the project before you commit")}</h3>
     <p>Reading access, publishing and conference costs are separate. Check the library, the publisher’s routes and waivers, and the organizer’s registration terms before setting your estimates.</p>
-    <label className="field planner-currency"><span>Budget currency</span><select value={plan.currency} onChange={event => patch({ currency: event.target.value as ResearchPlan['currency'] })}>
+    <label className="field planner-currency"><span>{studyLabel("Budget currency")}</span><select value={plan.currency} onChange={event => patch({ currency: event.target.value as ResearchPlan['currency'] })}>
       {budgetCurrencies.map(currency => <option key={currency}>{currency}</option>)}
     </select></label>
     <p className="muted">Use one currency for all entries. Convert existing figures yourself if you change currency. Enter 0 for a confirmed zero cost and leave unpriced items blank.</p>

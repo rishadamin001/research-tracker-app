@@ -1,6 +1,8 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import type { Scholar } from '@/lib/scholars';
 
 export function ScholarActivity({ activity }: { activity: NonNullable<Scholar['activity']> }) {
+  const studyLabel=useStudyLabels();
   return <div className="scholar-activity">
     {(['publications', 'citations'] as const).map(metric => {
       const data = activity.filter(row => row[metric] != null).sort((a, b) => a.year - b.year);
@@ -17,7 +19,7 @@ export function ScholarActivity({ activity }: { activity: NonNullable<Scholar['a
               {index % labelStep === 0 && <text x={Math.max(25, Math.min(615, (index + .5) * step))} y={127} textAnchor="middle">{row.year}</text>}</g>;
           })}
         </svg>
-        <details><summary>View yearly values</summary><dl className="scholar-year-counts">
+        <details><summary>{studyLabel("View yearly values")}</summary><dl className="scholar-year-counts">
           {data.map(row => <div key={row.year}><dt>{row.year}</dt><dd>{row[metric]!.toLocaleString()}</dd></div>)}
         </dl></details>
       </section>;

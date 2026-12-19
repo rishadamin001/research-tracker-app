@@ -1,3 +1,4 @@
+import {useGuided} from '@/components/guided/context';
 import { useState } from 'react';
 
 const publisherMarks = new Map([
@@ -18,17 +19,18 @@ const publisherInitials = new Map([
 ]);
 
 export function PublicationIdentity({ title, publisher, type, relationship }: { title: string; publisher?: string; type?: string; relationship?: string }) {
+  const {bn}=useGuided();
   const [failedAsset, setFailedAsset] = useState<string>();
   const name = publisher?.normalize('NFKC').toLowerCase().replace(/[.,]/g, '').trim().replace(/\s+/g, ' ') ?? '';
   const asset = publisherMarks.get(name);
   const initials = publisherInitials.get(name) ?? (publisher && /^[A-Z\d]{2,7}$/.test(publisher) ? publisher :
     (publisher || title).trim().split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase());
-  const venueLabel = type === 'journal' ? 'Journal' : type === 'conference' ? 'Conference' : type === 'repository' ? 'Repository' : 'Publication venue';
+  const venueLabel = type === 'journal' ? (bn?'জার্নাল':'Journal') : type === 'conference' ? (bn?'সম্মেলন':'Conference') : type === 'repository' ? (bn?'সংগ্রহশালা':'Repository') : (bn?'প্রকাশনার স্থান':'Publication venue');
   return <div className="publication-identity">
     <span className="publication-mark" aria-hidden="true">
       {asset && asset !== failedAsset ? <img src={`${import.meta.env.BASE_URL}publisher-marks/${asset}`} loading="lazy" alt="" onError={() => setFailedAsset(asset)} /> : initials || '•'}
     </span>
-    <span>{!relationship && <small>{venueLabel}</small>}<strong>{title || 'Venue not supplied'}</strong>
-      <small>{publisher || 'Publisher not supplied'}{relationship && ` · ${relationship}`}</small></span>
+    <span>{!relationship && <small>{venueLabel}</small>}<strong>{title || (bn?'প্রকাশনার স্থান অজানা':'Venue not supplied')}</strong>
+      <small>{publisher || (bn?'প্রকাশক অজানা':'Publisher not supplied')}{relationship && ` · ${relationship}`}</small></span>
   </div>;
 }

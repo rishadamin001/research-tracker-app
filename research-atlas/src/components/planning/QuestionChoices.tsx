@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { useState } from 'react';
 import { ChoiceCards } from '@/components/shared/ChoiceCards';
 import { PlanningTextField } from './PlanningTextField';
@@ -9,6 +10,7 @@ const objectiveOptions = [
 ];
 
 export function ObjectiveChoices({ project, apply }: { project: Project; apply: (value: string) => void }) {
+  const studyLabel=useStudyLabels();
   const [custom, setCustom] = useState('');
   const [editing, edit] = useState<number>();
   const items = project.objectives ? project.objectives.split('\n') : [];
@@ -34,13 +36,13 @@ export function ObjectiveChoices({ project, apply }: { project: Project; apply: 
       {editing === index ? <label className="field"><span>Objective {index + 1}</span><input value={item} maxLength={20000} onChange={event => save(items.map((entry, i) => i === index ? event.target.value : entry))} /></label> : <p>{item || 'Blank line'}</p>}
       <div className="button-row">
         <button type="button" className="text-button" aria-label={`${editing === index ? 'Done' : 'Edit'} objective ${index + 1}`} onClick={() => edit(editing === index ? undefined : index)}>{editing === index ? 'Done' : 'Edit'}</button>
-        <button type="button" className="text-button" aria-label={`Move up objective ${index + 1}`} disabled={index === 0} onClick={() => move(index, -1)}>Move up</button>
-        <button type="button" className="text-button" aria-label={`Move down objective ${index + 1}`} disabled={index === items.length - 1} onClick={() => move(index, 1)}>Move down</button>
-        <button type="button" className="text-button" aria-label={`Remove objective ${index + 1}`} onClick={() => { edit(undefined); save(items.filter((_, i) => i !== index)); }}>Remove</button>
+        <button type="button" className="text-button" aria-label={`Move up objective ${index + 1}`} disabled={index === 0} onClick={() => move(index, -1)}>{studyLabel("Move up")}</button>
+        <button type="button" className="text-button" aria-label={`Move down objective ${index + 1}`} disabled={index === items.length - 1} onClick={() => move(index, 1)}>{studyLabel("Move down")}</button>
+        <button type="button" className="text-button" aria-label={`Remove objective ${index + 1}`} onClick={() => { edit(undefined); save(items.filter((_, i) => i !== index)); }}>{studyLabel("Remove")}</button>
       </div>
     </li>)}</ol>}
-    <details><summary>Add a custom objective</summary><PlanningTextField label="Custom objective" value={custom} onChange={setCustom} />
-      <button type="button" className="button secondary" disabled={!custom.trim()} onClick={() => add(custom.trim())}>Add objective</button></details>
+    <details><summary>{studyLabel("Add a custom objective")}</summary><PlanningTextField label="Custom objective" value={custom} onChange={setCustom} />
+      <button type="button" className="button secondary" disabled={!custom.trim()} onClick={() => add(custom.trim())}>{studyLabel("Add objective")}</button></details>
   </div>;
 }
 
@@ -48,6 +50,7 @@ const hypothesisChoices = ['I want to test a prediction', 'I’m exploring exper
 const hypothesisParts = ['Variables or concepts', 'Expected relationship or difference', 'Population or context', 'Evidence needed to test the prediction'];
 
 export function HypothesisChoices({ value, apply }: { value: string; apply: (value: string) => void }) {
+  const studyLabel=useStudyLabels();
   const [choice, choose] = useState('');
   const [parts, change] = useState<string[]>([]);
   const [wording, write] = useState<string>();
@@ -58,8 +61,8 @@ export function HypothesisChoices({ value, apply }: { value: string; apply: (val
     {choice === hypothesisChoices[0] && <>
       <div className="two-col">{hypothesisParts.map((label,index) => <label className="field" key={label}><span>{label}</span><input value={parts[index] ?? ''} maxLength={300} onChange={event => { const next = [...parts]; next[index] = event.target.value; change(next); }} /></label>)}</div>
       <p className="guided-preview">{wording ?? preview}</p>
-      <details><summary>Edit the prediction preview</summary><PlanningTextField label="Provisional prediction" value={wording ?? preview} onChange={write} multiline /></details>
-      <button type="button" className="button secondary" onClick={() => { if (!value.trim() || window.confirm('Replace your recorded hypothesis with this editable prediction?')) apply((wording ?? preview).slice(0,20000)); }}>Use as provisional hypothesis</button>
+      <details><summary>{studyLabel("Edit the prediction preview")}</summary><PlanningTextField label="Provisional prediction" value={wording ?? preview} onChange={write} multiline /></details>
+      <button type="button" className="button secondary" onClick={() => { if (!value.trim() || window.confirm('Replace your recorded hypothesis with this editable prediction?')) apply((wording ?? preview).slice(0,20000)); }}>{studyLabel("Use as provisional hypothesis")}</button>
     </>}
     {value && <p className="guided-preview">{value}</p>}
     <details><summary>{value ? 'Edit recorded hypothesis' : 'Write your own hypothesis'}</summary><PlanningTextField label="Hypothesis" value={value} onChange={apply} multiline /></details>

@@ -1,4 +1,6 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { useRef, useState } from 'react';
+import { useGuided } from '@/components/guided/context';
 import { Link2 } from 'lucide-react';
 import { paperSchema, type Paper } from '@/lib/model';
 import { linkLibraryEntry, parseLibraryTags, updateLibraryEntry, type LibraryEntry, type LibraryLink } from '@/lib/atlas-library';
@@ -11,7 +13,12 @@ import { removeLibraryReferenceFiles } from '@/lib/storage';
 import { LibraryPdf } from './LibraryPdf';
 import { ReferenceMetadataEditor } from './ReferenceMetadataEditor';
 
-export function LibraryRecord({ entry, projects, retained, onChangeRetained, onSaveLibraryPapers, activeProjectId, onChangeProjects, onOpenProject, notify }: Props & { entry: LibraryEntry }) {
+export function LibraryRecord({ entry, projects, retained, onChangeRetained, onSaveLibraryPapers, activeProjectId, onCreateProject, onChangeProjects, onOpenProject, notify }: Props & { entry: LibraryEntry }) {
+  const studyLabel=useStudyLabels();
+  const {active:guided,bn}=useGuided();
+  const [preview,setPreview]=useState(false);
+  const [linking,setLinking]=useState(false);
+  const [details,setDetails]=useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [target, setTarget] = useState(activeProjectId);
   const savedTags = entry.tags.join(', ');
@@ -43,30 +50,47 @@ export function LibraryRecord({ entry, projects, retained, onChangeRetained, onS
     setMetadataTarget(null);
     metadataSummary.current?.focus();
   }
+  const linkControl = <div className="library-link-control"><label className="field"><span>{studyLabel("Link reference to project")}</span><select value={target} onChange={event => setTarget(event.target.value)}><option value="">{studyLabel("Choose project")}</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}{linkedIds.has(project.id) ? ' · already linked' : ''}</option>)}</select></label><button type="button" className="button secondary" disabled={!target || linkedIds.has(target)} onClick={() => { try { onChangeProjects(linkLibraryEntry(projects, entry, target)); notify('Reference linked. Screen it within the destination project before relying on it.'); } catch (error) { notify(error instanceof Error ? error.message : 'Could not link this reference.'); } }}><Link2 size={15} aria-hidden="true" />{studyLabel("Link reference")}</button></div>;
   return <article data-tour="library-entry" className="panel library-record" aria-label={`Library reference: ${entry.paper.title}`}>
     <button className="text-button" aria-pressed={entry.tags.includes('Favorite')} onClick={() => apply({
       tags: entry.tags.includes('Favorite') ? entry.tags.filter(tag => tag !== 'Favorite') : [...entry.tags, 'Favorite']
     })}>{entry.tags.includes('Favorite') ? '★ Favorited' : '☆ Favorite'}</button>
     <div className="library-record-heading"><div><span className="eyebrow">{entry.paper.publicationDate ?? entry.paper.year ?? 'DATE UNKNOWN'}</span><h2>{entry.paper.title}</h2><p>{entry.paper.authors || 'Authors unavailable'}</p></div><span className="tag">{linkedIds.size} project{linkedIds.size === 1 ? '' : 's'}</span></div>
     <PublicationIdentity title={entry.paper.journal} publisher={entry.paper.publisher} type={entry.paper.venueType} />
+    {guided && <>
+      <p>{entry.sources.join(' · ')}</p>
+      <div className="button-row">
+        <button className="button secondary" type="button" aria-expanded={preview} onClick={()=>setPreview(!preview)}>{bn?'সারাংশ দেখুন':'Preview'}</button>
+        <button className="button" type="button" aria-expanded={linking} onClick={()=>setLinking(!linking)}>{bn?'আমার গবেষণায় ব্যবহার করুন':'Use in my research'}</button>
+        <button className="text-button" type="button" aria-expanded={details} onClick={()=>setDetails(!details)}>{bn?'তথ্য ও অন্যান্য কাজ':'Details & tools'}</button>
+      </div>
+      {preview && <div><p>{entry.paper.abstract || (bn?'সারাংশ পাওয়া যায়নি। মূল উৎস দেখুন।':'No abstract available. Try the original source.')}</p><External href={entry.paper.url}>{bn?'মূল উৎস খুলুন':'Open original'}</External></div>}
+      {linking && <div>
+        {entry.links.map((link,i)=><button className="text-button" type="button" key={i} onClick={()=>onOpenProject(link.projectId, link.paperId)}>{bn?'প্রকল্প খুলুন':'Open project'} · {link.projectTitle}</button>)}
+        {projects.length>0 && linkControl}
+        <button type="button" className="text-button" onClick={()=>onCreateProject(setTarget)}>{bn?'নতুন প্রকল্প তৈরি করুন':'Create project'}</button>
+        <p>{bn?'যাত্রায় ব্যবহার করতে সাহিত্য ধাপে রাখা গবেষণাপত্র বেছে নিন।':'For Atlas Journey, choose Use saved papers in the Literature step.'} <a href="#primer">{bn?'অ্যাটলাস যাত্রা':'Atlas Journey'}</a></p>
+      </div>}
+    </>}
+    <div className="library-tools" hidden={guided && !details}>
     <PaperImpact paper={entry.paper} compact />
     <p className="muted">Source: {entry.sources.join(' · ')}{entry.paper.doi ? ` · DOI ${entry.paper.doi}` : ` · Record ${entry.paper.id}`}</p>
     <div className="button-row"><External href={entry.paper.url}>Open source</External>{entry.paper.oa && entry.paper.oa !== entry.paper.url && <External href={entry.paper.oa}>Read open copy</External>}</div>
     <details><summary>PDF attachment</summary><LibraryPdf referenceKey={entry.key} manage onAttached={entry.key.startsWith('unidentified:') ? undefined : () => onSaveLibraryPapers([entry.paper])} /></details>
-    {!standalone && <div className="library-project-links"><strong>Screen this source in</strong>{[...linkedIds].map(id => { const link = entry.links.find(item => item.projectId === id)!; return <button type="button" className="text-button" key={id} onClick={() => onOpenProject(id, link.paperId)}>Open {link.projectTitle}</button>; })}</div>}
-    {!standalone && <details><summary ref={metadataSummary}>Edit reference details</summary>
+    {!standalone && <div className="library-project-links"><strong>{studyLabel("Screen this source in")}</strong>{[...linkedIds].map(id => { const link = entry.links.find(item => item.projectId === id)!; return <button type="button" className="text-button" key={id} onClick={() => onOpenProject(id, link.paperId)}>{studyLabel("Open")} {link.projectTitle}</button>; })}</div>}
+    {!standalone && <details><summary ref={metadataSummary}>{studyLabel("Edit reference details")}</summary>
       {metadataTarget ? <ReferenceMetadataEditor link={metadataTarget} projects={projects} onCancel={closeMetadataEditor} onSave={items => {
         onChangeProjects(items);
         closeMetadataEditor();
         notify(`Reference details updated in ${metadataTarget.projectTitle}.`);
       }} /> : <div className="button-row">{entry.links.map((link, index) => <button type="button" className="button secondary" key={`${link.projectId}-${link.paperId}-${index}`} onClick={() => setMetadataTarget(link)}>Edit in {link.projectTitle}</button>)}</div>}
     </details>}
-    <details><summary>Organize this reference</summary><p>Reading status and tags apply to all linked copies. Evidence, notes, and screening decisions remain specific to each project.</p>
-      <div className="two-col"><label className="field"><span>Reading status</span><select value={readingStatus} onChange={event => apply({ readingStatus: event.target.value as Paper['readingStatus'] })}>{readingStatus === '' && <option value="">Different statuses across projects</option>}<option value="unread">Unread</option><option value="reading">Reading</option><option value="read">Read</option></select></label>
-      <div><label className="field"><span>Tags, separated by commas</span><input value={tags} maxLength={1250} onChange={event => setTagDraft({ value: event.target.value, base: tagDraft?.base ?? savedTags })} placeholder="Methods, housing, Bangladesh" /></label><button type="button" className="button secondary small" disabled={tagsChanged} onClick={() => { if (apply({ tags: parseLibraryTags(tags) })) setTagDraft(null); }}>Save tags</button>{tagsChanged && <p role="status">The saved tags changed while you were editing. Keep a copy of your draft before <button type="button" className="text-button" onClick={() => setTagDraft(null)}>Load current tags</button>.</p>}</div></div>
-      <h3>Link to another project</h3><p>Copy bibliographic information into the project’s reference list. The new project starts with an unreviewed decision and empty evidence notes.</p>
-      <div className="library-link-control"><label className="field"><span>Link reference to project</span><select value={target} onChange={event => setTarget(event.target.value)}><option value="">Choose project</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}{linkedIds.has(project.id) ? ' · already linked' : ''}</option>)}</select></label><button type="button" className="button secondary" disabled={!target || linkedIds.has(target)} onClick={() => { try { onChangeProjects(linkLibraryEntry(projects, entry, target)); notify('Reference linked. Screen it within the destination project before relying on it.'); } catch (error) { notify(error instanceof Error ? error.message : 'Could not link this reference.'); } }}><Link2 size={15} aria-hidden="true" />Link reference</button></div>
-      {standalone ? <button type="button" className="text-button danger" aria-haspopup="dialog" onClick={() => setConfirmRemove(true)}>Remove from Library</button> : <><h3>Project-specific records</h3>{metadataVaries && <p>Some linked copies contain different bibliographic values. Atlas displays one project copy above and retains each project’s original metadata below; it does not silently reconcile them.</p>}<ul>{entry.links.map((link, index) => <li key={`${link.projectId}-${link.paperId}-${index}`}><strong>{link.projectTitle}</strong>: {link.paper.decision} · {link.paper.evidenceClaims?.length ?? 0} evidence claims{link.paper.libraryLinkProvenance && <> · linked from {link.paper.libraryLinkProvenance.fromProjectTitle} on {new Date(link.paper.libraryLinkProvenance.linkedAt).toLocaleDateString()}</>}{metadataVaries && <p className="muted">{link.paper.title} · {link.paper.authors} · {link.paper.year ?? 'Year unknown'} · {link.paper.journal}</p>}</li>)}</ul></>}
+    <details><summary>{studyLabel("Organize this reference")}</summary><p>Reading status and tags apply to all linked copies. Evidence, notes, and screening decisions remain specific to each project.</p>
+      <div className="two-col"><label className="field"><span>{studyLabel("Reading status")}</span><select value={readingStatus} onChange={event => apply({ readingStatus: event.target.value as Paper['readingStatus'] })}>{readingStatus === '' && <option value="">{studyLabel("Different statuses across projects")}</option>}<option value="unread">{studyLabel("Unread")}</option><option value="reading">{studyLabel("Reading")}</option><option value="read">{studyLabel("Read")}</option></select></label>
+      <div><label className="field"><span>{studyLabel("Tags, separated by commas")}</span><input value={tags} maxLength={1250} onChange={event => setTagDraft({ value: event.target.value, base: tagDraft?.base ?? savedTags })} placeholder="Methods, housing, Bangladesh" /></label><button type="button" className="button secondary small" disabled={tagsChanged} onClick={() => { if (apply({ tags: parseLibraryTags(tags) })) setTagDraft(null); }}>{studyLabel("Save tags")}</button>{tagsChanged && <p role="status">The saved tags changed while you were editing. Keep a copy of your draft before <button type="button" className="text-button" onClick={() => setTagDraft(null)}>{studyLabel("Load current tags")}</button>.</p>}</div></div>
+      <h3>{studyLabel("Link to another project")}</h3><p>Copy bibliographic information into the project’s reference list. The new project starts with an unreviewed decision and empty evidence notes.</p>
+      {!guided && linkControl}
+      {standalone ? <button type="button" className="text-button danger" aria-haspopup="dialog" onClick={() => setConfirmRemove(true)}>{studyLabel("Remove from Library")}</button> : <><h3>{studyLabel("Project-specific records")}</h3>{metadataVaries && <p>Some linked copies contain different bibliographic values. Atlas displays one project copy above and retains each project’s original metadata below; it does not silently reconcile them.</p>}<ul>{entry.links.map((link, index) => <li key={`${link.projectId}-${link.paperId}-${index}`}><strong>{link.projectTitle}</strong>: {link.paper.decision} · {link.paper.evidenceClaims?.length ?? 0} evidence claims{link.paper.libraryLinkProvenance && <> · linked from {link.paper.libraryLinkProvenance.fromProjectTitle} on {new Date(link.paper.libraryLinkProvenance.linkedAt).toLocaleDateString()}</>}{metadataVaries && <p className="muted">{link.paper.title} · {link.paper.authors} · {link.paper.year ?? 'Year unknown'} · {link.paper.journal}</p>}</li>)}</ul></>}
     </details>
     {confirmRemove && <ConfirmRemoval title="Remove this Library reference?" confirmLabel="Remove reference" onCancel={() => setConfirmRemove(false)} onConfirm={() => {
       void removeLibraryReferenceFiles(entry.key).then(() => {
@@ -76,5 +100,6 @@ export function LibraryRecord({ entry, projects, retained, onChangeRetained, onS
       }).catch(() => notify('Could not remove the reference and its PDF attachment.'));
     }}><p>{entry.paper.title}</p><p>This removes the saved reference, its PDF attachment and all its page notes.</p></ConfirmRemoval>}
     <div className="library-connections"><RelatedDiscovery paper={entry.paper} project={activeProject} update={activeProject ? patch => onChangeProjects(projects.map(project => project.id === activeProject.id ? { ...project, ...patch } : project)) : undefined} notify={notify} /></div>
+    </div>
   </article>;
 }

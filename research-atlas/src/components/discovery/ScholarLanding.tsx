@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { ArrowRight, Building2, Code2, BriefcaseBusiness, Cog, HeartPulse, Leaf, Users, MapPin } from 'lucide-react';
 import { InstitutionRank } from './InstitutionRank';
 import type { Institution } from '@/lib/scholars';
@@ -19,14 +20,16 @@ export function InstitutionArtwork({ tone = 'jade' }: { tone?: string }) {
 }
 
 export function ScholarDisciplines({ selected, choose }: { selected?: string; choose: (field: { id: string; name: string }) => void }) {
-  return <section className="scholar-browse"><h2>Browse by discipline</h2><div className="scholar-disciplines">
+  const studyLabel=useStudyLabels();
+  return <section className="scholar-browse"><h2>{studyLabel("Browse by discipline")}</h2><div className="scholar-disciplines">
     {scholarDisciplines.map(({ icon: Icon, ...field }) => <button key={field.id} type="button" className="button secondary"
       aria-pressed={selected === field.id} onClick={() => choose(field)}><Icon size={19} aria-hidden="true" />{field.name}</button>)}
   </div></section>;
 }
 
 export function ScholarLanding({ explore }: { explore: (item: Institution) => void }) {
-  return <section className="scholar-browse"><h2>Suggested institutions</h2><div className="scholar-featured">
+  const studyLabel=useStudyLabels();
+  return <section className="scholar-browse"><h2>{studyLabel("Suggested institutions")}</h2><div className="scholar-featured">
     {institutions.map(({ tone, ...item }) => <article key={item.ror} className="panel scholar-feature">
       <InstitutionArtwork tone={tone} />
       <div><h3>{item.name}</h3><p className="scholar-place"><MapPin size={14} aria-hidden="true" />{item.city}, {item.country}</p><InstitutionRank item={item}/>

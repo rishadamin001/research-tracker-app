@@ -1,3 +1,4 @@
+import {useStudyText} from '@/components/guided/studyLabels';
 import { useId } from 'react';
 import { EditableExample } from '@/components/shared/EditableExample';
 
@@ -11,6 +12,7 @@ type TextFieldProps = {
 };
 
 export function PlanningTextField({ label, value, onChange, hint, multiline, example }: TextFieldProps) {
+  const ui=useStudyText();
   const id = useId();
   const attributes = {
     id,
@@ -21,8 +23,8 @@ export function PlanningTextField({ label, value, onChange, hint, multiline, exa
 
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
-      {hint && <small id={`${id}-hint`}>{hint}</small>}
+      <label htmlFor={id}>{ui(label)}</label>
+      {hint && <small id={`${id}-hint`}>{ui(hint)}</small>}
       {multiline ? (
         <textarea {...attributes} rows={3} onChange={event => onChange(event.target.value)} />
       ) : (

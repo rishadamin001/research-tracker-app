@@ -70,5 +70,5 @@ export function WorkspaceOrientation({ view, guided, automaticTours, activationR
   }}/>;
   const resume = state.status === 'in-progress' || state.status === 'replay-requested';
   if(view!=='preferences' && !(view==='overview' && guided && resume)) return null;
-  return <section className="panel orientation-invite" aria-label="Workspace tour"><Compass aria-hidden="true"/><div><h2>Workspace tour</h2><p>Find the tools for each part of your research.</p></div><button ref={trigger} type="button" className="button secondary" onClick={()=>start(view==='preferences' || !resume)}>{view==='preferences' ? 'Replay workspace tour' : 'Resume tour'}</button></section>;
+  return <section className="panel orientation-invite" aria-label={personal.bn?'কাজের জায়গা চিনে নিন':'Workspace tour'}><Compass aria-hidden="true"/><div><h2>{personal.bn?'কাজের জায়গা চিনে নিন':'Workspace tour'}</h2><p>{personal.bn?'কোন কাজে কোন সরঞ্জাম লাগবে দেখুন।':'Find the tools for each part of your research.'}</p></div><button ref={trigger} type="button" className="button secondary" onClick={()=>start(view==='preferences' || !resume)}>{view==='preferences' ? (personal.bn?'আবার দেখুন':'Replay workspace tour') : (personal.bn?'নির্দেশনায় ফিরুন':'Resume tour')}</button></section>;
 }

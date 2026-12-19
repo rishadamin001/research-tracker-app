@@ -1,8 +1,10 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { useState } from 'react';
 
 const fields = ['Required terms', 'Alternatives, comma separated', 'Exact phrase', 'Exclude terms'];
 
 export function SearchQueryBuilder({ apply }: { apply: (query: string) => void }) {
+  const studyLabel=useStudyLabels();
   const [terms, setTerms] = useState(['', '', '', '']);
   const [all, any, exact, exclude] = terms.map(term => term.trim().replace(/["()]/g, ''));
   const alternatives = any.split(',').map(term => term.trim()).filter(Boolean);
@@ -15,6 +17,6 @@ export function SearchQueryBuilder({ apply }: { apply: (query: string) => void }
       <label className="field" key={label}>{label}<input maxLength={150} value={terms[index]}
         onChange={event => setTerms(terms.map((term, slot) => slot === index ? event.target.value : term))} /></label>)}</div>
     {query && <p>{query}</p>}
-    <button type="submit" className="button secondary" disabled={!valid}>Use query</button>
+    <button type="submit" className="button secondary" disabled={!valid}>{studyLabel("Use query")}</button>
   </form>;
 }

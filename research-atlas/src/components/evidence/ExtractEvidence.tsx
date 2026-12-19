@@ -1,4 +1,5 @@
 'use client';
+import {useStudyLabels} from '@/components/guided/studyLabels';
 
 import { Download } from 'lucide-react';
 import { matrixCsv } from '@/lib/model';
@@ -24,6 +25,7 @@ const extractionFields = [
 ] as const;
 
 export function ExtractEvidence({ project, update, onNote, interfaceMode }: Pick<EvidenceWorkspaceProps, 'project' | 'update' | 'onNote' | 'interfaceMode'>) {
+  const studyLabel=useStudyLabels();
   const [order, setOrder] = usePaperOrder();
   const ordered = orderPapers(project.papers, order);
   const active = ordered.filter(paper => paper.decision !== 'exclude');
@@ -32,25 +34,25 @@ export function ExtractEvidence({ project, update, onNote, interfaceMode }: Pick
     <>
       <section className="panel">
         <div className="section-heading">
-          <h2>Evidence matrix</h2>
+          <h2>{studyLabel("Evidence matrix")}</h2>
           <div className="button-row">
             <button type="button" className="button secondary" disabled={!project.papers.length} onClick={() => download('literature-matrix.csv', matrixCsv({ ...project, papers: ordered }), 'text/csv;charset=utf-8')}>
               <Download size={16} aria-hidden="true" /> Export CSV
             </button>
-            {ordered.some(paper => paper.evidenceClaims?.length) && <button type="button" className="button secondary" onClick={() => download('evidence-ledger.csv', evidenceLedgerCsv({ ...project, papers: ordered }), 'text/csv;charset=utf-8')}>Export evidence claims</button>}
+            {ordered.some(paper => paper.evidenceClaims?.length) && <button type="button" className="button secondary" onClick={() => download('evidence-ledger.csv', evidenceLedgerCsv({ ...project, papers: ordered }), 'text/csv;charset=utf-8')}>{studyLabel("Export evidence claims")}</button>}
           </div>
         </div>
         <details>
-          <summary>How to extract comparable evidence</summary>
+          <summary>{studyLabel("How to extract comparable evidence")}</summary>
           <p>Compare papers that ask similar questions. Look for patterns across methods and datasets, and note disagreements or gaps. Record the page or section you checked, or indicate if you only read the abstract.</p>
         </details>
         {project.papers.length > 0 && <OrderSelect label="Sort evidence" labels={paperOrderLabels} order={order} onChange={setOrder} />}
         <p className="muted">The matrix displays included, maybe and unreviewed sources. The export includes every saved record and its screening decision.</p>
-        {active.length === 0 ? <p>Save or include a source to populate the matrix.</p> : (
+        {active.length === 0 ? <p>{studyLabel("Save or include a source to populate the matrix.")}</p> : (
           <div className="desk-comparison" role="region" aria-label="Evidence comparison table" tabIndex={0}>
             <table>
               <caption>Compare {active.length} sources</caption>
-              <thead><tr><th scope="col">Source</th><th scope="col">Problem</th><th scope="col">Methods</th><th scope="col">Dataset</th><th scope="col">Finding</th><th scope="col">Limitations</th><th scope="col">Locator</th></tr></thead>
+              <thead><tr><th scope="col">{studyLabel("Source")}</th><th scope="col">{studyLabel("Problem")}</th><th scope="col">{studyLabel("Methods")}</th><th scope="col">{studyLabel("Dataset")}</th><th scope="col">{studyLabel("Finding")}</th><th scope="col">{studyLabel("Limitations")}</th><th scope="col">{studyLabel("Locator")}</th></tr></thead>
               <tbody>
                 {active.map(paper => {
                   const finding = findingSummary(paper);
@@ -71,7 +73,7 @@ export function ExtractEvidence({ project, update, onNote, interfaceMode }: Pick
       </section>
       {active.map(paper => (
         <EvidencePaperPanel key={paper.id} title={`Edit notes for ${paper.title}`} detail={<><PaperPublished paper={paper} /> · {decisionLabels[paper.decision]}</>}>
-          {onNote && <button type="button" className="button secondary small" onClick={() => onNote(paper.id)}>Add my note</button>}
+          {onNote && <button type="button" className="button secondary small" onClick={() => onNote(paper.id)}>{studyLabel("Add my note")}</button>}
             <PublicationIdentity title={paper.journal} publisher={paper.publisher} type={paper.venueType} />
             <PaperImpact paper={paper} />
             <DiscoverySourceLinks paper={paper} />

@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
@@ -8,6 +9,7 @@ export function EditProfile({ profile, save, close }: {
   save: (profile: Profile) => Promise<void>;
   close: () => void;
 }) {
+  const studyLabel=useStudyLabels();
   const [draft, setDraft] = useState(profile);
   const [tag, setTag] = useState('');
   const [busy, setBusy] = useState(false);
@@ -19,7 +21,7 @@ export function EditProfile({ profile, save, close }: {
     setTag('');
   }
 
-  return <AtlasDialog title="Edit profile" onClose={() => { if (!busy) close(); }}>
+  return <AtlasDialog title={studyLabel("Edit profile")} onClose={() => { if (!busy) close(); }}>
     <form className="atlas-profile-form" onSubmit={async event => {
       event.preventDefault();
       const value = tag.trim();
@@ -44,30 +46,30 @@ export function EditProfile({ profile, save, close }: {
           <span>{label}</span><input data-initial-focus={key === 'display_name' ? '' : undefined} maxLength={limit}
             value={draft[key]} onChange={event => setDraft({ ...draft, [key]: event.target.value })} />
         </label>)}
-        <label className="field"><span>Research experience</span><select value={draft.experience}
+        <label className="field"><span>{studyLabel("Research experience")}</span><select value={draft.experience}
           onChange={event => setDraft({ ...draft, experience: event.target.value as Profile['experience'] })}>
-          <option value="">Choose a level</option>{experiences.map(level => <option key={level}>{level}</option>)}
+          <option value="">{studyLabel("Choose a level")}</option>{experiences.map(level => <option key={level}>{level}</option>)}
         </select></label>
         <div className="atlas-profile-wide">
-          <label className="field"><span>Research interests</span><input value={tag} maxLength={50} disabled={draft.interests.length >= 12}
+          <label className="field"><span>{studyLabel("Research interests")}</span><input value={tag} maxLength={50} disabled={draft.interests.length >= 12}
             onChange={event => setTag(event.target.value)} onKeyDown={event => {
               if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); addTag(); }
             }} /></label>
           <div className="button-row atlas-profile-tags">
             {draft.interests.map(item => <button className="filter-chip" type="button" key={item} aria-label={'Remove interest ' + item}
               onClick={() => setDraft({ ...draft, interests: draft.interests.filter(value => value !== item) })}>{item} <X size={14} /></button>)}
-            <button type="button" className="button secondary small" onClick={addTag} disabled={!tag.trim() || draft.interests.length >= 12}><Plus size={14} />Add interest</button>
+            <button type="button" className="button secondary small" onClick={addTag} disabled={!tag.trim() || draft.interests.length >= 12}><Plus size={14} />{studyLabel("Add interest")}</button>
           </div>
         </div>
         {([['goals', 'Research goals'], ['biography', 'Biography']] as const).map(([key, label]) =>
           <label key={key} className="field atlas-profile-wide"><span>{label}</span><textarea rows={3} maxLength={1000} value={draft[key]}
             onChange={event => setDraft({ ...draft, [key]: event.target.value })} /></label>)}
         <label className="preference-check atlas-profile-wide"><input type="checkbox" checked={draft.show_activity}
-          onChange={event => setDraft({ ...draft, show_activity: event.target.checked })} />Show device activity on My Profile</label>
+          onChange={event => setDraft({ ...draft, show_activity: event.target.checked })} />{studyLabel("Show device activity on My Profile")}</label>
       </fieldset>
       {error && <p role="alert" className="error">{error}</p>}
       <div className="button-row"><button className="button" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
-        <button className="button secondary" type="button" disabled={busy} onClick={close}>Cancel</button></div>
+        <button className="button secondary" type="button" disabled={busy} onClick={close}>{studyLabel("Cancel")}</button></div>
     </form>
   </AtlasDialog>;
 }

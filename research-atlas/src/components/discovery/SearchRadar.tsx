@@ -1,3 +1,4 @@
+import {useStudyLabels} from '@/components/guided/studyLabels';
 import { useEffect, useState } from 'react';
 import { Bookmark } from 'lucide-react';
 import { z } from 'zod';
@@ -12,6 +13,7 @@ type Watch = z.infer<typeof saved>[number];
 const useSavedSearches = (projectId?: string) => useDeviceSetting('atlas-radar:' + (projectId ?? 'guest'), saved, []);
 
 function Alert({ item }: { item: Watch }) {
+  const studyLabel=useStudyLabels();
   const [status, report] = useState('Checking first page…');
   const [retry, repeat] = useState(0);
   useEffect(() => {
@@ -27,12 +29,13 @@ function Alert({ item }: { item: Watch }) {
     return () => { clearTimeout(timer); controller.abort(); };
   }, [item, retry]);
   return <><p role="status">{status}</p>
-    <button type="button" className="text-button" onClick={() => { report('Checking first page…'); repeat(n => n+1); }}>Check again</button></>;
+    <button type="button" className="text-button" onClick={() => { report('Checking first page…'); repeat(n => n+1); }}>{studyLabel("Check again")}</button></>;
 }
 
 export function SaveSearchButton({ projectId, current, notify }: {
   projectId?: string; current: SearchRun; notify: (message: string) => void;
 }) {
+  const studyLabel=useStudyLabels();
   const [items, save, error] = useSavedSearches(projectId);
   return <><button type="button" className="button secondary small" disabled={!!current.error} onClick={() => {
     const match = items.find(i => i.run.provider === current.provider && i.run.userQuery === current.userQuery && JSON.stringify(i.run.filters) === JSON.stringify(current.filters));
@@ -43,10 +46,11 @@ export function SaveSearchButton({ projectId, current, notify }: {
       return;
     }
     if (save([entry, ...remaining])) notify('Search saved. Manage it in Search history.');
-  }}>Save current search</button>{error && <p role="alert">{error}</p>}</>;
+  }}>{studyLabel("Save current search")}</button>{error && <p role="alert">{error}</p>}</>;
 }
 
 export function SearchRadar({ projectId, rerun }: { projectId?: string; rerun: (run: SearchRun) => void }) {
+  const studyLabel=useStudyLabels();
   const [items, save, error] = useSavedSearches(projectId);
   const [open, setOpen] = useState(false);
   const watches = items.filter(item => item.watch);
@@ -61,11 +65,11 @@ export function SearchRadar({ projectId, rerun }: { projectId?: string; rerun: (
         <strong>{item.run.provider} · {item.run.userQuery}</strong>
         {item.run.filters.length > 0 && <p>{item.run.filters.join(' · ')}</p>}
         <label className="checkbox"><input type="checkbox" checked={item.watch} disabled={!item.watch && watches.length >= 3}
-          onChange={() => save(items.map(i => i === item ? {...i, watch: !i.watch} : i))} />Watch for unseen papers</label>
+          onChange={() => save(items.map(i => i === item ? {...i, watch: !i.watch} : i))} />{studyLabel("Watch for unseen papers")}</label>
         {item.watch && <Alert item={item} />}
         <div className="button-row">
-          <button type="button" className="button secondary small" onClick={() => { setOpen(false); rerun(item.run); }}>Run saved search</button>
-          <button type="button" className="text-button" onClick={() => save(items.filter(i => i !== item))}>Forget search</button>
+          <button type="button" className="button secondary small" onClick={() => { setOpen(false); rerun(item.run); }}>{studyLabel("Run saved search")}</button>
+          <button type="button" className="text-button" onClick={() => save(items.filter(i => i !== item))}>{studyLabel("Forget search")}</button>
         </div>
       </article>)}
       {error && <p role="alert">{error}</p>}
