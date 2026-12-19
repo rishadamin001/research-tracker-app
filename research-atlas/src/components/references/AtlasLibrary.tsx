@@ -2,7 +2,7 @@ import {useStudyLabels} from '@/components/guided/studyLabels';
 import { useGuided } from '@/components/guided/context';
 import { BatchCorrections } from './BatchCorrections';
 import { useMemo, useState } from 'react';
-import { BookOpen, Search } from 'lucide-react';
+import { BookOpen, Search, Users, Building2 } from 'lucide-react';
 import { collectLibrary, filterLibrary } from '@/lib/atlas-library';
 import { paperOrderLabels } from '@/lib/ranking';
 import { OrderSelect, PaperOrderHelp, usePaperOrder } from '@/components/shared/publication/RankingControls';
@@ -11,12 +11,21 @@ import { matchesCollection, type SavedCollection } from '@/lib/library-collectio
 import { ReferenceExchange } from './ReferenceExchange';
 import './atlas-library.css';
 import type { Props } from './atlas-library-props';
+import LibraryScholarBookmarks from './LibraryScholarBookmarks';
 import { LibraryRecord } from './LibraryRecord';
+
+
 
 export function AtlasLibrary(props: Props) {
   const studyLabel=useStudyLabels();
   const { projects, retained, activeProjectId, ready, onChangeProjects, onCreateProject, onFindPapers } = props;
   const {active:guided,bn,help}=useGuided();
+  const { category, onCategory, scholarBookmarks, onOpenScholar } = props;
+  const categories = [
+    ['papers', BookOpen, 'Papers', 'গবেষণাপত্র'],
+    ['researchers', Users, 'Researchers', 'গবেষক'],
+    ['institutions', Building2, 'Institutions', 'প্রতিষ্ঠান'],
+  ] as const;
   const [options,setOptions]=useState(Boolean(props.resumeImport));
   const tools=!guided || options;
   const [libraryImportOpen, setLibraryImportOpen] = useState(false);
@@ -37,7 +46,14 @@ export function AtlasLibrary(props: Props) {
   const activeProject = projects.find(project => project.id === activeProjectId);
   const empty = entries.length === 0;
   const importing = activeProject !== undefined && importProjectId === activeProject.id;
-  return <div className="atlas-library"><div className="page-heading"><div><span className="eyebrow">{guided?(bn?'লাইব্রেরি':'Atlas Library'):'YOUR SHARED SOURCE VIEW'}</span><h1>{guided?(bn?'কোন গবেষণাপত্রগুলো রেখেছেন?':'What papers have I saved?'):'Atlas Library'}</h1>{!guided && <p>Find a saved source once and see every project that uses it.</p>}</div><BookOpen size={28} aria-hidden="true" /></div>
+  return <div className="atlas-library"><div className="page-heading"><div><span className="eyebrow">{guided?(bn?'লাইব্রেরি':'Atlas Library'):'YOUR SHARED SOURCE VIEW'}</span><h1>{category !== 'papers' ? (bn ? 'অ্যাটলাস লাইব্রেরি' : 'Atlas Library') : guided?(bn?'কোন গবেষণাপত্রগুলো রেখেছেন?':'What papers have I saved?'):'Atlas Library'}</h1>{!guided && category === 'papers' && <p>Find a saved source once and see every project that uses it.</p>}</div><BookOpen size={28} aria-hidden="true" /></div>
+    <nav className="library-categories" aria-label={bn ? 'লাইব্রেরির বিভাগ' : 'Library categories'}>
+      {categories.map(([id, Icon, en, bangla]) => <button type="button" key={id}
+        className="button secondary small" aria-pressed={category === id} onClick={() => onCategory(id)}>
+        <Icon size={16} aria-hidden="true" />{bn ? bangla : en}
+      </button>)}
+    </nav>
+    {category !== 'papers' ? (ready && <LibraryScholarBookmarks category={category} actions={scholarBookmarks} navigate={onOpenScholar} />) : <>
     {help && <details lang="bn"><summary>বাংলা সাহায্য</summary><p>গবেষণাপত্রের সারাংশ দেখতে Preview চাপুন। Use in my research থেকে প্রকল্প বেছে নিন। একটি প্রকল্পের নোট বা সিদ্ধান্ত অন্যটিতে কপি হয় না।</p></details>}
     {guided && ready && <button type="button" className="button secondary" aria-expanded={options} onClick={()=>setOptions(!options)}>{bn?'আমদানি, সাজানো ও ফিল্টার':'Import, sort & organize'}</button>}
     {ready && tools && <button type="button" className="button secondary" aria-expanded={libraryImportOpen} onClick={() => setLibraryImportOpen(open => !open)}>{studyLabel("Import into Library")}</button>}
@@ -74,5 +90,5 @@ export function AtlasLibrary(props: Props) {
       {shown.map(entry => <LibraryRecord key={entry.key} {...props} entry={entry} />)}
       {filtered.length > pageSize && <nav className="button-row" aria-label="Library pages"><button type="button" className="button secondary" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>{studyLabel("Previous page")}</button><span>Page {currentPage + 1} of {Math.ceil(filtered.length / pageSize)}</span><button type="button" className="button secondary" disabled={(currentPage + 1) * pageSize >= filtered.length} onClick={() => setPage(currentPage + 1)}>{studyLabel("Next page")}</button></nav>}
     </>}
-  </div>;
+  </>}</div>;
 }

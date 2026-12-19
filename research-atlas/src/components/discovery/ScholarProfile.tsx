@@ -1,3 +1,5 @@
+import { researcherBookmark } from '@/lib/scholar-bookmarks';
+import { ScholarBookmarkButton, type ScholarBookmarkActions } from './ScholarBookmarkButton';
 import {useStudyLabels} from '@/components/guided/studyLabels';
 import { ArrowLeft, ExternalLink, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -31,7 +33,7 @@ function yearLabel(years: number[]) {
   return years[0] + '–' + years.at(-1) + ' · ' + years.length + ' recorded years';
 }
 
-export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaperActions & { id: string; initial?: Scholar; onBack: () => void }) {
+export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaperActions & ScholarBookmarkActions & { id: string; initial?: Scholar; onBack: () => void }) {
   const studyLabel=useStudyLabels();
   const identity = useScholarTask<Scholar>();
   const [size,setSize] = useState(scholarPageSize);
@@ -99,6 +101,7 @@ export function ScholarProfile({ id, initial, onBack, ...actions }: ScholarPaper
             {scholar?.orcid && <a href={scholar.orcid} target="_blank" rel="noreferrer">ORCID · {scholar.orcid.split('/').at(-1)}</a>}</p>
         </div>
       </div>
+      {scholar && <ScholarBookmarkButton item={researcherBookmark(scholar)} actions={actions} />}
       {identity.pending && <p role="status">Loading researcher details…</p>}
       {identity.error && <p role="alert">{identity.error} <button type="button" className="text-button" onClick={() => void fetchIdentity(signal => researcherById(id, signal), true)}>{studyLabel("Retry profile")}</button></p>}
     </section>

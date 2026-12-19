@@ -1,5 +1,11 @@
 # Research Atlas development status
 
+## Scholar Explorer Library bookmarks · 0.48.1
+
+- Researcher and institution cards and profiles save directly to Atlas Library. Paper tools remain the default. Saved names, affiliations, topics and locations are available locally, including offline. A licensed portrait is shown when Atlas has one. Institution cards use existing artwork.
+- Bookmarks share the workspace's revision and recovery handling. Backup v5 includes bookmarks in plain and encrypted exports, and imports v1–v4. Use the existing project synchronization flow for project data. Bookmarks follow the device-local Library.
+- Targeted checks passed 20 storage, backup and identity tests and eight desktop/mobile browser tests against the production build. Next verify the release checks, GitHub Pages metadata and public save, reopen and offline workflows.
+
 ## Guided Explorer · published releases
 
 - [0.46.0 · #69](https://github.com/rishadamin001/research-tracker-app/pull/69) · a399258663083d65d1a9589f16ab13b17f409b44 · [Pages](https://github.com/rishadamin001/research-tracker-app/actions/runs/50473329597) · 675 browser passes, 1 skip. Optional personalization and language preferences.

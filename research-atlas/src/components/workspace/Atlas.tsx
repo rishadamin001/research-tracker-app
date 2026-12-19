@@ -32,6 +32,7 @@ import { hasSectionWalkthrough, SectionWalkthrough } from '@/components/onboardi
 import './workspace-modes.css';
 import { ArrowDownToLine, ArrowRight, BookOpen, Check, ChevronDown, ClipboardCheck, Command, Compass, FolderOpen, LibraryBig, Maximize2, Menu, Minimize2, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, X } from 'lucide-react';
 import { createProject, projectSchema, matrixCsv, protocolMarkdown, addPaper, type Project } from '@/lib/model';
+import { bookmarkLimit, institutionBookmark, mergeScholarBookmarks, sameBookmark, type LibraryCategory, type ScholarBookmark } from '@/lib/scholar-bookmarks';
 import { appVersion, backupLimitBytes, createBackup, parseBackupFile, type BackupManifest, type ImportedBackup } from '@/lib/backup';
 import { DecisionLog } from '@/components/planning/DecisionLog';
 import { collectLibrary, libraryIdentity, libraryPaper, mergeRetainedReferences, retainDeletedProjectReferences, type RetainedReference } from '@/lib/atlas-library';
@@ -96,7 +97,7 @@ const ScholarExplorer = lazy(() => import('@/components/discovery/ScholarExplore
 export default function Atlas() {
   const account = useAtlasSession(supabaseAccounts);
   const {
-    view, searchTopic, scholarRoute, reusedSearch, sourceSelection, setSourceSelection, currentRoute, literatureLayout,
+    view, searchTopic, scholarRoute, libraryCategory, reusedSearch, sourceSelection, setSourceSelection, currentRoute, literatureLayout,
     setLiteratureLayout, evidenceEditing, evidenceEditingRef, zenWriting, setZenWriting,
     journeyDeparture, immersiveJourney, setImmersiveJourney, pendingJourneyExit, setPendingJourneyExit,
     notice, setNotice, publishTool, mobile, setMobile, isPhone, mobileSheet, setMobileSheet,
@@ -114,7 +115,7 @@ export default function Atlas() {
   const [commandsOpen, setCommandsOpen] = useState(false);
   const [preferences, setPreferences] = useState(readPreferences);
   const {
-    projects, setProjects, retained, setRetained, active, ready, saveState, setSaveState,
+    projects, setProjects, retained, setRetained, bookmarks, setBookmarks, active, ready, saveState, setSaveState,
     storageConflict, setStorageConflict, storageOperation, setStorageOperation, recoveryRaw,
     setRecoveryRaw, loadFailed, saveRevision, diskRevision, savedLocalRevision, writeBlocked,
     selectProject, markDirty, applySync
@@ -147,6 +148,8 @@ export default function Atlas() {
   const [newGoal, setNewGoal] = useState('');
   const [newExperience, setNewExperience] = useState('');
   const [imported, setImported] = useState<Project[] | null>(null);
+  const [bookmarkNotice, setBookmarkNotice] = useState<ScholarBookmark>();
+  const [importedBookmarks, setImportedBookmarks] = useState<ScholarBookmark[]>([]);
   const [importedReferences, setImportedReferences] = useState<RetainedReference[]>([]);
   const [importManifest, setImportManifest] = useState<BackupManifest | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -465,11 +468,39 @@ export default function Atlas() {
     try { localStorage.setItem(backupDateKey, createdAt); } catch { /* Backup still downloads. */ }
   }
 
+  const bookmarksDisabled = !ready || storageOperation || storageConflict || Boolean(recoveryRaw) || loadFailed.current;
+  function onToggleBookmark(item: ScholarBookmark) {
+    if (bookmarksDisabled || writeBlocked.current) return;
+    const saved = bookmarks.some(record => sameBookmark(record, item));
+    if (!saved && bookmarks.length >= bookmarkLimit) {
+      setNotice('Library holds 500 researcher and institution bookmarks. Remove one before saving another.');
+      return;
+    }
+    markDirty();
+    setBookmarks(records => saved ? records.filter(record => !sameBookmark(record, item)) : mergeScholarBookmarks(records, [item]));
+    setBookmarkNotice(saved ? undefined : item);
+  }
+  function onResolveInstitution(item: Parameters<typeof institutionBookmark>[0]) {
+    if (bookmarksDisabled || writeBlocked.current) return;
+    const identity = institutionBookmark(item);
+    const matches = bookmarks.filter(bookmark => sameBookmark(bookmark, identity));
+    const existing = matches[0];
+    if (existing?.kind !== 'institution' || (matches.length === 1 && existing.ror && existing.openAlex)) return;
+    markDirty();
+    setBookmarks(records => mergeScholarBookmarks(records, [identity]));
+  }
+  const scholarBookmarks = { bookmarks, bookmarksDisabled, onToggleBookmark };
+  const openLibraryCategory = (category: LibraryCategory) => {
+    setBookmarkNotice(undefined);
+    go('library', undefined, undefined, undefined, undefined, false, category);
+  };
+
   function clearBackupPreview() {
     const revision = ++importRevision.current;
     setImported(null);
     setImportManifest(null);
     setImportedReferences([]);
+    setImportedBookmarks([]);
     return revision;
   }
 
@@ -477,6 +508,7 @@ export default function Atlas() {
     if (revision !== importRevision.current) return false;
     setImported(backupFile.projects);
     setImportedReferences(backupFile.retained ?? []);
+    setImportedBookmarks(backupFile.bookmarks ?? []);
     setImportManifest(backupFile.manifest);
     return true;
   }
@@ -484,7 +516,7 @@ export default function Atlas() {
   async function backup() {
     if (!ready) return;
     try {
-      const data = await createBackup(projects, { sourceOrigin: window.location.origin, preferences, retained });
+      const data = await createBackup(projects, { sourceOrigin: window.location.origin, preferences, retained, bookmarks });
       download('research-atlas-backup.json', JSON.stringify(data, null, 2), 'application/json');
       recordBackupDownload(data.createdAt);
     } catch (error) { setNotice(error instanceof Error ? error.message : 'Could not prepare this backup. Your projects remain in this tab.'); }
@@ -500,15 +532,18 @@ export default function Atlas() {
   }
 
   function importBackup() {
-    if (!ready || !imported) return;
+    if (!ready || !imported || writeBlocked.current || storageOperation) return;
+    const mergedBookmarks = mergeScholarBookmarks(bookmarks, importedBookmarks);
+    if (mergedBookmarks.length > bookmarkLimit) { setNotice('This import would exceed the 500 Library bookmark limit.'); return; }
     if (imported.length + projects.length > 100) { setNotice('This import would exceed the 100-project limit.'); return; }
     const copies = imported.map(item => ({ ...item, id: crypto.randomUUID(), title: `${item.title.slice(0, 19989)} (imported)` }));
     markDirty();
     if (copies.length) setProjects(items => [...copies, ...items]);
+    if (importedBookmarks.length) setBookmarks(mergedBookmarks);
     if (importedReferences.length) setRetained(records => mergeRetainedReferences(records, importedReferences));
     if (copies[0]) selectProject(copies[0].id);
     clearBackupPreview();
-    setNotice(`${copies.length} project${copies.length === 1 ? '' : 's'} imported as new copies.${importedReferences.length ? ' Library references restored.' : ''}`);
+    setNotice(`${copies.length} project${copies.length === 1 ? '' : 's'} imported as new copies.${importedReferences.length ? ' Library references restored.' : ''}${importedBookmarks.length ? ' Library bookmarks restored.' : ''}`);
   }
 
   function saveLibraryPapers(papers: Project['papers']) {
@@ -598,6 +633,8 @@ export default function Atlas() {
     retainDeskSourceFilters(new Set(workspace.projects.map(item => item.id)));
     setProjects(workspace.projects);
     setRetained(workspace.retained ?? []);
+    setBookmarks(workspace.bookmarks ?? []);
+    setBookmarkNotice(undefined);
     selectProject(workspace.projects[0]?.id ?? '');
     setSaveState('Saved on this device');
     requestAnimationFrame(() => main.current?.focus({ preventScroll: true }));
@@ -702,7 +739,7 @@ export default function Atlas() {
           </nav>
         </AtlasDialog>}
         {(storageConflict || recoveryRaw) && <section className="error" role="alert"><h2>{t(storageConflict ? 'Another tab saved changes' : 'Some stored records need recovery')}</h2><p>{t("Saving is paused so this tab cannot overwrite stored work. Download the copy in this tab before loading the latest saved workspace.")}</p><div className="button-row"><button className="button secondary" onClick={backup}>{t("Download this tab’s backup")}</button>{recoveryRaw && <button className="button secondary" onClick={() => download('research-atlas-recovery-raw.json', recoveryRaw, 'application/json')}>{t("Download original stored data")}</button>}<button className="button secondary" disabled={storageOperation} aria-haspopup="dialog" onClick={() => setReviewReload(true)}>{t("Reload latest saved workspace")}</button></div></section>}
-        {ready && (projects.length > 0 || retained.length > 0) && (saveState === 'Local storage unavailable' || saveState.startsWith('Could not save')) && <section className="error" role="alert"><p>{t("Changes are still available in this tab. Download a recovery copy before reloading.")}</p><button type="button" className="button secondary" onClick={backup}>{t("Download recovery backup")}</button></section>}
+        {ready && (projects.length > 0 || retained.length > 0 || bookmarks.length > 0) && (saveState === 'Local storage unavailable' || saveState.startsWith('Could not save')) && <section className="error" role="alert"><p>{t("Changes are still available in this tab. Download a recovery copy before reloading.")}</p><button type="button" className="button secondary" onClick={backup}>{t("Download recovery backup")}</button></section>}
         {workspaceModeOpen && !commandsOpen && <WorkspaceModeDialog mode={preferences.interfaceMode ?? 'guided'} onClose={() => setWorkspaceModeOpen(false)} onChoose={interfaceMode => {
           changePreferences({ interfaceMode }); setWorkspaceModeOpen(false);
         }} />}
@@ -724,6 +761,11 @@ export default function Atlas() {
         {!mission&&view!=='overview'&&view!=='primer'&&!evidenceEditing&&<StudyHelp view={view}/>}
         {guided.editing && <Setup/>}
         {guided.warning && <p role="alert">{guided.warning}</p>}
+        {scholarRoute && bookmarkNotice && saveState === 'Saved on this device' && <div className="notice scholar-bookmark-notice">
+          <span role="status">{bn ? 'লাইব্রেরিতে রাখা হয়েছে' : 'Saved to Library'}</span>
+          <button type="button" className="text-button" onClick={() => openLibraryCategory(bookmarkNotice.kind === 'researcher' ? 'researchers' : 'institutions')}>{bn ? 'লাইব্রেরি দেখুন' : 'View Library'}</button>
+          <button type="button" className="icon-button" onClick={() => setBookmarkNotice(undefined)} aria-label={t("Dismiss notice")}><X size={16} /></button>
+        </div>}
         {notice && <div className="notice" role="status">{t(notice)}<button className="icon-button" onClick={() => setNotice('')} aria-label={t("Dismiss notice")}><X size={16} /></button></div>}
         {!scholarRoute && (policy.guided || view === 'preferences') && ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={'orientation:' + tutorialEpoch + ':' + preferences.interfaceMode} view={view} guided={policy.guided} automaticTours={preferences.autoTours !== false} activationRequested={guidedActivationRequested} openMenu={setMobile} startJourney={startGuidedResearch} shapeIdea={openIdeaLab} papers={openDiscover} onSettled={() => setWelcomeSettled(true)} />}
         {view === 'overview' && !accountOpen && <InstallRecommendation enabled={ready && welcomeSettled && !storageOperation && !storageConflict && !recoveryRaw} />}
@@ -759,7 +801,7 @@ export default function Atlas() {
           <div className={scholarRoute?.institution || scholarRoute?.author ? "page-heading scholar-context-heading" : "page-heading"}><div><span className="eyebrow">{bn?(scholarRoute?'অনুসন্ধান':'গবেষণাপত্র'):scholarRoute ? 'DISCOVER' : 'LITERATURE'}</span><h1>{t(scholarRoute ? 'Discover researchers and institutions' : 'Paper search')}</h1>{!(scholarRoute?.institution || scholarRoute?.author) && <p>{t(scholarRoute ? 'Explore expertise, publications and journal portfolios.' : 'Search a topic or title across scholarly databases.')}</p>}</div></div>
           <nav className="discover-tools" aria-label={t("Discovery tools")}><button className="button secondary" aria-pressed={!scholarRoute && discoverySection === 'search'} onClick={() => { setDiscoverySection('search'); if (scholarRoute) go('paper-search'); }}>{t("Search")}</button><button className="button secondary" aria-pressed={Boolean(scholarRoute)} onClick={() => { if (!scholarRoute) go('paper-search', undefined, undefined, undefined, {}); }}>{t("Scholars")}</button><button className="button secondary" onClick={() => go('library')}>{t("Explore connections")}</button><button className="button secondary" aria-pressed={!scholarRoute && discoverySection === 'notebook'} onClick={() => { setDiscoverySection('notebook'); if (scholarRoute) go('paper-search'); }}>{t("Search history")}</button><button className="text-button" onClick={() => go('explore')}>{t("Explore disciplines")}</button></nav>
           {scholarRoute ? <Suspense fallback={<p role="status">{t("Opening Scholar Explorer…")}</p>}>
-            {ready && <ScholarExplorer route={scholarRoute} navigate={route => go('paper-search', undefined, undefined, undefined, route)}
+            {ready && <ScholarExplorer {...scholarBookmarks} onResolveInstitution={onResolveInstitution} route={scholarRoute} navigate={route => go('paper-search', undefined, undefined, undefined, route)}
               onSaveLibrary={paper => { saveLibraryPapers([paper]); setNotice('Paper saved to your Library.'); }}
               inLibrary={paper => retained.some(record => record.key === libraryIdentity(paper))}
               hasProject={Boolean(project)} projectFull={(project?.papers.length ?? 0) >= 2000}
@@ -779,7 +821,8 @@ export default function Atlas() {
             }} isSavedToLibrary={paper => retained.some(record => record.key === libraryIdentity(paper))} key={`${project?.id ?? 'standalone'}-${searchTopic ?? ''}-${reusedSearch?.id ?? ''}`} project={journeyTarget ? undefined : project} initialQuery={searchTopic ?? journeyTarget?.paperQuery} initialRun={reusedSearch} update={project && !journeyTarget ? update : undefined} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} openProjects={() => go('projects')} onCreateForPaper={journeyTarget ? undefined : savePaperToNewProject} onJourneyPaper={journeyTarget?addToJourney:undefined} />
             : <p className="panel" role="status">{t("Opening paper search…")}</p>}
         </>}
-        {view === 'library' && <AtlasLibrary resumeImport={resumeImport} onSaveLibraryPapers={saveLibraryPapers} retained={retained} onChangeRetained={records => { markDirty(); setRetained(records); }} projects={projects} activeProjectId={active} ready={ready} onChangeProjects={items => { markDirty(); setProjects(current => items.map(item => { const previous = current.find(p => p.id === item.id); return previous && previous !== item ? updateProject(previous, item) : item; })); }} onOpenProject={screenSavedPaper} onCreateProject={callback=>openNewProjectDialog(callback)} onFindPapers={() => setDiscoverySection('search')} notify={setNotice} />}
+        {view === 'library' && <AtlasLibrary category={libraryCategory} onCategory={openLibraryCategory} scholarBookmarks={scholarBookmarks}
+          onOpenScholar={route => go('paper-search', undefined, undefined, undefined, route)} resumeImport={resumeImport} onSaveLibraryPapers={saveLibraryPapers} retained={retained} onChangeRetained={records => { markDirty(); setRetained(records); }} projects={projects} activeProjectId={active} ready={ready} onChangeProjects={items => { markDirty(); setProjects(current => items.map(item => { const previous = current.find(p => p.id === item.id); return previous && previous !== item ? updateProject(previous, item) : item; })); }} onOpenProject={screenSavedPaper} onCreateProject={callback=>openNewProjectDialog(callback)} onFindPapers={() => setDiscoverySection('search')} notify={setNotice} />}
         {view === 'guide' && <ResearchPlanner applied={appliedResearch(projects, readJourney())} key={searchTopic} initialLesson={searchTopic}
           contextualActivity={project && activity && searchTopic === 'companion-search' ? <CompanionActivity project={project} done={activityDone} onSearch={() => go('discover')} onReturn={leaveCompanionSearch} /> : undefined}
 
@@ -950,13 +993,14 @@ export default function Atlas() {
                 acceptBackupPreview(backupFile, revision);
               } catch (error) { if (revision === importRevision.current) setNotice(error instanceof Error ? error.message : 'Could not read this backup.'); }
             }} /></label></div>
-            <EncryptedBackupTools projects={projects} retained={retained} preferences={preferences} ready={ready} onReadyToImport={acceptBackupPreview} onBackupStarted={recordBackupDownload} onClearImport={clearBackupPreview} />
+            <EncryptedBackupTools projects={projects} retained={retained} bookmarks={bookmarks} preferences={preferences} ready={ready} onReadyToImport={acceptBackupPreview} onBackupStarted={recordBackupDownload} onClearImport={clearBackupPreview} />
             {imported && <AtlasDialog title={t("Review backup import")} sheet onClose={clearBackupPreview}><h3>{bn?'আমদানির আগে দেখুন · প্রকল্প '+imported.length.toLocaleString('bn-BD'):'Import preview: '+imported.length+' projects'}</h3><p>{imported.map(item => item.title).join(', ') || t('This backup contains no projects.')}</p>
+              {!!importedBookmarks.length && <p>{bn ? 'সংরক্ষিত গবেষক ও প্রতিষ্ঠান' : 'Saved researchers and institutions'} · {importedBookmarks.length.toLocaleString(bn ? 'bn-BD' : undefined)}</p>}
               {importedReferences.length > 0 && <p>{importedReferences.length} {importedReferences.length === 1 ? 'reference' : 'references'} saved separately in the Library.</p>}
               {importManifest && <><p>Backup v{importManifest.backupVersion} · app {importManifest.appVersion} · created {new Date(importManifest.createdAt).toLocaleString()} · source: {importManifest.sourceOrigin}</p>
                 <p>{importManifest.paperCount} references · {importManifest.screeningEventCount} screening events · {importManifest.evidenceClaimCount} evidence claims · {importManifest.notebookNoteCount} notebook notes. {importManifest.integrity === 'verified' ? 'Integrity checksum verified.' : 'Older backup: no checksum was recorded.'}</p>
                 <p>{bn?<>আগের প্রকল্প ও প্রদর্শনের পছন্দগুলো অপরিবর্তিত থাকবে। {importManifest.preferencesIncluded&&'ব্যাকআপে আগের পছন্দের বিবরণও আছে।'} নতুন কপিগুলোর আলাদা পরিচয়সংখ্যা হবে।</>:<>Your existing projects and display preferences stay in place. {importManifest.preferencesIncluded && 'Display preferences are present in the backup for reference.'} New project copies receive new identifiers.</>}</p></>}
-              <div className="button-row"><button className="button" onClick={importBackup} disabled={!ready || (!imported.length && !importedReferences.length)}>{t("Import as new copies")}</button><button className="button secondary" onClick={clearBackupPreview}>{t("Cancel")}</button></div></AtlasDialog>}
+              <div className="button-row"><button className="button" onClick={importBackup} disabled={bookmarksDisabled || (!imported.length && !importedReferences.length && !importedBookmarks.length)}>{t("Import as new copies")}</button><button className="button secondary" onClick={clearBackupPreview}>{t("Cancel")}</button></div></AtlasDialog>}
           </details>
           {project && <ReferenceExchange key={project.id} project={project} onImport={papers => update({ papers })} />}
           {!isPhone && projectList}

@@ -1,3 +1,5 @@
+import { institutionBookmark, researcherBookmark} from '@/lib/scholar-bookmarks';
+import { ScholarBookmarkButton, type ScholarBookmarkActions } from './ScholarBookmarkButton';
 import {useStudyLabels} from '@/components/guided/studyLabels';
 import { Building2, Filter, Tags, Users } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -37,14 +39,14 @@ export type ScholarPaperActions = {
   hasProject: boolean;
   projectFull: boolean;
 };
-type Props = ScholarPaperActions & { route: ScholarRoute; navigate: (route: ScholarRoute) => void };
+type Props = ScholarPaperActions & ScholarBookmarkActions & { onResolveInstitution: (item: Institution) => void; route: ScholarRoute; navigate: (route: ScholarRoute) => void };
 type Refinements = { country: string; sort: ScholarFilters['sort']; topic?: ScholarTopic; scope: TopicScope };
 const defaultFilters: Refinements = { country: '', sort: 'default', scope: 'topic' };
 
-function InstitutionOptions({ institutions, onSelect }: { institutions: Institution[]; onSelect: (item: Institution) => void }) {
+function InstitutionOptions({ institutions, onSelect, bookmark }: { institutions: Institution[]; onSelect: (item: Institution) => void; bookmark: (item: Institution) => React.ReactNode }) {
   const studyLabel=useStudyLabels();
   return <ul className="scholar-results">{institutions.map(item => <li key={item.openAlex ?? item.ror} className="panel scholar-option">
-    <button type="button" className="text-button" onClick={() => onSelect(item)}>{item.name}</button><InstitutionRank item={item}/>
+    <button type="button" className="text-button" onClick={() => onSelect(item)}>{item.name}</button><InstitutionRank item={item}/>{bookmark(item)}
     <p className="muted">{[item.country, item.types.join(', '), item.openAlex, item.source].filter(Boolean).join(' · ')}</p>
     {item.aliases.length > 0 && <small>Also known as {item.aliases.slice(0, 3).join(', ')}</small>}
     {item.relationships.length > 0 && <details><summary>{studyLabel("Parent and child organizations")}</summary>
@@ -101,7 +103,7 @@ function ScholarFilterDialog({ initial, close, apply }: { initial: Refinements; 
   </AtlasDialog>;
 }
 
-export default function ScholarExplorer({ route, navigate, ...actions }: Props) {
+export default function ScholarExplorer({ route, navigate, onResolveInstitution, ...actions }: Props) {
   const studyLabel=useStudyLabels();
   const {active:guided,bn,help,prefs}=useGuided();
   const [chosen,choose]=useState(false);
@@ -158,6 +160,13 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
   const currentMatches = resolution.data?.filter(item => item.openAlex === institutionKey || item.ror === institutionKey);
   const resolved = currentMatches?.length === 1 ? currentMatches[0] : activeInstitution;
   const institutionId = resolved?.openAlex;
+  useEffect(() => {
+    if (resolved?.ror && resolved.openAlex) onResolveInstitution(resolved);
+  }, [resolved, onResolveInstitution]);
+  const savedInstitution = actions.bookmarks.find(item => item.kind === 'institution' && (institutionKey === item.ror || institutionKey === item.openAlex) && institutionKey);
+  const institutionProfile = resolved ?? (savedInstitution?.kind === 'institution' ? {
+    ...savedInstitution, types: [], aliases: [], relationships: [], source: savedInstitution.ror ? 'ROR' as const : 'OpenAlex' as const,
+  } : undefined);
   const researcherName = mode === 'researcher' ? name : undefined;
   const scope = filters.scope, topicId = selectedTopic?.id, { country, sort } = filters;
   const runAuthors = authors.run, resetAuthors = authors.reset;
@@ -258,19 +267,25 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
     (cachedSummary(b.id)?.stats.quartileCounts.Q1.official ?? 0) - (cachedSummary(a.id)?.stats.quartileCounts.Q1.official ?? 0)) : records;
   const landing = !institutionKey && !researcherName && !selectedTopic && !institutions.data && !topics.data;
 
+  const institutionAction = (item: Institution) => <ScholarBookmarkButton item={institutionBookmark(item)} actions={actions} />;
+  const savedProfile = actions.bookmarks.find(item => item.kind === 'researcher' && item.id === route.author);
+  const fallback = savedProfile?.kind === 'researcher' ? {
+    id: savedProfile.id, name: savedProfile.name, orcid: savedProfile.orcid,
+    topics: [], affiliations: [],
+  } : undefined;
   const starting = guided && !chosen && landing;
   return <section className="scholar-explorer" aria-label="Scholar Explorer">
-    {route.author && <ScholarProfile key={route.author} id={route.author} initial={profilePreview?.id === route.author ? profilePreview : undefined}
+    {route.author && <ScholarProfile key={route.author} id={route.author} initial={profilePreview?.id === route.author ? profilePreview : fallback}
       onBack={() => navigate({ institution: institutionKey })} {...actions} />}
     <div hidden={Boolean(route.author)} className="scholar-discovery">
-      {resolved && <section className="panel scholar-institution-hero">
+      {institutionProfile && <section className="panel scholar-institution-hero">
         <InstitutionArtwork />
-        <div><p className="eyebrow">Discover / Institutions</p><h2>{resolved.name}</h2><InstitutionRank item={resolved}/>
-          <p>{[resolved.city, resolved.country, resolved.types[0]].filter(Boolean).join(' · ')}</p>
-          {resolved.website && <a href={resolved.website} target="_blank" rel="noreferrer">{studyLabel("Official website")}</a>}
+        <div><p className="eyebrow">Discover / Institutions</p><h2>{institutionProfile.name}</h2><InstitutionRank item={institutionProfile}/>{institutionAction(institutionProfile)}
+          <p>{[institutionProfile.city, institutionProfile.country, institutionProfile.types[0]].filter(Boolean).join(' · ')}</p>
+          {institutionProfile.website && <a href={institutionProfile.website} target="_blank" rel="noreferrer">{studyLabel("Official website")}</a>}
           <details><summary>{studyLabel("Institution sources")}</summary><p>{scholarAffiliationNote}</p>
-            <p className="scholar-external">{resolved.ror && <a href={resolved.ror} target="_blank" rel="noreferrer">ROR record</a>}
-              <a href={'https://openalex.org/' + resolved.openAlex} target="_blank" rel="noreferrer">OpenAlex · {resolved.openAlex}</a></p>
+            <p className="scholar-external">{institutionProfile.ror && <a href={institutionProfile.ror} target="_blank" rel="noreferrer">ROR record</a>}
+              {institutionProfile.openAlex && <a href={'https://openalex.org/' + institutionProfile.openAlex} target="_blank" rel="noreferrer">OpenAlex · {institutionProfile.openAlex}</a>}</p>
           </details>
         </div>
       </section>}
@@ -293,7 +308,7 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
         <ScholarSearchBox autoFocus={guided && chosen} key={mode} mode={mode} label={currentMode.label} placeholder={currentMode.placeholder}
           query={query} change={setQuery} submit={search} choose={chooseSuggestion} />
       </section>}
-      {landing && (!guided || chosen && mode==='institution') && <ScholarLanding explore={selectInstitution} />}
+      {landing && (!guided || chosen && mode==='institution') && <ScholarLanding explore={selectInstitution} bookmark={institutionAction} />}
       {((landing && (!guided || chosen && mode==='topic')) || (!resolved && selectedTopic)) && <ScholarDisciplines selected={filters.scope === 'field' ? selectedTopic?.id : undefined} choose={pickDiscipline} />}
       {resolved && <details className="scholar-discipline-disclosure"><summary>{studyLabel("Browse this institution by discipline")}</summary>
         <ScholarDisciplines selected={filters.scope === 'field' ? selectedTopic?.id : undefined} choose={pickDiscipline} />
@@ -310,11 +325,11 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
       {(institutions.pending || topics.pending || resolution.pending) && <p role="status">Searching scholarly records…</p>}
       {[institutions.error, topics.error, resolution.error].filter(Boolean).map(error => <p key={error} role="alert">{error}</p>)}
       {!institutionKey && institutions.data && (institutions.data.length ? <section aria-label="Institution matches">
-        <h2>{studyLabel("Choose an institution")}</h2><InstitutionOptions institutions={institutions.data} onSelect={selectInstitution} />
+        <h2>{studyLabel("Choose an institution")}</h2><InstitutionOptions bookmark={institutionAction} institutions={institutions.data} onSelect={selectInstitution} />
       </section> : <p role="status">No institutions found. Try the full name or an alternative spelling.</p>)}
       {institutionKey && resolution.data?.length === 0 && <p role="status">Atlas couldn’t confirm an OpenAlex match for this institution. Search for a researcher by name or try another institution.</p>}
       {!activeInstitution && (resolution.data?.length ?? 0) > 1 && <section aria-label="OpenAlex institution matches">
-        <h2>{studyLabel("Confirm an OpenAlex match")}</h2><InstitutionOptions institutions={resolution.data!} onSelect={item => {
+        <h2>{studyLabel("Confirm an OpenAlex match")}</h2><InstitutionOptions bookmark={institutionAction} institutions={resolution.data!} onSelect={item => {
           setMapped(item); setRecentInstitution(item); navigate({ institution: item.openAlex });
         }} />
       </section>}
@@ -360,8 +375,9 @@ export default function ScholarExplorer({ route, navigate, ...actions }: Props) 
           <ScholarMetrics scholar={scholar} />
           <ScholarQuickPortfolio summary={cachedSummary(scholar.id)} analyze={() => analyze([scholar.id])}
             pending={analyses.pending && analysisRun.includes(scholar.id)} disabled={analyses.pending} name={scholar.name} />
+          <div className="button-row"><ScholarBookmarkButton item={researcherBookmark(scholar)} actions={actions} />
           <button className="button secondary" type="button" aria-label={'View researcher ' + scholar.name + ' ' + scholar.id}
-            onClick={event => { scroll.current = window.scrollY; restoreTrigger.current = event.currentTarget; setProfilePreview(scholar); navigate({ institution: institutionKey, author: scholar.id }); }}>{studyLabel("View researcher")}</button>
+            onClick={event => { scroll.current = window.scrollY; restoreTrigger.current = event.currentTarget; setProfilePreview(scholar); navigate({ institution: institutionKey, author: scholar.id }); }}>{studyLabel("View researcher")}</button></div>
         </li>)}</ul>
         {authors.data && hasScholarPage(authors.data) && <button className="button secondary" type="button" onClick={nextPage} disabled={authors.pending}>{studyLabel("Load more researchers")}</button>}
         {authors.data?.page === scholarPageLimit && <p className="muted">Atlas displays up to {size * scholarPageLimit} provider records. Refine your search for more.</p>}
