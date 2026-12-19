@@ -1,3 +1,4 @@
+import { openResearchTools } from './research-tools';
 import { setWorkspaceMode } from './workspace-mode';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -53,7 +54,7 @@ test('one source moves through screening and located evidence while workspace mo
   await expect(extracted.getByText('Travel time constrained access to study spaces.', { exact: true })).toBeVisible();
   await expect(extracted.getByText('Full text · Results, Table 3, page 8 · Marked reviewed', { exact: false })).toBeVisible();
   await page.goto('/#roadmap');
-  await page.getByRole('button',{name:'Research tools',exact:true}).click();
+  await openResearchTools(page);
   await page.getByText('Export Research Passport', { exact: true }).click();
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export passport JSON', exact: true }).click();
