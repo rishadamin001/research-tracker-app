@@ -1,3 +1,4 @@
+import {useGuided} from '../guided/context';
 import {useStudyLabels} from '@/components/guided/studyLabels';
 import { disciplines } from '@/lib/content';
 import type { Project } from '@/lib/model';
@@ -16,6 +17,7 @@ const goals = ['Course project', 'Thesis or dissertation', 'Literature review', 
 const pathways = Object.values(researchPathways);
 
 export function ProjectProfileForm({ project, update, next, interfaceMode = 'guided' }: PlanningProps) {
+  const {bn}=useGuided();
   const studyLabel=useStudyLabels();
   const domains = disciplines.find(discipline => discipline.name === project.discipline)?.domains ?? [];
   const guided = interfaceMode !== 'expert';
@@ -31,15 +33,15 @@ export function ProjectProfileForm({ project, update, next, interfaceMode = 'gui
         <h2>{studyLabel("Set up your project")}</h2>
         {guided ? <TaskSteps label="Project setup steps" steps={[
           { id:'field', title:'Field', content:<>
-            <ChoiceCards label="Which area interests you?" options={fields.map(([value,label]) => ({value,label}))} selected={[project.discipline]} onChoose={discipline => update({ discipline })} />
+            <ChoiceCards studyOptions label="Which area interests you?" options={fields.map(([value,label]) => ({value,label}))} selected={[project.discipline]} onChoose={discipline => update({ discipline })} />
             {domains.length > 0 && domain}
           </> },
           { id:'goal', title:'Goal', canSkip: !project.goal, content:
-            <ChoiceCards label="What do you want to produce?" options={goalOptions.map(([value,label]) => ({value,label}))} selected={[project.goal]} onChoose={goal => update({goal})} /> },
+            <ChoiceCards studyOptions label="What do you want to produce?" options={goalOptions.map(([value,label]) => ({value,label}))} selected={[project.goal]} onChoose={goal => update({goal})} /> },
           { id:'experience', title:'Experience', canSkip: !project.experience, content:
-            <ChoiceCards label="How much research have you done?" options={experiences.map(([value,label]) => ({value,label}))} selected={experiences.map(([value])=>value).filter(value=>value===project.experience)} onChoose={experience => update({experience})} /> },
+            <ChoiceCards studyOptions label="How much research have you done?" options={experiences.map(([value,label]) => ({value,label}))} selected={experiences.map(([value])=>value).filter(value=>value===project.experience)} onChoose={experience => update({experience})} /> },
           { id:'pathway', title:'Research pathway', content:<>
-            <ChoiceCards label="What material might answer your question?" options={pathways.map(item=>({value:item.id,label:item.label,detail:item.evidenceExample}))}
+            <ChoiceCards studyOptions label="What material might answer your question?" options={pathways.map(item=>({value:item.id,label:item.label,detail:item.evidenceExample}))}
               selected={project.studyType ? [project.studyType] : []} onChoose={studyType => update({studyType})} />
             <button type="button" className="text-button" onClick={() => update({studyType:undefined})}>{studyLabel("Not decided yet")}</button>
           </> },
@@ -57,8 +59,8 @@ export function ProjectProfileForm({ project, update, next, interfaceMode = 'gui
         {pathwayFor(project) && <details><summary>About {pathwayFor(project)?.label}</summary><p>{pathwayFor(project)?.description}</p>
           <p>Choose and justify a design separately. Follow the ethics requirements for your study.</p></details>}
         <details>
-          <summary>Add project details (optional){(project.institution || project.constraints) && ' · saved details'}</summary>
-          {guided ? <><details><summary>{project.institution || 'Enter institution or department'}</summary>
+          <summary>{bn?'প্রকল্পের বিস্তারিত লিখুন (ঐচ্ছিক)':'Add project details (optional)'}{(project.institution || project.constraints) && (bn?' · তথ্য রাখা হয়েছে':' · saved details')}</summary>
+          {guided ? <><details><summary>{project.institution || (bn?'প্রতিষ্ঠান বা বিভাগ লিখুন':'Enter institution or department')}</summary>
             <PlanningTextField label="Institution or department" value={project.institution} onChange={institution => update({ institution })} />
           </details><ConstraintChoices label="Constraints" value={project.constraints} apply={constraints => update({ constraints })} /></> : <>
             <PlanningTextField label="Institution or department" value={project.institution} onChange={institution => update({ institution })} />

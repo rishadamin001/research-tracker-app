@@ -35,6 +35,10 @@ Use the typed Guided catalogues for fixed UI copy. Keep lesson IDs, choices and 
 
 ## Verification with learners
 
+Invite consenting Bangladeshi undergraduates from different disciplines, levels of research experience and English confidence. Include phones, tablets and computers on both reliable and limited connections. Use fictional projects throughout and collect no identifying material.
+
+Have each learner pick a subject and a topic, frame a question, find and save a paper, explain one possible research gap and choose a suitable research approach. Ask them to explain why their evidence supports or limits that choice. For each task, note the first click, completion without help, time to the first useful action, wrong turns, unfamiliar terms and what they understood. Ask which suggestions helped and which screens felt difficult or overwhelming. Use the checklist below for the remaining tasks.
+
 - Ask a Bangla-speaking academic reviewer and students to check wording, examples, English term recognition, font shaping and recovery instructions. Record confusing phrases by screen and language.
 - Observe a first-time learner starting without an institution, editing a suggested question, saving a relevant paper and recording evidence without coaching. Check whether they distinguish a sample from a real finding.
 - Ask a returning learner to switch languages mid-answer, reload offline, resume work, find Research tools, and switch to Focus. Compare saved text, project count and awards before and after.

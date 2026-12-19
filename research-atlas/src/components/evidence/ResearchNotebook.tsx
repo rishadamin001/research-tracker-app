@@ -1,5 +1,6 @@
 'use client';
-import {useStudyLabels} from '@/components/guided/studyLabels';
+import {useGuided} from '@/components/guided/context';
+import {useStudyLabels,useStudyText} from '@/components/guided/studyLabels';
 import { useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { BookOpen, CircleHelp, Download, PenLine, Plus } from 'lucide-react';
 import { ChoiceCards, type AtlasOption } from '@/components/shared/ChoiceCards';
@@ -48,6 +49,8 @@ const noteTypes: readonly AtlasOption<Draft['kind']>[] = [
 
 export function ResearchNotebook({ project, onSaveNotes, initialPaperId, guided = false, onOpenEvidence, onEditingChange, onInsertNote }: Props) {
   const studyLabel=useStudyLabels();
+  const ui=useStudyText();
+  const {bn}=useGuided();
   const papers = useMemo(() => {
     const counts = new Map<string, number>();
     project.papers.forEach(paper => counts.set(paper.id, (counts.get(paper.id) ?? 0) + 1));
@@ -151,19 +154,19 @@ export function ResearchNotebook({ project, onSaveNotes, initialPaperId, guided 
     <div className="panel notebook-intro">
       <div>
         <h1 id="research-notebook-title">{studyLabel("Researcher’s Notebook")}</h1>
-        <p>Keep source findings, your interpretations and your next actions in one place for <strong>{project.title}</strong>.</p>
+        <p>{bn?<><strong>{project.title}</strong> প্রকল্পের ফলাফল, আপনার ব্যাখ্যা ও পরের কাজ এক জায়গায় রাখুন।</>:<>Keep source findings, your interpretations and your next actions in one place for <strong>{project.title}</strong>.</>}</p>
       </div>
       <button type="button" className="button secondary" disabled={!entries.length}
         onClick={() => download('research-notebook.txt', notebookText(project, entries), 'text/plain;charset=utf-8')}>
-        <Download size={16} aria-hidden="true" /> Export notebook
+        <Download size={16} aria-hidden="true" /> {ui("Export notebook")}
       </button>
     </div>
 
     <section className="panel" aria-labelledby="notebook-editor-title">
-      <h2 id="notebook-editor-title">{draft.id ? 'Edit my note' : 'Add my note'}</h2>
-      {guided && !entries.length && !initialPaper && !started && <p className="muted">Start with one question or observation. Link a saved paper so you can revisit its evidence later.</p>}
+      <h2 id="notebook-editor-title">{ui(draft.id ? 'Edit my note' : 'Add my note')}</h2>
+      {guided && !entries.length && !initialPaper && !started && <p className="muted">{ui("Start with one question or observation. Link a saved paper so you can revisit its evidence later.")}</p>}
       {initialPaper && <p>Opened from <strong>{initialPaper.title}</strong>.</p>}
-      {guided && !initialPaper && !started && !editing ? <ChoiceCards label="What would you like to record?" options={noteTypes}
+      {guided && !initialPaper && !started && !editing ? <ChoiceCards studyOptions label="What would you like to record?" options={noteTypes}
         onChoose={noteKind => { setMessage(''); changeDraft({ kind:noteKind }); setStarted(true); }} /> :
       <form onSubmit={saveNote} className="notebook-form">
         <label className="field">
@@ -171,7 +174,7 @@ export function ResearchNotebook({ project, onSaveNotes, initialPaperId, guided 
           <select aria-label={studyLabel("Note type")} value={draft.kind} disabled={atLimit}
             onChange={event => changeDraft({ kind: event.target.value as Draft['kind'] })}>
             <option value="interpretation">{studyLabel("My interpretation")}</option>
-            <option value="question">Question / next action</option>
+            <option value="question">{ui("Question / next action")}</option>
           </select>
         </label>
         <label className="field">
@@ -204,7 +207,7 @@ export function ResearchNotebook({ project, onSaveNotes, initialPaperId, guided 
             )}
           </select>
         </label>}
-        {draft.sources.length > 0 && <ul className="notebook-linked" aria-label="Sources linked to this note">
+        {draft.sources.length > 0 && <ul className="notebook-linked" aria-label={ui("Sources linked to this note")}>
           {draft.sources.map((source, index) => <li key={`${source.paperId}:${index}`}>
             <span>{source.title || 'Untitled source'}</span>
             <button className="text-button" type="button" aria-label={`Remove source link to ${source.title || 'Untitled source'}`}

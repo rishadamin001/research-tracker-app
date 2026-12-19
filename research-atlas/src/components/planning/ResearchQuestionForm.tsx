@@ -58,7 +58,7 @@ export function ResearchQuestionForm({ project, update, next, saveState, interfa
           </details> : <PlanningTextField label="The problem you want to explore" value={project.problem} onChange={problem => update({ problem })} multiline />}
         </> },
         { id: 'scope', canSkip: !project.setting.trim(), title: 'Scope and setting', description: 'Which people, records, texts or system will your question cover?', content: <>
-          {guided && <ChoiceCards label="What will you study?" options={['Published studies','A group of people','A place or community','An existing dataset'].map(value=>({value,label:value}))}
+          {guided && <ChoiceCards studyOptions label="What will you study?" options={['Published studies','A group of people','A place or community','An existing dataset'].map(value=>({value,label:value}))}
             selected={[project.setting]} onChoose={setting => {
               if (!project.setting.trim() || project.setting === setting || window.confirm('Replace the saved scope with this starting point?')) update({ setting });
             }} />}
@@ -71,7 +71,7 @@ export function ResearchQuestionForm({ project, update, next, saveState, interfa
             <details><summary>{draft ? 'Refine question · Edit wording manually' : 'Edit wording manually'}</summary>{editor}</details>
             {!historyFull && <QuestionDraftBuilder topic={project.topic || project.domain} scope={project.setting.slice(0,200)} examples={examples} expanded={false} onDraft={applyGuidedDraft} />}
             {changed && project.question.trim() && <details><summary>Explain the revision (optional){changeReason && ' · reason recorded'}</summary>
-              <ChoiceCards label="What prompted the change?" options={revisionReasons.map(value => ({ value, label: value }))}
+              <ChoiceCards studyOptions label="What prompted the change?" options={revisionReasons.map(value => ({ value, label: value }))}
                 selected={[changeReason]} onChoose={questionDraftReason => update({ questionDraftReason })} />
               <details><summary>Other reason or edit the wording</summary>{reasonEditor}</details>
             </details>}

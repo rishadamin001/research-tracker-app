@@ -1,11 +1,11 @@
-import {useStudyLabels} from '@/components/guided/studyLabels';
+import {useStudyLabels,useStudyText} from '@/components/guided/studyLabels';
 import { useGuided } from '../guided/context';
 import { PublicationIdentity } from '@/components/shared/publication/PublicationIdentity';
 import { useState } from 'react';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { Bookmark, Building2, CalendarDays, Check, Clock3, MapPin } from 'lucide-react';
 import { External } from '@/components/shared/External';
-import { conferenceCheckKeys, conferenceChecks, nextDeadline, shiftDate, showDate, type Conference } from '@/lib/conferences';
+import { conferenceCheckKeys, conferenceChecks, nextDeadline, shiftDate, showDate as englishDate, type Conference } from '@/lib/conferences';
 import { ConferenceCalendarActions } from './ConferenceCalendarActions';
 import { conferenceFeeLabel, conferenceFormats, conferenceProvenance, eventKind, hasOpenCall } from '@/lib/conference-filters';
 import { indexEvidenceKey, indexingStrength, publicationKey, publicationLabel, publicationStrength } from '@/lib/conference-publications';
@@ -14,7 +14,9 @@ export function ConferenceCard({ event, today, isSaved, inTracker, scheduleChang
   event: Conference; today: string; isSaved: boolean; inTracker: boolean; scheduleChanged?: boolean; onSave: () => void; onEdit: () => void;
 }) {
   const studyLabel=useStudyLabels();
+  const ui=useStudyText();
   const {bn} = useGuided();
+  const showDate=bn ? (day:string)=>new Date(day+'T00:00:00Z').toLocaleDateString('bn-BD',{timeZone:'UTC',dateStyle:'medium'}) : englishDate;
   const [details,setDetails]=useState(false);
   const submission = nextDeadline(event, today, true);
   const deadline = submission ?? nextDeadline(event, today);
@@ -32,25 +34,25 @@ export function ConferenceCard({ event, today, isSaved, inTracker, scheduleChang
   return <article className="conference-card">
     <div className="conference-card-top">
       <span className="conference-badge">{event.field || (event.region === 'bangladesh' ? 'Bangladesh' : 'International')}</span>
-      <span className="conference-muted">{event.status === 'cancelled' ? 'Cancelled' : event.status === 'postponed' ? 'Postponed' : ended ? 'Ended' : running ? 'In progress' : 'Upcoming'}</span>
+      <span className="conference-muted">{ui(event.status === 'cancelled' ? 'Cancelled' : event.status === 'postponed' ? 'Postponed' : ended ? 'Ended' : running ? 'In progress' : 'Upcoming')}</span>
     </div>
-    <small className="conference-tier" data-lead={lead}>{eventKind(event)} · {conferenceProvenance(event)}</small>
+    <small className="conference-tier" data-lead={lead}>{ui(eventKind(event))} · {ui(conferenceProvenance(event))}</small>
     <h2>{event.title}</h2>
-    {scheduleChanged && <p role="status">The organizer’s schedule or status changed. Check dates before using older calendar copies.</p>}
+    {scheduleChanged && <p role="status">{ui("The organizer’s schedule or status changed. Check dates before using older calendar copies.")}</p>}
     {event.organizer && <p className="conference-icon-line conference-muted"><Building2 size={16} aria-hidden="true" />{event.organizer}</p>}
     {event.disciplines && event.disciplines.length > 1 && <small className="conference-muted">{event.disciplines.slice(1).join(' · ')}</small>}
     {event.fees?.[0] && <p className="conference-muted">{conferenceFeeLabel(event.fees[0])}</p>}
     <p className="conference-icon-line"><CalendarDays size={16} aria-hidden="true" /> {dates}</p>
-    {(event.location || event.format) && <p className="conference-icon-line"><MapPin size={16} aria-hidden="true" /> {[event.location, event.format && conferenceFormats[event.format]].filter(Boolean).join(' · ')}</p>}
+    {(event.location || event.format) && <p className="conference-icon-line"><MapPin size={16} aria-hidden="true" /> {[event.location, event.format && ui(conferenceFormats[event.format])].filter(Boolean).join(' · ')}</p>}
     <div className="conference-deadline">
       <Clock3 size={17} aria-hidden="true" />
       {deadline ? <div><strong>{deadline.personal && 'Personal target · '}{deadline.label}{deadline.track && ' · '+deadline.track}</strong><span>{showDate(deadline.date)}{deadline.cutoff ? ` · ${deadline.cutoff}` : ''}</span></div>
         : <div>{studyLabel("No upcoming deadline listed")}</div>}
     </div>
-    {!submission && event.checked && <small>{event.submissionStatus === 'closed' ? 'Submissions closed' :
-      event.submissionStatus === 'attendance only' ? 'Attendance only' : submitted ? 'Listed submission deadlines passed' : 'Submission dates unknown'}</small>}
-    {submission && <small>{lead ? 'Submission deadline reported by the listing' : hasOpenCall(event, today) ? 'Organizer-confirmed open call' : 'Upcoming submission deadline'}</small>}
-    {event.studentEligibility && <small>{event.studentEligibility === 'undergraduates' ? 'Undergraduate opportunity' : 'Students welcome'}</small>}
+    {!submission && event.checked && <small>{ui(event.submissionStatus === 'closed' ? 'Submissions closed' :
+      event.submissionStatus === 'attendance only' ? 'Attendance only' : submitted ? 'Listed submission deadlines passed' : 'Submission dates unknown')}</small>}
+    {submission && <small>{ui(lead ? 'Submission deadline reported by the listing' : hasOpenCall(event, today) ? 'Organizer-confirmed open call' : 'Upcoming submission deadline')}</small>}
+    {event.studentEligibility && <small>{ui(event.studentEligibility === 'undergraduates' ? 'Undergraduate opportunity' : 'Students welcome')}</small>}
     {publications.length ? <div className="conference-publication">
       {publications.slice(0,2).map(route => <PublicationIdentity key={publicationKey(route)} publisher={route.organization} title={route.outlet} relationship={publicationLabel(route)} />)}
       {publications.length > 2 && <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setDetails(true)}>{bn?"প্রকাশের আরও সুযোগ":"More publication options"}</button>}
@@ -63,17 +65,17 @@ export function ConferenceCard({ event, today, isSaved, inTracker, scheduleChang
       <dl>{conferenceCheckKeys.map(key => <div key={key}><dt>{conferenceChecks[key]}</dt><dd>{event.reviewNotes?.[key] || 'Still to check'}</dd></div>)}</dl>
     </details>}
     <div className="conference-source">
-      {event.url && <External href={event.url}>{event.checked ? (lead || event.provenance === 'society calendar' ? 'Listed event page' : 'Organizer’s event page') : 'Saved event source'}</External>}
-      <small>{event.checked ? `Source checked ${showDate(event.checked)}${stale ? ' · Recheck dates' : ''}` : 'Personal tracker entry · details not checked by Atlas'}</small>
-      {event.remotePresentation && <External href={event.remotePresentation}>Remote presentation details</External>}
-      {event.submissionUrl && <External href={event.submissionUrl}>Online submission instructions</External>}
+      {event.url && <External href={event.url}>{ui(event.checked ? (lead || event.provenance === 'society calendar' ? 'Listed event page' : 'Organizer’s event page') : 'Saved event source')}</External>}
+      <small>{bn?(event.checked?`উৎস যাচাই করা হয়েছে ${showDate(event.checked)}${stale?' · তারিখ আবার যাচাই করুন':''}`:'নিজের তালিকায় রাখা · অ্যাটলাস এই তথ্য যাচাই করেনি'):event.checked ? `Source checked ${showDate(event.checked)}${stale ? ' · Recheck dates' : ''}` : 'Personal tracker entry · details not checked by Atlas'}</small>
+      {event.remotePresentation && <External href={event.remotePresentation}>{ui("Remote presentation details")}</External>}
+      {event.submissionUrl && <External href={event.submissionUrl}>{ui("Online submission instructions")}</External>}
     </div>
     <div className="conference-actions">
       {inTracker ? <button type="button" className="button secondary" onClick={onEdit}>{bn?"সম্পাদনা করুন":"Edit tracker entry"}</button>
         : <button type="button" className="button secondary" disabled={isSaved} onClick={onSave}>{isSaved ? <Check size={16} aria-hidden="true" /> : <Bookmark size={16} aria-hidden="true" />}{isSaved ? (bn?"রাখা হয়েছে":"Saved") : (bn?"তালিকায় রাখুন":"Save to tracker")}</button>}
     </div>
     <button type="button" className="text-button" aria-haspopup="dialog" onClick={()=>setDetails(true)}>{bn?"বিস্তারিত":"Conference details"}</button>
-    {details && <AtlasDialog title="Conference details" sheet onClose={()=>setDetails(false)}><h3>{event.title}</h3><dl className="venue-facts">
+    {details && <AtlasDialog title={ui("Conference details")} closeLabel={bn?'বন্ধ করুন':undefined} sheet onClose={()=>setDetails(false)}><h3>{event.title}</h3><dl className="venue-facts">
       <dt>{studyLabel("Organizer")}</dt><dd>{event.organizer || 'Check the official announcement'}</dd><dt>{studyLabel("When")}</dt><dd>{dates}</dd><dt>{studyLabel("Where")}</dt><dd>{event.location || 'Location unconfirmed'}</dd>
       <dt>{studyLabel("Disciplines")}</dt><dd>{event.disciplines?.join(', ') || event.field || 'Unspecified'}</dd>
       {event.venue && <><dt>{studyLabel("Venue")}</dt><dd>{event.venue}</dd></>}

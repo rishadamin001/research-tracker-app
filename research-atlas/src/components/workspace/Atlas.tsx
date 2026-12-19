@@ -11,6 +11,7 @@ import { FocusHome, FocusMetrics } from './FocusHome';
 import { FocusProfileDialog } from './FocusProfileDialog';
 import { emptyFocus, focusDefaults, workspacePolicy, type FocusProfile } from '@/lib/focus-studio';
 import './focus-studio.css';
+import {studyText} from '../guided/studyLabels';
 import {GuidedContext,usePersonalization} from '../guided/context';
 import {Setup,Personalize} from '../guided/Setup';
 import { AtlasHome } from './AtlasHome';
@@ -811,7 +812,7 @@ export default function Atlas() {
             <FocusStudioGuide openCommands={()=>setCommandsOpen(true)}/>
           </section>
           {accountsAvailable && <section className="panel"><h2>{t("Account")}</h2><button className="button secondary" aria-haspopup={account.user ? undefined : 'dialog'}
-          onClick={() => account.user ? go('account-profile') : setAccountOpen(true)}>{account.user ? 'My Profile' : 'Manage account'}</button></section>}
+          onClick={() => account.user ? go('account-profile') : setAccountOpen(true)}>{studyText(account.user ? 'My Profile' : 'Manage account',bn)}</button></section>}
           <InstallApp /></>}
         {view === 'privacy' && <PrivacyData backupDate={backupDate} onBackup={backup} />}
         {(view === 'terms' || view === 'support') && <PublicInformation page={view} />}
@@ -905,7 +906,7 @@ export default function Atlas() {
         </>}
 
         {project && current && <>
-          {view !== 'writing' && <div className="page-heading"><div><span className="eyebrow">{current.group.toUpperCase()} · {project.title}</span><h1 data-tour="project-task-heading">{current.title}</h1><p>{current.detail}</p></div>{status && <TaskStatusBadge status={status} />}</div>}
+          {view !== 'writing' && <div className="page-heading"><div><span className="eyebrow">{bn?studyText(current.group,true):current.group.toUpperCase()} · {project.title}</span><h1 data-tour="project-task-heading">{studyText(current.title,bn)}</h1><p>{studyText(current.detail,bn)}</p></div>{status && <TaskStatusBadge status={status} />}</div>}
           {policy.guided && view!=='writing' && <ResearchQuest key={'quest:'+project.id+current.id} stage={current.id} project={project} go={go} update={update} saved={saveState==='Saved on this device'} unfinished={Boolean(preferences.openTasksOnly)} rewards={preferences.questRewards!==false} celebrate={preferences.questCelebrations!==false}/>}
           {status === 'Needs review' && <div className="review-banner" role="status"><p>{t("Your question changed. Check this work against the revised question before proceeding.")}</p><button className="button secondary" onClick={() => update({ needsReview: project.needsReview.filter(id => id !== current.id) })}><Check size={16} />{t("Mark reviewed")}</button></div>}
           {policy.guided && view !== 'discover' && view !== 'writing' && <ContextGuide stage={current.id} expanded={policy.guided && !['question', 'methods', 'data', 'screen', 'extract'].includes(current.id)} />}

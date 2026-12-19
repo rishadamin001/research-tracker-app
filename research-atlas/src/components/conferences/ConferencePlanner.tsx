@@ -1,4 +1,4 @@
-import {useStudyLabels} from '@/components/guided/studyLabels';
+import {useStudyLabels,useStudyText} from '@/components/guided/studyLabels';
 import { useGuided } from '../guided/context';
 import { ConferencePrep } from './ConferencePrep';
 import { useEffect, useRef, useState } from 'react';
@@ -59,6 +59,7 @@ function readTracker() {
 
 export function ConferencePlanner({project,initialQuery = ''}: {project?: Project; initialQuery?: string; focus?: boolean}) {
   const studyLabel=useStudyLabels();
+  const ui=useStudyText();
   const {bn} = useGuided();
   const {feed, warning} = useConferenceFeed();
   const catalogue = feed?.events ?? conferences;
@@ -192,16 +193,16 @@ export function ConferencePlanner({project,initialQuery = ''}: {project?: Projec
         {records.some(event => !event.countryCode) && <option value="unknown">{bn?"স্থান অজানা":"Location not recorded"}</option>}
       </select></label>
       <label>{bn?"বিষয়":"Discipline"}<select aria-label={bn?"বিষয়":"Discipline"} value={filters.discipline} onChange={event => changeFilters({ discipline: event.target.value })}>
-        <option value="">{bn?"সব":"Any"}</option>{disciplines.map(name => <option key={name} value={name}>{name}</option>)}
+        <option value="">{bn?"সব":"Any"}</option>{disciplines.map(name => <option key={name} value={name}>{ui(name)}</option>)}
       </select></label>
       <label>{bn?"জমার অবস্থা":"Submission status"}<select aria-label={bn?"জমার অবস্থা":"Submission status"} value={filters.open ? 'open' : filters.submission} onChange={event => changeFilters({ open: false, submission: event.target.value })}>
-        <option value="">{bn?"সব":"Any"}</option>{Object.entries(submissionLabels).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+        <option value="">{bn?"সব":"Any"}</option>{Object.entries(submissionLabels).map(([value, name]) => <option key={value} value={value}>{ui(name)}</option>)}
       </select></label>
     </div>
     <div className="conference-results-bar">
-      <p className="conference-curated-count" role="status">{filtered.length} {bn?'সম্মেলন':filtered.length === 1 ? 'conference' : 'conferences'}</p>
+      <p className="conference-curated-count" role="status">{bn?filtered.length.toLocaleString('bn-BD'):filtered.length} {bn?'সম্মেলন':filtered.length === 1 ? 'conference' : 'conferences'}</p>
       <button type="button" className="text-button" onClick={resetFilters}>{bn?"ফিল্টার মুছুন":"Reset filters"}</button>
-      <div className="conference-tabs conference-layout-switch" role="group" aria-label="Conference layout">{([{ name: 'List', Icon: List }, { name: 'Calendar', Icon: CalendarDays }, { name: 'Timeline', Icon: Clock }]).map(({name,Icon})=><button type="button" key={name} aria-pressed={layout===name} onClick={()=>setLayout(name)}><Icon size={16} aria-hidden="true" />{bn?(name==='List'?'তালিকা':name==='Calendar'?'ক্যালেন্ডার':'সময়রেখা'):name}</button>)}</div>
+      <div className="conference-tabs conference-layout-switch" role="group" aria-label={ui("Conference layout")}>{([{ name: 'List', Icon: List }, { name: 'Calendar', Icon: CalendarDays }, { name: 'Timeline', Icon: Clock }]).map(({name,Icon})=><button type="button" key={name} aria-pressed={layout===name} onClick={()=>setLayout(name)}><Icon size={16} aria-hidden="true" />{bn?(name==='List'?'তালিকা':name==='Calendar'?'ক্যালেন্ডার':'সময়রেখা'):name}</button>)}</div>
     </div>
     {tool === 'filters' && <AtlasDialog sheet title={bn?"সম্মেলনের ফিল্টার":"Conference filters"} onClose={() => setTool(null)}><div className="conference-tool-panel">
       <section><h3>{bn?"বিস্তারিত ফিল্টার":"Advanced filters"}</h3><div className="conference-filters conference-filters-grid">
@@ -241,7 +242,7 @@ export function ConferencePlanner({project,initialQuery = ''}: {project?: Projec
       <label>{studyLabel("Submission deadline through")}<input type="date" value={filters.deadlineThrough} onChange={e=>changeFilters({deadlineThrough:e.target.value})}/></label>
     </div></section>
       {filterError && <p role="alert">{filterError}</p>}
-      <div className="conference-actions"><button type="button" className="button secondary" onClick={resetFilters}>{bn?"সব মুছুন":"Clear all"}</button><button type="button" className="button" disabled={Boolean(filterError)} onClick={() => setTool(null)}>{bn?"দেখুন":"Show"} {filtered.length} {bn?'সম্মেলন':filtered.length === 1 ? 'conference' : 'conferences'}</button></div>
+      <div className="conference-actions"><button type="button" className="button secondary" onClick={resetFilters}>{bn?"সব মুছুন":"Clear all"}</button><button type="button" className="button" disabled={Boolean(filterError)} onClick={() => setTool(null)}>{bn?"দেখুন":"Show"} {bn?filtered.length.toLocaleString('bn-BD'):filtered.length} {bn?'সম্মেলন':filtered.length === 1 ? 'conference' : 'conferences'}</button></div>
     </div></AtlasDialog>}
     {tool === 'project' && project && <AtlasDialog sheet title={bn?"আমার প্রকল্প":"For my project"} onClose={() => setTool(null)}><div className="conference-tool-panel"><p className="conference-muted">{project.title}</p><label><input type="checkbox" checked={personal} onChange={e=>setPersonal(e.target.checked)}/> {bn?"এখানেই প্রকল্পের সঙ্গে মিল দেখুন":"Match my project locally"}</label>{personal && <><label>{bn?"শব্দ":"Matching terms"}<input value={terms} onChange={e=>setTerms(e.target.value)}/></label>{matches.length ? matches.map(({event,word})=><p key={event.id}><button className="text-button" onClick={()=>{setTool(null);setSelected(event);}}>{event.title}</button> · Matches “{word}”</p>):<p>{bn?"এই শব্দে মিল নেই।":"No matching terms in these events."}</p>}</>}</div></AtlasDialog>}
     {filterError && tool !== 'filters' && <p role="alert">{filterError}</p>}

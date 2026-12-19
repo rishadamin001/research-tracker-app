@@ -1,4 +1,4 @@
-import {useStudyLabels} from '@/components/guided/studyLabels';
+import {useStudyLabels,useStudyText} from '@/components/guided/studyLabels';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import type { ProjectContext } from '@/lib/project-context';
 import type { Navigate } from './project-navigation-types';
@@ -8,6 +8,7 @@ export function CompanionOverview({ context, onNavigate, onOpenSource, onPractic
   context: ProjectContext; onNavigate: Navigate; onOpenSource: (id: string) => void; onPractice?: () => void;
 }) {
   const studyLabel=useStudyLabels();
+  const ui=useStudyText();
   const { project, milestones, recentPaper, recentNote } = context;
   const writing = milestones.find(task => task.id === 'writing');
   const hasWork = Boolean(project.question.trim() || project.questionDraft?.trim() || recentPaper || recentNote || writing && writing.status !== 'Not started');
@@ -24,7 +25,7 @@ export function CompanionOverview({ context, onNavigate, onOpenSource, onPractic
         </div>
       </section>}
       {onPractice && <section className="panel companion-activity" aria-labelledby="companion-learning">
-        <h2 id="companion-learning"><BookOpen size={19} aria-hidden="true" /> Learn while researching</h2>
+        <h2 id="companion-learning"><BookOpen size={19} aria-hidden="true" /> {ui("Learn while researching")}</h2>
         <button className="text-button" onClick={onPractice}>{studyLabel("Try a search activity")} <ArrowRight size={16} aria-hidden="true" /></button>
       </section>}
     </div>}

@@ -1,4 +1,5 @@
-import {useStudyLabels} from '@/components/guided/studyLabels';
+import {useGuided} from '@/components/guided/context';
+import {useStudyLabels,useStudyText} from '@/components/guided/studyLabels';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { Download, FileUp } from 'lucide-react';
 import type { Paper, Project } from '@/lib/model';
@@ -14,6 +15,8 @@ type Preview = ReturnType<typeof parseReferenceFile> & { fileName: string };
 
 export function ReferenceExchange({ project, onImport, importOnlyOpen, library = false }: { project: Pick<Project, 'title' | 'papers'>; onImport: (papers: Paper[]) => void; importOnlyOpen?: boolean; library?: boolean }) {
   const studyLabel=useStudyLabels();
+  const ui=useStudyText();
+  const {bn}=useGuided();
   const [open, setOpen] = useState(false);
   const importOpen = importOnlyOpen ?? open;
   const importInput = useRef<HTMLInputElement>(null);
@@ -92,19 +95,19 @@ export function ReferenceExchange({ project, onImport, importOnlyOpen, library =
   }
 
   if (importOnlyOpen === false) return null;
-  return <section className="panel reference-exchange" aria-label="Reference exchange">
-    <h2>{importOnlyOpen ? `Import references into ${project.title}` : 'Import and export references'}</h2>
+  return <section className="panel reference-exchange" aria-label={ui("Reference exchange")}>
+    <h2>{importOnlyOpen ? (bn?`${project.title} প্রকল্পে সূত্র আনুন`:`Import references into ${project.title}`) : ui('Import and export references')}</h2>
     {importOnlyOpen === undefined && <>
-    <p>Move citation metadata between <strong>{project.title}</strong> and another research tool. Use a project backup to move notes, screening decisions and drafts.</p>
+    <p>{bn?<><strong>{project.title}</strong> ও অন্য গবেষণা সরঞ্জামের মধ্যে সূত্রের তথ্য আদান-প্রদান করুন। নোট, বাছাইয়ের সিদ্ধান্ত ও খসড়া নিতে প্রকল্পের ব্যাকআপ ব্যবহার করুন।</>:<>Move citation metadata between <strong>{project.title}</strong> and another research tool. Use a project backup to move notes, screening decisions and drafts.</>}</p>
     <div className="button-row">
-      <button type="button" className="button secondary" aria-expanded={open} onClick={() => setOpen(value => !value)}><FileUp size={16} aria-hidden="true" /> Import reference file</button>
+      <button type="button" className="button secondary" aria-expanded={open} onClick={() => setOpen(value => !value)}><FileUp size={16} aria-hidden="true" /> {ui("Import reference file")}</button>
       <button type="button" className="button secondary" disabled={!project.papers.length} aria-expanded={exportSelection !== null} onClick={() => setExportSelection(value => value === null ? new Set() : null)}>
-        {exportSelection === null ? 'Choose references to export' : 'Export the whole project instead'}
+        {ui(exportSelection === null ? 'Choose references to export' : 'Export the whole project instead')}
       </button>
     </div>
     {exportSelection !== null && <fieldset className="planner-checks reference-options">
       <legend>{studyLabel("References to export")}</legend>
-      <label className="field"><span>{studyLabel("Filter export references")}</span><input type="search" maxLength={300} value={exportQuery} onChange={event => { setExportQuery(event.target.value); setExportPage(0); }} placeholder="Title, author, DOI, publication or tag" /></label>
+      <label className="field"><span>{studyLabel("Filter export references")}</span><input type="search" maxLength={300} value={exportQuery} onChange={event => { setExportQuery(event.target.value); setExportPage(0); }} placeholder={ui("Title, author, DOI, publication or tag")} /></label>
       <p role="status">{chosen.length} of {project.papers.length} selected · {matching.length} match the filter</p>
       <div className="button-row">
         <button type="button" className="button secondary small" disabled={!matching.length} onClick={() => setExportSelection(ids => new Set([...(ids ?? []), ...matching.map(paper => paper.id)]))}>{studyLabel("Select all matching references")}</button>
@@ -122,8 +125,8 @@ export function ReferenceExchange({ project, onImport, importOnlyOpen, library =
       <ReferencePageButtons name="Export reference pages" page={visibleExportPage} total={exportPages} onChange={setExportPage} />
     </fieldset>}
     <div className="button-row reference-export-actions">
-      <button type="button" className="button secondary" disabled={!chosen.length} onClick={() => exportFile('ris')}><Download size={16} aria-hidden="true" /> Export RIS</button>
-      <button type="button" className="button secondary" disabled={!chosen.length} onClick={() => exportFile('bibtex')}><Download size={16} aria-hidden="true" /> Export BibTeX</button>
+      <button type="button" className="button secondary" disabled={!chosen.length} onClick={() => exportFile('ris')}><Download size={16} aria-hidden="true" /> {ui("Export RIS")}</button>
+      <button type="button" className="button secondary" disabled={!chosen.length} onClick={() => exportFile('bibtex')}><Download size={16} aria-hidden="true" /> {ui("Export BibTeX")}</button>
     </div>
     <ReferenceTransferGuides seed={seed} />
     </>}
@@ -132,7 +135,7 @@ export function ReferenceExchange({ project, onImport, importOnlyOpen, library =
       <label className="field"><span>RIS or BibTeX file</span><input ref={importInput} type="file" accept=".ris,.bib,.bibtex" disabled={reading} onChange={readFile} /></label>
       {reading && <p role="status">Opening the reference file…</p>}
       {error && <p className="error" role="alert">{error}</p>}
-      {preview && reviewed && <section aria-label="Reference import preview">
+      {preview && reviewed && <section aria-label={ui("Reference import preview")}>
         <h3>{studyLabel("Preview reference import")}</h3>
         <p><strong>{preview.fileName}</strong> → {project.title}</p>
         <p role="status">{accepted.length} ready to add · {reviewed.duplicates} exact matches skipped · {preview.skipped} without titles skipped</p>

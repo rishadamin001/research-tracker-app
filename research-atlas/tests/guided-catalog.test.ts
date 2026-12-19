@@ -6,8 +6,12 @@ import {banglaLesson} from '../src/components/guided/AcademyBn';
 import {studyCopy} from '../src/components/guided/studyCopy';
 import {navCopy, guidedMessages} from '../src/lib/guided';
 import {chapterNames, titles, states} from '../src/components/guided/QuestBn';
-import {fieldLabels, practices} from '../src/components/guided/MissionContent';
+import {fieldLabels, practices, reviewBn, lessons} from '../src/components/guided/MissionContent';
 import {tourCopy} from '../src/components/guided/TourBn';
+import {disciplines} from '../src/lib/conferences';
+import {submissionLabels} from '../src/lib/conference-filters';
+import {projectTabs} from '../src/lib/workspace-navigation';
+import {dmpFields} from '../src/lib/study-planning';
 import {roadmap} from '../src/lib/workflow';
 
 function bangla(text:string){
@@ -20,7 +24,11 @@ test('Guided navigation, status and help catalogues have usable labels',()=>{
     bangla(navCopy[key]);
   }
   bangla(guidedMessages.storage[1]);
-  for(const row of roadmap)bangla(titles[row.id]);
+  for(const {id} of roadmap){
+    bangla(titles[id]);
+    for(const text of reviewBn[id])bangla(text);
+    for(const pair of Object.values(lessons[id]))bangla(pair[1]);
+  }
   for(const value of [...chapterNames,...Object.values(states)])bangla(value);
   for(const [en,bn] of Object.values(fieldLabels)){
     assert.ok(en.trim());bangla(bn);
@@ -64,5 +72,20 @@ test('Study labels contain plain Bangla text and never shadow the shared navigat
     assert.equal(Object.hasOwn(navCopy,key),false,key);
     bangla(label);
     assert.doesNotMatch(label,/^\S+\.\S+$|[{}]/);
+  }
+});
+
+test('Guided project tools and conference filters have authored translations for their display labels',()=>{
+  const copy:Record<string,string>={...navCopy,...studyCopy};
+  for(const key of [
+    ...projectTabs.map(([,title])=>title),
+    ...roadmap.flatMap(step=>[step.group,step.title,step.detail]),
+    ...dmpFields.flatMap(([,label,hint])=>[label,hint]),
+    ...disciplines,...Object.values(submissionLabels),
+    'Choose a workspace','Project workspace','Active research project','Add to calendar',
+    'Reference exchange','Export notebook','Question planning steps','Next step','Previous step',
+  ]){
+    assert.ok(Object.hasOwn(copy,key),key);
+    bangla(copy[key]);
   }
 });

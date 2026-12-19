@@ -23,8 +23,8 @@ export function UnitChoices({ value, apply }: { value: string; apply: (value: st
   const options = units.find(unit => unit.value === category)?.examples ?? [];
   const proposed = example || category;
   return <div className="guided-draft">
-    <ChoiceCards label="What are you studying?" options={units} selected={[category]} onChoose={next => { choose(next); setExample(''); }} />
-    {options.length > 0 && <ChoiceCards label="Narrow the unit (optional)" options={options.map(value => ({ value, label: value }))} selected={[example]} onChoose={setExample} />}
+    <ChoiceCards studyOptions label="What are you studying?" options={units} selected={[category]} onChoose={next => { choose(next); setExample(''); }} />
+    {options.length > 0 && <ChoiceCards studyOptions label="Narrow the unit (optional)" options={options.map(value => ({ value, label: value }))} selected={[example]} onChoose={setExample} />}
     {category === 'Not sure yet' && <p>Keep the unit open until you know what each observation or source will represent.</p>}
     {category && !['Not sure yet', 'Something else'].includes(category) && <button type="button" className="button secondary" onClick={() => { if (!value.trim() || value === proposed || window.confirm('Replace the recorded unit with this starting point?')) apply(proposed); }}>Use {proposed}</button>}
     {value && <p>{studyLabel("Recorded unit")} <strong>{value}</strong></p>}
@@ -47,7 +47,7 @@ export function ConstraintChoices({ value, apply, label }: { value: string; appl
   const [details, setDetails] = useState<Record<string, string>>({});
   const preview = limits.filter(([item]) => selected.includes(item)).map(([item]) => [item, details[item]?.trim()].filter(Boolean).join(' — ')).join('\n');
   return <div className="guided-draft">
-    <ChoiceCards label="What might limit your study?" options={limits.map(([value]) => ({value, label: value}))} selected={selected} onChoose={item => select(current =>
+    <ChoiceCards studyOptions label="What might limit your study?" options={limits.map(([value]) => ({value, label: value}))} selected={selected} onChoose={item => select(current =>
       current.includes(item) ? current.filter(candidate => candidate !== item) :
         limits.some(([value, followUp]) => value === item && !followUp) ? [item] : [...current.filter(candidate => limits.some(([value, followUp]) => value === candidate && followUp)), item]
     )} />

@@ -39,12 +39,12 @@ export function DecisionLog({ project, update, direct }: {
     setCategory(''); setNote(''); setReason(''); setEdited(false);
   }
   return <details className="panel"><summary>{studyLabel("Decision log")}</summary>
-    {!direct && <ChoiceCards label="What changed?" options={categories} selected={category ? [category] : []}
+    {!direct && <ChoiceCards studyOptions label="What changed?" options={categories} selected={category ? [category] : []}
       onChoose={value => {
         setCategory(value); setReason('');
         if (!edited) setNote(value === 'other' ? '' : categories.find(item => item.value === value)?.label ?? '');
       }} />}
-    {!direct && reasons[category] && <ChoiceCards label="Why did it change? (optional)"
+    {!direct && reasons[category] && <ChoiceCards studyOptions label="Why did it change? (optional)"
       options={reasons[category].map(value => ({ value, label:value }))} selected={reason ? [reason] : []} onChoose={chooseReason} />}
     {(direct || selected || edited) && <form className="decision-form" onSubmit={event => { event.preventDefault(); record(); }}>
       <label className="field"><span>{studyLabel("Decision and rationale")}</span><input value={note} onChange={event => { setEdited(true); setNote(event.target.value); }} maxLength={20000} /></label>

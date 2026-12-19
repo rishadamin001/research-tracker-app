@@ -28,7 +28,7 @@
 .mp-more {justify-content:space-between}
 .mp-map section {display:grid; gap:.55rem; border-inline-start:2px dashed var(--ref-line); padding:0 0 1rem 1rem; grid-template-columns:minmax(0,1fr)}
 .mp-map h3 {color:var(--ref-teal)}
-.mp-map small {margin-inline-start:auto}
+.mp-map small {margin-inline-start:auto;flex-shrink:0;max-inline-size:50%}
 .mp :focus-visible {outline:3px solid var(--ref-teal);outline-offset:3px}
 .mp :is(button,textarea,select) {scroll-margin-block:8rem}
 @media(max-width:480px){.mp-context {display:flex; gap:.6rem; align-items:baseline; justify-content:space-between; flex-wrap:wrap; margin-block-start:1rem; color:var(--ref-muted)}

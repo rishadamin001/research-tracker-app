@@ -1,4 +1,4 @@
-import {useStudyLabels} from '@/components/guided/studyLabels';
+import {useStudyLabels,useStudyText} from '@/components/guided/studyLabels';
 import { ArrowRight, Compass } from 'lucide-react';
 import type { ProjectContext } from '@/lib/project-context';
 import { nextUsefulAction, type Recommendation } from '@/lib/workspace-navigation';
@@ -11,6 +11,7 @@ export function NextAction({ compactQueue, context, onNavigate, showNavigator = 
   onPostpone?: (key: string) => void; onOpenSource?: (target: 'screen' | 'extract', id: string) => void;
 }) {
   const studyLabel=useStudyLabels();
+  const ui=useStudyText();
   const actions = nextUsefulAction(context.project, context);
   const available = actions.filter(action => !postponed?.has(token(action)));
   const [action, ...alternatives] = available;
@@ -19,7 +20,7 @@ export function NextAction({ compactQueue, context, onNavigate, showNavigator = 
     if (item.paperId && onOpenSource && (item.target === 'screen' || item.target === 'extract')) onOpenSource(item.target, item.paperId);
     else onNavigate(item.target);
   }
-  if (compactQueue) return <section className="fs-queue" aria-label="Your next action">
+  if (compactQueue) return <section className="fs-queue" aria-label={ui("Your next action")}>
     <h2>{studyLabel("Work queue")}</h2>
     <div className="fs-chips">
       {available.map(item => <button type="button" key={item.id} onClick={() => open(item)}>{item.title}<ArrowRight size={15} aria-hidden="true"/></button>)}
@@ -27,13 +28,13 @@ export function NextAction({ compactQueue, context, onNavigate, showNavigator = 
     </div>
   </section>;
   return <div className={showNavigator ? 'research-next-grid' : undefined}>
-    <section data-tour="project-next" className="next-task contextual-next" aria-label="Your next action">
-      <div><span className="eyebrow"><Compass size={16} aria-hidden="true" /> ATLAS RESEARCH QUEST</span>
-        <h2>{action?.title ?? 'Review your research plan'}</h2>
-        {explain && <p>{action?.detail ?? 'Open the roadmap to decide where to continue.'}</p>}
+    <section data-tour="project-next" className="next-task contextual-next" aria-label={ui("Your next action")}>
+      <div><span className="eyebrow"><Compass size={16} aria-hidden="true" /> {ui("ATLAS RESEARCH QUEST")}</span>
+        <h2>{ui(action?.title ?? 'Review your research plan')}</h2>
+        {explain && <p>{ui(action?.detail ?? 'Open the roadmap to decide where to continue.')}</p>}
       </div>
       <div className="companion-next-tools">
-        <button className="button" onClick={() => action ? open(action) : onNavigate('roadmap')}>{action ? 'Continue' : 'Open roadmap'} <ArrowRight size={16} aria-hidden="true" /></button>
+        <button className="button" onClick={() => action ? open(action) : onNavigate('roadmap')}>{ui(action ? 'Continue' : 'Open roadmap')} <ArrowRight size={16} aria-hidden="true" /></button>
         {action && onPostpone && <button type="button" className="text-button" onClick={() => onPostpone(token(action))}>{studyLabel("Set aside until reload")}</button>}
       </div>
     </section>

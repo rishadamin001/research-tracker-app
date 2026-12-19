@@ -1,4 +1,4 @@
-import {useStudyLabels} from '@/components/guided/studyLabels';
+import {useStudyLabels,useStudyText} from '@/components/guided/studyLabels';
 import { useState } from 'react';
 import { CalendarDays, Coins, ClipboardCheck, FileText, MessageSquare, FolderOpen } from 'lucide-react';
 import type { Project } from '@/lib/model';
@@ -26,6 +26,7 @@ export function PlannerWorkbench({ project, update, onStart, onProjects, ready }
   ready: boolean;
 }) {
   const studyLabel=useStudyLabels();
+  const ui=useStudyText();
   const [tool, setTool] = useState<typeof tools[number]['id']>('timeline');
   if (!project) return <section className="panel planner-empty">
     <FolderOpen size={26} aria-hidden="true" /><h3>{studyLabel("Start a plan you can save")}</h3>
@@ -37,7 +38,7 @@ export function PlannerWorkbench({ project, update, onStart, onProjects, ready }
   const props: ToolProps = { plan, patch: values => update({ researchPlan: { ...plan, ...values } }) };
   return <div className="planner-workbench">
     <div className="planner-workbench-intro"><span className="eyebrow">PROJECT PLAN</span><h2>{project.title}</h2><p>Plan details are saved with this project and travel with its backup.</p></div>
-    <div className="planner-tool-nav" role="group" aria-label="Project planning tools">
+    <div className="planner-tool-nav" role="group" aria-label={ui("Project planning tools")}>
       {tools.map(({ id, label, icon: Icon }) => <button key={id} className="button secondary small" type="button" aria-pressed={id === tool} onClick={() => setTool(id)}><Icon size={16} aria-hidden="true" />{label}</button>)}
     </div>
     {tool === 'timeline' && <PlannerTimeline {...props} />}
