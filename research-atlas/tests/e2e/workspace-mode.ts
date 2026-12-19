@@ -10,8 +10,8 @@ export async function setWorkspaceMode(page: Page, mode: 'guided' | 'expert', sk
   if (await closeNavigation.isVisible()) await closeNavigation.click();
   if (isMobileLayout(page)) {
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-    await page.getByRole('button', { name: 'More', exact: true }).click();
-    await page.getByRole('dialog', { name: 'More', exact: true }).locator('[data-tour="workspace-mode"]').click();
+    await page.getByRole('button', { name: /^(More|আরও)$/ }).click();
+    await page.getByRole('dialog', { name: /^(More|আরও)$/ }).locator('[data-tour="workspace-mode"]').click();
   } else await activeMode(page).click();
   await page.getByRole('dialog', { name: 'Choose a workspace' })
     .getByRole('button', { name: mode === 'expert' ? 'Focus Studio' : 'Guided Explorer', exact: true }).click();

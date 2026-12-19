@@ -3,11 +3,14 @@ import { Compass } from 'lucide-react';
 import { hasTutorialOffer, readTour, rememberTutorialOffer, writeTour, type TourStatus } from './onboardingStorage';
 import { tourSteps } from './tourSteps';
 import { TourSpotlight } from './TourSpotlight';
+import { useGuided } from '../guided/context';
+import { Setup } from '../guided/Setup';
 import { WelcomeDialog } from './WelcomeDialog';
 
 type Props = { view: string; guided: boolean; automaticTours: boolean; activationRequested: boolean; openMenu: (open: boolean) => void; startJourney: () => void; shapeIdea: () => void; papers: () => void; onSettled: () => void };
 
 export function WorkspaceOrientation({ view, guided, automaticTours, activationRequested, openMenu, startJourney, shapeIdea, papers, onSettled }: Props) {
+  const personal=useGuided();
   const [state, setState] = useState(readTour);
   const [active, setActive] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -52,6 +55,8 @@ export function WorkspaceOrientation({ view, guided, automaticTours, activationR
     window.addEventListener('popstate',back);
     return () => { watcher?.destroy(); document.removeEventListener('keydown',escape); window.removeEventListener('popstate',back); };
   });
+  if (welcome && personal.enabled && view==='overview' && !activationRequested && personal.prefs.status==='new') return <Setup
+    tour={()=>{acknowledge();start(true);}} settled={()=>{acknowledge();onSettled();}}/>;
   if (welcome) return <WelcomeDialog
     start={() => { acknowledge(); start(true); }}
     skip={() => { acknowledge(); onSettled(); }}

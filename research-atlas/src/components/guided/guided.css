@@ -1,0 +1,37 @@
+.journey-shell[data-palette] {
+ --ref-teal:light-dark(var(--learn-accent),var(--learn-bright));
+ --ref-soft:color-mix(in srgb,var(--ref-teal) 11%,var(--ref-panel));
+ --green:var(--ref-teal);--accent-soft:var(--ref-soft);--focus:var(--ref-teal);
+ --ref-canvas:color-mix(in srgb,var(--ref-teal) 4%,var(--ref-panel));--bg:var(--ref-canvas);
+ --learn-accent:#11665e;--learn-bright:#99e2d4;--learn-navy:#143848;
+}
+.journey-shell[data-palette=blue]{--learn-accent:#1a5494;--learn-bright:#a8d4ff;--learn-navy:#16395b}
+.journey-shell[data-palette=forest]{--learn-accent:#316338;--learn-bright:#abe5ae;--learn-navy:#1e4337}
+.journey-shell[data-palette=purple]{--learn-accent:#6546a0;--learn-bright:#d9c6ff;--learn-navy:#332a54}
+.journey-shell[data-palette] .journey-sidebar,.journey-shell[data-palette] .refined-feature{background-color:var(--learn-navy)}
+.journey-shell[data-palette] .button:not(.secondary,.danger,[disabled]){background:var(--learn-accent);border-color:var(--learn-accent);color:white}
+.journey-shell[data-palette] .button:not(.secondary,.danger,[disabled]):hover{background:var(--learn-navy)}
+.journey-shell:lang(bn){--ref-font:"Noto Sans Bengali","Nirmala UI","Kohinoor Bangla","Vrinda",system-ui,sans-serif; font-family:var(--ref-font)}
+.journey-shell:lang(bn) :is(h1,h2,h3,h4,p,button,label,input,textarea,select,small,span,strong,summary),.journey-shell [lang=bn]{font-family:var(--ref-font);line-height:1.55;letter-spacing:normal;text-transform:none;overflow-wrap:anywhere}
+.journey-shell:lang(bn) :is(button,input,select){height:auto}
+.journey-shell:lang(bn) .atlas-rail-label{font-size:.92rem}
+.journey-shell:lang(bn) .mobile-dock button{font-size:.78rem}
+.journey-shell .atlas-dialog:has(.guided-welcome){width:min(62rem,calc(100vw - 1rem));max-width:none;max-height:calc(100dvh - 1.25rem);padding:0;position:fixed;background:var(--ref-panel);border:none;border-radius:1.3rem;overflow:auto;overscroll-behavior:contain}
+.journey-shell .atlas-dialog:has(.guided-welcome)>header{position:absolute;right:.65rem;top:.65rem;z-index:3;background:var(--ref-panel);color:var(--ref-ink);border-radius:50%;padding:0;margin:0}
+.journey-shell .atlas-dialog:has(.guided-welcome)>header h2{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}
+.journey-shell .atlas-dialog:has(.guided-welcome)>header button{width:44px;height:44px}
+.journey-shell .guided-language{min-height:44px;display:inline-flex;align-items:center;gap:.35rem;font-size:.85rem}
+.journey-shell .guided-lang-choice{min-height:48px;width:100%;margin-block:.35rem}
+.journey-shell .guided-lang-choice[aria-pressed=true]{color:var(--ref-teal);background:var(--ref-soft);border:2px solid var(--ref-teal)}
+.guided-options{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin-block:1rem;color:var(--ref-ink)}
+.guided-options>strong{margin-inline-end:auto}
+.journey-shell .refined-home-heading:has(.guided-options){display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.refined-home-heading .guided-options{margin:0}
+.journey-shell .guided-options .text-button{min-height:44px}
+.journey-shell .guided-compact-home .refined-feature{background:linear-gradient(110deg,var(--learn-navy),color-mix(in srgb,var(--learn-accent) 76%,#0d2230));overflow:hidden}
+.journey-shell .guided-compact-home .refined-feature strong{font-size:clamp(1.45rem,2.3vw,2.15rem)}
+.journey-shell .guided-compact-home .refined-feature small{font-size:.95rem;line-height:1.5;color:#e2f6fa}
+.journey-shell .guided-compact-home .refined-tile{min-height:64px}
+@media(max-width:650px){.journey-shell .guided-compact-home .refined-feature-copy{max-width:69%}.journey-shell .guided-language{font-size:.8rem;padding:.5rem}.journey-shell:lang(bn) .mobile-dock button{min-width:0;white-space:normal}.journey-shell:lang(bn) .mobile-dock{height:auto}}
+@media(prefers-reduced-motion:reduce){.journey-shell[data-palette] *{transition-duration:0s!important;animation-duration:0s!important}}
+.journey-shell .atlas-dialog:has(.gw-body)>header button{display:none}
