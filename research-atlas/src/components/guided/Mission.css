@@ -47,3 +47,33 @@
 .mp-option small{display:block;font-weight:400}
 .mp-main h1{margin:0}
 @media(max-width:480px){.mp{padding-block:.25rem}.mp-main{gap:.85rem}.mp-bar strong{width:auto}.mp-bar:first-child strong{font-size:0;gap:0}.mp-bar{gap:.4rem}.mp-context{margin-top:.5rem}.mp-count{margin-top:.6rem}.mp-bar button{padding-inline:.4rem}.mp-context h2{font-size:.9rem}}
+
+.mp-grid,.mp-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem}
+.mp-parts{grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));margin:0;padding:0;list-style:none}
+.mp-parts li{padding:.65rem 1rem;border-radius:.9rem;background:var(--ref-soft);border-inline-start:3px solid var(--ref-teal)}
+.mp-parts li small{display:block;font-weight:600;color:var(--ref-teal)}
+.mp-grid .mp-option{padding:.7rem .85rem}
+.mp-grid .mp-option svg:last-child:not(:first-child){margin-inline-start:auto}
+.mp-sample small:only-of-type{color:var(--ref-ink)}
+.mp-extra{justify-self:start;min-height:44px}
+.mp-reframe summary{cursor:pointer;color:var(--ref-teal);padding-block:.55rem;min-height:44px;font-weight:600}
+.mp-reframe label,.mp-reframe strong{display:block}
+.mp-reframe>*+*,.mp-use{margin-top:.65rem}
+.mp-reframe :focus-visible{outline-offset:2px}
+.mp-tutor,.mp-rehearsal{display:grid;grid-template-columns:minmax(0,1fr);gap:.85rem;overflow-wrap:anywhere}
+.mp-tutor-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem}
+.mp-tutor p{margin:0}
+.mp-tutor .mp-sample p{margin-top:.5rem}
+.mp-tutor .mp-option,.mp-tutor .text-button{font-size:.95rem;min-height:44px;padding:.55rem .7rem}
+.mp-tutor .mp-option{gap:.4rem}
+.mp-tutor .mp-options .mp-option{flex:1 1 auto;justify-content:center}
+.mp-rehearsal fieldset{min-width:0;margin:0;padding:0;border:none}
+.mp-rehearsal legend{font-weight:600;padding:0}
+.mp-rehearsal label{cursor:pointer;margin-top:.6rem;font-weight:400}
+.mp-rehearsal input{width:1.1rem;height:1.1rem;flex:none;accent-color:var(--ref-teal)}
+.mp-rehearsal label:has(input:checked){background:var(--ref-soft);border-color:var(--ref-teal)}
+@media(prefers-reduced-motion:no-preference){
+  .mp [role=status]>.mp-sample,.mp-tutor .mp-sample,.mp-main blockquote[role=status]{animation:mp-in .18s ease-out}
+  .mp-award svg{animation:mp-lift .42s ease-out}
+  @keyframes mp-lift{50%{transform:translateY(-.3rem) rotate(6deg)}}
+}

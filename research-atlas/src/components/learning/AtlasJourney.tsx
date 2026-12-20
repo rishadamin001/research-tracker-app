@@ -20,11 +20,12 @@ export function AtlasJourney({ ready, projects, library, onTransfer, onOpenSearc
   onOpenSearch: (query: string) => void; onExit: () => void; onReturnToProject?: () => void; immersive: boolean; onToggleImmersive: () => void;
   departureCheck: RefObject<(() => boolean) | null>;
 }) {
-  const { bn, help, prefs, languageControl } = useGuided();
+  const { active, bn, help, prefs, languageControl } = useGuided();
   const { t, label: localize, num } = journeyCopy(bn);
   const [draft, setDraft] = useState(readJourney);
   const [custom, setCustom] = useState('');
-  const [showCanvas, setShowCanvas] = useState(() => window.matchMedia('(min-width: 761px)').matches);
+  const [showCanvas, setShowCanvas] = useState(false);
+  const focused = immersive && active && prefs.experience!=='research';
   const [showHelp, setShowHelp] = useState(false);
   const mobile = useMobileViewport();
   const [journeyMenu, setJourneyMenu] = useState(false);
@@ -39,8 +40,9 @@ export function AtlasJourney({ ready, projects, library, onTransfer, onOpenSearc
   const current = questions[index];
   const suggestion = current.id === 'interest' ? studySuggestion(prefs.area)
     : current.id === 'topic' && prefs.department && prefs.department.length <= 150 ? prefs.department : undefined;
-  const suggested = suggestion && !current.choices?.some(choice => choice.value === suggestion)
-    ? [...(current.choices ?? []), {value:suggestion,icon:'spark',detail:''}] : current.choices;
+  const suggested = suggestion
+    ? [current.choices?.find(c=>c.value===suggestion) ?? {value:suggestion,icon:'spark',detail:''},
+        ...(current.choices ?? []).filter(c=>c.value!==suggestion)] : current.choices;
   const picked = draft.answers[current.id] ?? [];
   const seed = journeySeed(draft);
   const Icon = stageIcons[current.stage];
@@ -137,18 +139,31 @@ export function AtlasJourney({ ready, projects, library, onTransfer, onOpenSearc
     if (!names.length) return value;
     return names.map(item => choices.some(choice => choice.value === item) ? localize(item) : item).join(', ');
   }
+  const choicesLabel = bn?'আমার পছন্দগুলো দেখুন':'View my choices';
+  const stageList = (
+    <nav aria-label={t('Journey stages')}><ol className="atlas-journey-progress">
+      {stages.map((stage, position) => {
+        const first = questions.find(question => question.stage === position)!;
+        const completed = position < current.stage && (position === 2 ? draft.papers.length > 0 : questions.some(question => question.stage === position && draft.answers[question.id]?.length));
+        const Symbol = stageIcons[position];
+        return <li key={stage} data-complete={completed}><button aria-current={position === current.stage ? 'step' : undefined} onClick={() => { setShowCanvas(false); go(first.id); }} disabled={position > current.stage}>
+          {completed ? <Check size={16} aria-hidden="true" /> : <Symbol size={16} aria-hidden="true" />}<span>{t(stage)}</span>
+        </button></li>;
+      })}
+    </ol></nav>
+  );
   const canvas = <>
     <p className="muted">{bn ? `আপনার ${num(answered)}টি সিদ্ধান্ত রাখা হয়েছে` : `${answered} ${answered===1?'decision':'decisions'} recorded`}</p>
-    <dl>{planRows.filter(([, value, step]) => value || questions.findIndex(question => question.id === step) <= index).map(([label, value, step]) => <div key={step}><dt>{localize(label)}</dt><dd>{planValue(step,value)} <button type="button" className="text-button" aria-label={bn ? `${localize(label)} বদলান` : 'Edit ' + label} onClick={() => { if (mobile) setShowCanvas(false); go(step); }}>{t('Edit')}</button></dd></div>)}</dl>
+    <dl>{planRows.filter(([, value, step]) => value || questions.findIndex(question => question.id === step) <= index).map(([label, value, step]) => <div key={step}><dt>{localize(label)}</dt><dd>{planValue(step,value)} <button type="button" className="text-button" aria-label={bn ? `${localize(label)} বদলান` : 'Edit ' + label} onClick={() => { setShowCanvas(false); go(step); }}>{t('Edit')}</button></dd></div>)}</dl>
     {seed.questionDraft && <p><strong>{t('Draft question')}</strong><br />{seed.questionDraft}</p>}
   </>;
 
-  return <div className="atlas-journey" data-tone={tones[current.stage]} data-decision-help={showHelp}>
+  return <div className="atlas-journey" data-focused={focused} data-tone={tones[current.stage]} data-decision-help={showHelp}>
     <header className="mobile-journey-header">
       <button className="icon-button" aria-label={t('Previous decision')} disabled={!index} onClick={() => go(questions[index - 1].id)}><ArrowLeft size={21}/></button>
       <strong>{t('Atlas Journey')}</strong>
       <button className="icon-button" aria-label={t('Decision help')} aria-expanded={showHelp} onClick={() => setShowHelp(value => !value)}><CircleHelp size={21}/></button>
-      <button className="icon-button" aria-label={t('Research canvas')} aria-haspopup="dialog" data-tour="journey-canvas" onClick={() => setShowCanvas(true)}><Network size={21}/></button>
+      {!focused && <button className="icon-button" aria-label={t('Research canvas')} aria-haspopup="dialog" data-tour="journey-canvas" onClick={() => setShowCanvas(true)}><Network size={21}/></button>}
       <button className="icon-button" aria-label={t('Journey options')} aria-haspopup="dialog" onClick={() => setJourneyMenu(true)}><Ellipsis size={22}/></button>
       <button className="icon-button" aria-label={storageError ? t('Exit journey') : t('Save and exit')} onClick={onExit}><X size={21}/></button>
     </header>
@@ -156,25 +171,22 @@ export function AtlasJourney({ ready, projects, library, onTransfer, onOpenSearc
       <span><Compass size={21} aria-hidden="true" /><strong>{t('Atlas Journey')}</strong></span>
       <div className="button-row">
         {immersive && !mobile && languageControl}
+        {focused && (canReset || onReturnToProject) && <button className="icon-button" type="button" aria-label={t('Journey options')} aria-haspopup="dialog" onClick={()=>setJourneyMenu(true)}><Ellipsis size={22}/></button>}
         <button type="button" className="button secondary small" aria-pressed={immersive} onClick={onToggleImmersive}>
           {immersive ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
           {immersive ? t('Exit immersive mode') : t('Immersive mode')}
         </button>
-        {canReset && <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setConfirmReset(true)}><RotateCcw size={16} aria-hidden="true" />{t('Start a fresh draft')}</button>}
-        {onReturnToProject && <button type="button" className="text-button" onClick={onReturnToProject}>{t('Return to My Research')}</button>}
+        {!focused && canReset && <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setConfirmReset(true)}><RotateCcw size={16} aria-hidden="true" />{t('Start a fresh draft')}</button>}
+        {!focused && onReturnToProject && <button type="button" className="text-button" onClick={onReturnToProject}>{t('Return to My Research')}</button>}
         <button type="button" className="button small" onClick={onExit}>{storageError ? t('Exit journey') : t('Save and exit')}</button>
       </div>
     </header>
-    <nav aria-label={t('Journey stages')}><ol className="atlas-journey-progress">
-      {stages.map((stage, position) => {
-        const first = questions.find(question => question.stage === position)!;
-        const completed = position < current.stage && (position === 2 ? draft.papers.length > 0 : questions.some(question => question.stage === position && draft.answers[question.id]?.length));
-        const Symbol = stageIcons[position];
-        return <li key={stage} data-complete={completed}><button aria-current={position === current.stage ? 'step' : undefined} onClick={() => go(first.id)} disabled={position > current.stage}>
-          {completed ? <Check size={16} aria-hidden="true" /> : <Symbol size={16} aria-hidden="true" />}<span>{t(stage)}</span>
-        </button></li>;
-      })}
-    </ol></nav>
+    {focused ? <div className="journey-decision">
+      <span aria-current="step">{bn?'ধাপ':'Step'} {num(index+1)} · {t(stages[current.stage])}</span>
+      <button type="button" className="text-button" aria-haspopup="dialog" data-tour="journey-canvas" onClick={()=>setShowCanvas(true)}>
+        <Network size={18} aria-hidden="true"/>{choicesLabel}
+      </button>
+    </div> : stageList}
     <div className="atlas-journey-layout">
       <section className="atlas-journey-card" aria-labelledby="journey-question">
         <div className="atlas-journey-step" key={current.id}>
@@ -236,13 +248,14 @@ export function AtlasJourney({ ready, projects, library, onTransfer, onOpenSearc
           </>}
         </footer>
       </section>
-      {!mobile && <aside className="atlas-journey-canvas"><div className="atlas-canvas-content" data-tour="journey-canvas">{canvas}</div></aside>}
+      {!mobile && !focused && <aside className="atlas-journey-canvas"><div className="atlas-canvas-content" data-tour="journey-canvas">{canvas}</div></aside>}
     </div>
-    {mobile && showCanvas && <AtlasDialog title={t('Research canvas')} sheet onClose={() => setShowCanvas(false)}><div className="atlas-canvas-content">{canvas}</div></AtlasDialog>}
-    {mobile && journeyMenu && <AtlasDialog title={t('Journey options')} sheet onClose={() => setJourneyMenu(false)}>
-      <div className="mobile-sheet-actions">
-        {languageControl}
-        <button className="button secondary" aria-pressed={immersive} onClick={() => { setJourneyMenu(false); onToggleImmersive(); }}>{immersive ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}{immersive ? t('Exit immersive mode') : t('Immersive mode')}</button>
+    {(mobile || focused) && showCanvas && <AtlasDialog title={focused?choicesLabel:t('Research canvas')} sheet closeLabel={bn?'বন্ধ করুন':undefined} onClose={() => setShowCanvas(false)}>
+      {focused && stageList}<div className="atlas-canvas-content">{canvas}</div></AtlasDialog>}
+    {(mobile || focused) && journeyMenu && <AtlasDialog title={t('Journey options')} closeLabel={bn?'বন্ধ করুন':undefined} sheet onClose={() => setJourneyMenu(false)}>
+      <div className={mobile?"mobile-sheet-actions":"button-row"}>
+        {mobile && languageControl}
+        {mobile && <button className="button secondary" aria-pressed={immersive} onClick={() => { setJourneyMenu(false); onToggleImmersive(); }}>{immersive ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}{immersive ? t('Exit immersive mode') : t('Immersive mode')}</button>}
         {canReset && <button className="button secondary" aria-haspopup="dialog" onClick={() => { setJourneyMenu(false); setConfirmReset(true); }}><RotateCcw size={16} aria-hidden="true" />{t('Start a fresh draft')}</button>}
         {onReturnToProject && <button className="button secondary" onClick={() => { setJourneyMenu(false); onReturnToProject(); }}>{t('Return to My Research')}</button>}
       </div>

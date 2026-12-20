@@ -133,6 +133,16 @@
 .academy-stage { min-width: 0; padding-block: .7rem; animation: academy-enter 160ms ease-out; }
 .academy-stage > h4 { scroll-margin-top: 8rem; }
 .academy-controls { margin-block-start: .65rem; }
+.academy-next { overflow-wrap:anywhere; }
+.academy-next .eyebrow { text-transform:none; letter-spacing:normal; font-size:.92rem; }
+.journey-shell .research-planner .academy-next .button { margin-block-start:.9rem; background:#d9f5e7; color:#143f39; border-color:transparent; }
+.journey-shell .research-planner .academy-next .button:hover { background:#f6fffc; color:#143f39; }
+.academy-next h2 { scroll-margin-top:6rem; }
+.research-planner .academy .button, .research-planner .academy .text-button { min-block-size:44px; }
+@media(max-width:540px) {
+  .journey-shell .research-planner .academy-banner.academy-next { grid-template-columns:minmax(0,1fr); }
+  .journey-shell .academy-banner.academy-next .refined-art { grid-row:1; max-inline-size:7.5rem; }
+}
 .academy-more, .academy-hint, .academy-question-builder { margin-block: .6rem; }
 .academy-milestones ul { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; }
 .academy-milestones li { display: inline-flex; gap: .3rem; align-items: center; padding: .25rem .55rem; border-radius: .5rem; background: var(--academy-soft); color: var(--academy-accent); }

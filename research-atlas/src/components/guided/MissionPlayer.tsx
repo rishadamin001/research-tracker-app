@@ -1,5 +1,5 @@
-import {useState,useEffect,useRef,useLayoutEffect} from 'react';
-import {Compass,Map,ArrowRight,ArrowLeft,Check,BookOpen,Mic,ChartColumn,FlaskConical,Award,LibraryBig,GraduationCap,PenTool,MapPin} from 'lucide-react';
+import {useState,useEffect,useRef,useLayoutEffect,useMemo} from 'react';
+import {Compass,Map,ArrowRight,ArrowLeft,Check,BookOpen,Mic,ChartColumn,FlaskConical,Award,LibraryBig,GraduationCap,PenTool,MapPin,CircleHelp,Scale,ScanText,Monitor,MessagesSquare,ListChecks} from 'lucide-react';
 import type {Project,Stage} from '@/lib/model';
 import {chapters,recordMission,score} from '@/lib/quest';
 import {roadmap,taskStatus,nextTask} from '@/lib/workflow';
@@ -9,7 +9,9 @@ import {screeningEventLimit} from '@/lib/evidence-ledger';
 import {loadMission,saveMission,startMission,missionSteps,paperFor,readField,applyMission,type Field,type Mission,type Step} from '@/lib/mission';
 import {AtlasDialog} from '../shared/AtlasDialog';
 import type {View} from '../workspace/useAtlasNavigation';
-import {lessons,practices,fieldLabels,exampleTopic,type Pair} from './MissionContent';
+import {lessons,practices,fieldLabels,type Pair} from './MissionContent';
+import {exampleFor,workedExample,lenses,suggestedQuestion} from './MissionExamples';
+import {MissionTutor,stagePractice} from './MissionTutor';
 import {welcomeAreas} from './Welcome';
 import {useGuided} from './context';
 import './Mission.css';
@@ -22,9 +24,17 @@ const regions:Pair[]=[['Choose what to study','বিষয় বাছুন']
 const icons=[Compass,LibraryBig,FlaskConical,PenTool];
 const experience:Pair[]=[['Beginner','এই প্রথম'],['Some experience','কিছু অভিজ্ঞতা আছে'],['Experienced','অভিজ্ঞ']];
 const decision:Record<string,Pair>={include:['Keep','রাখুন'],maybe:['Decide later','পরে ঠিক করব'],exclude:['Leave out','বাদ দিন']};
-const lenses:Pair[]=[['Explore experiences','অভিজ্ঞতা বুঝতে চাই'],['Compare outcomes','ফল তুলনা করতে চাই'],['Interpret texts','লেখা বিশ্লেষণ করতে চাই']];
-const methods:Pair[]=[['Interviews','সাক্ষাৎকার'],['Survey','জরিপ'],['Experiment','পরীক্ষা'],['Literature review','আগের গবেষণা পর্যালোচনা']];
-const methodIcons=[Mic,ChartColumn,FlaskConical,BookOpen];
+const lensIcons=[MessagesSquare,Scale,ScanText,LibraryBig,Monitor,GraduationCap];
+const methods=[
+  [Mic,'Interviews','সাক্ষাৎকার','Explore experiences','অভিজ্ঞতা বুঝুন'],
+  [ChartColumn,'Survey','জরিপ','Ask the same questions','সবাইকে একই প্রশ্ন করুন'],
+  [FlaskConical,'Experiment','পরীক্ষা','Change one condition','একটি শর্ত বদলান'],
+  [BookOpen,'Literature review','আগের গবেষণা পর্যালোচনা','Study published work','প্রকাশিত কাজ তুলনা করুন'],
+  [Monitor,'Benchmark test','কার্যকারিতা পরীক্ষা','Use the same test cases','একই উদাহরণে পরীক্ষা করুন'],
+  [ScanText,'Close reading','নিবিড় পাঠ','Interpret words in context','প্রসঙ্গ দেখে অর্থ বুঝুন'],
+  [MessagesSquare,'Mixed methods','মিশ্র পদ্ধতি','Connect counts and accounts','সংখ্যা ও অভিজ্ঞতা মেলান'],
+  [Scale,'Compare theories','তত্ত্বের তুলনা','Examine assumptions','অনুমানগুলো যাচাই করুন'],
+] as const;
 
 export function MissionPlayer({project:p,update,saved,go,tools,exit,rewards,celebrate}:Props){
   const {prefs,bn,help,languageControl,change:preferences}=useGuided();
@@ -32,7 +42,7 @@ export function MissionPlayer({project:p,update,saved,go,tools,exit,rewards,cele
   const t=(pair:Pair)=>pair[bn?1:0];
   const num=(n:number)=>n.toLocaleString(bn?'bn-BD':'en');
   const [m,set]=useState(()=>loadMission(p));
-  const [overlay,open]=useState<'map'|'hint'|'appearance'>();
+  const [overlay,open]=useState<'map'|'hint'|'appearance'|'activity'>();
   const [pending,wait]=useState<'project'|'award'>();
   const [earned,setEarned]=useState(0);
   const [warning,warn]=useState(false);
@@ -52,13 +62,12 @@ export function MissionPlayer({project:p,update,saved,go,tools,exit,rewards,cele
   const stale=!pending && m.base!==p.updatedAt && Object.keys(m.data).length>0;
   const field=(key:Field)=>readField(p,m,key);
   const area=welcomeAreas.find(option=>option.id===prefs.area)?.label;
-  const sample=t(exampleTopic([prefs.department,prefs.area,p.discipline].filter(Boolean).join(' ')));
+  const example=exampleFor(p,prefs.department,prefs.area);
+  const sample=t(example?.topic??['Study spaces on campus','ক্যাম্পাসে পড়ার জায়গা']);
+  const academy=useMemo(()=>stagePractice(stage),[stage]);
   const subject=p.topic||p.domain||p.goal||sample;
   const people=field('who');
-  const question=field('lens')===lenses[1][0]
-    ?tr(`How do outcomes for ${people} differ across settings in relation to ${subject}?`,`${subject} নিয়ে ভিন্ন পরিবেশে ${people} এর ফল কীভাবে বদলায়?`)
-    :field('lens')===lenses[2][0]?tr(`How is ${subject} portrayed in ${people}?`,`${people} এ ${subject} কীভাবে তুলে ধরা হয়েছে?`)
-    :tr(`How do ${people} describe their experience of ${subject}?`,`${subject} নিয়ে ${people} কী অভিজ্ঞতার কথা বলেন?`);
+  const question=suggestedQuestion(subject,people,field('lens'),bn);
   const fieldValue=(k:Field)=>k==='lens'?t(lenses.find(l=>l[0]===field(k))??['',''])
     :k==='decision'?t(decision[field(k)]??['',''])
     :k==='experience'?t(experience.find(x=>x[0]===field(k))??[field(k),field(k)]):field(k);
@@ -96,7 +105,7 @@ export function MissionPlayer({project:p,update,saved,go,tools,exit,rewards,cele
     change({data:{...m.data,[key]:value}});
   }
   function move(dest:Step){
-    if(dest==='question' && people && !field('question') && m.data.question===undefined) {
+    if(dest==='question' && question && !field('question') && m.data.question===undefined) {
       change({step:dest,data:{...m.data,question:question.slice(0,20000)}});
     }else change({step:dest});
   }
@@ -144,10 +153,29 @@ export function MissionPlayer({project:p,update,saved,go,tools,exit,rewards,cele
     return tr('Continue','এগিয়ে চলুন');
   }
   function suggestion(key:Field,label:string,value=label,i=0){
-    const hint=key==='design'?[["Talk to people",'মানুষের সঙ্গে কথা বলুন'],['Ask many people the same questions','অনেককে একই প্রশ্ন করুন'],['Compare what happens when one thing changes','একটি বিষয় বদলে ফল তুলনা করুন'],['Study published work','প্রকাশিত কাজ বিশ্লেষণ করুন']][i][bn?1:0]:undefined;
-    const Icon=key==='design'?methodIcons[i]:key==='setting'?MapPin:key==='experience'?GraduationCap:Compass;
+    const hint=key==='design'?methods[i][bn?4:3]:undefined;
+    const Icon=key==='design'?methods[i][0]:key==='lens'?lensIcons[i]:key==='setting'?MapPin:key==='experience'?GraduationCap:Compass;
     return <button type="button" className="mp-option" key={value} aria-pressed={field(key)===value} onClick={()=>edit(key,value)}>
       <Icon size={21}/>{hint?<span>{label}<small>{hint}</small></span>:label}{field(key)===value && <Check size={17}/>}</button>;
+  }
+  function parts(){
+    return <ol className="mp-parts">
+      <li><small>{tr('Interest','আগ্রহ')}</small>{subject}</li>
+      {people&&<li><small>{tr('Who or what','কাকে বা কী নিয়ে')}</small>{people}</li>}
+      {field('lens')&&<li><small>{tr('Aim','লক্ষ্য')}</small>{fieldValue('lens')}</li>}
+    </ol>;
+  }
+  function lensOptions(){
+    const course=/AI\b|tools?|অ্যাপ|এআই|টুল/i.test(subject);
+    return <div className="mp-options mp-grid">{lenses.map((pair,i)=>i!==5||course||field('lens')===pair[0]?suggestion('lens',t(pair),pair[0],i):null)}</div>;
+  }
+  function preview(replace=false){
+    return <div role="status">{question&&<div className="mp-sample">
+      <strong>{tr('Possible question','সম্ভাব্য প্রশ্ন')}</strong>
+      <p>{question}</p>
+      <small>{tr('The focus tells readers what you will study. The aim tells them what evidence to look for.','কাকে বা কী নিয়ে কাজ করবেন তা স্পষ্ট। লক্ষ্য থেকে বোঝা যায় কী প্রমাণ খুঁজবেন।')}</small>
+      {replace&&question!==field('question')&&<button className="button secondary mp-use" type="button" onClick={()=>edit('question',question.slice(0,20000))}>{tr('Use this wording in my draft','এই প্রশ্নটি খসড়ায় নিন')}</button>}
+    </div>}</div>;
   }
   function editor(k:Field){
     const ideas:Partial<Record<Field,string[]>>={
@@ -155,8 +183,8 @@ export function MissionPlayer({project:p,update,saved,go,tools,exit,rewards,cele
       topic:[sample,p.goal,p.domain].filter(Boolean),
       setting:[prefs.university,tr('Public archives','সবার জন্য খোলা নথি')].filter(Boolean),
       goal:[sample,tr('How people make decisions','মানুষ কীভাবে সিদ্ধান্ত নেয়')],
-      who:[tr('university students','বিশ্ববিদ্যালয়ের শিক্ষার্থীরা'),tr('local businesses','স্থানীয় ব্যবসা'),tr('selected texts','নির্বাচিত লেখা')],
-      design:methods.map(t),
+      who:[example?t(example.focus):'',tr('university students','বিশ্ববিদ্যালয়ের শিক্ষার্থীরা'),tr('two tools','দুটি টুল'),tr('selected texts','নির্বাচিত লেখা')].filter(Boolean),
+      design:methods.map(m=>m[bn?2:1]),
     };
     const hints:Partial<Record<Field,Pair>>={
       objectives:['Start with an action, such as compare, describe or measure.','তুলনা, বর্ণনা বা পরিমাপের মতো কাজ দিয়ে শুরু করুন।'],
@@ -170,13 +198,26 @@ export function MissionPlayer({project:p,update,saved,go,tools,exit,rewards,cele
     };
     const hint=hints[k];
     return <>
-      {k==='objectives'?<blockquote>{field('question')}</blockquote>:k==='lens'||k==='who'?<blockquote>{subject}</blockquote>:null}
+      {k==='objectives'?<blockquote>{field('question')}</blockquote>:k==='lens'||k==='who'||k==='question'&&steps.includes('who')?parts():null}
       {hint&&<p>{t(hint)}</p>}
+      {k==='question'&&!steps.includes('who')&&<details className="mp-reframe">
+        <summary>{tr('Build another version','আরেকভাবে প্রশ্ন সাজান')}</summary>
+        <label>{prompt('who')}
+          <textarea rows={2} maxLength={20000} value={people} onChange={e=>edit('who',e.target.value)}/>
+        </label>
+        <strong>{prompt('lens')}</strong>
+        {lensOptions()}
+        {preview(true)}
+      </details>}
+      {k==='question'&&steps.includes('who')&&question&&question!==field('question')&&<details className="mp-reframe">
+        <summary>{tr('Compare my draft with the suggestion','প্রস্তাবিত প্রশ্নের সঙ্গে খসড়া মিলিয়ে দেখুন')}</summary>
+        {preview(true)}
+      </details>}
       {k==='experience'?experience.map(pair=>suggestion(k,t(pair),pair[0]))
         :k==='decision'?Object.entries(decision).map(([value,label])=>suggestion(k,t(label),value))
-        :k==='lens'?lenses.map(pair=>suggestion(k,t(pair),pair[0]))
+        :k==='lens'?<>{lensOptions()}{preview()}</>
         :<>
-          <div className="mp-options">{Array.from(new Set(ideas[k])).map((option,i)=>suggestion(k,option,option,i))}</div>
+          <div className={k==='design'?'mp-options mp-grid':'mp-options'}>{Array.from(new Set(ideas[k])).map((option,i)=>suggestion(k,option,option,i))}</div>
           <textarea aria-label={prompt(k)} rows={3} maxLength={k==='reason'&&stage==='question'?2000:20000}
             placeholder={tr('Write in your own words…','নিজের ভাষায় লিখুন…')} value={field(k)} onChange={e=>edit(k,e.target.value)}/>
         </>}
@@ -189,12 +230,22 @@ export function MissionPlayer({project:p,update,saved,go,tools,exit,rewards,cele
     switch(step){
       case 'learn':return <>
         <p>{t(lesson.concept)}</p>
-        {prefs.experience!=='research' || stage==='extract'||stage==='writing'||stage==='publication' ? <div className="mp-sample"><BookOpen/><strong>{tr('Practice example','অনুশীলনের উদাহরণ')}</strong><p>{t(lesson.example)}</p></div>:<button className="text-button" onClick={()=>open('hint')}>{tr('See an example','উদাহরণ দেখুন')}</button>}
-        {stage==='topic'&&<strong>{subject}</strong>}
+        {prefs.experience!=='research' || practice ? <div className="mp-sample">
+          <BookOpen aria-hidden="true"/><strong>{example?t(example.practiceLabel):tr('Practice example','অনুশীলনের উদাহরণ')}</strong>
+          {example&&stage!=='writing'&&stage!=='publication'&&<small> · {t(example.discipline)}</small>}
+          <p>{t(workedExample(example,stage))}</p>
+          {example&&stage==='topic'&&<p>{t(example.question)}</p>}
+          {stage==='question'&&<small>{tr('A specific group or set of materials makes it easier to decide which evidence counts.','কোন দল বা উপকরণ নিয়ে কাজ করবেন ঠিক করলে কী প্রমাণ দরকার বোঝা সহজ হয়।')}</small>}
+        </div>:<button className="text-button" onClick={()=>open('hint')}>{tr('See an example','উদাহরণ দেখুন')}</button>}
+        {stage==='topic'&&(p.topic||p.domain)&&<strong>{tr('Your starting point','আপনার বেছে নেওয়া বিষয়')} · {p.topic||p.domain}</strong>}
         {p.question&&stage==='question'&&<blockquote>{p.questionDraft||p.question}</blockquote>}
+        {practice?<button type="button" className="text-button mp-extra" onClick={()=>move(steps[index+2])}>{tr('I already understand this','এটি আমি আগেই বুঝেছি')} <ArrowRight size={16}/></button>:
+          <button type="button" className="text-button mp-extra" aria-haspopup="dialog" onClick={()=>open('activity')}>
+            <ListChecks size={18}/>{academy.revisit?tr('Try this again','আবার চেষ্টা করুন'):tr('Try a short activity','ছোট একটি অনুশীলন করুন')}
+          </button>}
       </>;
       case 'practice':return practice&&<>
-        <small>{tr('Fictional example','কাল্পনিক উদাহরণ')}</small><p>{t(lesson.example)}</p><strong>{t(practice.prompt)}</strong>
+        <small>{tr('Fictional example','কাল্পনিক উদাহরণ')}</small><p>{t(workedExample(example,stage))}</p><strong>{t(practice.prompt)}</strong>
         {practice.choices.map((choice,i)=><button className="mp-option" key={i} aria-pressed={m.practice===i} onClick={()=>change({practice:i})}>{t(choice)}</button>)}
         {m.practice!==undefined&&<blockquote role="status"><strong>{m.practice===practice.answer?tr('Exactly. ','ঠিক বলেছেন। '):tr('Compare the two ideas. ','দুটি ধারণা তুলনা করুন। ')}</strong>{t(practice.feedback)}</blockquote>}
       </>;
@@ -225,7 +276,7 @@ export function MissionPlayer({project:p,update,saved,go,tools,exit,rewards,cele
       case 'done':return <>
         <p role="status">{done?t(lesson.title):reviewing?tr('Your question changed. Recheck this work in Research tools.','প্রশ্ন বদলেছে। গবেষণার সরঞ্জামে এই কাজ মিলিয়ে দেখুন।'):tr('Saved so far. There’s more to do in this mission.','এ পর্যন্ত সংরক্ষিত হয়েছে। এই ধাপে আরও কিছু কাজ বাকি।')}</p>
         {done&&stage==='question'&&<blockquote>{p.question}</blockquote>}
-        {done&&paid&&saved&&rewards&&celebrate&&earned>0&&<div className="mp-sample"><Award size={36}/><strong>{tr('You did it!','দারুণ! আপনি একটি ধাপ শেষ করেছেন।')}</strong><p>+{num(earned)} {tr('Research XP','গবেষণা পয়েন্ট')}</p></div>}
+        {done&&paid&&saved&&rewards&&celebrate&&earned>0&&<div className="mp-sample mp-award" role="status"><Award size={36}/><strong>{tr('You did it!','দারুণ! আপনি একটি ধাপ শেষ করেছেন।')}</strong><p>+{num(earned)} {tr('Research XP','গবেষণা পয়েন্ট')}</p></div>}
         {done&&<button className="mp-option" onClick={()=>choose(stage,true)}>{tr('Review this mission','ধাপটি আবার দেখুন')}</button>}
       </>;
     }
@@ -294,7 +345,7 @@ export function MissionPlayer({project:p,update,saved,go,tools,exit,rewards,cele
     </div>
     <div className="mp-bar mp-bottom">
       {index>0&&!stale&&!pending&&<button className="text-button" onClick={()=>move(steps[index-1])}><ArrowLeft size={17}/>{tr('Back','আগের ধাপ')}</button>}
-      <button className="text-button" onClick={()=>open('hint')}>{help?'বাংলা সাহায্য':tr('Help','সাহায্য')}</button>
+      <button className="text-button" aria-haspopup="dialog" lang={help?'bn-BD':undefined} onClick={()=>open('hint')}><CircleHelp size={17}/>{help?'বাংলা সাহায্য':tr('Need help?','সাহায্য চান?')}</button>
       {!stale&&!pending&&step!=='tool'&&!(step==='source'&&(!paper||incompatible))&&<button className="button"
         disabled={(step==='review'||step==='done'&&done&&rewards&&!paid)&&!saved} onClick={advance}>{actionLabel()}<ArrowRight size={17}/></button>}
     </div>
@@ -302,12 +353,9 @@ export function MissionPlayer({project:p,update,saved,go,tools,exit,rewards,cele
       <button className="text-button" onClick={()=>open('map')}><Map size={17}/>{tr('View journey','যাত্রা দেখুন')}</button>
       <button className="text-button" onClick={()=>leave(tools)}>{tr('Research tools','গবেষণার সরঞ্জাম')}</button>
     </div>
-    {overlay&&<AtlasDialog sheet closeLabel={tr('Close','বন্ধ করুন')} title={overlay==='appearance'?tr('Theme','থিম'):overlay==='map'?tr('My journey','আমার যাত্রা'):lesson.title[bn||help?1:0]} onClose={()=>open(undefined)}>
-      {overlay==='appearance'?<div className="mp-options">{(['light','dark','system'] as const).map((appearance,i)=><button key={appearance} className="mp-option" aria-pressed={prefs.appearance===appearance} onClick={()=>preferences({appearance,status:prefs.status==='new'?'skipped':prefs.status})}>{(bn?['উজ্জ্বল','গাঢ়','ডিভাইসের মতো']:['Light','Dark','Match my device'])[i]}</button>)}</div>:overlay==='map'?map():<div lang={bn||help?'bn-BD':'en'}>
-        <p>{lesson.concept[bn||help?1:0]}</p>
-        <strong>{help||bn?'অনুশীলনের উদাহরণ':'Practice example'}</strong>
-        <p>{lesson.example[bn||help?1:0]}</p>
-      </div>}
+    {(overlay==='hint'||overlay==='activity')&&<MissionTutor stage={stage} step={step} example={example} practice={academy} start={overlay} close={()=>open(undefined)}/>}
+    {(overlay==='map'||overlay==='appearance')&&<AtlasDialog sheet closeLabel={tr('Close','বন্ধ করুন')} title={overlay==='appearance'?tr('Theme','থিম'):tr('My journey','আমার যাত্রা')} onClose={()=>open(undefined)}>
+      {overlay==='appearance'?<div className="mp-options">{(['light','dark','system'] as const).map((appearance,i)=><button key={appearance} className="mp-option" aria-pressed={prefs.appearance===appearance} onClick={()=>preferences({appearance,status:prefs.status==='new'?'skipped':prefs.status})}>{(bn?['উজ্জ্বল','গাঢ়','ডিভাইসের মতো']:['Light','Dark','Match my device'])[i]}</button>)}</div>:map()}
     </AtlasDialog>}
   </section>;
 }

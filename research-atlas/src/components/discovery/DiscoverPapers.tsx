@@ -1,4 +1,5 @@
 'use client';
+import {projectPhrases} from './guided-phrases';
 import {useStudyLabels} from '@/components/guided/studyLabels';
 import {useGuided} from '../guided/context';
 import {DiscoverChoices, DiscoverExamples, bnPaperOrder, type SearchPath} from '../guided/DiscoverChoices';
@@ -55,6 +56,13 @@ export function DiscoverPapers(props: DiscoveryProps) {
   const {bn,active,help}=useGuided();
   const guided=active && !!openProjects && !embedded;
   const [intent,setIntent]=useState<SearchPath>();
+  const [expandedRun,setExpandedRun]=useState<string>();
+  const [originalQuery,setOriginalQuery]=useState('');
+  function applyPhrase(text:string){
+    if(query && text!==query && !originalQuery)setOriginalQuery(query);
+    setQuery(text);
+    searchInput.current?.focus();
+  }
   const names=bn?{filters:'অনুসন্ধানের বিকল্প',tips:'খোঁজার কৌশল',databases:'অন্য ডেটাবেসে খুঁজুন'}:
     guided?{...searchToolNames,filters:'Search options'}:searchToolNames;
   function choose(path:SearchPath){
@@ -62,7 +70,7 @@ export function DiscoverPapers(props: DiscoveryProps) {
     if(path==='recent')setYear(String(new Date().getFullYear()-2));
     if(path==='review')setDocumentType('review');
     if(path==='open')setOpenAccess(true);
-    if(path==='topic'&&!query&&project?.topic)setQuery(project.topic.slice(0,300));
+    if(path==='topic'&&!query&&project)setQuery(projectPhrases(project)[0]?.text ?? '');
     requestAnimationFrame(()=>searchInput.current?.focus());
   }
   const pubMedSelected = provider === 'Europe PMC' && sourceType === 'medline';
@@ -80,6 +88,12 @@ export function DiscoverPapers(props: DiscoveryProps) {
     requestAnimationFrame(() => searchInput.current?.focus());
   }
   const { libraryFull, findSavedPaper, papersInView, visible, savedPapers, savedPapersById } = paperResults(project?.papers ?? [], results?.papers ?? [], latestOnly ? latestPageIds : null, hideSaved, order);
+  const firstSelection = guided && results && !latestPageIds && expandedRun!==results.run.id && visible.length>5;
+  const displayed=firstSelection?visible.slice(0,5):visible;
+  const expandPapers = firstSelection && <button type="button" className="button secondary" onClick={()=>{
+    setExpandedRun(results.run.id);
+    requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-more-papers]')?.focus());
+  }}>{bn?'পাওয়া '+visible.length+'টি লেখাই দেখুন':'Show all '+visible.length+' papers'}</button>;
   const nextPageControls = results?.run.nextPage && results.run.stopReason !== 'user-stopped' ? <>
     <button type="button" className="button" disabled={busy} onClick={() => void loadNext()}>
       {requestKind === 'page' ? (bn?'পরের পাতা আসছে…':'Loading next page…') : (bn?'পরের পাতা দেখুন':'Load next page')}
@@ -106,8 +120,8 @@ export function DiscoverPapers(props: DiscoveryProps) {
     {!project && localSearches.length > 0 && <button type="button" className="text-button" title="Recent search terms stay in this browser until cleared" onClick={() => { try { localStorage.removeItem(searchHistoryKey); setLocalSearches([]); } catch { notify('Could not clear search history. Your browser may have blocked storage access.'); } }}>{bn?<>আগের অনুসন্ধান মুছুন</>:<>Clear search history</>}</button>}
   </>;
 
-  if(guided&&!intent&&!props.initialQuery&&!props.initialRun&&!proposedKeywords&&!results&&!busy&&!error){
-    return <section className="panel search-panel"><DiscoverChoices choose={choose}/></section>;
+  if(guided&&!intent&&!props.suggestedTopic&&!props.initialQuery&&!props.initialRun&&!proposedKeywords&&!results&&!busy&&!error){
+    return <section className="panel search-panel"><DiscoverChoices choose={choose} project={project}/></section>;
   }
   return (
     <>
@@ -131,7 +145,10 @@ export function DiscoverPapers(props: DiscoveryProps) {
           {!embedded && !busy && <PaperHints query={query} change={setQuery} topic={project?.topic} recent={(project?.searches ?? localSearches).map(s=>s.run?.userQuery ?? s.query)}
             review={provider==='Crossref'?undefined:()=>setDocumentType('review')} recentStudies={()=>setYear(String(new Date().getFullYear()-2))}
             openAccess={provider==='Crossref'?undefined:()=>setOpenAccess(true)}/>}
-          {guided&&!busy&&!results&&intent!=='specific'&&<DiscoverExamples topic={project?.topic} apply={text=>{setQuery(text);searchInput.current?.focus();}}/>}
+          {guided&&!busy&&!results&&intent!=='specific'&&<DiscoverExamples project={project} apply={applyPhrase}/>}
+          {guided && originalQuery && originalQuery!==query && <button type="button" className="text-button" onClick={()=>{setQuery(originalQuery);setOriginalQuery('');searchInput.current?.focus();}}>
+            {bn?'আমার আগের শব্দ ফিরিয়ে আনুন':'Restore my original words'}
+          </button>}
           {examples && !guided && <EditableExample text="student housing insecurity" value={query} apply={setQuery} disabled={busy} />}
           {embedded && project?.topic.trim() && <button type="button" className="text-button" disabled={busy} onClick={() => setQuery(project.topic.slice(0, 300))}>{studyLabel("Use project topic as keywords")}</button>}
           {!mobile && !guided && searchSettings}
@@ -149,10 +166,10 @@ export function DiscoverPapers(props: DiscoveryProps) {
 </>}          <External href={openAlexSearch.docsUrl}>{bn?<>OpenAlex অনুসন্ধানের নির্দেশিকা</>:<>OpenAlex advanced search guidance</>}</External>
           {!embedded && <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => setTool('query')}>{bn?<>শর্ত মিলিয়ে খুঁজুন</>:<>Build an advanced query</>}</button>}
         </HelpPopover>}</div>
-          <div className="applied-filters">{[year && ['From '+year,()=>setYear('')],openAccess && ['Open access',()=>setOpenAccess(false)],documentType && [documentType,()=>setDocumentType(undefined)],sourceType && [pubMedSelected ? 'PubMed records' : sourceType,()=>setSourceType(undefined)]].filter((chip): chip is [string,()=>void] => Array.isArray(chip)).map(([name,clear])=><button type="button" className="filter-chip" key={name} aria-label={'Remove filter '+name} onClick={clear}>{name} ×</button>)}</div>
+          <div className="applied-filters">{[year && [(bn?'শুরু ':'From ')+year,()=>setYear('')],openAccess && [bn?'উন্মুক্ত লেখা':'Open access',()=>setOpenAccess(false)],documentType && [bn?(documentType==='review'?'পর্যালোচনা':'নিবন্ধ'):documentType,()=>setDocumentType(undefined)],sourceType && [pubMedSelected ? (bn?'PubMed রেকর্ড':'PubMed records') : sourceType,()=>setSourceType(undefined)]].filter((chip): chip is [string,()=>void] => Array.isArray(chip)).map(([name,clear])=><button type="button" className="filter-chip" key={name} aria-label={(bn?'শর্ত সরান ':'Remove filter ')+name} onClick={clear}>{name} ×</button>)}</div>
         </form>
         {openProjects ? (
-          <p>{project ? <> {bn?'যেখানে অনুসন্ধান ও লেখা থাকবে':'Searches and saved papers go to'} <strong>{project.title}</strong>.</> : (bn?'খুঁজে দেখুন। গবেষণাপত্র সংরক্ষণ করতে প্রকল্প বেছে নিন।':'Browse freely. Choose a project when you want to save papers.')}</p>
+          <p>{project ? <> {bn?'যেখানে অনুসন্ধান ও লেখা থাকবে':'Searches and saved papers go to'} <strong>{project.title}</strong>.</> : (guided?(bn?'প্রকল্প ছাড়াও লাইব্রেরিতে গবেষণাপত্র রাখতে পারেন।':'You can save papers to your Library without a project.'):'Browse freely. Choose a project when you want to save papers.')}</p>
         ) : project?.question && <p><strong>{studyLabel("Project question")}</strong><br />{project.question}</p>}
 
         {requestKind === 'search' && <button type="button" className="text-button" onClick={cancelRequest}>{(bn?'অনুসন্ধান থামান':'Cancel search')}</button>}
@@ -172,12 +189,16 @@ export function DiscoverPapers(props: DiscoveryProps) {
               <input type="checkbox" checked={openAccess} disabled={provider === 'Crossref'} onChange={event => setOpenAccess(event.target.checked)} />
               {(bn?'শুধু বিনামূল্যে পড়া যায় এমন লেখা':'Open access only')}
             </label>
-            <span>{provider} · {openAlexSearch.pageSize} per page · up to 100 retrieved</span>
+            <span>{provider} · {bn?'প্রতি পাতায় ২০টি · সর্বোচ্চ ১০০টি':openAlexSearch.pageSize+' per page · up to 100 retrieved'}</span>
           </div>
-          <div className="two-col"><label className="field"><span>{bn?'লেখার ধরন':'Document type'}</span><select aria-label={bn?'লেখার ধরন':'Document type'} value={documentType ?? ''} disabled={busy || provider === 'Crossref'} onChange={event => setDocumentType(event.target.value ? event.target.value as SearchOptions['documentType'] : undefined)}>{searchFilterChoices[provider].documents.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label className="field"><span>{bn?'উৎসের ধরন':'Source collection'}</span><select aria-label={bn?'উৎসের ধরন':'Source collection'} value={sourceType ?? ''} disabled={busy || provider === 'Crossref'} onChange={event => setSourceType(event.target.value ? event.target.value as SearchOptions['sourceType'] : undefined)}>{searchFilterChoices[provider].sources.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div><p className="muted">{searchFilterChoices[provider].note}</p>
+          <div className="two-col"><label className="field"><span>{bn?'লেখার ধরন':'Document type'}</span><select aria-label={bn?'লেখার ধরন':'Document type'} value={documentType ?? ''} disabled={busy || provider === 'Crossref'} onChange={event => setDocumentType(event.target.value ? event.target.value as SearchOptions['documentType'] : undefined)}>{searchFilterChoices[provider].documents.map(([value, label]) => <option key={value} value={value}>{bn?value==='review'?'পর্যালোচনা নিবন্ধ':value==='article'?'নিবন্ধ':provider==='Crossref'?'DOI সহ জার্নাল নিবন্ধ':'সব ধরনের লেখা':label}</option>)}</select></label><label className="field"><span>{bn?'উৎসের ধরন':'Source collection'}</span><select aria-label={bn?'উৎসের ধরন':'Source collection'} value={sourceType ?? ''} disabled={busy || provider === 'Crossref'} onChange={event => setSourceType(event.target.value ? event.target.value as SearchOptions['sourceType'] : undefined)}>{searchFilterChoices[provider].sources.map(([value, label]) => <option key={value} value={value}>{bn?value==='journal'?'জার্নাল':value==='repository'?'সংগ্রহশালা':value==='medline'?'PubMed রেকর্ড (MED)':value==='pmc'?'PubMed Central (PMC)':provider==='Crossref'?'প্রকাশকের দেওয়া তথ্য':'সব উৎস':label}</option>)}</select></label></div><p className="muted">{bn ? {
+            'Europe PMC':'পর্যালোচনা নিবন্ধও জার্নাল নিবন্ধ হতে পারে। MED ও PMC তথ্যের উৎস বোঝায়, মান নয়।',
+            OpenAlex:'মূল উৎস জার্নাল হলেও সংগ্রহশালায় কপি থাকতে পারে।',
+            Crossref:'এই উৎসে নিবন্ধের ধরন আলাদা করা যায় না। অন্য শর্তের জন্য OpenAlex বা Europe PMC বেছে নিন।',
+          }[provider] : searchFilterChoices[provider].note}</p>
           {guided&&<button type="button" className="button secondary" onClick={()=>setTool('query')}>{bn?'শর্ত মিলিয়ে খুঁজুন':'Build an advanced query'}</button>}<button type="button" className="button" onClick={()=>setTool(undefined)}>{bn?'হয়েছে':'Done'}</button></>}
 
-          {tool==='databases' && <><p>{bn?<>অন্য সাইটে এই শব্দ দিয়ে সরাসরি খুঁজুন। সাইন ইন বা যাচাই লাগতে পারে। ফল নিজে থেকে এখানে আসবে না। RIS বা BibTeX ফাইল লাইব্রেরিতে আনতে পারেন।</>:<>Open this query on another website. These are direct search links, not imported results. Scholar and ResearchGate manage their own access and may ask you to sign in or complete a browser check. Import a downloaded RIS or BibTeX reference through Library to use it in your project.</>}</p><div className="button-row">{scholarlySearchLinks(query).map(link => <External key={link.name} href={link.url}>{`Search ${link.name}`}</External>)}</div><a href="#library">{bn?<>লাইব্রেরিতে তথ্যসূত্র আনুন</>:<>Import references into your Library</>}</a></>}
+          {tool==='databases' && <><p>{bn?<>অন্য সাইটে এই শব্দ দিয়ে সরাসরি খুঁজুন। সাইন ইন বা যাচাই লাগতে পারে। ফল নিজে থেকে এখানে আসবে না। RIS বা BibTeX ফাইল লাইব্রেরিতে আনতে পারেন।</>:<>Open this query on another website. These are direct search links, not imported results. Scholar and ResearchGate manage their own access and may ask you to sign in or complete a browser check. Import a downloaded RIS or BibTeX reference through Library to use it in your project.</>}</p><div className="button-row">{scholarlySearchLinks(query).map(link => <External key={link.name} href={link.url}>{bn?link.name+'-এ খুঁজুন':'Search '+link.name}</External>)}</div><a href="#library">{bn?<>লাইব্রেরিতে তথ্যসূত্র আনুন</>:<>Import references into your Library</>}</a></>}
         </AtlasDialog>}
       </section>
 
@@ -185,8 +206,16 @@ export function DiscoverPapers(props: DiscoveryProps) {
       {!results && searchActivity}
 
       {error && <section className="panel" aria-label={bn?'অনুসন্ধানের ত্রুটি':'Search error'}>
-        <p className="error" role="alert">{bn?'অনুসন্ধান শেষ হয়নি। সংযোগ ও খোঁজার শব্দ দেখে আবার চেষ্টা করুন।':error}</p>
-        {bn&&<details><summary>ত্রুটির বিবরণ</summary><p lang="en">{error}</p></details>}
+        <p className="error" role="alert">{!bn ? error : /offline|reconnect/i.test(error)
+          ? 'ইন্টারনেট সংযোগ নেই। রাখা গবেষণাপত্র ও প্রকল্প দেখতে পারবেন। সংযোগ ফিরলে আবার খুঁজুন।'
+          : /at its limit|request limit|rate limit|quota/i.test(error)
+            ? 'এই উৎসের অনুরোধসীমা শেষ হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন বা অন্য উৎস বাছুন।'
+            : /timed out|timeout/i.test(error)
+              ? 'উত্তর পেতে বেশি সময় লাগছে। আগের ফল রেখে আবার চেষ্টা করুন।'
+              : /search-log limit/i.test(error)
+                ? 'এই প্রকল্পে আর অনুসন্ধান রাখার জায়গা নেই। আগে ব্যাকআপ নিন।'
+                : 'অনুসন্ধান শেষ হয়নি। সংযোগ ও খোঁজার শব্দ দেখে আবার চেষ্টা করুন।'}</p>
+        {bn&&<details><summary>ত্রুটির বিবরণ (English)</summary><p lang="en">{error}</p></details>}
         {canRetryPage && <p>{results!.papers.length} {bn?<>টি আগের ফল আছে। নতুন পাতা যোগ হয়নি।</>:<>earlier records are still available. This attempt did not add a page.</>}</p>}
         <div className="button-row">
           {retryRun && <button type="button" className="button secondary" disabled={busy} onClick={retryFailedSearch}>{canRetryPage ? (bn?'পাতাটি আবার দেখুন':'Retry this page') : (bn?'আবার খুঁজুন':'Retry this search')}</button>}
@@ -200,11 +229,11 @@ export function DiscoverPapers(props: DiscoveryProps) {
       {libraryFull && <p className="info-bar">{bn?<>এই প্রকল্পে ২,০০০টি উৎস আছে। আর যোগ করা যাবে না। লাইব্রেরি পড়তে ও নামাতে পারবেন।</>:<>Your project has reached its 2,000-source limit. You can still review and export the saved library.</>}</p>}
       {results && (
         <section className="panel" aria-label={bn?'ফলের বিকল্প':'Search result controls'}>
-          <p role="status">{bn?'“'+results.run.userQuery+'” · '+results.papers.length+'টির মধ্যে '+visible.length+'টি দেখানো হচ্ছে':<> {visible.length} of {results.papers.length} results shown for “{results.run.userQuery}”</>}{isPubMedSearch(results.run) && ` · ${pubMedSourceLabel}`}{project && (bn?' · লাইব্রেরিতে '+savedPapers.length+'টি':` · ${savedPapers.length} in your library`)}</p>
+          <p role="status">{bn?'“'+results.run.userQuery+'” · '+results.papers.length+'টির মধ্যে '+displayed.length+'টি দেখানো হচ্ছে':<> {displayed.length} of {results.papers.length} results shown for “{results.run.userQuery}”</>}{isPubMedSearch(results.run) && ` · ${pubMedSourceLabel}`}{project && (bn?' · লাইব্রেরিতে '+savedPapers.length+'টি':` · ${savedPapers.length} in your library`)}</p>
           {pageNotice && <p className="info-bar" role="status" ref={resultNotice} tabIndex={-1}>{pageNotice}</p>}
           {newIds.size > 0 && <p role="status">{newIds.size} {bn?<>টি ফল আগের অনুসন্ধানে ছিল না। এর মধ্যে পুরোনো লেখাও থাকতে পারে।</>:<>newly discovered records compared with your previous search snapshot. These may include older publications.</>}</p>}
           <div className="button-row">
-            {nextPageControls}
+            {expandPapers}{nextPageControls}
             {latestPageIds && <button type="button" className="button secondary" onClick={() => setLatestOnly(!latestOnly)}>{latestOnly ? (bn?'পাওয়া সব লেখা দেখুন':'Show all retrieved papers') : latestPageIds.size ? bn?'নতুন '+latestPageIds.size+'টি লেখা দেখুন':`View ${latestPageIds.size} newly loaded papers` : (bn?'শেষ পাতা দেখুন':'View latest page')}</button>}
           </div>
           {results.run.stopReason === 'app-limit' && <p>{bn?<>১০০টি ফল পাওয়া গেছে। আরও নির্দিষ্ট শব্দ দিন বা উৎসের সাইটে দেখুন।</>:<>Stopped at the 100-record app limit. Refine the query or continue on the official provider website.</>}</p>}
@@ -229,12 +258,12 @@ export function DiscoverPapers(props: DiscoveryProps) {
             <p>“Free open copy” means an open version is available. Reading access and price depend on the publisher or your library. A journal publishing fee is a separate author charge; confirm current prices and waivers with the journal.</p>
 </>}            <SearchRunDetails run={results.run} />
           </details>
-          {!project && openProjects && visible.length > 0 && <button type="button" className="text-button" onClick={openProjects}>{(bn?'গবেষণাপত্র রাখতে আমার প্রকল্প খুলুন':'Open My projects to save papers')}</button>}
+          {!guided && !project && openProjects && visible.length > 0 && <button type="button" className="text-button" onClick={openProjects}>{(bn?'গবেষণাপত্র রাখতে আমার প্রকল্প খুলুন':'Open My projects to save papers')}</button>}
         </section>
       )}
       {results?.papers.length === 0 && !latestOnly && <section className="panel"><h3>{(bn?'কোনো গবেষণাপত্র পাওয়া যায়নি':'No papers matched this search')}</h3><p>{(bn?'আরও সাধারণ শব্দ বা অন্য উৎস বেছে নিন। ফল না পেলেও বিষয়ে গবেষণা হয়ে থাকতে পারে।':'Try a broader phrase or a different source. An empty result set cannot establish a gap in the literature.')}</p><a className="text-button" href="#guide?topic=search">{(bn?'অনুসন্ধান অনুশীলন করুন':'Practice building a search')}</a></section>}
       {hideSaved && papersInView.length > 0 && !visible.length && <p className="panel">{bn?<>সব ফলই লাইব্রেরিতে আছে। দেখতে হলে “সংরক্ষিত লেখা লুকিয়ে রাখুন” বন্ধ করুন।</>:<>All of these results are in your library. Turn off Hide saved papers to see them.</>}</p>}
-      {visible.map((paper, index) => {
+      {displayed.map((paper, index) => {
         const linkedPaper = findSavedPaper(paper);
         const saved = Boolean(linkedPaper);
         const savedPaper = savedPapersById.get(paper.id);
@@ -254,13 +283,14 @@ export function DiscoverPapers(props: DiscoveryProps) {
               {newIds.has(paper.id) && <span className="tag">{studyLabel("New to this search snapshot")}</span>}
               {paper.oa && <span className="oa-badge">{(bn?'বিনামূল্যে পড়ার লিংক':'Open-access link')}</span>}
             </div>
-            <h3 ref={index === 0 ? firstResult : undefined} tabIndex={index === 0 ? -1 : undefined}>{paper.title}</h3>
+            <h3 ref={index === 0 ? firstResult : undefined} data-more-papers={guided && index===5 ? '' : undefined} tabIndex={index === 0 || (guided && index===5) ? -1 : undefined}>{paper.title}</h3>
             <p>{paper.authors || (bn?'লেখকের নাম দেওয়া হয়নি':'Authors not supplied')}</p>
             <PublicationIdentity title={paper.journal} publisher={paper.publisher} type={paper.venueType} />
             {matches && <p className="muted">{matches.length ? 'Search terms found in metadata: ' + matches.join(', ') : 'Suggested by the provider for this search. Check the abstract for fit.'}</p>}
             {paper.abstract && <p className="abstract-preview">{matches && <strong>Abstract · </strong>}{paper.abstract}</p>}
+            {guided && !paper.abstract && <p className="muted">{bn?'এই উৎসে সারসংক্ষেপ নেই। মূল লেখা দেখুন।':'No abstract provided. Check the original paper.'}</p>}
             <div className="search-save-actions">
-            <button type="button" className="text-button" aria-haspopup="dialog" onClick={()=>setPreview(paper)}>{(bn?'এক নজরে দেখুন':'Preview paper')}</button>
+            <button type="button" className="text-button" aria-haspopup="dialog" onClick={()=>setPreview(paper)}>{guided&&paper.abstract?(bn?'সারসংক্ষেপ পড়ুন':'Read abstract'):(bn?'এক নজরে দেখুন':'Preview paper')}</button>
             {onSaveToLibrary && <button type="button" className="button secondary small" disabled={isSavedToLibrary?.(paper)} onClick={() => onSaveToLibrary(paper)}>
               {isSavedToLibrary?.(paper) ? (bn?'লাইব্রেরিতে আছে':'Saved to Library') : (bn?'লাইব্রেরিতে রাখুন':'Save to Library')}
             </button>}
@@ -271,24 +301,25 @@ export function DiscoverPapers(props: DiscoveryProps) {
                 type="button"
                 className="button secondary small"
                 disabled={saved || libraryFull}
-                aria-label={saved ? `Saved: ${paper.title}` : (bn?'গবেষণাপত্র রাখুন':'Save paper')}
+                aria-label={guided?undefined:saved ? `Saved: ${paper.title}` : (bn?'গবেষণাপত্র রাখুন':'Save paper')}
                 onClick={() => {
                   const next = addPaper(project, paper);
                   if (next === project) return;
                   update({ papers: next.papers });
-                  notify((bn?'গবেষণাপত্রটি প্রকল্পের লাইব্রেরি ও প্রমাণের ছকে রাখা হয়েছে।':'Paper saved to your project library and evidence matrix.'));
+                  if(!guided)notify((bn?'গবেষণাপত্রটি প্রকল্পের লাইব্রেরি ও প্রমাণের ছকে রাখা হয়েছে।':'Paper saved to your project library and evidence matrix.'));
                   showResearchHint('paper');
                 }}
               >
-                <Plus size={15} aria-hidden="true" /> {saved ? (bn?'সংরক্ষিত':'Saved') : (bn?'গবেষণাপত্র রাখুন':'Save paper')}
+                <Plus size={15} aria-hidden="true" /> {guided ? (saved ? (bn?'প্রকল্পে আছে':'In my project') : (bn?'আমার গবেষণায় ব্যবহার করুন':'Use in my research')) : saved ? (bn?'সংরক্ষিত':'Saved') : (bn?'গবেষণাপত্র রাখুন':'Save paper')}
               </button>}
             {linkedPaper && onScreen && <button type="button" className="text-button" onClick={() => onScreen(linkedPaper.id)}>{embedded ? 'Use saved source' : (bn?'সংরক্ষিত লেখা যাচাই করুন':'Screen saved paper')}</button>}
             </>}
             </div>
+            {guided && <RelatedDiscovery guided paper={paper} project={project} update={update} notify={notify} />}
             <PaperImpact paper={paper} compact />
             <details><summary>{(bn?'প্রকাশনার বিবরণ':'Publication details')}</summary>
               <p className="muted">{paper.source} · <PaperPublished paper={paper} />{paper.doi && ` · DOI ${paper.doi}`}</p>
-              <RelatedDiscovery paper={paper} project={project} update={update} notify={notify} />
+              {!guided && <RelatedDiscovery paper={paper} project={project} update={update} notify={notify} />}
             </details>
             <div className="paper-bottom">
               <DiscoverySourceLinks paper={paper} />
@@ -296,21 +327,21 @@ export function DiscoverPapers(props: DiscoveryProps) {
               {update && canRefreshReferences && (
                 <button type="button" className="button secondary small" onClick={() => {
                   update({ papers: savedPapers.map(item => item.id === paper.id ? { ...item, referenceIds: paper.referenceIds } : item) });
-                  notify('Citation links updated for this saved source.');
+                  notify(bn?'উদ্ধৃতির লিংক হালনাগাদ করা হয়েছে।':'Citation links updated for this saved source.');
                 }}>{studyLabel("Refresh citation links")}</button>
               )}
               {update && canRefreshMetrics && (
                 <button type="button" className="button secondary small" onClick={() => {
                   const { fwci, citedByCount, metricsRetrievedAt, isRetracted, workType, journal, journalQuartile, publisher, venueType, issns, inDoaj, publicationDate, oa, readingCost, journalFee, abstract } = paper;
                   update({ papers: savedPapers.map(item => item.id === paper.id ? { ...item, fwci, citedByCount, metricsRetrievedAt, isRetracted, workType, journal, journalQuartile: journalQuartile ?? item.journalQuartile, publisher, venueType, issns, inDoaj, publicationDate, oa, readingCost, journalFee, abstract: abstract ?? item.abstract } : item) });
-                  notify('Citation, publication, and price information refreshed.');
+                  notify(bn?'উদ্ধৃতি, প্রকাশনা ও খরচের তথ্য হালনাগাদ করা হয়েছে।':'Citation, publication, and price information refreshed.');
                 }}>{studyLabel("Refresh paper metrics")}</button>
               )}
             </div>
           </article>
         );
       })}
-      {nextPageControls && <nav className="panel button-row" aria-label={bn?'ফলাফলের পাতা':'Result pagination'}>{nextPageControls}</nav>}
+      {(expandPapers || nextPageControls) && <nav className="panel button-row" aria-label={bn?'ফলাফলের পাতা':'Result pagination'}>{expandPapers}{nextPageControls}</nav>}
     </>
   );
 }

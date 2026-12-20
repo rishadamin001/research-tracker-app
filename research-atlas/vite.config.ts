@@ -4,6 +4,32 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { productionPolicy } from './scripts/production-policy';
 import { version } from './package.json';
 
+// Defer evaluation of route-only tools. The worker still installs a complete offline
+// workspace, including shared chunks and CSS, without preloading editors or PDF workers.
+function offlineRoutes():Plugin {
+  const routes = new Set(['ResearchPlanner','ConferencePlanner','PublishHub','MissionPlayer','EvidenceDesk']);
+  return {
+    name:'atlas-offline-routes',
+    transformIndexHtml:{order:'post',handler(_,ctx){
+      const bundle=ctx.bundle;
+      if(!bundle)return;
+      const assets=new Set<string>();
+      function collect(file:string){
+        if(assets.has(file))return;
+        const chunk=bundle?.[file];
+        if(chunk?.type!=='chunk')return;
+        assets.add(file);
+        chunk.imports.forEach(collect);
+        chunk.viteMetadata?.importedCss.forEach(css=>assets.add(css));
+      }
+      for(const chunk of Object.values(bundle)){
+        if(chunk.type==='chunk' && chunk.isDynamicEntry && routes.has(chunk.name))collect(chunk.fileName);
+      }
+      return [...assets].sort().map(file=>({tag:'meta',attrs:{name:'atlas-offline',content:'./'+file},injectTo:'head' as const}));
+    }},
+  };
+}
+
 function publicMetadataPlugin(publicUrl: string): Plugin {
   const canonical = new URL(publicUrl);
   if (canonical.protocol !== 'https:' || canonical.username || canonical.password || canonical.search || canonical.hash || !canonical.pathname.endsWith('/')) {
@@ -67,7 +93,7 @@ function securityPolicyPlugin(gateway: string | undefined, accounts: boolean): P
 
 export default defineConfig(({ command, mode }) => ({
   base: './',
-  plugins: [react(), ...(command === 'build' && process.env.ATLAS_PUBLIC_SITE_URL ? [publicMetadataPlugin(process.env.ATLAS_PUBLIC_SITE_URL)] : []), ...(command === 'build' ? [securityPolicyPlugin(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL, loadEnv(mode, process.cwd(), 'VITE_').VITE_ACCOUNT_FEATURES_ENABLED === 'true')] : [])],
+  plugins: [react(), offlineRoutes(), ...(command === 'build' && process.env.ATLAS_PUBLIC_SITE_URL ? [publicMetadataPlugin(process.env.ATLAS_PUBLIC_SITE_URL)] : []), ...(command === 'build' ? [securityPolicyPlugin(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL, loadEnv(mode, process.cwd(), 'VITE_').VITE_ACCOUNT_FEATURES_ENABLED === 'true')] : [])],
   server: {proxy:{'/api/v1':{target:'http://127.0.0.1:3000'}}},
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {

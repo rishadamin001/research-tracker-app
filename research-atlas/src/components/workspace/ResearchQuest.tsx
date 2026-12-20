@@ -10,7 +10,9 @@ import {practiceLessons} from '@/lib/practice-lessons';
 import {emptyProgress,lessonMastered,progressKey,readProgress} from '@/components/learning/practiceLessonProgress';
 import {PracticeLessonExercise} from '@/components/learning/PracticeLessonExercise';
 import '@/components/learning/practice-lessons.css';
-import {roadmap,taskStatus,nextTask} from '@/lib/workflow';
+import {roadmap,taskStatus} from '@/lib/workflow';
+import {lessonForStage as skills} from '../learning/lessonForStage';
+import {resumeStage} from '@/lib/mission';
 import {pathwayFor} from '@/lib/research-pathway';
 import {badges,chapters,recordMission,score} from '@/lib/quest';
 import type {Project,Stage} from '@/lib/model';
@@ -19,7 +21,7 @@ import './research-quest.css';
 
 const chapterLabels=['Define your research','Understand evidence','Design and conduct','Share your research'];
 const icons=[Compass,LibraryBig,FlaskConical,FilePenLine];
-const skills:Record<Stage,string>={profile:'research',topic:'gap',question:'question',discover:'search',screen:'evaluate',extract:'gap',methods:'methods',data:'interpret',writing:'writing',publication:'publish'};
+
 
 function guidance(p:Project,stage:Stage,bn:boolean){
   const pathway=pathwayFor(p);
@@ -58,7 +60,8 @@ export function ResearchQuest({project,go,update,saved,unfinished,rewards,celebr
   const earned=score(ledger,mastered);
   const tasks=roadmap.map(task=>({...task,title:tr(task.title,lessons[task.id].title[1]),status:taskStatus(project,task.id)}));
   const complete=tasks.filter(t=>t.status==='Complete').length;
-  const next=nextTask(project);
+  const recommended=resumeStage(project);
+  const next=tasks.find(t=>t.id===recommended && t.status!=='Complete');
   const active=tasks.find(item=>item.id===selected);
   const lesson=active && practiceLessons.find(item=>item.id===skills[active.id]);
   const [record,tip]=active?guidance(project,active.id,bn):[];

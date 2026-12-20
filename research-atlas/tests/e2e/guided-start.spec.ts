@@ -14,7 +14,7 @@ test('an optional study profile resumes in the right language without affecting 
   const btn=(name:string|RegExp)=>p.getByRole('button',{name,exact:typeof name==='string'});
   const next=()=>btn('Continue').click();
   await p.goto('./#overview');
-  await btn("Let's get started").waitFor();await capture(p,'welcome');await btn("Let's get started").click();
+  await btn('Personalize first').waitFor();await capture(p,'welcome');await btn('Personalize first').click();
   await capture(p,'language');await btn(/^English \+ বাংলা/).click();await btn('বাংলা সাহায্য').click();
   await capture(p,'help');await next();await capture(p,'theme');
   for(const theme of ['Light','Dark','Match my device']){
@@ -53,7 +53,10 @@ test('an optional study profile resumes in the right language without affecting 
   await expect(option).toBeVisible();
   expect(await option.evaluate(node=>node.getBoundingClientRect().width)).toBeGreaterThan(300);
   await option.click();
-  await expect(p.locator('.atlas-journey-canvas')).toContainText('কম্পিউটার ও প্রকৌশল');
-  await expect(p.locator('.atlas-journey-canvas')).not.toContainText('Computing & engineering');
+  await expect(p.locator('.journey-shell')).toHaveAttribute('data-immersive','true');
+  await expect(p.locator('.atlas-journey-canvas')).toHaveCount(0);
+  await btn('আমার পছন্দগুলো দেখুন').click();
+  await expect(p.locator('.atlas-canvas-content')).toContainText('কম্পিউটার ও প্রকৌশল');
+  await expect(p.locator('.atlas-canvas-content')).not.toContainText('Computing & engineering');
   await capture(p,'bn-journey');
 });

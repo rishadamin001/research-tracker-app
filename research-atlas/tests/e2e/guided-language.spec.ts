@@ -34,8 +34,9 @@ test('Guided search choices keep editable text, language and filters without sil
   await page.locator('.gs-choices button').last().click();
   await expect(page.locator('.gs-choices')).toHaveCount(0);
   await page.goto('./#publish-hub');
-  await expect(page.locator('.publish-decisions button')).toHaveCount(4);
-  await page.locator('.publish-next button').first().click();
+  await expect(page.locator('.publish-decisions button')).toHaveCount(5);
+  await click(/^জার্নাল খুঁজুন/);
+  await expect(page.getByRole('main').getByRole('button',{name:'আমার প্রকল্প',exact:true})).toBeVisible();
   await expect(page.locator('main')).toContainText('জার্নাল খুঁজুন');
   await page.goto('./#library');
   await expect(page.locator('main h1').first()).toContainText('গবেষণাপত্র');

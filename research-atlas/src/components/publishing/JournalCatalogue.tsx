@@ -9,7 +9,7 @@ const response = z.object({results:z.array(z.object({
   display_name:z.string(), id:z.string().regex(/^https:\/\/openalex[.]org\/[PS]\d+$/),
   issn_l:z.string().nullish(), host_organization_name:z.string().nullish(),
 })).max(20), meta:z.object({count:z.number()})});
-export function JournalCatalogue({subject, expanded}:{expanded?:boolean;subject:(value:string)=>void}) {
+export function JournalCatalogue({subject, expanded}:{expanded?:boolean;subject?:(value:string)=>void}) {
   const {bn} = useGuided();
   const t = publishingCopy(bn);
   const [mode,setMode]=useState('Title'),[term,setTerm]=useState(''),[message,setMessage]=useState('');
@@ -20,7 +20,7 @@ export function JournalCatalogue({subject, expanded}:{expanded?:boolean;subject:
   function reset(){request.current?.abort();setList(undefined);setMessage('');setPublisher('');}
   async function lookup(n:number,id:string) {
     reset();
-    if(mode==='Subject'){ subject(term.trim());setMessage(t('Subject prepared above. Find candidate journals using related publications.'));return; }
+    if(mode==='Subject' && subject){ subject(term.trim());setMessage(t('Subject prepared above. Find candidate journals using related publications.'));return; }
     const controller=new AbortController(); request.current=controller;
     setMessage(t('Searching OpenAlex…'));
     try {
@@ -34,7 +34,7 @@ export function JournalCatalogue({subject, expanded}:{expanded?:boolean;subject:
   }
   return <details open={expanded} className="panel"><summary>{t("Browse journal catalogue")}</summary>
     <form className="button-row" onSubmit={e=>{e.preventDefault();void lookup(1,'');}}>
-      <label>{t("Find by")}<select value={mode} onChange={e=>{reset();setMode(e.target.value);}}>{['Title','ISSN','Publisher','Subject'].map(m=><option key={m} value={m}>{t(m)}</option>)}</select></label>
+      <label>{t("Find by")}<select value={mode} onChange={e=>{reset();setMode(e.target.value);}}>{['Title','ISSN','Publisher',...(subject?['Subject']:[])].map(m=><option key={m} value={m}>{t(m)}</option>)}</select></label>
       <label>{t("Catalogue keywords")}<input value={term} onChange={e=>{reset();setTerm(e.target.value);}} required minLength={3} maxLength={120}/></label>
       <button className="button secondary">{mode==='Subject'?t('Prepare subject match'):t('Search catalogue')}</button>
     </form>

@@ -22,7 +22,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { AtlasCommands, type AtlasCommand } from './AtlasCommands';
 import { WorkspaceModeDialog, workspaceModes } from './WorkspaceModeDialog';
 import {StudyHelp} from '../guided/StudyHelp';
-import { MissionPlayer } from '../guided/MissionPlayer';
+import { MissionReturn } from '../guided/NextAction';
 import { forgetMission } from '@/lib/mission';
 import { MobileNavigation, MobileToolbarHelp, MobileToolbarMore } from './MobileNavigation';
 import { CircleAlert, LoaderCircle, FilePenLine } from 'lucide-react';
@@ -47,7 +47,6 @@ import { EvidenceWorkspace } from '@/components/evidence/EvidenceWorkspace';
 import { PaperSearch } from '@/components/discovery/PaperSearch';
 import { SearchNotebook } from '@/components/discovery/SearchNotebook';
 import { ExecutionWorkspace } from './ExecutionWorkspace';
-import { ResearchPlanner } from '@/components/learning/ResearchPlanner';
 import { PlannerWorkbench } from '@/components/planning/PlannerWorkbench';
 import { PrivacyData } from '@/components/settings/PrivacyData';
 import { BackupStatus } from '@/components/settings/BackupStatus';
@@ -55,7 +54,6 @@ import { BackupFileCheckStatus } from '@/components/settings/BackupFileCheckStat
 import { backupDateKey, lastBackupDate } from '@/lib/backup-status-storage';
 import { NewProjectDialog } from './NewProjectDialog';
 import { EncryptedBackupTools } from '@/components/settings/EncryptedBackupTools';
-import { ConferencePlanner } from '@/components/conferences/ConferencePlanner';
 import { ContextGuide } from '@/components/planning/ContextGuide';
 import { ManuscriptEntry, WritingLoadBoundary } from '@/components/writing/WritingLoader';
 import { ReferenceExchange } from '@/components/references/ReferenceExchange';
@@ -73,14 +71,12 @@ import { primaryDestination } from '@/lib/workspace-navigation';
 import { AtlasLibrary } from '@/components/references/AtlasLibrary';
 import { ProjectHistory } from './ProjectHistory';
 import { StorageRecovery } from '@/components/settings/StorageRecovery';
-import { EvidenceDesk } from '@/components/evidence/EvidenceDesk';
 import { AtlasJourney } from '@/components/learning/AtlasJourney';
 import { ContextualGuidance } from '@/components/onboarding/ContextualGuidance';
 import { showResearchHint } from '@/components/onboarding/researchHints';
 import { AtlasDialog } from '@/components/shared/AtlasDialog';
 import { WorkspaceOrientation } from '@/components/onboarding/WorkspaceOrientation';
 import { hasJourneyDraft, journeyPaperKey, journeyKey, journeySeed, mergeJourneyProject, readJourney, type JourneyDraft } from '@/lib/atlas-journey';
-import { PublishHub } from '@/components/publishing/PublishHub';
 import { ResearchReadiness } from '@/components/planning/ResearchReadiness';
 import { ResearchNotebook } from '@/components/evidence/ResearchNotebook';
 import { TaskStatusBadge } from './TaskStatusBadge';
@@ -92,14 +88,19 @@ import { rememberRecentProject } from '@/components/auth/profileData';
 
 const supabaseAccounts = import.meta.env.VITE_SUPABASE_AUTH_ENABLED === 'true';
 const accountsAvailable = import.meta.env.VITE_ACCOUNT_FEATURES_ENABLED === 'true' || supabaseAccounts;
+const MissionPlayer = lazy(() => import('../guided/MissionPlayer').then(m=>({default:m.MissionPlayer})));
+const ResearchPlanner = lazy(() => import('@/components/learning/ResearchPlanner').then(m=>({default:m.ResearchPlanner})));
+const ConferencePlanner = lazy(() => import('@/components/conferences/ConferencePlanner').then(m=>({default:m.ConferencePlanner})));
+const PublishHub = lazy(() => import('@/components/publishing/PublishHub').then(m=>({default:m.PublishHub})));
+const EvidenceDesk = lazy(() => import('@/components/evidence/EvidenceDesk').then(m=>({default:m.EvidenceDesk})));
 const ScholarExplorer = lazy(() => import('@/components/discovery/ScholarExplorer'));
 
 export default function Atlas() {
   const account = useAtlasSession(supabaseAccounts);
   const {
-    view, searchTopic, scholarRoute, libraryCategory, reusedSearch, sourceSelection, setSourceSelection, currentRoute, literatureLayout,
+    view, searchTopic, missionPhrase, setMissionPhrase, scholarRoute, libraryCategory, reusedSearch, sourceSelection, setSourceSelection, currentRoute, literatureLayout,
     setLiteratureLayout, evidenceEditing, evidenceEditingRef, zenWriting, setZenWriting,
-    journeyDeparture, immersiveJourney, setImmersiveJourney, pendingJourneyExit, setPendingJourneyExit,
+    journeyDeparture, immersiveJourney: journeyOverride, setImmersiveJourney, pendingJourneyExit, setPendingJourneyExit,
     notice, setNotice, publishTool, mobile, setMobile, isPhone, mobileSheet, setMobileSheet,
     projectAction, setProjectAction, main, go, openSource, setOpenEdits, openNote
   } = useAtlasNavigation();
@@ -206,6 +207,9 @@ export default function Atlas() {
   });
   const {bn,t,prefs,active:personalized}=guided.value;
   const mission = policy.guided && view==='roadmap' && !!project && !prefs.tools;
+  const loadingTool=<p role="status">{bn?'খোলা হচ্ছে…':'Opening…'}</p>;
+  const beginner = personalized && prefs.experience!=='research';
+  const immersiveJourney = journeyOverride ?? (view==='primer' && beginner);
   const styled=personalized||guided.editing||guided.value.enabled&&prefs.step>0;
   const displayTheme=styled?prefs.appearance:preferences.theme;
   const views = useToolViews(scope);
@@ -297,6 +301,11 @@ export default function Atlas() {
       const done = view === 'discover' && activity?.projectId === item.id && patch.papers?.some(paper => !activity.paperIds.has(paper.id));
       return updateProject(item, done && !item.lessons.includes('companion-search') ? { ...patch, lessons: [...item.lessons, 'companion-search'] } : patch);
     }));
+  }
+
+  function resumeResearch() {
+    if (prefs.tools) guided.value.change({tools:false});
+    go('roadmap');
   }
 
   function startGuidedResearch() {
@@ -549,9 +558,10 @@ export default function Atlas() {
   function saveLibraryPapers(papers: Project['papers']) {
     const records = papers.map(paper => ({ key: libraryIdentity(paper), paper: libraryPaper(paper) }))
       .filter(record => record.key !== 'id:');
-    if (!records.length) return;
+    if (!records.length) return false;
     markDirty();
     setRetained(current => mergeRetainedReferences(current, records));
+    return true;
   }
 
   function savePaperToNewProject(paper: Project['papers'][number]) {
@@ -751,7 +761,7 @@ export default function Atlas() {
           save={saveFocus} close={() => localProfile ? setProfileDialog(undefined) : saveFocus(emptyFocus)} />}
         {policy.walkthroughs && ready && !inZen && isPhone && view === 'writing' && project && <SectionWalkthrough
           key={'mobile-writing-help:' + tutorialEpoch} view="writing" automatic={false} compact externalTrigger />}
-        {policy.walkthroughs && ready && !inZen && !mission && !scholarRoute && view !== 'writing' && view !== 'overview' && <SectionWalkthrough key={'walkthrough:' + view + ':' + tutorialEpoch}
+        {policy.walkthroughs && ready && !inZen && !mission && !(view==='primer' && immersiveJourney && beginner) && !scholarRoute && view !== 'writing' && view !== 'overview' && <SectionWalkthrough key={'walkthrough:' + view + ':' + tutorialEpoch}
           view={view} automatic={policy.automaticTours} compact={view === 'roadmap'}
           onExampleSearch={view === 'paper-search' ? query => { setDiscoverySection('search'); go('paper-search', query); } : undefined} />}
         {!scholarRoute && ['paper-search', 'library'].includes(view) && <button type="button" className="text-button" aria-pressed={policy.compact} onClick={() => changePreferences({
@@ -759,6 +769,9 @@ export default function Atlas() {
         })}>{t("Compact results")}</button>}
         {ready && !inZen && !mission && view !== 'writing' && policy.contextual && <ContextualGuidance key={'hints:' + view} openLibrary={()=>go('library')}/>}
         {!mission&&view!=='overview'&&view!=='primer'&&!evidenceEditing&&<StudyHelp view={view}/>}
+        {policy.guided && !prefs.tools && project && !journeyTarget && !evidenceEditing &&
+          ['guide','paper-search','library','publish-hub'].includes(view) &&
+          <MissionReturn project={project} resume={resumeResearch}/>}
         {guided.editing && <Setup/>}
         {guided.warning && <p role="alert">{guided.warning}</p>}
         {scholarRoute && bookmarkNotice && saveState === 'Saved on this device' && <div className="notice scholar-bookmark-notice">
@@ -766,7 +779,7 @@ export default function Atlas() {
           <button type="button" className="text-button" onClick={() => openLibraryCategory(bookmarkNotice.kind === 'researcher' ? 'researchers' : 'institutions')}>{bn ? 'লাইব্রেরি দেখুন' : 'View Library'}</button>
           <button type="button" className="icon-button" onClick={() => setBookmarkNotice(undefined)} aria-label={t("Dismiss notice")}><X size={16} /></button>
         </div>}
-        {notice && <div className="notice" role="status">{t(notice)}<button className="icon-button" onClick={() => setNotice('')} aria-label={t("Dismiss notice")}><X size={16} /></button></div>}
+        {notice && <div className="notice" role="status">{t(personalized && (notice==='Paper saved to your Library.' || notice==='Paper saved to your project library and evidence matrix.') && saveState!=='Saved on this device' ? saveState : notice)}<button className="icon-button" onClick={() => setNotice('')} aria-label={t("Dismiss notice")}><X size={16} /></button></div>}
         {!scholarRoute && (policy.guided || view === 'preferences') && ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={'orientation:' + tutorialEpoch + ':' + preferences.interfaceMode} view={view} guided={policy.guided} automaticTours={preferences.autoTours !== false} activationRequested={guidedActivationRequested} openMenu={setMobile} startJourney={startGuidedResearch} shapeIdea={openIdeaLab} papers={openDiscover} onSettled={() => setWelcomeSettled(true)} />}
         {view === 'overview' && !accountOpen && <InstallRecommendation enabled={ready && welcomeSettled && !storageOperation && !storageConflict && !recoveryRaw} />}
         {pendingJourneyExit && <AtlasDialog title={t("Leave this draft?")} description={t("Atlas could not save your latest journey decisions in this browser.")} onClose={() => setPendingJourneyExit(undefined)}>
@@ -788,7 +801,7 @@ export default function Atlas() {
         {view === 'overview' && policy.guided && <><AtlasHome project={project} ready={ready} hasDraft={hasJourneyDraft()}
           ideaDraft={idea?.topic.trim() || idea?.subject} animateRecommendation={preferences.autoTours !== false}
           onJourney={startGuidedResearch} onCreate={openIdeaLab} onSearch={openDiscover}
-          onResearch={() => go('roadmap')} onWriting={openWriting} />
+          onResearch={personalized ? resumeResearch : () => go('roadmap')} onWriting={openWriting} />
           {ready && <><StudyHelp view="overview"/><div className="refined-home-help"><SectionWalkthrough key={'home-help:' + tutorialEpoch} view={view} automatic={false} compact externalTrigger={isPhone} /></div></>}
         </>}
         {view === 'overview' && ideaOpen && <IdeaLab draft={idea ?? freshIdea()} suggestedSubject={focus.disciplines.length === 1 ? focus.disciplines[0] : undefined}
@@ -797,12 +810,12 @@ export default function Atlas() {
             search={query => { setIdeaOpen(false); setDiscoverySection('search'); go('paper-search', query); }}
             create={createFromIdea} journey={openJourneyFromIdea} />}
         {view === 'paper-search' && <>
-          {journeyTarget && <div className="button-row"><button className="button secondary" onClick={returnToJourney}>{t("Return to journey")}</button><span>{journeyTarget.papers.length} papers in your plan</span></div>}
+          {journeyTarget && <div className="button-row"><button className="button secondary" onClick={returnToJourney}>{t("Return to journey")}</button><span>{bn ? 'পরিকল্পনায় গবেষণাপত্র '+journeyTarget.papers.length.toLocaleString('bn-BD')+'টি' : journeyTarget.papers.length+' papers in your plan'}</span></div>}
           <div className={scholarRoute?.institution || scholarRoute?.author ? "page-heading scholar-context-heading" : "page-heading"}><div><span className="eyebrow">{bn?(scholarRoute?'অনুসন্ধান':'গবেষণাপত্র'):scholarRoute ? 'DISCOVER' : 'LITERATURE'}</span><h1>{t(scholarRoute ? 'Discover researchers and institutions' : 'Paper search')}</h1>{!(scholarRoute?.institution || scholarRoute?.author) && <p>{t(scholarRoute ? 'Explore expertise, publications and journal portfolios.' : 'Search a topic or title across scholarly databases.')}</p>}</div></div>
           <nav className="discover-tools" aria-label={t("Discovery tools")}><button className="button secondary" aria-pressed={!scholarRoute && discoverySection === 'search'} onClick={() => { setDiscoverySection('search'); if (scholarRoute) go('paper-search'); }}>{t("Search")}</button><button className="button secondary" aria-pressed={Boolean(scholarRoute)} onClick={() => { if (!scholarRoute) go('paper-search', undefined, undefined, undefined, {}); }}>{t("Scholars")}</button><button className="button secondary" onClick={() => go('library')}>{t("Explore connections")}</button><button className="button secondary" aria-pressed={!scholarRoute && discoverySection === 'notebook'} onClick={() => { setDiscoverySection('notebook'); if (scholarRoute) go('paper-search'); }}>{t("Search history")}</button><button className="text-button" onClick={() => go('explore')}>{t("Explore disciplines")}</button></nav>
           {scholarRoute ? <Suspense fallback={<p role="status">{t("Opening Scholar Explorer…")}</p>}>
-            {ready && <ScholarExplorer {...scholarBookmarks} onResolveInstitution={onResolveInstitution} route={scholarRoute} navigate={route => go('paper-search', undefined, undefined, undefined, route)}
-              onSaveLibrary={paper => { saveLibraryPapers([paper]); setNotice('Paper saved to your Library.'); }}
+            {ready && <ScholarExplorer projectTopic={project?.topic || project?.discipline} {...scholarBookmarks} onResolveInstitution={onResolveInstitution} route={scholarRoute} navigate={route => go('paper-search', undefined, undefined, undefined, route)}
+              onSaveLibrary={paper => { if(saveLibraryPapers([paper]))setNotice('Paper saved to your Library.'); }}
               inLibrary={paper => retained.some(record => record.key === libraryIdentity(paper))}
               hasProject={Boolean(project)} projectFull={(project?.papers.length ?? 0) >= 2000}
               inProject={paper => Boolean(project?.papers.some(item => item.id === paper.id || libraryIdentity(item) === libraryIdentity(paper)))}
@@ -816,24 +829,24 @@ export default function Atlas() {
                 } else savePaperToNewProject(paper);
               }} />}
           </Suspense> : discoverySection === 'notebook' ? <SearchNotebook project={project} onReuse={(query, run) => { setDiscoverySection('search'); go('paper-search', query, run); }} /> : ready ? <PaperSearch defaultOpenAccess={focus.openAccess} examples={policy.guided}
-              suggestedTopic={policy.focus ? (project?.domain || (project?.discipline && !focus.disciplines.includes(project.discipline) ? undefined : focus.interests[0]))?.slice(0,300) : undefined} onSaveToLibrary={paper => {
-              saveLibraryPapers([paper]); setNotice('Paper saved to your Library.');
+              suggestedTopic={policy.focus ? (project?.domain || (project?.discipline && !focus.disciplines.includes(project.discipline) ? undefined : focus.interests[0]))?.slice(0,300) : missionPhrase} onSaveToLibrary={paper => {
+              if(saveLibraryPapers([paper]))setNotice('Paper saved to your Library.');
             }} isSavedToLibrary={paper => retained.some(record => record.key === libraryIdentity(paper))} key={`${project?.id ?? 'standalone'}-${searchTopic ?? ''}-${reusedSearch?.id ?? ''}`} project={journeyTarget ? undefined : project} initialQuery={searchTopic ?? journeyTarget?.paperQuery} initialRun={reusedSearch} update={project && !journeyTarget ? update : undefined} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} openProjects={() => go('projects')} onCreateForPaper={journeyTarget ? undefined : savePaperToNewProject} onJourneyPaper={journeyTarget?addToJourney:undefined} />
             : <p className="panel" role="status">{t("Opening paper search…")}</p>}
         </>}
         {view === 'library' && <AtlasLibrary category={libraryCategory} onCategory={openLibraryCategory} scholarBookmarks={scholarBookmarks}
           onOpenScholar={route => go('paper-search', undefined, undefined, undefined, route)} resumeImport={resumeImport} onSaveLibraryPapers={saveLibraryPapers} retained={retained} onChangeRetained={records => { markDirty(); setRetained(records); }} projects={projects} activeProjectId={active} ready={ready} onChangeProjects={items => { markDirty(); setProjects(current => items.map(item => { const previous = current.find(p => p.id === item.id); return previous && previous !== item ? updateProject(previous, item) : item; })); }} onOpenProject={screenSavedPaper} onCreateProject={callback=>openNewProjectDialog(callback)} onFindPapers={() => setDiscoverySection('search')} notify={setNotice} />}
-        {view === 'guide' && <ResearchPlanner applied={appliedResearch(projects, readJourney())} key={searchTopic} initialLesson={searchTopic}
+        {view === 'guide' && <Suspense fallback={loadingTool}><ResearchPlanner project={project} applied={appliedResearch(projects, readJourney())} key={searchTopic} initialLesson={searchTopic}
           contextualActivity={project && activity && searchTopic === 'companion-search' ? <CompanionActivity project={project} done={activityDone} onSearch={() => go('discover')} onReturn={leaveCompanionSearch} /> : undefined}
 
           onStart={() => go('primer')}
           onConferences={() => go('conferences')}
           openSection={target => { if (target === 'draft') openWriting(); else go(target === 'analysis' ? 'data' : target === 'publish' ? 'publication' : target); }}
           workbench={<section className="panel"><h2>{t("Plan beside your project")}</h2><p>{t("Your timeline, budget, submission pack and reviewer replies live in your project Overview.")}</p><button className="button" aria-haspopup={project ? undefined : 'dialog'} onClick={project ? () => go('roadmap') : openNewProject}>{project ? 'Open project plan' : 'Start a project'}</button></section>}
-        />}
-        {view === 'publish-hub' && <PublishHub focus={policy.focus} tool={publishTool} onTool={tool => go('publish-hub', undefined, undefined, tool)}
-          project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} />}
-        {view === 'conferences' && <ConferencePlanner project={project} initialQuery={searchTopic} focus={policy.focus} key={project?.id} />}
+        /></Suspense>}
+        {view === 'publish-hub' && <Suspense fallback={loadingTool}><PublishHub focus={policy.focus} tool={publishTool} onTool={tool => go('publish-hub', undefined, undefined, tool)}
+          project={project} update={update} onStart={openNewProject} onProjects={() => go('projects')} ready={ready} /></Suspense>}
+        {view === 'conferences' && <Suspense fallback={loadingTool}><ConferencePlanner project={project} initialQuery={searchTopic} focus={policy.focus} key={project?.id} /></Suspense>}
         {view === 'account-profile' && (account.user ? <AccountProfile key={account.user.id} user={account.user} projects={projects} ready={ready}
           continueProject={item => { selectProject(item.id); go(nextTask(item)?.id ?? 'roadmap'); }}
           openProjects={() => go('projects')} openLesson={lesson => go('guide', lesson)}
@@ -901,10 +914,14 @@ export default function Atlas() {
           onEditingChange={setOpenEdits}
         />}
         {view === 'history' && project && <><div className="page-heading"><div><span className="eyebrow">{t("RESEARCH TRAIL")}</span><h1>{t("Project history")}</h1><p>{t("Inspect how questions, sources and decisions shaped this project.")}</p></div></div>{versions}<ProjectHistory project={project} /></>}
-        {mission && project && <MissionPlayer key={project.id} project={project} go={go} update={update}
+        {mission && project && <Suspense fallback={loadingTool}><MissionPlayer key={project.id} project={project} go={(target,phrase)=>{
+          if(target!=='paper-search')return go(target);
+          openDiscover();
+          setMissionPhrase(phrase);
+        }} update={update}
           saved={saveState==='Saved on this device' && !storageConflict && !recoveryRaw && !storageOperation}
           tools={()=>guided.value.change({tools:true})} exit={()=>go('overview')}
-          rewards={preferences.questRewards!==false} celebrate={preferences.questCelebrations!==false} />}
+          rewards={preferences.questRewards!==false} celebrate={preferences.questCelebrations!==false} /></Suspense>}
         {!mission && view === 'roadmap' && project && context && <>
           {policy.guided && <button type="button" className="button secondary" onClick={()=>guided.value.change({tools:false})}><Compass size={18}/>{bn?'ধাপে ধাপে গবেষণায় ফিরুন':'Resume step by step'}</button>}
           <header className="refined-project">
@@ -958,7 +975,7 @@ export default function Atlas() {
           {view === 'screen' && project.papers.length > 0 && <BulkScreening key={project.id} project={project} update={update} />}
           {(view === 'screen' || view === 'extract') && <nav className="button-row" aria-label="Literature workspace layout"><button type="button" className="button secondary" aria-pressed={literatureLayout === 'desk'} onClick={() => setLiteratureLayout('desk')}>{t("Evidence Desk")}</button><button type="button" className="button secondary" aria-pressed={literatureLayout === 'cards'} disabled={evidenceEditing} onClick={() => setLiteratureLayout('cards')}>{t("Cards & matrix")}</button></nav>}
           {(view === 'screen' || view === 'extract') && <Synthesis key={'matrix-' + project.id} project={project} update={update} guided={policy.guided} />}
-          {(view === 'screen' || view === 'extract') && literatureLayout === 'desk' && <EvidenceDesk key={`${project.id}-${view}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} initialPaperId={sourceSelection?.paperId} update={update} onWrite={(paperId, claimId) => openSource('writing', paperId, claimId)} onNote={openNote} onEditingChange={setOpenEdits} onSelectionChange={paperId => { if (!paperId || project.papers.filter(paper => paper.id === paperId).length !== 1) return; setSourceSelection({ paperId }); window.history.replaceState(window.history.state, '', `#${view}?${new URLSearchParams({ paper: paperId })}`); currentRoute.current = window.location.hash; }} />}
+          {(view === 'screen' || view === 'extract') && literatureLayout === 'desk' && <Suspense fallback={loadingTool}><EvidenceDesk key={`${project.id}-${view}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} initialPaperId={sourceSelection?.paperId} update={update} onWrite={(paperId, claimId) => openSource('writing', paperId, claimId)} onNote={openNote} onEditingChange={setOpenEdits} onSelectionChange={paperId => { if (!paperId || project.papers.filter(paper => paper.id === paperId).length !== 1) return; setSourceSelection({ paperId }); window.history.replaceState(window.history.state, '', `#${view}?${new URLSearchParams({ paper: paperId })}`); currentRoute.current = window.location.hash; }} /></Suspense>}
           {guidedCompanion && view === 'discover' && activity && <CompanionActivity project={project} done={activityDone} searching onSearch={() => go('discover')} onReturn={leaveCompanionSearch} />}
           {view === 'discover' || (view === 'screen' || view === 'extract') && literatureLayout === 'cards' ? <EvidenceWorkspace key={`${project.id}-${view}-${searchTopic ?? ''}`} project={project} mode={view} interfaceMode={preferences.interfaceMode} update={update} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} initialQuery={view === 'discover' ? searchTopic : undefined} proposedKeywords={activityKeywords} /> : null}
           {view === 'discover' && <>{policy.guided && <ContextGuide stage="discover" expanded={false} />}<ProjectShell project={project} view={view} onNavigate={go} /></>}

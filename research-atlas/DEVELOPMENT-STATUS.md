@@ -1,5 +1,11 @@
 # Research Atlas development status
 
+## Adaptive Learning 2.0 · 0.49.0 candidate
+
+- Guided Explorer shares a next step across Home, Journey, Academy and practice. Optional bilingual guidance connects a question to an editable search, reading, evidence and publication choices. Existing Library identities, professional workspaces, backups and accounts stay in place.
+- Combined the shared navigation, language and lazy route changes to test the offline manifest against one production build. Typecheck, lint, packaging, 14 focused logic tests and desktop/mobile paths passed locally. Rechecked the new Library labels in both modes. Checked nine views at ten widths, offline draft recovery and unchanged Focus and manuscript captures.
+- Next, require both GitHub workflows, deploy via Pages and check the public build identity, paths and script transfer. Bangla is a preview pending human review. See [verification notes](docs/ADAPTIVE-EXPERIENCE-V2.md).
+
 ## Scholar Explorer Library bookmarks · 0.48.1
 
 - Researcher and institution cards and profiles save directly to Atlas Library. Paper tools remain the default. Saved names, affiliations, topics and locations are available locally, including offline. A licensed portrait is shown when Atlas has one. Institution cards use existing artwork.
