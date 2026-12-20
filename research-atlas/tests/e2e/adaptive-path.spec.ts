@@ -39,9 +39,11 @@ for(const bn of [false,true]){
     await press(bn?'প্রকল্পে কী যোগ করবেন দেখুন':'Review project transfer');
     await press(bn?'প্রকল্প তৈরি করুন':'Create project');
     const mission=page.locator('.mp');
-    await expect(mission.locator('.mp-sample')).toContainText(bn?'কম্পিউটার বিজ্ঞান':'Information Systems');
+    await expect(mission.locator('.mp-sample')).toHaveCount(0);
+    await press(bn?'উদাহরণ দেখুন':'See an example');
+    await expect(page.getByRole('dialog').locator('.mp-sample')).toContainText(bn?'কম্পিউটার বিজ্ঞান':'Information Systems');
     await shot('topic');
-    await press(bn?'চলুন শুরু করি':'Let’s begin');
+    await page.keyboard.press('Escape');
     const field=mission.locator('textarea');
     const topic=bn?'Machine learning':'Information systems';
     await expect(field).toHaveValue(topic);
@@ -51,14 +53,13 @@ for(const bn of [false,true]){
       await expect(field).toHaveValue(topic);
     }
     const next=()=>press('Continue');
-    const confirm=async()=>{
-      await press('Save to my project');
+    const confirm=async(action='Save to my project')=>{
+      await press(action);
       await press('Confirm milestone');
     };
     await next(); await next();
     await field.fill('I can study this at my university.');
     await next(); await confirm(); await press('Make your research question');
-    await press('Let’s begin');
     await field.fill(bn?'two search tools':'first-year students');
     await next(); await press(bn?'Evaluate tools':'Explore experiences'); await next();
     const wording=await field.inputValue();
@@ -70,7 +71,7 @@ for(const bn of [false,true]){
       await press(/^ভাষা বদলান/);await press('Easy English');
     }
     await next();await field.fill(bn?'Compare the tools on the same test set.':'Describe experiences of registration.');
-    await next(); await confirm(); await press('Find papers'); await press('Let’s begin');
+    await next(); await confirm('Save your question'); await press('Find papers');
     await press(topic);
     const input=page.locator('input[data-tour=discover-query]');
     await expect(input).toHaveValue(topic);
@@ -80,7 +81,6 @@ for(const bn of [false,true]){
     await press('Save to Library');await press('Use in my research');
     await expect(page.locator('.is-saved')).toBeAttached();
     await press(/Return to Research Quest.*Choose which papers/);
-    await press('Let’s begin');
     await expect(mission).toContainText(original);
     await next();await press('Keep');await next();
     await field.fill('Relevant to my question.');await next();await confirm();

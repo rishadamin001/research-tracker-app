@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {BookOpen, Lightbulb, ListChecks, Languages} from 'lucide-react';
+import {ArrowRight, BookOpen, Lightbulb, ListChecks, Languages} from 'lucide-react';
 import type {Stage} from '@/lib/model';
 import type {Step} from '@/lib/mission';
 import {practiceLessons,type PracticeLesson} from '@/lib/practice-lessons';
@@ -64,40 +64,72 @@ function Rehearsal({lesson,bn}:{lesson:PracticeLesson;bn:boolean}){
   </div>;
 }
 
-type Props={stage:Stage;step:Step;example?:MissionExample;practice:ReturnType<typeof stagePractice>;start:'hint'|'activity';close:()=>void};
+function Example({stage,example,bn}:{stage:Stage;example?:MissionExample;bn:boolean}){
+  const t=(pair:Pair)=>pair[bn?1:0];
+  const question=stage==='question'||!!example&&(stage==='topic'||stage==='profile');
+  const place=example?.location;
+  return <div className="mp-sample">
+    {example&&stage!=='writing'&&stage!=='publication'&&<small>{t(example.discipline)}</small>}
+    <p><strong>{t(workedExample(example,stage))}</strong></p>
+    {stage==='topic'&&example&&<p>{t(example.question)}</p>}
+    {question&&<>
+      <dl className="mp-breakdown">
+        <dt>{place?(bn?'কারা?':'Who?'):(bn?'কাদের বা কী নিয়ে?':'Who or what?')}</dt>
+        <dd>{t(place?.who??example?.focus??['university students','বিশ্ববিদ্যালয়ের শিক্ষার্থীরা'])}</dd>
+        <dt>{bn?'কী বিষয়?':'Topic'}</dt>
+        <dd>{t(example?.topic??['AI tools for coursework','কোর্সের কাজে এআই টুল'])}</dd>
+        {place&&<><dt>{bn?'কোথায়?':'Where?'}</dt><dd>{t(place.where)}</dd></>}
+      </dl>
+      <p>{place?t(['This question is easier to study because it names who, what and where.','কারা, কী আর কোথায় তা স্পষ্ট বলে প্রশ্নটি নিয়ে গবেষণা করা সহজ।'])
+        :t(['A clear focus helps you decide what evidence to look for.','কী নিয়ে গবেষণা করবেন তা স্পষ্ট হলে কী প্রমাণ খুঁজবেন তা ঠিক করা সহজ হয়।'])}</p>
+    </>}
+  </div>;
+}
+
+type Props={stage:Stage;step:Step;example?:MissionExample;practice:ReturnType<typeof stagePractice>;start:'hint'|'example';close:()=>void};
 export function MissionTutor({stage,step,example,practice,start,close}:Props){
   const {bn:uiBn,help}=useGuided();
   const [bn,localize]=useState(uiBn||help);
-  const [view,show]=useState<'hint'|'why'|'activity'>(start);
+  const [view,show]=useState<'hint'|'example'|'activity'>(start);
   const t=(pair:Pair)=>pair[bn?1:0];
   const lesson=bn?banglaLesson(practice.lesson):practice.lesson;
   const display=step==='objectives'?'methods':stage;
   const tip=step==='reason'?(stage==='question'
     ?['Explain what prompted the change. You can leave this blank.','কেন বদলাতে চাচ্ছেন লিখুন। চাইলে খালি রাখতে পারেন।'] as const
     :['Name what matched your question or what was missing.','প্রশ্নের সঙ্গে কী মিলেছে বা কী খুঁজে পাননি তা লিখুন।'] as const):tips[step];
+  const choosing=['experience','lens','source','decision','design'].includes(step);
   const tabs=[
-    ['hint',BookOpen,'Example','উদাহরণ'],
-    ['why',Lightbulb,'Why it matters','কেন দরকার'],
-    ['activity',ListChecks,practice.revisit?'Try again':'Try it',practice.revisit?'আবার চেষ্টা করুন':'চেষ্টা করুন'],
+    ['hint',Lightbulb,choosing?'Help me choose':'Explain simply',choosing?'বাছতে সাহায্য করুন':'সহজ করে বলুন'],
+    ['example',BookOpen,'Show an example','উদাহরণ দেখুন'],
+    ['activity',ListChecks,practice.revisit?'Try again':'Try a short practice',practice.revisit?'আবার চেষ্টা করুন':'ছোট একটি অনুশীলন করুন'],
   ] as const;
-  return <AtlasDialog sheet title={uiBn?'গবেষণার সহায়িকা':'Research Tutor'} closeLabel={uiBn?'বন্ধ করুন':'Close'} onClose={close}>
+  const direct=start==='example';
+  const title=direct?(uiBn?'অনুশীলনের উদাহরণ':'Practice example'):(uiBn?'গবেষণার সহায়িকা':'Research Tutor');
+  return <AtlasDialog sheet title={title} closeLabel={uiBn?'বন্ধ করুন':'Close'} onClose={close}>
     <div className="mp-tutor" lang={bn?'bn-BD':'en'}>
       <div className="mp-tutor-top"><strong>{t(lessons[stage].title)}</strong>
         <button type="button" className="text-button" lang={bn?'en':'bn-BD'} onClick={()=>localize(!bn)}><Languages size={17}/>{bn?'English':'বাংলা সাহায্য'}</button>
       </div>
-      <p>{t(tip??lessons[stage].concept)}</p>
-      <div className="mp-options">
+      {!direct&&<div className="mp-options">
         {tabs.map(([id,Icon,en,b])=><button key={id} type="button" aria-pressed={view===id} className="mp-option" onClick={()=>show(id)}>
           <Icon size={17}/>{bn?b:en}
         </button>)}
-      </div>
-      {view==='hint'&&<div className="mp-sample">
-        <strong>{bn?'অনুশীলনের উদাহরণ':'Practice example'}</strong>
-        <p>{t(workedExample(example,display))}</p>
       </div>}
-      {view==='why'&&<div className="mp-sample"><strong>{lesson.takeaway}</strong><p>{lesson.application.check}</p></div>}
-      <div hidden={view!=='activity'}><Rehearsal lesson={lesson} bn={bn}/></div>
-      <button className="text-button" type="button" onClick={close}>{bn?'আমার কাজে ফিরুন':'Back to my work'}</button>
+      {view==='hint'&&<>
+        <p>{t(tip??lessons[stage].concept)}</p>
+        <details className="mp-reframe">
+          <summary>{bn?'কেন দরকার':'Why it matters'}</summary>
+          <div className="mp-sample">
+            {tip&&<p>{t(lessons[stage].concept)}</p>}
+            <strong>{lesson.takeaway}</strong><p>{lesson.application.check}</p>
+          </div>
+        </details>
+      </>}
+      {view==='example'&&<Example stage={display} example={example} bn={bn}/>}
+      {!direct&&<div hidden={view!=='activity'}><Rehearsal lesson={lesson} bn={bn}/></div>}
+      {view==='example'&&display==='question'&&step!=='review'
+        ?<button className="button" type="button" onClick={close}>{bn?'নিজের প্রশ্ন তৈরি করুন':'Build my own question'}<ArrowRight size={17}/></button>
+        :<button className="text-button" type="button" onClick={close}>{bn?'আমার কাজে ফিরুন':'Back to my work'}</button>}
     </div>
   </AtlasDialog>;
 }

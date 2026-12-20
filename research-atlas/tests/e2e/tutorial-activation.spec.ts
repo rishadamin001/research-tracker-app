@@ -1,5 +1,4 @@
-import { isMobileLayout } from '../mobile-controls';
-
+import { showBackups } from '../mobile-controls';
 import { expect, test } from '@playwright/test';
 import { createProject } from '../../src/lib/model';
 import { setWorkspaceMode } from './workspace-mode';
@@ -75,14 +74,14 @@ test('a returning Focus user can activate Guided Explorer, skip invitations and 
   await go('overview');
   await welcome.getByRole('button', { name: 'Skip', exact: true }).click();
   await reload();
-  const homeTutorial = page.getByRole('button', { name: isMobileLayout(page) ? 'Section walkthrough' : 'Home tutorial', exact: true });
-  await expect(homeTutorial).toBeVisible();
-  await homeTutorial.click();
+  const help = page.getByRole('button', { name: 'Help', exact: true });
+  await expect(help).toBeVisible();
+  await help.click();
+  await page.getByRole('dialog', { name: 'Help', exact: true }).getByRole('button', { name: 'Replay walkthrough', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Choose a starting point' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(homeTutorial).toBeFocused();
+  await expect(help).toBeFocused();
   await expect(welcome).toHaveCount(0);
   await go('projects');
   await expect(page.getByRole('heading', { name: 'Returning research project (imported)', exact: true })).toBeVisible();
 });
-import { showBackups } from '../mobile-controls';

@@ -12,7 +12,8 @@ test('workspace chrome fits supported phone, tablet and desktop widths', async (
       expect((await header.boundingBox())?.height).toBeLessThanOrEqual(61);
     } else {
       await expect(dock).toBeHidden();
-      await expect(header.getByRole('button', { name: 'New project', exact: true })).toBeVisible();
+      await expect(header.getByRole('button', { name: 'More', exact: true })).toBeVisible();
+      await expect(header.getByRole('button', { name: /^(New project|Creation options|Open Command Center)$/ })).toHaveCount(0);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }

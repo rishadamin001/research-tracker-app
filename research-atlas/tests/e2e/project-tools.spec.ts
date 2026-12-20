@@ -1,7 +1,7 @@
+import { homeAction, showBackups } from '../mobile-controls';
 import { openResearchTools } from './research-tools';
 import { expect, test } from '@playwright/test';
 import { createProject, paperSchema } from '../../src/lib/model';
-import { showBackups } from '../mobile-controls';
 import { setWorkspaceMode } from './workspace-mode';
 
 test('daily plan, views, evidence, library and publication tools persist', async ({page}, info) => {
@@ -16,7 +16,7 @@ test('daily plan, views, evidence, library and publication tools persist', async
   const button = (name:string) => page.getByRole('button',{name,exact:true});
   const dailyPlan = page.locator('section[aria-label="Today"]');
   await go('overview');
-  await expect(page.getByRole('heading', { name: 'Start your research' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ready to start?' })).toBeVisible();
   await expect(dailyPlan).toHaveCount(0);
   await setWorkspaceMode(page,'expert');
   await expect(page.getByRole('heading', { name: 'Research workspace' })).toBeVisible();
@@ -30,7 +30,8 @@ test('daily plan, views, evidence, library and publication tools persist', async
   await button('Import as new copies').click();
   await page.getByRole('heading',{name:'Urban studies (imported)'}).waitFor();
   await go('overview');
-  await expect(page.getByRole('button', { name: /Continue Research.*Urban studies/ })).toBeVisible();
+  await expect(homeAction(page)).toBeVisible();
+  await expect(homeAction(page)).toHaveAccessibleName(/Urban studies .*Continue/);
   await expect(dailyPlan).toHaveCount(0);
   await go('roadmap');
   await openResearchTools(page);
@@ -46,7 +47,8 @@ test('daily plan, views, evidence, library and publication tools persist', async
   await expect(dailyPlan).toHaveCount(0);
   await setWorkspaceMode(page,'guided');
   await expect(dailyPlan).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Continue Research.*Urban studies/ })).toBeVisible();
+  await expect(homeAction(page)).toBeVisible();
+  await expect(homeAction(page)).toHaveAccessibleName(/Urban studies .*Continue/);
   await setWorkspaceMode(page,'expert');
   await expect(dailyPlan).toHaveCount(0);
   await go('roadmap');

@@ -13,7 +13,8 @@ test('each tour stop can be skipped and replayed without changing project data',
   }
   await page.goto('/#projects');
   await expect(page.getByRole('heading',{name:'My projects',exact:true})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Delete project',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('article').getByRole('button', { name: 'Project actions', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Delete project/ })).toHaveCount(0);
 });
 test('project dialog preserves an unfinished draft and its opener',async({page})=>{
   await page.goto('/#projects');
@@ -26,7 +27,8 @@ test('project dialog preserves an unfinished draft and its opener',async({page})
   await openProjectDialog(page);
   await expect(title).toHaveValue('Synthetic sleep research');
   await page.getByRole('button',{name:'Close new project'}).click();
-  await expect(page.getByRole('button',{name:'Delete project',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('article').getByRole('button', { name: 'Project actions', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Delete project/ })).toHaveCount(0);
 });
 test('a new visitor can skip, revisit, or explore without creating a project', async ({page})=>{
   await page.goto('/');
@@ -39,7 +41,8 @@ test('a new visitor can skip, revisit, or explore without creating a project', a
   await expect(page.getByRole('heading',{level:1})).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goto('/#projects');
-  await expect(page.getByRole('button',{name:'Delete project',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('article').getByRole('button', { name: 'Project actions', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Delete project/ })).toHaveCount(0);
 });
 test('existing users keep their lessons and can dismiss the new intro and replay the workspace tour',async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('atlas-workspace-tour-v1',JSON.stringify({status:'complete',step:8})));
@@ -47,7 +50,7 @@ test('existing users keep their lessons and can dismiss the new intro and replay
   const welcome = page.getByRole('dialog', { name: 'Welcome to Research Atlas' });
   await welcome.getByRole('button', { name: 'Explore Freely' }).click();
   await expect(page).toHaveURL(/#overview$|\/$/);
-  await expect(page.getByRole('button',{name:isMobileLayout(page) ? 'New' : 'New project',exact:true})).toBeEnabled();
+  await expect(page.getByRole('button',{name: /Start guided research/})).toBeEnabled();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goto('/#preferences');
   await page.getByRole('button',{name:'Replay workspace tour'}).click();

@@ -26,6 +26,16 @@ export function saveMission(id:string,m:Mission){
   }
   catch{return false;}
 }
+// Renaming changes the project's timestamp, but none of the answers used by a mission.
+export function keepMissionAfterRename(before:Project, after:Project) {
+  if (before.id!==after.id || before.updatedAt===after.updatedAt) return;
+  try {
+    const raw=localStorage.getItem(key(before.id));
+    if (!raw) return;
+    const draft=session.parse(JSON.parse(raw));
+    if (draft.base===before.updatedAt) saveMission(before.id,{...draft,base:after.updatedAt});
+  } catch { /* A stale or unavailable draft still follows the standard recovery path. */ }
+}
 export function missionSteps(p:Project,m:Mission):Step[]{
   switch (m.stage){
     case 'profile':return ['learn','discipline','goal','experience','review'];

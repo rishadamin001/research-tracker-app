@@ -1,3 +1,4 @@
+import { deleteProjectFromList, showBackups } from '../mobile-controls';
 import { expect, test } from '@playwright/test';
 import { createProject, paperSchema } from '../../src/lib/model';
 import { linkWritingEvidence } from '../../src/lib/writing-studio';
@@ -135,8 +136,7 @@ test('deleting the last project keeps the paper searchable and portable', async 
     buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects: [project] })),
   });
   await page.getByRole('button', { name: 'Import as new copies' }).click();
-  await page.getByRole('button', { name: 'Delete project', exact: true }).click();
-  await page.getByRole('dialog', { name: 'Delete project?' }).getByRole('button', { name: 'Delete project', exact: true }).click();
+  await deleteProjectFromList(page, 'Temporary thesis (imported)');
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
   await page.goto('/#library');
   const record = page.getByRole('article', { name: 'Library reference: Portable housing source' });
@@ -165,4 +165,3 @@ test('deleting the last project keeps the paper searchable and portable', async 
     await restored.close();
   }
 });
-import { showBackups } from '../mobile-controls';

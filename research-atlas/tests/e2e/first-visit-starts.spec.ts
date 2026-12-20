@@ -1,3 +1,4 @@
+import { expectMissionProject } from '../mobile-controls';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { setWorkspaceMode } from './workspace-mode';
@@ -59,7 +60,7 @@ test('first visit can open Idea Lab and create a project without typing', async 
   await next.click();
   await next.click();
   await lab.getByRole('button', { name: 'Create my research project' }).click();
-  await expect(page.getByRole('heading', { name: 'Map the evidence in Learning technologies', exact: true })).toBeVisible();
+  await expectMissionProject(page, 'Map the evidence in Learning technologies');
 });
 
 test('Preferences replay can resume Idea Lab and keeps an existing Journey and Focus mode', async ({ page }) => {

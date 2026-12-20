@@ -8,7 +8,7 @@ test('dark beginner, trust, and study-planning views reflow at 320 CSS pixels', 
     theme: 'dark', density: 'comfortable', motion: 'off', openTasksOnly: false,
   })));
   const publicViews = [
-    ['overview', 'Start your research'], ['primer', 'What are you curious about?'],
+    ['overview', 'Ready to start\\?'], ['primer', 'What are you curious about?'],
     ['paper-search', 'Paper search'], ['privacy', 'Privacy & data'],
     ['terms', 'Terms & limitations'], ['support', 'Support & recovery'],
   ];

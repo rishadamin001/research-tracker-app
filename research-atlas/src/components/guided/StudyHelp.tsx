@@ -25,16 +25,16 @@ const topics:Partial<Record<View,keyof typeof terms>>={
   'paper-search':'Abstract',library:'Evidence',guide:'Research gap','publish-hub':'Peer review',conferences:'Peer review',publication:'Quartile',
   question:'Research objective',methods:'Methodology',data:'Variable',screen:'Abstract',extract:'Evidence',discover:'Literature review',
 };
-export function StudyHelp({view}:{view:View}){
+export function StudyHelp({view,close}:{view:View;close?:()=>void}){
   const [open,show]=useState(false);
   const {active,bn,help,languageControl}=useGuided();
-  if(!active)return null;
+  if(!active&&!close)return null;
   const term=topics[view]??'Research question';
   const label=help?'বাংলা সাহায্য':bn?'সহজ ভাষায় বুঝুন':'Research terms';
   return <div className="guided-study-tools">
     {view!=='overview'&&view!=='preferences'&&languageControl}
-    <button className="text-button" type="button" aria-haspopup="dialog" onClick={()=>show(true)} lang={bn||help?'bn':'en'}><BookOpenText size={18}/>{label}</button>
-    {open&&<AtlasDialog title={label} sheet closeLabel={bn?'বন্ধ করুন':'Close'} onClose={()=>show(false)}>
+    {!close&&<button className="text-button" type="button" aria-haspopup="dialog" onClick={()=>show(true)} lang={bn||help?'bn':'en'}><BookOpenText size={18}/>{label}</button>}
+    {(close||open)&&<AtlasDialog title={label} sheet closeLabel={bn?'বন্ধ করুন':'Close'} onClose={close??(()=>show(false))}>
       <dl className="guided-glossary" lang={bn||help?'bn-BD':'en'}>
         {[term,...(Object.keys(terms) as (keyof typeof terms)[]).filter(k=>k!==term)].map(k=>{
           const [name,en,example]=terms[k];

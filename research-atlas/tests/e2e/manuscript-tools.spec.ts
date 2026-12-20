@@ -1,6 +1,6 @@
+import { showHomeTools, showResearchDesk } from '../mobile-controls';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { showResearchDesk } from '../mobile-controls';
 import { version } from '../../package.json';
 
 test('Home opens an isolated practice or a project, then tables and grouped citations survive Word export and reload', async ({ page }, info) => {
@@ -19,6 +19,7 @@ test('Home opens an isolated practice or a project, then tables and grouped cita
     await expect(page.locator('meta[name="atlas-build-commit"]')).toHaveAttribute('content', process.env.ATLAS_EXPECTED_BUILD);
     await expect(page.locator('meta[name="atlas-build-version"]')).toHaveAttribute('content', version);
   }
+  await showHomeTools(page);
   await capture('home-entry');
   const home = page.getByRole('button', { name: /^(?:Start writing in|Open) Manuscript Studio$/ });
   await home.click();

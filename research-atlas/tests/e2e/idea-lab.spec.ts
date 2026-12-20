@@ -1,3 +1,4 @@
+import { expectMissionProject, showHomeTools } from '../mobile-controls';
 import { test, expect, type Page } from '@playwright/test';
 
 const draftKey = 'atlas-idea-lab-v1';
@@ -5,6 +6,7 @@ const journeyKey = 'atlas-journey-v1';
 
 async function openLab(page: Page) {
   await page.goto('./#overview');
+  await showHomeTools(page);
   await page.getByRole('button', { name: /I have an idea/ }).click();
   return page.getByRole('dialog', { name: 'Atlas Idea Lab' });
 }
@@ -36,11 +38,11 @@ test('a beginner can create one project without typing or contacting a search pr
   await expect(lab.getByText('Provisional question', { exact: true }).first()).toBeVisible();
   await lab.getByRole('button', { name: 'Create my research project' }).click();
   await expect(page).toHaveURL(/#roadmap$/);
-  await expect(page.getByRole('heading', { name: 'Map the evidence in Learning technologies', exact: true })).toBeVisible();
+  await expectMissionProject(page, 'Map the evidence in Learning technologies');
   await expect.poll(() => page.evaluate(key => localStorage.getItem(key), draftKey)).toBeNull();
   expect(searches).toEqual([]);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Map the evidence in Learning technologies', exact: true })).toBeVisible();
+  await expectMissionProject(page, 'Map the evidence in Learning technologies');
 });
 
 test('Escape restores focus and reloading resumes unfinished selections', async ({ page }) => {
