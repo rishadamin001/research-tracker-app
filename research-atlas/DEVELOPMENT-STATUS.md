@@ -1,10 +1,12 @@
 # Research Atlas development status
 
-## Guided clarity · 0.50.0 candidate
+## Guided clarity · 0.50.0
 
-- Branch `codex/guided-clarity` based on main 2e3ca3b. Last verified public build 0.49.0 at a1f38750fca3f7c3125bb1d6f751b5734dccf942.
-- Implemented compact bilingual Home, help and More, direct mission exercises, project actions and transactional deletion. The 18 focused desktop and mobile mission and project cases passed. See [scope and recovery](docs/FOCUS-TOOLBAR-AND-GUIDED-CLEANUP.md).
-- Next, finish the Home checks, require the full GitHub and provider gates, deploy and verify the public build. Then begin the separate Focus Toolbar and Reference Manager release, followed by Research Budget.
+- [PR #74](https://github.com/rishadamin001/research-tracker-app/pull/74) merged. [Pages](https://github.com/rishadamin001/research-tracker-app/actions/runs/50677220156) published 19abc23727a217ac970a0f285798d5092a0a07a7. Verified both build tags, 8 isolated project action cases, 63 layout checks, offline draft recovery and unchanged Focus and manuscript captures on the public site.
+- Home prioritizes one action. Examples and tools appear on request. Rename keeps the active mission. Deletion requires an atomic recovery snapshot and preserves unrelated projects, bookmarks and Library records. See [scope and recovery](docs/FOCUS-TOOLBAR-AND-GUIDED-CLEANUP.md).
+- Release gate passed 198 app, 10 server, 13 conference, 4 account browser and 731 browser tests, with one duplicate mobile sweep skipped. OpenAlex returned 429 on one PR run. Its retry and the final provider run passed. Checked 25 accessibility scans and keyboard use at 200% zoom locally.
+- Public cold entry script transfer 501,711 B versus 498,637 B previously. Warm transfer 0 B. Sample 390 / 1440 px LCP 1,144 / 1,020 ms cold and 244 / 276 ms warm. No field claims.
+- Next, build the Focus Toolbar and Reference Manager independently. Research Budget follows its verified deployment.
 
 ## Adaptive Learning 2.0 · 0.49.0
 
