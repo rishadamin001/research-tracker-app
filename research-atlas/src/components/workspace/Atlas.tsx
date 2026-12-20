@@ -801,7 +801,7 @@ export default function Atlas() {
         {view === 'overview' && policy.guided && <><AtlasHome project={project} ready={ready} hasDraft={hasJourneyDraft()}
           ideaDraft={idea?.topic.trim() || idea?.subject} animateRecommendation={preferences.autoTours !== false}
           onJourney={startGuidedResearch} onCreate={openIdeaLab} onSearch={openDiscover}
-          onResearch={resumeResearch} onWriting={openWriting} />
+          onResearch={personalized ? resumeResearch : () => go('roadmap')} onWriting={openWriting} />
           {ready && <><StudyHelp view="overview"/><div className="refined-home-help"><SectionWalkthrough key={'home-help:' + tutorialEpoch} view={view} automatic={false} compact externalTrigger={isPhone} /></div></>}
         </>}
         {view === 'overview' && ideaOpen && <IdeaLab draft={idea ?? freshIdea()} suggestedSubject={focus.disciplines.length === 1 ? focus.disciplines[0] : undefined}
@@ -876,7 +876,7 @@ export default function Atlas() {
         {view === 'primer' && <AtlasJourney key={journeyEpoch} departureCheck={journeyDeparture} immersive={immersiveJourney} onToggleImmersive={() => {
           window.history.replaceState({ ...window.history.state, atlasImmersive: !immersiveJourney }, '');
           setImmersiveJourney(!immersiveJourney);
-        }} ready={ready && !storageConflict && !recoveryRaw} projects={projects} onTransfer={transferJourney} onOpenSearch={searchFromJourney} library={collectLibrary(projects,retained).map(entry=>entry.paper)} onExit={() => go('overview')} onReturnToProject={project ? (policy.guided ? resumeResearch : () => go('roadmap')) : undefined} />}
+        }} ready={ready && !storageConflict && !recoveryRaw} projects={projects} onTransfer={transferJourney} onOpenSearch={searchFromJourney} library={collectLibrary(projects,retained).map(entry=>entry.paper)} onExit={() => go('overview')} onReturnToProject={project ? () => go('roadmap') : undefined} />}
 
         {view === 'explore' && <>
           <div className="page-heading"><div><span className="eyebrow">{t("TOPIC EXPLORATION")}</span><h1>{t("Explore disciplines")}</h1><p>{t("Choose a field or a topic to search for papers right away.")}</p></div></div>

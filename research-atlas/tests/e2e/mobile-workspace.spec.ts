@@ -71,9 +71,11 @@ test('mobile sheets, keyboard focus and immersive journey use the existing works
   await page.getByRole('button', { name: /Computing & engineering/ }).click();
   await capture('mobile-journey');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Research canvas/ }).click();
-  await expect(page.getByRole('dialog', { name: 'Research canvas' })).toContainText('Computing & engineering');
+  const choices = page.getByRole('button', { name: 'View my choices', exact: true });
+  await choices.click();
+  await expect(page.getByRole('dialog', { name: 'View my choices' })).toContainText('Computing & engineering');
   await page.keyboard.press('Escape');
+  await expect(choices).toBeFocused();
   await page.getByRole('button', { name: 'Save and exit', exact: true }).click();
   await expect(dock).toBeVisible();
   await page.goBack();
