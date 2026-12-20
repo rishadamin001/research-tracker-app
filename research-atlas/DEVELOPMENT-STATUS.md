@@ -1,10 +1,11 @@
 # Research Atlas development status
 
-## Adaptive Learning 2.0 · 0.49.0 candidate
+## Adaptive Learning 2.0 · 0.49.0
 
-- Guided Explorer shares a next step across Home, Journey, Academy and practice. Optional bilingual guidance connects a question to an editable search, reading, evidence and publication choices. Existing Library identities, professional workspaces, backups and accounts stay in place.
-- Combined the shared navigation, language and lazy route changes to test the offline manifest against one production build. Typecheck, lint, packaging, 14 focused logic tests and desktop/mobile paths passed locally. Rechecked the new Library labels in both modes. Checked nine views at ten widths, offline draft recovery and unchanged Focus and manuscript captures.
-- Next, require both GitHub workflows, deploy via Pages and check the public build identity, paths and script transfer. Bangla is a preview pending human review. See [verification notes](docs/ADAPTIVE-EXPERIENCE-V2.md).
+- [PR #73](https://github.com/rishadamin001/research-tracker-app/pull/73) combined the beginner paths and offline route changes into one build. [Pages](https://github.com/rishadamin001/research-tracker-app/actions/runs/50649295576) deployed a1f38750fca3f7c3125bb1d6f751b5734dccf942. Verified both public build tags and fresh desktop and mobile sessions.
+- Guided Explorer connects a quick language choice, immersive Journey, tailored examples, practice, editable search terms, saved records and publishing guidance. The first gate caught an unwanted workspace reset. Commit 1256ef2 preserves the research tools view on return and checks mobile dialog focus.
+- Final gate passed 192 app, 10 server, 13 conference, 4 account browser and 711 browser cases. One duplicate mobile width sweep was skipped. [Live providers](https://github.com/rishadamin001/research-tracker-app/actions/runs/50649295486) passed. Verified four public learner paths with controlled paper results, 90 layout checks, offline recovery and matching professional workspace captures.
+- Next, review the remaining advanced forms, publication details, secondary errors, reader and accessibility labels with Bangla-speaking reviewers. Keep Bangla in preview. Run the [learner checklist and device checks](docs/ADAPTIVE-EXPERIENCE-V2.md) before making usability claims.
 
 ## Scholar Explorer Library bookmarks · 0.48.1
 
