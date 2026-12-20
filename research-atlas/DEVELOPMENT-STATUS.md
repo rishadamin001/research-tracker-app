@@ -4,7 +4,9 @@
 
 - Researcher and institution cards and profiles save directly to Atlas Library. Paper tools remain the default. Saved names, affiliations, topics and locations are available locally, including offline. A licensed portrait is shown when Atlas has one. Institution cards use existing artwork.
 - Bookmarks share the workspace's revision and recovery handling. Backup v5 includes bookmarks in plain and encrypted exports, and imports v1–v4. Use the existing project synchronization flow for project data. Bookmarks follow the device-local Library.
-- Targeted checks passed 20 storage, backup and identity tests and eight desktop/mobile browser tests against the production build. Next verify the release checks, GitHub Pages metadata and public save, reopen and offline workflows.
+- Targeted checks passed 20 storage, backup and identity tests and eight desktop/mobile browser tests against the production build.
+- [PR #72](https://github.com/rishadamin001/research-tracker-app/pull/72) merged and [Pages](https://github.com/rishadamin001/research-tracker-app/actions/runs/50522267572) deployed f3516f08bc4f7599c91a4ce23fc8b5a1107628d6. Release checks passed with 687 browser passes, 1 expected skip, 4 account browser passes and 209 app, server and feed test passes. Live provider checks passed.
+- Verified the public version and commit, save, offline reload, canonical institution reopening, persistent removal and Papers default at 390 and 1440 px. Verified researcher save, portrait, View Library, profile reopening and removal at 820 px.
 
 ## Guided Explorer · published releases
 
