@@ -15,3 +15,26 @@
 .publish-checks .button-row { margin:.45rem 0 .6rem; }
 .atlas-journey-header { flex-wrap:wrap; }
 @media (max-width:500px) { .publish-decisions { grid-template-columns:1fr; } .publish-decisions .publish-choice { min-height:0; } .atlas-journey-header .button-row { justify-content:flex-start; } }
+
+.guided-publish h1, .guided-publish-task h1 { margin-block:.4rem .85rem; }
+.guided-publish .publish-choice {
+  grid-template-columns:auto minmax(0,1fr) auto; min-block-size:4.4rem; gap:.75rem;
+  padding:.88rem; overflow-wrap:anywhere; border-inline-start-width:1px;
+}
+.guided-publish .publish-choice strong { font-size:1rem; }
+.guided-publish .publish-choice small { font-size:.875rem; display:block; }
+.guided-publish .publish-choice > svg { color:var(--j-fg); }
+.guided-publish .publish-choice:last-child { grid-column:1/-1; }
+.guided-publish .publish-prepare { margin-block-start:.85rem; min-block-size:44px; }
+.guided-publish-task { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; }
+.guided-publish-task h1 { margin:0; font-size:clamp(1.4rem,3vw,2rem); }
+.guided-publishing-tips { margin:.4rem 0 1rem; }
+.guided-publishing-tips summary { cursor:pointer; font-weight:650; line-height:1.5; padding-block:.62rem; }
+.guided-publishing-tips summary, .guided-publishing-tips .button,
+.guided-publish-task .button, .guided-publish-task + div .publish-checks .button { min-block-size:44px; }
+.guided-publish-task + div .publish-checks li { margin-block:.5rem; }
+@media(max-width:500px) {
+  .guided-publish .publish-choice { padding:.65rem; gap:.55rem; }
+  .guided-publish .atlas-choice-icon { width:2rem; height:2rem; }
+  .guided-publish .atlas-choice-icon svg { width:1.2rem; }
+}

@@ -1,3 +1,4 @@
+import {useGuided} from '../guided/context';
 import {useStudyLabels} from '@/components/guided/studyLabels';
 import { Search, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
@@ -14,6 +15,7 @@ export function ScholarSearchBox({ autoFocus, mode, label, placeholder, query, c
   submit: (event: FormEvent) => void; choose: (item: ScholarSuggestion) => void;
 }) {
   const studyLabel=useStudyLabels();
+  const {bn,active:guided}=useGuided();
   const box = useRef<HTMLInputElement>(null);
   const list = useId(), input = useId();
   const [open, setOpen] = useState(false);
@@ -40,7 +42,7 @@ export function ScholarSearchBox({ autoFocus, mode, label, placeholder, query, c
         <input autoFocus={autoFocus} id={input} ref={box} role="combobox" type="search" autoComplete="off" aria-autocomplete="list" aria-expanded={shown}
           aria-controls={shown ? list : undefined} aria-activedescendant={shown && choices[active] ? list + '-' + active : undefined}
           placeholder={placeholder} value={query} required minLength={2} maxLength={150}
-          onFocus={() => setOpen(true)} onChange={event => { setActive(-1); setOpen(true); change(event.target.value); }}
+          onFocus={() => { if (!guided) setOpen(true); }} onChange={event => { setActive(-1); setOpen(true); change(event.target.value); }}
           onKeyDown={event => {
             if (event.key === 'Escape' && open) { event.preventDefault(); setOpen(false); setActive(-1); }
             if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -49,16 +51,16 @@ export function ScholarSearchBox({ autoFocus, mode, label, placeholder, query, c
             }
             if (event.key === 'Enter' && shown && choices[active]) { event.preventDefault(); pick(choices[active]); }
           }} />
-        {query && <button className="icon-button" type="button" aria-label="Clear scholar search" onClick={() => { change(''); setActive(-1); box.current?.focus(); }}><X size={17} aria-hidden="true" /></button>}
+        {query && <button className="icon-button" type="button" aria-label={bn?'খোঁজার শব্দ মুছুন':'Clear scholar search'} onClick={() => { change(''); setActive(-1); box.current?.focus(); }}><X size={17} aria-hidden="true" /></button>}
       </div>
-      {shown && <ul id={list} role="listbox" aria-label={label + ' suggestions'} className="scholar-suggestions">
+      {shown && <ul id={list} role="listbox" aria-label={label + (bn?' · পরামর্শ':' suggestions')} className="scholar-suggestions">
         {choices.map((item, index) => <li key={item.id} id={list + '-' + index} role="option" aria-selected={index === active}
           onPointerDown={event => event.preventDefault()} onClick={() => pick(item)}>
           <strong><Match text={item.name} query={term} /></strong>{item.hint && <small>{item.hint}</small>}
         </li>)}
       </ul>}
       {open && term.length >= 3 && <span role="status" className={shown ? 'scholar-sr' : 'scholar-search-status'}>
-        {task.pending ? 'Finding suggestions…' : task.error || (task.data ? choices.length ? choices.length + ' suggestions' : 'No suggestions. Try a full search.' : '')}
+        {bn ? (task.pending?'পরামর্শ খোঁজা হচ্ছে…':task.error?'এখন পরামর্শ পাওয়া যাচ্ছে না। খুঁজে দেখতে পারেন।':task.data?choices.length?choices.length+'টি পরামর্শ':'পরামর্শ নেই। খুঁজে দেখতে পারেন।':'') : task.pending ? 'Finding suggestions…' : task.error || (task.data ? choices.length ? choices.length + ' suggestions' : 'No suggestions. Try a full search.' : '')}
       </span>}
     </div>
     <button type="submit" className="button">{studyLabel("Search")}</button>

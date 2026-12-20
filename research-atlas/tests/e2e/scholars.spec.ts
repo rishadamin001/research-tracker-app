@@ -289,6 +289,24 @@ test('researcher and institution bookmarks save without a project and reopen by 
   await expect(page).toHaveURL(/institution=https%3A%2F%2Fror[.]org%2F05wv2vq37$/);
   await expect(institutionHeader.getByRole('heading', { name: institutionName })).toBeVisible();
   await page.goto('./#library?category=institutions');
+  await page.goto('./#library');
+  await expect(page.getByText('Your Library starts with a source')).toBeVisible();
+  // Guided shortcuts must preserve the canonical identifier even without a project.
+  await page.goto('./#overview');
+  await page.getByRole('button',{name:/^Change language/}).click();
+  await page.getByRole('button',{name:'Easy English'}).click();
+  for(const [label,task] of [['Browse publications','publications'],['Find publications on my topic','topic']]){
+    await page.goto('./#library?category=researchers');
+    await cards.getByRole('button',{name:label}).click();
+    expect(new URLSearchParams(page.url().split('?')[1]).get('author')).toBe('A1');
+    expect(new URLSearchParams(page.url().split('?')[1]).get('task')).toBe(task);
+    await expect(page.getByRole('region',{name:'Researcher publications'})).toBeVisible();
+  }
+  await page.goto('./#library?category=institutions');
+  await cards.getByRole('button',{name:'Find researchers in my subject'}).click();
+  await expect(page.getByText(/Edit the keywords and search/)).toBeVisible();
+  expect(new URLSearchParams(page.url().split('?')[1]).get('institution')).toBe('https://ror.org/05wv2vq37');
+  await page.goto('./#library?category=institutions');
   await page.getByRole('button', { name: 'Unsave from Library · ' + institutionName }).click();
   await expect(page.getByText('No saved institutions yet')).toBeVisible();
   await expect(page.locator('.is-saved')).toBeAttached();
@@ -296,5 +314,6 @@ test('researcher and institution bookmarks save without a project and reopen by 
   await expect(page.getByText('No saved institutions yet')).toBeVisible();
   await page.goto('./#library');
   await expect(page.getByRole('button', { name: 'Papers', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('Your Library starts with a source')).toBeVisible();
+  await expect(page.getByText("You haven't saved any papers yet.")).toBeVisible();
+  await expect(page.getByRole('link',{name:'Find my first paper'})).toBeVisible();
 });

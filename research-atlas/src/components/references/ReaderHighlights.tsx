@@ -1,4 +1,4 @@
-import {useStudyLabels} from '@/components/guided/studyLabels';
+import {useStudyLabels,useStudyText} from '@/components/guided/studyLabels';
 import { useRef, useState } from 'react';
 import { z } from 'zod';
 import { useDeviceSetting } from '../shared/useDeviceSetting';
@@ -9,6 +9,7 @@ const highlights = z.array(z.object({
 
 export function ReaderHighlights({ text, storageKey, split }: { text: string; storageKey: string; split: boolean }) {
   const studyLabel=useStudyLabels();
+  const localize=useStudyText();
   const ref = useRef<HTMLParagraphElement>(null);
   const [items, save, error] = useDeviceSetting(storageKey, highlights, []);
   const [message, report] = useState('');
@@ -42,7 +43,7 @@ export function ReaderHighlights({ text, storageKey, split }: { text: string; st
   return <details className="atlas-tools" open={split || undefined}><summary>{studyLabel("Page text")}</summary>
     <p className="atlas-reader-text" ref={ref}>{parts}{text.slice(cursor)}</p>
     <button className="button secondary" onMouseDown={e => e.preventDefault()} onClick={mark} disabled={items.length >= 100}>{studyLabel("Highlight selection")}</button>
-    <p role="status">{error || message}</p>
+    <p role="status">{localize(error || message)}</p>
     {items.map(item => <article key={item.start}><q>{item.quote}</q>
       {item.start === selected ? <>
         <label className="field">{studyLabel("Annotation")}<textarea value={note} maxLength={1500} onChange={e => edit(e.target.value)} /></label>

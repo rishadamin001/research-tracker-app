@@ -1,4 +1,4 @@
-import {useStudyLabels} from '@/components/guided/studyLabels';
+import {useStudyLabels,useStudyText} from '@/components/guided/studyLabels';
 import { useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { BadgeCheck, Download, Pencil, Shield } from 'lucide-react';
@@ -23,6 +23,7 @@ export function AccountProfile({ user, projects, ready, continueProject, openPro
   openPrivacy: () => void;
 }) {
   const studyLabel=useStudyLabels();
+  const localize=useStudyText();
   const [state, setState] = useState<Loaded>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [editing, setEditing] = useState(false);
@@ -67,13 +68,13 @@ export function AccountProfile({ user, projects, ready, continueProject, openPro
     <section className="panel atlas-profile-hero" aria-labelledby="atlas-profile-title">
       <AccountAvatar user={user} name={name} />
       <div className="atlas-profile-identity"><span className="eyebrow">{studyLabel("Private profile")}</span><h1 id="atlas-profile-title">{name}</h1>
-        <p>{user.email}{user.email_confirmed_at && <span className="atlas-profile-verified"><BadgeCheck size={15} aria-hidden="true" /> Verified email</span>}</p>
-        {Number.isFinite(joined.getTime()) && <small>Joined <time dateTime={user.created_at}>{joined.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</time></small>}
+        <p>{user.email}{user.email_confirmed_at && <span className="atlas-profile-verified"><BadgeCheck size={15} aria-hidden="true" /> {studyLabel("Verified email")}</span>}</p>
+        {Number.isFinite(joined.getTime()) && <small>{studyLabel("Joined")} <time dateTime={user.created_at}>{joined.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</time></small>}
       </div>
       {profile && <button type="button" className="button secondary" aria-haspopup="dialog" onClick={() => setEditing(true)}><Pencil size={16} />{studyLabel("Edit profile")}</button>}
     </section>
-    {notice && <p role="status">{notice}</p>}
-    {state.status === 'loading' && <p role="status">Loading your profile…</p>}
+    {notice && <p role="status">{localize(notice)}</p>}
+    {state.status === 'loading' && <p role="status">{studyLabel("Loading your profile…")}</p>}
     {state.status === 'error' && <div className="panel"><p role="alert">{studyLabel("Your online profile is unavailable.")}</p>
       <button className="button secondary" onClick={() => { setState({ status: 'loading' }); setAttempt(attempt + 1); }}>{studyLabel("Retry profile")}</button></div>}
     {profile && <>
@@ -82,7 +83,7 @@ export function AccountProfile({ user, projects, ready, continueProject, openPro
         <dl className="atlas-profile-details">
           {([['University', profile.university], ['Department', profile.department], ['Discipline', profile.discipline],
             ['Experience', profile.experience]] as const).map(([label, value]) =>
-            <div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>)}
+            <div key={label}><dt>{studyLabel(label)}</dt><dd>{value || '—'}</dd></div>)}
         </dl>
         {profile.interests.length > 0 && <ul className="atlas-profile-tags" aria-label={studyLabel("Research interests")}>
           {profile.interests.map((item, index) => <li className="tag" key={index}>{item}</li>)}</ul>}
@@ -94,7 +95,7 @@ export function AccountProfile({ user, projects, ready, continueProject, openPro
         interest={[...profile.interests, profile.discipline].find(item => item.length >= 3)} continueProject={continueProject} openProjects={openProjects} openLesson={openLesson} search={search} />}
       <section className="panel">
         <h2>{studyLabel("Profile privacy")}</h2>
-        <p>Your academic profile is visible only to your account. Project files and learning activity stay in this browser.</p>
+        <p>{studyLabel("Your academic profile is visible only to your account. Project files and learning activity stay in this browser.")}</p>
         <div className="button-row">
           <button className="button secondary" onClick={() => download('research-atlas-profile.json',
             JSON.stringify({ profile, verifiedEmail: user.email_confirmed_at ? user.email : null, joinedAt: user.created_at }, null, 2), 'application/json')}><Download size={16} />{studyLabel("Export profile")}</button>

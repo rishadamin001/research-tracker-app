@@ -1,4 +1,4 @@
-import {useStudyLabels} from '@/components/guided/studyLabels';
+import {useStudyLabels,useStudyText} from '@/components/guided/studyLabels';
 import { ReaderHighlights } from './ReaderHighlights';
 import { useEffect, useRef, useState } from 'react';
 import { AnnotationMode, getDocument, GlobalWorkerOptions, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -13,6 +13,7 @@ const maxCanvasEdge = 1600;
 
 export default function AtlasPdfPage({ file, referenceKey, initialPage }: { file: File; referenceKey: string; initialPage?: number }) {
   const studyLabel=useStudyLabels();
+  const localize=useStudyText();
   const [document, setDocument] = useState<PDFDocumentProxy>();
   const [digest, setDigest] = useState<string>();
   const [notePage, setNotePage] = useState<number>();
@@ -89,32 +90,32 @@ export default function AtlasPdfPage({ file, referenceKey, initialPage }: { file
 
   if (loadError) return <p role="alert">{loadError}</p>;
   return <>
-    {total > 0 && <div className="atlas-reader-controls" role="group" aria-label="PDF page controls">
+    {total > 0 && <div className="atlas-reader-controls" role="group" aria-label={studyLabel("PDF page controls")}>
       <button type="button" className="button secondary small" disabled={pageNumber <= 1} onClick={() => goToPage(pageNumber - 1)}>{studyLabel("Previous")}</button>
       <form key={pageNumber} onSubmit={event => {
         event.preventDefault();
         const selected = Number(new FormData(event.currentTarget).get('page'));
         if (Number.isSafeInteger(selected) && selected >= 1 && selected <= total && selected !== pageNumber) goToPage(selected);
       }}>
-        <label>Page <input name="page" aria-label="PDF page" type="number" min={1} max={total} required defaultValue={pageNumber} /> / {total}</label>
-        <button type="submit" className="button secondary small">Go</button>
+        <label>{studyLabel("Page")} <input name="page" aria-label={studyLabel("PDF page")} type="number" min={1} max={total} required defaultValue={pageNumber} /> / {total}</label>
+        <button type="submit" className="button secondary small">{studyLabel("Go")}</button>
       </form>
       <button type="button" className="button secondary small" disabled={pageNumber >= total} onClick={() => goToPage(pageNumber + 1)}>{studyLabel("Next")}</button>
       <button type="button" className="button secondary small" disabled={!pageReady || !digest} aria-haspopup="dialog"
         onClick={() => setNotePage(pageNumber)}>{studyLabel("Page note")}</button>
       <button type="button" className="button secondary small" aria-pressed={split} onClick={() => setSplit(!split)}>{studyLabel("Split reading")}</button>
-      <button type="button" className="button secondary small" aria-label="Zoom PDF"  aria-pressed={zoom} onClick={() => setZoom(value => !value)}>{studyLabel("Zoom")}</button>
+      <button type="button" className="button secondary small" aria-label={studyLabel("Zoom PDF")}  aria-pressed={zoom} onClick={() => setZoom(value => !value)}>{studyLabel("Zoom")}</button>
     </div>}
     {total > 0 && initialPage && initialPage > total && <p className="muted">Page {initialPage} is outside this PDF. The last available page is shown.</p>}
     <div className="reader-spread" data-split={split}>
-    <div ref={surface} className="atlas-reader-page" data-zoom={zoom} hidden={!pageReady} tabIndex={zoom && pageReady ? 0 : undefined} role="img" aria-label={'PDF page ' + pageNumber} />
+    <div ref={surface} className="atlas-reader-page" data-zoom={zoom} hidden={!pageReady} tabIndex={zoom && pageReady ? 0 : undefined} role="img" aria-label={studyLabel('PDF page')+' ' + pageNumber} />
     {pageReady && rendered.text && digest && <ReaderHighlights key={digest + ':' + pageNumber} text={rendered.text}
       split={split} storageKey={'atlas-highlight:' + referenceKey + ':' + digest + ':' + pageNumber} />}
     </div>
-    {digest === '' && <p className="muted">Page notes are unavailable because the file could not be identified.</p>}
-    {rendered?.error ? <p role="alert">{rendered.error}</p> : !pageReady && <p role="status">{total ? 'Rendering PDF page…' : 'Opening PDF…'}</p>}
+    {digest === '' && <p className="muted">{studyLabel("Page notes are unavailable because the file could not be identified.")}</p>}
+    {rendered?.error ? <p role="alert">{localize(rendered.error)}</p> : !pageReady && <p role="status">{studyLabel(total ? 'Rendering PDF page…' : 'Opening PDF…')}</p>}
     {notePage !== undefined && digest && <ReaderPageNoteDialog referenceKey={referenceKey} digest={digest}
       page={notePage} fileName={file.name} close={() => setNotePage(undefined)} />}
-    {pageReady && (!rendered.text || !digest) && <details key={pageNumber}><summary>{studyLabel("Page text")}</summary>{rendered.text ? <p className="atlas-reader-text">{rendered.text}</p> : <p className="muted">{rendered.text === undefined ? 'Loading page text…' : 'No selectable text available on this page.'}</p>}</details>}
+    {pageReady && (!rendered.text || !digest) && <details key={pageNumber}><summary>{studyLabel("Page text")}</summary>{rendered.text ? <p className="atlas-reader-text">{rendered.text}</p> : <p className="muted">{studyLabel(rendered.text === undefined ? 'Loading page text…' : 'No selectable text available on this page.')}</p>}</details>}
   </>;
 }

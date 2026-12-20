@@ -12,7 +12,7 @@ export default function LibraryScholarBookmarks({ category, actions, navigate }:
   actions: ScholarBookmarkActions;
   navigate: (route: ScholarRoute) => void;
 }) {
-  const { bn } = useGuided();
+  const { bn, active } = useGuided();
   const heading = useRef<HTMLHeadingElement>(null);
   const researchers = category === 'researchers';
   const title = researchers ? (bn ? 'সংরক্ষিত গবেষক' : 'Saved researchers') : (bn ? 'সংরক্ষিত প্রতিষ্ঠান' : 'Saved institutions');
@@ -44,6 +44,18 @@ export default function LibraryScholarBookmarks({ category, actions, navigate }:
               onClick={() => navigate(item.kind === 'researcher' ? { author: key } : { institution: key })}>
               {action}<ArrowRight size={16} aria-hidden="true" />
             </button>
+            {active && <>
+              {item.kind === 'researcher' && <button type="button" className="text-button"
+                onClick={() => navigate({ author: key, task: 'publications' })}>
+                {bn ? 'প্রকাশনাগুলো দেখুন' : 'Browse publications'}
+              </button>}
+              <button type="button" className="text-button"
+                onClick={() => navigate(item.kind === 'researcher' ? { author: key, task: 'topic' } : { institution: key, task: 'topic' })}>
+                {item.kind === 'researcher'
+                  ? (bn ? 'আমার বিষয়ের প্রকাশনা খুঁজুন' : 'Find publications on my topic')
+                  : (bn ? 'আমার বিষয়ের গবেষক খুঁজুন' : 'Find researchers in my subject')}
+              </button>
+            </>}
             <ScholarBookmarkButton remove item={item} actions={remove} />
           </div>
         </li>;

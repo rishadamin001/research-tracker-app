@@ -33,16 +33,18 @@
 }
 .guided-welcome .gw-intro p {color:#d1e6e3; font-size:clamp(1rem,2cqi,1.14rem); max-width:38ch}
 .gw-art {display:block; width:100%; height:auto; pointer-events:none}
-.gw-start {display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; margin-block:1.35rem .55rem}
+.gw-quick {display:grid; gap:.45rem; margin-top:.95rem}
+.guided-welcome .gw-intro .gw-quick button svg:last-child {margin-inline-start:auto}
+.gw-start {display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; margin-block:.55rem .35rem}
 .guided-welcome .gw-intro button {color:#fff; text-decoration:underline; text-underline-offset:.28rem}
 .guided-welcome .gw-intro button:hover {background:#ffffff17}
 .guided-welcome .gw-intro button:focus-visible {outline-color:#ffe0a6}
-.guided-welcome .gw-intro .gw-start button:first-child {
-  padding:.8rem 1.25rem; border-radius:.9rem; font-size:1rem; font-weight:750;
+.guided-welcome .gw-intro .gw-quick button {
+  padding:.6rem .85rem; border-radius:.9rem; font-size:1rem; font-weight:750;
   background:#a8ebd5; color:#102d37; text-decoration:none;
 }
-.guided-welcome .gw-intro .gw-start button:first-child:hover {background:#d0fff0}
-.guided-welcome .gw-intro button[data-initial-focus] {font-size:.9rem; color:#d3ecff; text-decoration:none; border:1px solid #ffffff60}
+.guided-welcome .gw-intro .gw-quick button:hover {background:#d0fff0}
+.guided-welcome .gw-intro button.gw-tour {font-size:.9rem; color:#d3ecff; text-decoration:none; border:1px solid #ffffff60}
 .gw-body {display:grid; gap:1rem; padding:clamp(1rem,4cqi,2.7rem); padding-block-start:1rem}
 .gw-top, .gw-footer, .gw-inline {display:flex; align-items:center; flex-wrap:wrap; gap:.5rem}
 .gw-top {justify-content:space-between; gap:.25rem}
@@ -164,3 +166,10 @@
 @keyframes gw-enter {from{transform:translateY(.3rem);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.guided-welcome button{transition:none}}
 @media (forced-colors:active){.guided-welcome button[aria-pressed=true]{outline:3px solid Highlight}}
+
+@container welcome (max-width:36rem) {
+  .gw-intro .gw-art {width:min(42%,9rem)}
+  .gw-intro .gw-start {flex-direction:row;justify-content:center;gap:0}
+  .guided-welcome .gw-intro .gw-start button {font-size:.88rem;padding:.45rem}
+}
+@media (max-height:530px) { .gw-intro .gw-art { display:none } .gw-intro {grid-template-columns:1fr} }

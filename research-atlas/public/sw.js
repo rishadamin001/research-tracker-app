@@ -12,7 +12,11 @@ function isBuildAsset(url) {
 }
 
 function shellAssets(html) {
-  return [...new Set(Array.from(html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)=["']([^"']+)["']/gi), match => {
+  const files = [
+    ...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)=["']([^"']+)["']/gi),
+    ...html.matchAll(/<meta name="atlas-offline" content="([^"]+)"/g),
+  ];
+  return [...new Set(files.map(match => {
     try { return new URL(match[1], appRoot); } catch { return null; }
   }).filter(url => url && isBuildAsset(url)).map(url => url.href))];
 }

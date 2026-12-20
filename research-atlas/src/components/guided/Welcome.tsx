@@ -14,7 +14,7 @@ type Copy = readonly [string,string];
 type Area = { id:GuidedPrefs['area']; label:Copy; icon:LucideIcon; subjects:readonly Copy[] };
 export const welcomeAreas:Area[] = [
   { id:'business', label:['Business','ব্যবসায় শিক্ষা'], icon:BriefcaseBusiness, subjects:[['Accounting','হিসাববিজ্ঞান'],['Marketing','বিপণন'],['Finance','ফিন্যান্স'],['Management','ব্যবস্থাপনা']] },
-  { id:'computing', label:['Computer Science','কম্পিউটার বিজ্ঞান'], icon:Code2, subjects:[['Computer Science and Engineering','কম্পিউটার বিজ্ঞান ও প্রকৌশল'],['Software Engineering','সফটওয়্যার প্রকৌশল'],['Data Science','ডেটা সায়েন্স']] },
+  { id:'computing', label:['Computer Science','কম্পিউটার বিজ্ঞান'], icon:Code2, subjects:[['Information Systems','তথ্যব্যবস্থা'],['Computer Science and Engineering','কম্পিউটার বিজ্ঞান ও প্রকৌশল'],['Software Engineering','সফটওয়্যার প্রকৌশল'],['Data Science','ডেটা সায়েন্স']] },
   { id:'engineering', label:['Engineering','প্রকৌশল'], icon:Cog, subjects:[['Electrical and Electronic Engineering','তড়িৎ ও ইলেকট্রনিক প্রকৌশল'],['Civil Engineering','পুরকৌশল'],['Mechanical Engineering','যন্ত্রকৌশল']] },
   { id:'science', label:['Science','বিজ্ঞান'], icon:FlaskConical, subjects:[['Physics','পদার্থবিজ্ঞান'],['Chemistry','রসায়ন'],['Mathematics','গণিত'],['Biology','জীববিজ্ঞান'],['Statistics','পরিসংখ্যান']] },
   { id:'health', label:['Health','স্বাস্থ্য'], icon:HeartPulse, subjects:[['Public Health','জনস্বাস্থ্য'],['Medicine','চিকিৎসাবিজ্ঞান'],['Pharmacy','ফার্মেসি'],['Nursing','নার্সিং']] },
@@ -106,7 +106,7 @@ export function Welcome({finish,close,editing,tour}: {finish:(goal?:string)=>voi
   const t=(copy:Copy)=>copy[bn?1:0];
   const step=welcomeTitles[prefs.step] ? prefs.step : 0;
   const heading=useRef<HTMLHeadingElement>(null);
-  const [quick,setQuick]=useState(false);
+  const [quick,setQuick]=useState<0|1>();
   const [showHint,setShowHint]=useState(false);
   const move=(step:number)=>{setShowHint(false);change({step});};
   const next=()=>move(step+1);
@@ -124,17 +124,23 @@ export function Welcome({finish,close,editing,tour}: {finish:(goal?:string)=>voi
       <div>
         <span className="gw-kicker"><Compass size={18}/>{bn?'গাইডেড এক্সপ্লোরার':'Guided Explorer'}</span>
         <h1 ref={heading} tabIndex={-1}>{t(welcomeTitles[0])}</h1>
-        <p>{t(hints[0])}</p>
+        <p>{bn?'ভাষা বেছে নিয়ে এখনই শুরু করুন।':'Choose a language to get started.'}</p>
+        <div className="gw-quick">
+          {languages.map(([key,Icon,name])=><button key={key} type="button" data-initial-focus={key===prefs.language?'':undefined} lang={key==='bn'?'bn-BD':'en'}
+            onClick={()=>{change({language:key});setQuick(0);move(7);}}>
+            <Icon size={19} aria-hidden="true"/>{name}<ArrowRight size={16} aria-hidden="true"/>
+          </button>)}
+        </div>
         <div className="gw-start">
-          <button type="button" onClick={next}>{bn?'চলুন শুরু করি':"Let's get started"} <ArrowRight size={18}/></button>
+          <button type="button" onClick={next}>{bn?'আগে নিজের পছন্দ সাজান':'Personalize first'}</button>
           <button type="button" aria-label={bn?undefined:'Explore Freely · Explore without setup'} onClick={close}>{bn?'সেটআপ ছাড়াই দেখুন':'Explore without setup'}</button>
         </div>
-        {tour && <button type="button" data-initial-focus onClick={tour}><BookOpen size={17}/>{bn?'টিউটোরিয়াল শুরু করুন':'Start Tutorial'}</button>}
+        {tour && <button type="button" className="gw-tour" onClick={tour}><BookOpen size={17}/>{bn?'টিউটোরিয়াল শুরু করুন':'Start Tutorial'}</button>}
       </div>
       <WelcomeArt />
     </div> : <div className="gw-body" key={step}>
       <div className="gw-top">
-        <button type="button" onClick={()=>move(step===7 && quick ? 1 : step-1)}><ArrowLeft size={17}/>{bn?'পেছনে':'Back'}</button>
+        <button type="button" onClick={()=>move(step===7 && quick!==undefined ? quick : step-1)}><ArrowLeft size={17}/>{bn?'পেছনে':'Back'}</button>
         <span className="gw-kicker"><Compass size={18}/>{bn?'গাইডেড এক্সপ্লোরার':'Guided Explorer'}</span>
         <button type="button" onClick={close}>{editing ? (bn?'বন্ধ করুন':'Close') : (bn?'পরে শেষ করব':'Finish later')}</button>
       </div>
@@ -171,8 +177,8 @@ export function Welcome({finish,close,editing,tour}: {finish:(goal?:string)=>voi
         <Choice key={id} choose={()=>done(id)} mark={<Icon size={22}/>}>{bn?bangla:en}</Choice>)}</div>}
       <div className="gw-footer">
         <button type="button" onClick={()=>step===7 ? done('explore') : next()}>{bn?'এখন বাদ দিন':'Skip for now'}</button>
-        {step===1 && <button type="button" onClick={()=>{setQuick(true);move(7);}}>{bn?'এখনই শুরু করুন':'Start now'}</button>}
-        {step<7 && <button className="gw-primary" type="button" onClick={()=>{setQuick(false);next();}}>{bn?'এগিয়ে যান':'Continue'}<ArrowRight size={18}/></button>}
+        {step===1 && <button type="button" onClick={()=>{setQuick(1);move(7);}}>{bn?'এখনই শুরু করুন':'Start now'}</button>}
+        {step<7 && <button className="gw-primary" type="button" onClick={()=>{setQuick(undefined);next();}}>{bn?'এগিয়ে যান':'Continue'}<ArrowRight size={18}/></button>}
       </div>
     </div>}
   </section>;

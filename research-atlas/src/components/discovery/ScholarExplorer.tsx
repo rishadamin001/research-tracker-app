@@ -39,7 +39,7 @@ export type ScholarPaperActions = {
   hasProject: boolean;
   projectFull: boolean;
 };
-type Props = ScholarPaperActions & ScholarBookmarkActions & { onResolveInstitution: (item: Institution) => void; route: ScholarRoute; navigate: (route: ScholarRoute) => void };
+type Props = ScholarPaperActions & ScholarBookmarkActions & { projectTopic?: string; onResolveInstitution: (item: Institution) => void; route: ScholarRoute; navigate: (route: ScholarRoute) => void };
 type Refinements = { country: string; sort: ScholarFilters['sort']; topic?: ScholarTopic; scope: TopicScope };
 const defaultFilters: Refinements = { country: '', sort: 'default', scope: 'topic' };
 
@@ -103,12 +103,14 @@ function ScholarFilterDialog({ initial, close, apply }: { initial: Refinements; 
   </AtlasDialog>;
 }
 
-export default function ScholarExplorer({ route, navigate, onResolveInstitution, ...actions }: Props) {
+export default function ScholarExplorer({ route, navigate, onResolveInstitution, projectTopic, ...actions }: Props) {
   const studyLabel=useStudyLabels();
   const {active:guided,bn,help,prefs}=useGuided();
-  const [chosen,choose]=useState(false);
-  const [mode, setMode] = useState<Mode>('institution');
-  const [query, setQuery] = useState('');
+  const topicTask = guided && route.task === 'topic' && !route.author;
+  const [chosen,choose]=useState(topicTask);
+  const [mode, setMode] = useState<Mode>(topicTask ? 'topic' : 'institution');
+  const suggested = (projectTopic?.trim() || prefs.department || '').slice(0,150);
+  const [query, setQuery] = useState(topicTask ? suggested : '');
   const [name, setName] = useState('');
   const [filters, setFilters] = useState(defaultFilters);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -171,10 +173,10 @@ export default function ScholarExplorer({ route, navigate, onResolveInstitution,
   const scope = filters.scope, topicId = selectedTopic?.id, { country, sort } = filters;
   const runAuthors = authors.run, resetAuthors = authors.reset;
   useEffect(() => {
-    if (!institutionId && !researcherName && !topicId) { resetAuthors(); return; }
+    if ((topicTask && institutionKey && (!institutionId || !topicId)) || (!institutionId && !researcherName && !topicId)) { resetAuthors(); return; }
     void runAuthors(signal => searchScholars({ institution: institutionId, name: researcherName,
       topic: topicId ? { scope, id: topicId } : undefined, country, sort }, 1, signal, size));
-  }, [institutionId, researcherName, topicId, scope, country, sort, size, runAuthors, resetAuthors]);
+  }, [topicTask, institutionKey, institutionId, researcherName, topicId, scope, country, sort, size, runAuthors, resetAuthors]);
 
   useEffect(() => {
     if (!route.author && profileWasOpen.current) { restoreTrigger.current?.focus({preventScroll:true}); window.scrollTo(0,scroll.current); }
@@ -274,17 +276,17 @@ export default function ScholarExplorer({ route, navigate, onResolveInstitution,
     topics: [], affiliations: [],
   } : undefined;
   const starting = guided && !chosen && landing;
-  return <section className="scholar-explorer" aria-label="Scholar Explorer">
-    {route.author && <ScholarProfile key={route.author} id={route.author} initial={profilePreview?.id === route.author ? profilePreview : fallback}
+  return <section className="scholar-explorer" aria-label={bn?'গবেষক ও প্রতিষ্ঠান খুঁজুন':'Scholar Explorer'}>
+    {route.author && <ScholarProfile key={route.author + (route.task ?? '')} id={route.author} task={guided ? route.task : undefined} suggested={suggested} initial={profilePreview?.id === route.author ? profilePreview : fallback}
       onBack={() => navigate({ institution: institutionKey })} {...actions} />}
     <div hidden={Boolean(route.author)} className="scholar-discovery">
       {institutionProfile && <section className="panel scholar-institution-hero">
         <InstitutionArtwork />
-        <div><p className="eyebrow">Discover / Institutions</p><h2>{institutionProfile.name}</h2><InstitutionRank item={institutionProfile}/>{institutionAction(institutionProfile)}
+        <div><p className="eyebrow">{bn?'অনুসন্ধান / প্রতিষ্ঠান':'Discover / Institutions'}</p><h2>{institutionProfile.name}</h2><InstitutionRank item={institutionProfile}/>{institutionAction(institutionProfile)}
           <p>{[institutionProfile.city, institutionProfile.country, institutionProfile.types[0]].filter(Boolean).join(' · ')}</p>
           {institutionProfile.website && <a href={institutionProfile.website} target="_blank" rel="noreferrer">{studyLabel("Official website")}</a>}
-          <details><summary>{studyLabel("Institution sources")}</summary><p>{scholarAffiliationNote}</p>
-            <p className="scholar-external">{institutionProfile.ror && <a href={institutionProfile.ror} target="_blank" rel="noreferrer">ROR record</a>}
+          <details><summary>{studyLabel("Institution sources")}</summary><p>{bn?'প্রকাশনায় পাওয়া তথ্য দিয়ে গবেষকের সঙ্গে প্রতিষ্ঠানের সম্পর্ক দেখানো হয়েছে। এটি প্রতিষ্ঠানের কর্মীদের তালিকা নয়।':scholarAffiliationNote}</p>
+            <p className="scholar-external">{institutionProfile.ror && <a href={institutionProfile.ror} target="_blank" rel="noreferrer">{bn?'ROR রেকর্ড':'ROR record'}</a>}
               {institutionProfile.openAlex && <a href={'https://openalex.org/' + institutionProfile.openAlex} target="_blank" rel="noreferrer">OpenAlex · {institutionProfile.openAlex}</a>}</p>
           </details>
         </div>
@@ -299,13 +301,14 @@ export default function ScholarExplorer({ route, navigate, onResolveInstitution,
       {guided && <details className="gs-help"><summary>{bn?'গবেষকের তথ্য কীভাবে বুঝবেন?':help?'বাংলা সাহায্য':'What do the numbers mean?'}</summary>
         <p lang={bn||help?'bn':'en'}>{bn||help?'উদ্ধৃতি (citation) দেখায় অন্য কাজে কতবার একটি প্রকাশনার উল্লেখ আছে। এইচ-সূচক (h-index) ৫ হলে অন্তত ৫টি কাজে প্রতিটিতে ৫ বার বা তার বেশি উদ্ধৃতি আছে। জার্নালের তালিকা থেকে কোথায় লেখা প্রকাশিত হয়েছে বোঝা যায়। এগুলো দিয়ে একা গবেষণার মান বিচার করা যায় না।':'Citations count how often other works mention a publication. An h-index of 5 means at least 5 works each have at least 5 citations. The journal portfolio shows where articles appeared. These numbers alone cannot tell you how good the research is.'}</p>
       </details>}
-      {!starting && <section className="panel scholar-search" aria-label="Find institutions and researchers">
-        <div className="scholar-modes" role="group" aria-label="Find by">
+      {!starting && <section className="panel scholar-search" aria-label={bn?'প্রতিষ্ঠান ও গবেষক খুঁজুন':'Find institutions and researchers'}>
+        <div className="scholar-modes" role="group" aria-label={bn?'যা দিয়ে খুঁজবেন':'Find by'}>
           {modes.map(({ id, title, icon: Icon }) => <button type="button" className="button secondary"
-            key={id} aria-pressed={mode === id} onClick={() => switchMode(id)}><Icon size={17} aria-hidden="true" />{title}</button>)}
+            key={id} aria-pressed={mode === id} onClick={() => switchMode(id)}><Icon size={17} aria-hidden="true" />{bn?{institution:'প্রতিষ্ঠান',researcher:'গবেষক',topic:'বিষয়'}[id]:title}</button>)}
         </div>
         {guided && mode==='institution' && prefs.university && <button className="text-button" type="button" onClick={()=>setQuery(prefs.university)}>{bn?'আমার বিশ্ববিদ্যালয়ের নাম বসান':'Use my university name'}</button>}
-        <ScholarSearchBox autoFocus={guided && chosen} key={mode} mode={mode} label={currentMode.label} placeholder={currentMode.placeholder}
+        {topicTask && mode==='topic' && <p>{bn?'শব্দগুলো বদলে খুঁজুন। OpenAlex-এর একটি বিষয় বেছে নিলে সেই বিষয়ের গবেষক দেখা যাবে।':'Edit the keywords and search. Choose a matching OpenAlex topic to see researchers.'}</p>}
+        <ScholarSearchBox autoFocus={guided && chosen} key={mode} mode={mode} label={bn ? {institution:'প্রতিষ্ঠানের নাম', researcher:'গবেষকের নাম', topic:'বিষয়ের শব্দ'}[mode] : currentMode.label} placeholder={bn ? {institution:'যেমন University of Dhaka', researcher:'যেমন Edward F. Gilman', topic:'যেমন Urban forestry'}[mode] : currentMode.placeholder}
           query={query} change={setQuery} submit={search} choose={chooseSuggestion} />
       </section>}
       {landing && (!guided || chosen && mode==='institution') && <ScholarLanding explore={selectInstitution} bookmark={institutionAction} />}
@@ -314,7 +317,7 @@ export default function ScholarExplorer({ route, navigate, onResolveInstitution,
         <ScholarDisciplines selected={filters.scope === 'field' ? selectedTopic?.id : undefined} choose={pickDiscipline} />
       </details>}
       {filters.scope === 'field' && selectedTopic && <div className="button-row" role="group" aria-label="Topics in this discipline">
-        {disciplineSuggestions.pending && <p role="status">Finding related topics…</p>}
+        {disciplineSuggestions.pending && <p role="status">{bn?'সম্পর্কিত বিষয় খোঁজা হচ্ছে…':'Finding related topics…'}</p>}
         {disciplineSuggestions.error && <p role="status">{disciplineSuggestions.error}</p>}
         {disciplineSuggestions.data?.map(topic => <button type="button" key={topic.id} className="button secondary small"
           onClick={() => setFilters({ ...filters, topic, scope: 'topic' })}>{topic.name}</button>)}
@@ -322,12 +325,12 @@ export default function ScholarExplorer({ route, navigate, onResolveInstitution,
       {!starting && landing && recent.length > 0 && <section className="scholar-browse"><div className="scholar-list-heading"><h2>{studyLabel("Recent searches")}</h2>
         <button className="text-button" type="button" onClick={() => { setRecent([]); try { localStorage.removeItem('atlas-scholar-recent'); } catch { /* Optional history. */ } }}>{studyLabel("Clear history")}</button></div>
         <div className="button-row">{recent.map(term => <button type="button" className="button secondary" key={term} onClick={() => setQuery(term)}>{term}</button>)}</div></section>}
-      {(institutions.pending || topics.pending || resolution.pending) && <p role="status">Searching scholarly records…</p>}
+      {(institutions.pending || topics.pending || resolution.pending) && <p role="status">{bn?'তথ্য খোঁজা হচ্ছে…':'Searching scholarly records…'}</p>}
       {[institutions.error, topics.error, resolution.error].filter(Boolean).map(error => <p key={error} role="alert">{error}</p>)}
       {!institutionKey && institutions.data && (institutions.data.length ? <section aria-label="Institution matches">
         <h2>{studyLabel("Choose an institution")}</h2><InstitutionOptions bookmark={institutionAction} institutions={institutions.data} onSelect={selectInstitution} />
-      </section> : <p role="status">No institutions found. Try the full name or an alternative spelling.</p>)}
-      {institutionKey && resolution.data?.length === 0 && <p role="status">Atlas couldn’t confirm an OpenAlex match for this institution. Search for a researcher by name or try another institution.</p>}
+      </section> : <p role="status">{bn?'প্রতিষ্ঠান পাওয়া যায়নি। পুরো নাম বা অন্য বানান দিয়ে চেষ্টা করুন।':'No institutions found. Try the full name or an alternative spelling.'}</p>)}
+      {institutionKey && resolution.data?.length === 0 && <p role="status">{bn?'OpenAlex-এ এই প্রতিষ্ঠানটি শনাক্ত করা যায়নি। অন্য প্রতিষ্ঠান বা গবেষকের নাম দিয়ে খুঁজুন।':'Atlas couldn’t confirm an OpenAlex match for this institution. Search for a researcher by name or try another institution.'}</p>}
       {!activeInstitution && (resolution.data?.length ?? 0) > 1 && <section aria-label="OpenAlex institution matches">
         <h2>{studyLabel("Confirm an OpenAlex match")}</h2><InstitutionOptions bookmark={institutionAction} institutions={resolution.data!} onSelect={item => {
           setMapped(item); setRecentInstitution(item); navigate({ institution: item.openAlex });
@@ -337,13 +340,13 @@ export default function ScholarExplorer({ route, navigate, onResolveInstitution,
         {topics.data.map(topic => <li key={topic.id} className="panel scholar-option"><button type="button" className="text-button"
           onClick={() => setFilters({ ...filters, topic, scope: 'topic' })}>{topic.name}</button><p className="muted">{topic.field?.name}</p></li>)}
       </ul></section> : <p role="status">{studyLabel("No OpenAlex topics found. Try related keywords.")}</p>)}
-      {(resolved || researcherName || selectedTopic) && <section aria-label={studyLabel("Researchers")} className="scholar-list">
+      {(!topicTask || !institutionKey || (institutionId && topicId)) && (resolved || researcherName || selectedTopic) && <section aria-label={studyLabel("Researchers")} className="scholar-list">
         <div className="scholar-list-heading"><div>
           <h2>{studyLabel("Researchers")}</h2><BatchSize label="Researchers" value={size} change={setSize}/>
-          {selectedTopic && <p className="muted">Researcher associations · {selectedTopic.name}</p>}
-          {country && <p className="muted">Affiliation country · {new Intl.DisplayNames(['en'], { type: 'region' }).of(country)}</p>}
+          {selectedTopic && <p className="muted">{bn?'গবেষকের বিষয়':'Researcher associations'} · {selectedTopic.name}</p>}
+          {country && <p className="muted">{bn?'প্রতিষ্ঠানের দেশ':'Affiliation country'} · {new Intl.DisplayNames(['en'], { type: 'region' }).of(country)}</p>}
         </div><div className="scholar-actions">
-          <label className="scholar-inline-sort">Sort <select value={sort} onChange={event => { setCohortSort(false); setFilters({ ...filters, sort: event.target.value as ScholarFilters['sort'] }); }}>
+          <label className="scholar-inline-sort">{bn?'সাজান':'Sort'} <select value={sort} onChange={event => { setCohortSort(false); setFilters({ ...filters, sort: event.target.value as ScholarFilters['sort'] }); }}>
             <option value="default">{studyLabel("OpenAlex default")}</option><option value="citations">{studyLabel("Lifetime citations")}</option><option value="publications">{studyLabel("Lifetime publications")}</option>
           </select></label>
           <button className="button secondary" type="button" aria-haspopup="dialog" onClick={() => setFilterOpen(true)}><Filter size={17} aria-hidden="true" />{studyLabel("Filters")}</button>
@@ -354,21 +357,21 @@ export default function ScholarExplorer({ route, navigate, onResolveInstitution,
           <button className="text-button" type="button" onClick={() => { setFilters(defaultFilters); setCohortSort(false); }}>{studyLabel("Clear filters")}</button>
         </div>}
         {records.length > 0 && <div className="button-row">
-          {batch.length > 0 && !analyses.pending && <button type="button" className="button secondary" onClick={() => analyze(batch)}>Analyze visible researchers ({batch.length})</button>}
+          {batch.length > 0 && !analyses.pending && <button type="button" className="button secondary" onClick={() => analyze(batch)}>{bn?'দৃশ্যমান গবেষকদের কাজ বিশ্লেষণ করুন':'Analyze visible researchers'} ({batch.length})</button>}
           {analyses.pending && <button type="button" className="button secondary" onClick={() => { analyses.reset(); setAnalysisRun([]); }}>{studyLabel("Cancel analysis")}</button>}
           {comparable.length > 1 && editions.size === 1 && <button type="button" className="button secondary" aria-pressed={showSorted}
             onClick={() => setCohortSort(!cohortSort)}>Sort analyzed samples by official C-Q1</button>}
         </div>}
         {analyses.error && <p role="alert">{analyses.error}</p>}
         {showSorted && <p className="muted">{display.length} comparable samples from loaded results · remaining researchers are hidden in this view.</p>}
-        {authors.pending && <p role="status">Loading researchers…</p>}
+        {authors.pending && <p role="status">{bn?'গবেষকের তথ্য আসছে…':'Loading researchers…'}</p>}
         {authors.error && <p role="alert">{authors.error}{!authors.data && <button type="button" className="text-button" onClick={() => void authors.run(signal =>
           searchScholars({ institution: institutionId, name: researcherName, country, sort, topic: topicId ? { scope, id: topicId } : undefined }, 1, signal, size))}>{studyLabel("Retry researchers")}</button>}</p>}
-        {authors.data && <p role="status">{authors.data.records.length ? format.format(authors.data.records.length) + ' loaded' + (authors.data.total == null ? '' : ' of ' + format.format(authors.data.total)) : 'No matching researchers. Try broadening your search.'}
-          {authors.data.skipped > 0 && ' · Some provider records could not be read.'}</p>}
+        {authors.data && <p role="status">{bn ? (authors.data.records.length ? authors.data.records.length + ' জন গবেষক দেখানো হচ্ছে' : 'মিল পাওয়া যায়নি। আরও সাধারণ শব্দ দিয়ে খুঁজুন।') : authors.data.records.length ? format.format(authors.data.records.length) + ' loaded' + (authors.data.total == null ? '' : ' of ' + format.format(authors.data.total)) : 'No matching researchers. Try broadening your search.'}
+          {authors.data.skipped > 0 && (bn?' · উৎসের কিছু তথ্য পড়া যায়নি।':' · Some provider records could not be read.')}</p>}
         <ul className="scholar-results">{display.map(scholar => <li className="panel scholar-card" key={scholar.id}>
           <div className="scholar-card-title"><ScholarPortrait key={scholar.id} scholar={scholar} /><div><h3>{scholar.name}</h3>
-            <p className="muted">{cardAffiliations(scholar, institutionId) || 'Affiliation unavailable'}</p>
+            <p className="muted">{cardAffiliations(scholar, institutionId) || (bn?'প্রতিষ্ঠানের তথ্য নেই':'Affiliation unavailable')}</p>
             {scholar.topics.length > 0 && <p className="scholar-card-topics">{scholar.topics.slice(0, 2).map(topic => topic.name).join(' · ')}</p>}
             {records.some(item => item.id !== scholar.id && item.name === scholar.name) && <small>OpenAlex · {scholar.id}</small>}
           </div></div>
@@ -376,13 +379,13 @@ export default function ScholarExplorer({ route, navigate, onResolveInstitution,
           <ScholarQuickPortfolio summary={cachedSummary(scholar.id)} analyze={() => analyze([scholar.id])}
             pending={analyses.pending && analysisRun.includes(scholar.id)} disabled={analyses.pending} name={scholar.name} />
           <div className="button-row"><ScholarBookmarkButton item={researcherBookmark(scholar)} actions={actions} />
-          <button className="button secondary" type="button" aria-label={'View researcher ' + scholar.name + ' ' + scholar.id}
+          <button className="button secondary" type="button" aria-label={(bn?'গবেষক দেখুন ':'View researcher ') + scholar.name + ' ' + scholar.id}
             onClick={event => { scroll.current = window.scrollY; restoreTrigger.current = event.currentTarget; setProfilePreview(scholar); navigate({ institution: institutionKey, author: scholar.id }); }}>{studyLabel("View researcher")}</button></div>
         </li>)}</ul>
         {authors.data && hasScholarPage(authors.data) && <button className="button secondary" type="button" onClick={nextPage} disabled={authors.pending}>{studyLabel("Load more researchers")}</button>}
         {authors.data?.page === scholarPageLimit && <p className="muted">Atlas displays up to {size * scholarPageLimit} provider records. Refine your search for more.</p>}
       </section>}
-      <p className="scholar-attribution muted">{studyLabel("Institution identities from")} <a href="https://ror.org/" target="_blank" rel="noreferrer">ROR</a> · Researcher and publication records from <a href="https://openalex.org/" target="_blank" rel="noreferrer">OpenAlex</a></p>
+      <p className="scholar-attribution muted">{studyLabel("Institution identities from")} <a href="https://ror.org/" target="_blank" rel="noreferrer">ROR</a>{bn?' · গবেষক ও প্রকাশনার তথ্য ':' · Researcher and publication records from '}<a href="https://openalex.org/" target="_blank" rel="noreferrer">OpenAlex</a></p>
     </div>
     {filterOpen && <ScholarFilterDialog initial={filters} close={() => setFilterOpen(false)} apply={next => {
       setFilters(next); setFilterOpen(false);

@@ -31,7 +31,8 @@ test('project dialog preserves an unfinished draft and its opener',async({page})
 test('a new visitor can skip, revisit, or explore without creating a project', async ({page})=>{
   await page.goto('/');
   const welcome=page.getByRole('dialog',{name:'Welcome to Research Atlas'});
-  await expect(welcome.getByRole('button',{name:'Start Tutorial'})).toBeFocused();
+  await expect(welcome.getByRole('button',{name:'Easy English'})).toBeFocused();
+  await expect(welcome.getByRole('button',{name:'Start Tutorial'})).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(welcome).toHaveCount(0);
   await page.reload();

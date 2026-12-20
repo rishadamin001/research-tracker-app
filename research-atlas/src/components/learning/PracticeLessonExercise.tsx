@@ -19,7 +19,7 @@ export function PracticeLessonExercise({ lesson: original, progress, guided, rev
   openSection?: (target: PlannerTarget) => void;
   exit: () => void;
 }) {
-  const {bn,help}=useGuided();
+  const {bn,help,active}=useGuided();
   const lesson=bn ? banglaLesson(original) : original;
   const stages=bn ? ['বুঝুন','দেখুন','চেষ্টা','ফল','প্রয়োগ'] : englishStages;
   const id = useId();
@@ -36,7 +36,7 @@ export function PracticeLessonExercise({ lesson: original, progress, guided, rev
   const feedback = checked.length ? lesson.multiple
     ? isCorrect ? lesson.multiple.success : lesson.multiple.retry
     : lesson.options[checked[0]]?.feedback : undefined;
-  useLayoutEffect(() => { heading.current?.focus({ preventScroll: true }); }, [stage]);
+  useLayoutEffect(() => { heading.current?.focus({ preventScroll: !active }); }, [stage,active]);
 
   function move(next: number) {
     onProgress({ ...progress, stage: next });

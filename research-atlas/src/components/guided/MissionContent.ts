@@ -11,7 +11,7 @@ export const lessons:Record<Stage,Lesson>={
   topic:{
     title:['Find a topic you can manage','সাধ্যের মধ্যে বিষয় বাছুন'],
     concept:['Start broad. Narrow your topic to a place, a group or a small set of materials you can reach.','একটি বড় বিষয় থেকে শুরু করুন। তারপর নাগালের মধ্যে থাকা একটি জায়গা, দল বা কিছু উপকরণ বেছে নিন।'],
-    example:['Transport → Bus delays → Morning classes at one campus','যাতায়াত → বাসের দেরি → একটি ক্যাম্পাসের সকালের ক্লাস']},
+    example:['Learning → Study spaces → Evening access at one campus','পড়াশোনা → পড়ার জায়গা → একটি ক্যাম্পাসে সন্ধ্যায় পড়ার সুযোগ']},
   question:{
     title:['Make your research question','গবেষণার প্রশ্ন তৈরি করুন'],
     concept:['Name the subject, who or what you will study and what you want to know. Decide what evidence could answer it.','বিষয়, কাদের বা কী নিয়ে কাজ করবেন আর কী জানতে চান তা বলুন। ভাবুন কী প্রমাণ দিয়ে উত্তর দেওয়া যাবে।'],
@@ -19,7 +19,7 @@ export const lessons:Record<Stage,Lesson>={
   discover:{
     title:['Find papers','গবেষণাপত্র খুঁজুন'],
     concept:['Let’s find out what researchers have already studied. Start with two key ideas from your question.','আগে কী নিয়ে গবেষণা হয়েছে দেখুন। আপনার প্রশ্নের দুটো মূল ধারণা দিয়ে শুরু করুন।'],
-    example:['Bus delays + class attendance → Try “public transport student attendance”.','বাসের দেরি + ক্লাসে উপস্থিতি → “public transport student attendance” লিখে খুঁজুন।']},
+    example:['Study spaces + evening access → Try “university library evening access”.','পড়ার জায়গা + সন্ধ্যায় পড়ার সুযোগ → “university library evening access” লিখে খুঁজুন।']},
   screen:{
     title:['Choose which papers to keep','কোন গবেষণাপত্র রাখবেন?'],
     concept:['Read the title and abstract. Check the question, method and limitations. Decide how well this paper fits your question.','শিরোনাম ও সারাংশ পড়ুন। প্রশ্ন, পদ্ধতি ও সীমাবদ্ধতা দেখুন। আপনার কাজের সঙ্গে কতটা মেলে ভাবুন।'],
@@ -27,7 +27,7 @@ export const lessons:Record<Stage,Lesson>={
   extract:{
     title:['Compare what the papers found','গবেষণার ফল মিলিয়ে দেখুন'],
     concept:['Write what the authors found and where you saw it. Keep your interpretation separate. Look for unanswered questions across sources.','লেখকেরা কী পেলেন আর কোথায় পড়লেন তা লিখুন। নিজের ব্যাখ্যা আলাদা রাখুন। মিলিয়ে দেখুন কোন প্রশ্নের উত্তর এখনও মেলেনি।'],
-    example:['A survey of commuters records longer trips. Interviews with residents describe stress. The groups and methods differ.','যাতায়াতকারী শিক্ষার্থীদের জরিপে বেশি সময় লাগার কথা এসেছে। আবাসিক শিক্ষার্থীরা সাক্ষাৎকারে চাপের কথা বলেছেন। দল ও পদ্ধতি আলাদা।']},
+    example:['One study looks at a single campus. A second compares several campuses. Check which conclusions each study can support.','একটি গবেষণা একটি ক্যাম্পাসে হয়েছে। অন্যটিতে কয়েকটি ক্যাম্পাস তুলনা করা হয়েছে। কোন গবেষণা থেকে কী বলা যায় ভাবুন।']},
   methods:{
     title:['Choose how to study your question','কীভাবে উত্তর খুঁজবেন?'],
     concept:['Choose a way to gather evidence. Check its limits and the permissions you need before you start.','প্রমাণ সংগ্রহের উপায় বেছে নিন। শুরুর আগেই সীমাবদ্ধতা ও কী অনুমতি লাগবে তা যাচাই করুন।'],
@@ -42,7 +42,7 @@ export const lessons:Record<Stage,Lesson>={
     example:['Claim → Evidence → Citation. Credit other authors even when you use your own words.','বক্তব্য → প্রমাণ → উৎস। নিজের ভাষায় লিখলেও অন্যের ধারণার উৎস জানান।']},
   publication:{
     title:['Where could you publish?','কোথায় প্রকাশ করতে পারেন?'],
-    concept:['Check scope and peer review on the official site. Verify indexing, open access and fees. A subject quartile is a journal ranking. It cannot guarantee acceptance.','প্রকাশকের সাইটে বিষয় ও বিশেষজ্ঞ পর্যালোচনার নিয়ম দেখুন। সূচিভুক্তি, উন্মুক্ত পাঠ ও ফি যাচাই করুন। কোয়ার্টাইল বিষয়ভিত্তিক জার্নালের অবস্থান। প্রকাশের নিশ্চয়তা দেয় না।'],
+    concept:['Check which topics the journal covers and who reviews papers. Check database listings, reading access and fees. A journal’s rank cannot guarantee acceptance.','জার্নাল কোন বিষয়ে লেখা নেয় আর কারা পর্যালোচনা করেন দেখুন। কোন ডেটাবেসে এটি আছে, বিনা খরচে পড়া যায় কি না ও প্রকাশের খরচ যাচাই করুন। ভালো র‍্যাঙ্ক প্রকাশের নিশ্চয়তা দেয় না।'],
     example:['A journal releases articles over time. A conference brings people together to present work on set dates.','জার্নাল বিভিন্ন সময়ে প্রবন্ধ প্রকাশ করে। সম্মেলনে নির্দিষ্ট দিনে গবেষকেরা কাজ তুলে ধরেন।']},
 };
 export const fieldLabels:Record<Field,Pair>={
@@ -69,10 +69,10 @@ export const fieldLabels:Record<Field,Pair>={
 
 export const practices={
   extract:{
-    prompt:['Which statement reports a finding?','কোনটি পাওয়া ফল?'],
-    choices:[['Residents described stress','আবাসিক শিক্ষার্থীরা চাপের কথা বলেছেন'],['Bus delays caused stress','বাসের দেরির জন্য চাপ হয়েছে']],
+    prompt:['Which claim can you support?','কোন বক্তব্যটির পক্ষে প্রমাণ আছে?'],
+    choices:[['The studies cover different settings','দুই গবেষণার পরিধি আলাদা'],['The results apply everywhere','ফল সব জায়গায় প্রযোজ্য']],
     answer:0,
-    feedback:['The interviews support the first statement. Two different groups cannot establish that delays caused stress.','সাক্ষাৎকার প্রথম বক্তব্যটি সমর্থন করে। ভিন্ন দুই দলের তথ্য থেকে দেরির জন্য চাপ হয়েছে বলা যায় না।']},
+    feedback:['The first study covers just one setting. Neither study can tell us what happens everywhere.','প্রথম গবেষণাটি একটি জায়গায় সীমিত। কোনোটি থেকেই সব জায়গার অবস্থা জানা যায় না।']},
   writing:{
     prompt:['A paper reports a link between sleep and attention. Which wording fits?','একটি গবেষণায় ঘুম ও মনোযোগের সম্পর্ক পাওয়া গেছে। কীভাবে লিখবেন?'],
     choices:[['Sleep always improves attention','ঘুম সবসময় মনোযোগ বাড়ায়'],['Sleep and attention were linked in this sample','এই নমুনায় ঘুম ও মনোযোগের সম্পর্ক দেখা গেছে']],
@@ -84,16 +84,6 @@ export const practices={
     answer:0,
     feedback:['A publication fee can be legitimate. Guaranteed acceptance is a warning sign.','প্রকাশের ফি বৈধ হতে পারে। কিন্তু প্রকাশের নিশ্চয়তা বিপদের সংকেত।']},
 } as const;
-
-export function exampleTopic(area:string):Pair{
-  if(/comput|engineering|software|technology|কম্পিউটার|প্রকৌশল/i.test(area))return ['Performance of Bangla search tools','বাংলা সার্চের কার্যকারিতা'];
-  if(/health|medic|স্বাস্থ্য/i.test(area))return ['Access to health information','স্বাস্থ্যতথ্য পাওয়ার সুযোগ'];
-  if(/law|আইন/i.test(area))return ['Online privacy laws','অনলাইনে গোপনীয়তার আইন'];
-  if(/arts|humanit|literature|কলা|সাহিত্য/i.test(area))return ['Migration in Bangla novels','বাংলা উপন্যাসে অভিবাসন'];
-  if(/business|management|ব্যবসা/i.test(area))return ['Mobile payments in small shops','ছোট দোকানে মোবাইল পেমেন্ট'];
-  if(/environment|agri|পরিবেশ|কৃষি/i.test(area))return ['Rainfall and river levels','বৃষ্টিপাত ও নদীর পানির উচ্চতা'];
-  return ['Travel time and class attendance','যাতায়াতের সময় ও ক্লাসে উপস্থিতি'];
-}
 
 // Short applications and review prompts for the advanced Guided workspace.
 export const reviewBn:Record<Stage,readonly [string,string]>={

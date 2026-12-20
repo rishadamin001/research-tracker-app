@@ -4,8 +4,8 @@ import type { Project } from '@/lib/model';
 import { hasStructuredDraft } from '@/lib/writing-studio';
 import {useGuided} from '../guided/context';
 import {Personalize} from '../guided/Setup';
-import {resumeStage} from '@/lib/mission';
-import {lessons} from '../guided/MissionContent';
+import {guidedAction} from '@/lib/mission';
+import {actionLabel} from '../guided/NextAction';
 import { AtlasArtwork } from './AtlasArtwork';
 
 export function AtlasHome({ project, ready, hasDraft, ideaDraft, animateRecommendation, onJourney, onCreate, onSearch, onResearch, onWriting }: {
@@ -21,20 +21,24 @@ export function AtlasHome({ project, ready, hasDraft, ideaDraft, animateRecommen
   }, [animateRecommendation, firstRecommendation]);
   const writing = project && (project.manuscript.trim() || hasStructuredDraft(project));
   const {bn,active,prefs}=useGuided();
-  const returning=active&&project;
-  const task=returning&&lessons[resumeStage(project)];
-  const area=prefs.department||prefs.university;
+  const action=guidedAction(project,{journey:hasDraft,idea:!!ideaDraft,goal:prefs.goal});
+  const returning=active && action.actionId!=='start';
+  const primary=active && action.destination==='roadmap'?onResearch:active && action.destination==='idea'?onCreate:onJourney;
   return <div className={'refined-home'+(active?' guided-compact-home':'')}>
-    <header className="refined-home-heading"><h1>{returning?(bn?'যেখানে থেমেছিলেন':'Continue where you stopped'):active?(bn?'গবেষণার যাত্রা শুরু করবেন?':'Ready to start your research journey?'):'Start your research'}</h1><Personalize/></header>
+    <header className="refined-home-heading"><h1>{returning?(bn?'যেখান থেকে থেমেছিলেন, সেখান থেকে শুরু করুন':'Continue where you stopped'):active?(bn?'প্রথম গবেষণা শুরু করুন':'Start your first research'):'Start your research'}</h1><Personalize/></header>
     <section className="refined-starts" data-tour="home-paths" aria-label={bn?'শুরুর পথ বেছে নিন':'Choose a starting point'}>
-      <button className="refined-feature" data-tour="home-journey" onClick={returning?onResearch:onJourney}>
+      <button className="refined-feature" data-tour="home-journey" onClick={primary}>
         <span className="refined-feature-copy">
-          <strong>{returning?project.title:bn?'প্রথম গবেষণা শুরু করি':'I’m new to research'}</strong>
-          <span className="refined-feature-badge">{returning?(bn?'আমার গবেষণা':'My Research'):active&&area?area:bn?'নতুনদের জন্য':'Recommended for beginners'}</span>
-          <span className="refined-feature-action" data-intro={animateRecommendation && firstRecommendation}>{task?task.title[bn?1:0]:bn?'ধাপে ধাপে শুরু করুন':'Start guided research'} <ArrowRight size={17} aria-hidden="true" /></span>
+          {active ? <>
+            <span className="refined-feature-badge">{project?(bn?'আমার গবেষণা':'My Research'):action.actionId==='idea'?'Atlas Idea Lab':'Atlas Journey'}</span>
+            {returning ? <strong>{project?.title || (action.actionId==='idea'?ideaDraft:bn?'আপনার গবেষণা পরিকল্পনা':'Your research plan')}</strong>
+              : <span className="first-research">{bn?'বিষয় বাছাই থেকে শুরু করে ধাপে ধাপে গবেষণা করতে শিখুন।':"We’ll help you find a topic and learn research one step at a time."}</span>}
+          </> : <><strong>I’m new to research</strong><span className="refined-feature-badge">Recommended for beginners</span></>}
+          <span className="refined-feature-action" data-intro={animateRecommendation && firstRecommendation}>{active?actionLabel(action,bn):'Start guided research'} <ArrowRight size={17} aria-hidden="true" /></span>
         </span>
         <AtlasArtwork kind="compass" />
       </button>
+      {active && <h2 className="explore-atlas">{bn?'আরও ঘুরে দেখুন':'Explore Research Atlas'}</h2>}
       <button className="refined-tile" aria-haspopup="dialog" onClick={onCreate} disabled={!ready}>
         <span className="refined-tile-icon"><Lightbulb size={23} aria-hidden="true" /></span><span><strong>{bn?'একটি ধারণা আছে':'I have an idea'}</strong><small>{bn?'প্রশ্ন তৈরি করুন':'Shape your idea'}</small></span><ArrowRight size={17} aria-hidden="true" />
       </button>
@@ -50,12 +54,12 @@ export function AtlasHome({ project, ready, hasDraft, ideaDraft, animateRecommen
           aria-label={bn?'লেখা শুরু করুন':writing ? 'Continue writing' : 'Start writing in Manuscript Studio'}>{bn?(writing?'লেখা চালিয়ে যান':'লেখা শুরু করুন'):writing ? 'Continue writing' : 'Start writing'} <ArrowRight size={17} aria-hidden="true" /></button>
       </div>
     </section>
-    {ideaDraft && <button className="refined-resume" aria-haspopup="dialog" onClick={onCreate} disabled={!ready}>
+    {ideaDraft && !(active && action.actionId==='idea') && <button className="refined-resume" aria-haspopup="dialog" onClick={onCreate} disabled={!ready}>
       <Lightbulb size={21} aria-hidden="true" />
       <span><strong>{bn?'ধারণা নিয়ে কাজ চালিয়ে যান':'Continue shaping your idea'}</strong><small>{ideaDraft}</small></span>
       <ArrowRight size={17} aria-hidden="true" />
     </button>}
-    {returning&&<button type="button" className="refined-resume" onClick={onJourney}><Compass size={18}/>{bn?'অ্যাটলাস যাত্রা':'Atlas Journey'}<ArrowRight size={17}/></button>}
+    {returning&&action.destination!=='primer'&&<button type="button" className="refined-resume" onClick={onJourney}><Compass size={18}/>{bn?'অ্যাটলাস যাত্রা':'Atlas Journey'}<ArrowRight size={17}/></button>}
     {!returning && !ideaDraft && !writing && (project || hasDraft) && <button className="refined-resume" onClick={project ? onResearch : onJourney}>
       {project ? <FilePenLine size={21} aria-hidden="true" /> : <Compass size={21} aria-hidden="true" />}
       <span><strong>{project ? 'Continue Research' : 'Resume Atlas Journey'}</strong>{project && <small>{project.title}</small>}</span>

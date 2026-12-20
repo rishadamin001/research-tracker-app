@@ -1,4 +1,7 @@
 import {useGuided} from '../guided/context';
+import type { Project } from '@/lib/model';
+import { resumeStage } from '@/lib/mission';
+import { lessonForStage } from './lessonForStage';
 import {PracticeLessons} from './PracticeLessons';
 import { type ReactNode, useState } from 'react';
 import { BookOpen, Compass, FlaskConical, Wrench, ShieldCheck, ListChecks, ArrowRight, Search, FileText } from 'lucide-react';
@@ -21,7 +24,8 @@ const sections = [
   { id: 'plan', label: 'My plan', icon: ListChecks },
 ] as const;
 
-export function ResearchPlanner({ onStart, onConferences, openSection, workbench, initialLesson, applied, contextualActivity }: {
+export function ResearchPlanner({ onStart, onConferences, openSection, workbench, initialLesson, applied, contextualActivity, project }: {
+  project?: Project;
   onStart: () => void;
   onConferences: () => void;
   openSection?: OpenSection;
@@ -30,8 +34,11 @@ export function ResearchPlanner({ onStart, onConferences, openSection, workbench
   initialLesson?: string;
   applied: readonly string[];
 }) {
-  const {bn,active}=useGuided();
-  const [practicing,practice]=useState(false);
+  const {bn,active,prefs}=useGuided();
+  const [practicing,practice]=useState(!initialLesson && !contextualActivity);
+  const guidedPractice = active && practicing;
+  const recommended = active && project ? lessonForStage[resumeStage(project)]
+    : prefs.goal==='papers'?'search':prefs.goal==='question'?'question':prefs.goal==='publish'?'publish':undefined;
   const labels:Record<typeof sections[number]['id'],string>={
     practice:'গবেষণার নির্দেশিকা',journey:'আপনার গবেষণার যাত্রা',data:'তথ্য, জরিপ ও বিশ্লেষণ',
     toolkit:'প্রয়োজনীয় সরঞ্জাম',integrity:'প্রকাশের আগে যাচাই',basics:'গবেষণার মূল কথা',plan:'আমার পরিকল্পনা',
@@ -58,25 +65,24 @@ export function ResearchPlanner({ onStart, onConferences, openSection, workbench
         <li><FileText size={18} aria-hidden="true" /><span><small>{bn?'০৩ · জানান':'03 · SHARE'}</small><strong>{bn?'লিখুন ও সংশোধন করুন':'Write and revise'}</strong></span></li>
       </ol>
     </header>}
-    {section === 'practice' && <AcademyHeader applied={applied} />}
+    {section === 'practice' && !guidedPractice && <AcademyHeader applied={applied} />}
+    {section === 'practice' && guidedPractice && <PracticeLessons openSection={openSection} initialLesson={initialLesson}
+      recommended={recommended} projectTitle={project?.title} />}
     <div className="atlas-learning-selector">
       <button className="button secondary" aria-expanded={categoriesOpen} aria-controls="academy-categories" onClick={() => setCategoriesOpen(open => !open)}>
-        <activeCategory.icon size={18} aria-hidden="true"/>{bn?labels[section]:activeCategory.label}<span aria-hidden="true">⌄</span>
+        <activeCategory.icon size={18} aria-hidden="true"/>{guidedPractice?(bn?'নির্দেশিকা ও সরঞ্জাম':'Guides and tools'):bn?labels[section]:activeCategory.label}<span aria-hidden="true">⌄</span>
       </button>
       <nav id="academy-categories" className="planner-nav" aria-label={bn?'গবেষণা পরিকল্পনার বিভাগ':'Research planner sections'} hidden={!categoriesOpen}>
+      {active && <button type="button" aria-pressed={guidedPractice} onClick={()=>{chooseSection('practice');practice(true);}}>
+        <BookOpen size={17}/>{bn?'আমার পাঠ':'My lessons'}
+      </button>}
       {sections.filter(item => item.id !== 'plan' || workbench).map(({ id, label, icon: Icon }) =>
-        <button key={id} type="button" aria-pressed={section === id} onClick={() => chooseSection(id)}><Icon size={17} aria-hidden="true" />{bn?labels[id]:label}</button>
+        <button key={id} type="button" aria-pressed={!guidedPractice && section === id} onClick={() => chooseSection(id)}><Icon size={17} aria-hidden="true" />{bn?labels[id]:label}</button>
       )}
       </nav>
     </div>
-    {section === 'practice' && active && <div className="button-row academy-controls">
-      <button type="button" className="button" aria-pressed={practicing} onClick={()=>practice(!practicing)}>
-        <BookOpen size={17}/>{bn ? practicing?'নির্দেশিকায় ফিরুন':'দক্ষতা অনুশীলন করুন' : practicing?'Back to guides':'Practice my skills'}
-      </button>
-    </div>}
-    {section === 'practice' && active && practicing && <PracticeLessons openSection={openSection} initialLesson={initialLesson}/>}
-    {section === 'practice' && !(active && practicing) && contextualActivity}
-    {section === 'practice' && !(active && practicing) && <JourneyGuides applied={applied} onStart={onStart} openSection={openSection} initialLesson={initialLesson} />}
+    {section === 'practice' && !guidedPractice && contextualActivity}
+    {section === 'practice' && !guidedPractice && <JourneyGuides applied={applied} onStart={onStart} openSection={openSection} initialLesson={initialLesson} />}
     {section === 'journey' && <ResearchPlannerJourney openSection={openSection} />}
     {section === 'data' && <ResearchPlannerDataGuide openSection={openSection} />}
     {section === 'toolkit' && <ResearchPlannerToolkit />}

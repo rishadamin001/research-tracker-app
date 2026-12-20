@@ -1,3 +1,4 @@
+import { useGuided } from '../guided/context';
 import { z } from 'zod';
 import type { Institution } from '@/lib/scholars';
 
@@ -15,12 +16,14 @@ export function importRankings(data:unknown) {
 }
 const authorized = importRankings([]);
 export function InstitutionRank({item}:{item:Institution}) {
+  const {bn}=useGuided();
   const id = item.openAlex, profile = id && profiles[id];
   const rank = id && authorized.find(record=>record.id===id);
   return <small>{rank && <>{rank.series} {rank.edition} · {rank.band} · checked {rank.verified} · </>}
-    <a target="_blank" rel="noreferrer" href={rank ? rank.source : official + (profile ? 'universities/'+profile : 'world-university-rankings')}>View QS ranking ↗</a></small>;
+    <a target="_blank" rel="noreferrer" href={rank ? rank.source : official + (profile ? 'universities/'+profile : 'world-university-rankings')}>{bn?'QS র‍্যাঙ্কিং দেখুন':'View QS ranking'} ↗</a></small>;
 }
 
 export function BatchSize({value,change,label}:{value:number; change:(size:number)=>void; label:string}) {
-  return <label>{label} per page<select value={value} onChange={e=>change(Number(e.target.value))}>{[20,50,100].map(n=><option key={n}>{n}</option>)}</select></label>;
+  const {bn}=useGuided();
+  return <label>{bn?'প্রতি পাতায় '+(label==='Researchers'?'গবেষক':'প্রকাশনা'):label+' per page'}<select value={value} onChange={e=>change(Number(e.target.value))}>{[20,50,100].map(n=><option key={n}>{n}</option>)}</select></label>;
 }

@@ -50,14 +50,36 @@ export function loadMission(p:Project):Mission {
     // A revision may have removed the current step. Keep the prior text
     // recoverable, but never apply it to a different project revision.
     if(m.base!==p.updatedAt && Object.keys(m.data).length)return {...m,step:'learn'};
+    const status=taskStatus(p,m.stage);
+    // A tool may have finished its job while the learner was away (e.g. a first saved paper).
+    // A reviewed milestone awaiting explicit confirmation must still be reachable.
+    if(m.step==='done' && status==='Complete' && !p.quest?.missions.includes(m.stage))
+      return startMission(p,m.stage);
+    if(m.step==='done' || status==='Complete' && m.step==='tool')return startMission(p);
     if(m.base!==p.updatedAt){
-      if (taskStatus(p,m.stage)==='Complete') return startMission(p,m.stage);
-      if (m.step==='tool' && missionSteps(p,m).includes('tool'))return {...m,base:p.updatedAt};
+      if (m.step==='tool' && status!=='Complete' && !p.needsReview.length && missionSteps(p,m).includes('tool'))
+        return {...m,base:p.updatedAt};
       return startMission(p);
     }
-    if(m.step==='done' || missionSteps(p,m).includes(m.step))return m;
+    if(m.step==='learn' && !Object.keys(m.data).length && p.needsReview.length && status!=='Needs review')
+      return startMission(p);
+    if(missionSteps(p,m).includes(m.step))return m;
   }catch{ /* Ignore corrupt, incompatible or inaccessible entries. */ }
   return startMission(p);
+}
+// Navigation and the player resolve the same draft. Workflow owns every completion decision.
+export function guidedAction(project?:Project, options:{journey?:boolean;idea?:boolean;goal?:string}={}) {
+  if (!project) {
+    const actionId=options.journey?'journey':options.idea?'idea':'start';
+    return {actionId,titleKey:actionId,explanationKey:options.goal || 'learn',
+      destination:actionId==='idea'?'idea':'primer',completionContext:'Not started'} as const;
+  }
+  const mission=loadMission(project);
+  const status=taskStatus(project,mission.stage);
+  const explanationKey=mission.base!==project.updatedAt?'recover':status==='Needs review'?'review':
+    mission.step==='done'?'confirm':mission.step!=='learn'?'resume':'next';
+  return {actionId:'mission', titleKey:mission.stage, explanationKey, destination:'roadmap',
+    relevantProjectId:project.id, optionalMissionId:mission.stage, completionContext:status, step:mission.step} as const;
 }
 export function resumeStage(p:Project){return loadMission(p).stage;}
 export function paperFor(p:Project,m:Mission){

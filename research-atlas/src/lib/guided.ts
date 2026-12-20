@@ -188,6 +188,9 @@ export const navCopy={
   "Saved on this device":"এই ডিভাইসে সংরক্ষিত",
   "Saving…":"সংরক্ষণ হচ্ছে…",
   "Local storage unavailable":"এই ডিভাইসে সংরক্ষণ করা যাচ্ছে না",
+  "Saving paused — keep a recovery backup":"সংরক্ষণ স্থগিত আছে। একটি ব্যাকআপ রাখুন।",
+  "Another tab saved changes — saving paused":"অন্য ট্যাবে পরিবর্তন হয়েছে। সংরক্ষণ স্থগিত আছে।",
+  "Could not save. Download a backup.":"সংরক্ষণ করা যায়নি। ব্যাকআপ ডাউনলোড করুন।",
   "Dismiss notice":"বার্তা বন্ধ করুন",
 
   'Home':'শুরু','Atlas Journey':'অ্যাটলাস যাত্রা','My Research':'আমার গবেষণা','Discover':'খুঁজুন','Library':'লাইব্রেরি',
