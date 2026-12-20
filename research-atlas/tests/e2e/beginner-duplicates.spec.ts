@@ -58,7 +58,7 @@ test('beginner explores actual records before confirming transfer of an uncommit
   await transfer.click();
   await page.getByRole('dialog').getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page).toHaveURL(/#roadmap$/);
-  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+  await expect(page.locator('.mp-context').getByRole('status')).toHaveText('Saved on this device');
   await page.reload();
   await openResearchTools(page);
   await page.getByRole('button', { name: /^Frame your question/ }).click();

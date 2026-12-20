@@ -1,20 +1,42 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 export const isMobileLayout = (page: Page) => (page.viewportSize()?.width ?? 0) <= 760;
+
+export function homeAction(page: Page) {
+  return page.getByRole('region', { name: 'Choose a starting point' }).locator('.refined-feature');
+}
+
+export async function showHomeTools(page: Page) {
+  const toggle = page.getByRole('button', { name: /^(Other ways to start|Explore other tools)$/ });
+  if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+}
+
+export async function chooseHomeMenuItem(page: Page, name: string) {
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('dialog', { name: 'More', exact: true }).getByRole('button', { name, exact: true }).click();
+}
 
 export async function openProjectDialog(page: Page) {
   if (isMobileLayout(page)) {
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await page.getByRole('button', { name: 'New', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Start research' }).getByRole('button', { name: 'New project', exact: true }).click();
+  } else {
+    const header = page.locator('.journey-topbar');
+    const create = header.getByRole('button', { name: 'New project', exact: true });
+    const more = header.getByRole('button', { name: 'More', exact: true });
+    await create.or(more).waitFor();
+    if (await more.isVisible()) await chooseHomeMenuItem(page, 'New project');
+    else await create.click();
   }
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
   const manual=page.getByRole('button',{name:/^Set up manually/});
   await manual.or(page.getByLabel('Working title',{exact:true})).first().waitFor();
   if(await manual.isVisible())await manual.click();
 }
 
 export async function startJourney(page: Page) {
-  await page.getByRole('button', { name: /^I’m new to research/ }).click();
+  await page.getByRole('button', { name: /Start guided research/ }).click();
 }
 
 export async function journeyOptions(page: Page) {
@@ -69,9 +91,35 @@ export async function openQuestionEditor(page: import('@playwright/test').Page) 
   return editor;
 }
 
+export async function deleteProjectFromList(page: Page, title: string) {
+  const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+  await card.getByRole('button', { name: 'Project actions', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Project actions', exact: true })
+    .getByRole('button', { name: 'Delete project…', exact: true }).click();
+  const confirmation = page.getByRole('dialog', { name: 'Delete project?', exact: true });
+  await expect(confirmation.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  await confirmation.getByRole('button', { name: 'Delete project', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Project deleted.' })).toBeVisible();
+}
+
+export async function expectMissionProject(page: Page, title: string) {
+  const more = page.locator('.mp').getByRole('button', { name: 'More', exact: true });
+  await more.click();
+  const menu = page.getByRole('dialog', { name: 'More', exact: true });
+  await expect(menu.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(more).toBeFocused();
+}
+
 export async function showResearchTools(page: Page) {
   const tools=page.getByRole('button',{name:'Research tools',exact:true});
   const roadmap=page.getByRole('button',{name:'Resume step by step',exact:true});
+  const more = page.locator('.mp').getByRole('button', { name: 'More', exact: true });
+  await more.or(roadmap).waitFor();
+  if (await more.isVisible()) {
+    await expect(page.locator('.mp-context').getByRole('status')).toHaveText('Saved on this device');
+    await more.click();
+  }
   await tools.or(roadmap).waitFor();
   if(await tools.isVisible())await tools.click();
   await roadmap.waitFor();

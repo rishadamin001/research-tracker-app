@@ -77,7 +77,8 @@ try {
   await page.getByRole('button', { name: 'Save and exit' }).click();
   await page.screenshot({ path: '../atlas-' + label + '-learn.png' });
   checked('Atlas Journey supports branched decisions, reload and exit');
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('dialog',{name:'More'}).getByRole('button', { name: 'New project', exact: true }).click();
   await page.getByRole('button',{name:/^Set up manually/}).click();
   await page.getByLabel('Working title').fill('Release verification fixture');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();

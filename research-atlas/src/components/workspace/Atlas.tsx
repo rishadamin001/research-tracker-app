@@ -14,6 +14,8 @@ import './focus-studio.css';
 import {studyText} from '../guided/studyLabels';
 import {GuidedContext,usePersonalization} from '../guided/context';
 import {Setup,Personalize} from '../guided/Setup';
+import { ProjectActions, ProjectActionDialog } from './ProjectActions';
+import { HomeHelp } from './HomeHelp';
 import { AtlasHome } from './AtlasHome';
 import { IdeaLab } from './IdeaLab';
 import { freshIdea, ideaJourney, ideaKey, ideaSummary, intents, readIdea, type IdeaDraft } from '@/lib/idea-lab';
@@ -23,7 +25,7 @@ import { AtlasCommands, type AtlasCommand } from './AtlasCommands';
 import { WorkspaceModeDialog, workspaceModes } from './WorkspaceModeDialog';
 import {StudyHelp} from '../guided/StudyHelp';
 import { MissionReturn } from '../guided/NextAction';
-import { forgetMission } from '@/lib/mission';
+import { forgetMission, keepMissionAfterRename } from '@/lib/mission';
 import { MobileNavigation, MobileToolbarHelp, MobileToolbarMore } from './MobileNavigation';
 import { CircleAlert, LoaderCircle, FilePenLine } from 'lucide-react';
 import { resetTutorialProgress } from '@/components/onboarding/onboardingStorage';
@@ -35,7 +37,7 @@ import { createProject, projectSchema, matrixCsv, protocolMarkdown, addPaper, ty
 import { bookmarkLimit, institutionBookmark, mergeScholarBookmarks, sameBookmark, type LibraryCategory, type ScholarBookmark } from '@/lib/scholar-bookmarks';
 import { appVersion, backupLimitBytes, createBackup, parseBackupFile, type BackupManifest, type ImportedBackup } from '@/lib/backup';
 import { DecisionLog } from '@/components/planning/DecisionLog';
-import { collectLibrary, libraryIdentity, libraryPaper, mergeRetainedReferences, retainDeletedProjectReferences, type RetainedReference } from '@/lib/atlas-library';
+import { collectLibrary, libraryIdentity, libraryPaper, mergeRetainedReferences, type RetainedReference } from '@/lib/atlas-library';
 import { download } from '@/lib/storage';
 import { disciplines } from '@/lib/content';
 import { nextTask, roadmap, taskStatus, updateProject } from '@/lib/workflow';
@@ -119,7 +121,7 @@ export default function Atlas() {
     projects, setProjects, retained, setRetained, bookmarks, setBookmarks, active, ready, saveState, setSaveState,
     storageConflict, setStorageConflict, storageOperation, setStorageOperation, recoveryRaw,
     setRecoveryRaw, loadFailed, saveRevision, diskRevision, savedLocalRevision, writeBlocked,
-    selectProject, markDirty, applySync
+    selectProject, markDirty, applySync, mutateProject
   } = useWorkspaceStorage(evidenceEditingRef, setNotice);
   const [postponed, setPostponed] = useState<{ projectId: string; token: string }[]>([]);
   const [searchActivity, setSearchActivity] = useState<{ projectId: string; paperIds: ReadonlySet<string> }>();
@@ -206,6 +208,7 @@ export default function Atlas() {
     else go('overview');
   });
   const {bn,t,prefs,active:personalized}=guided.value;
+  const guidedHome = policy.guided && view==='overview';
   const mission = policy.guided && view==='roadmap' && !!project && !prefs.tools;
   const loadingTool=<p role="status">{bn?'খোলা হচ্ছে…':'Opening…'}</p>;
   const beginner = personalized && prefs.experience!=='research';
@@ -572,19 +575,25 @@ export default function Atlas() {
     },false,paper);
   }
 
-  function removeProject(item: Project) {
+  function projectMenu(item:Project){
+    return <ProjectActions disabled={storageOperation||evidenceEditing||!ready} open={()=>setProjectAction({kind:'menu', project:item})}/>;
+  }
+
+  async function changeProject(action:Parameters<typeof mutateProject>[0]) {
+    const result=await mutateProject(action);
     setProjectAction(undefined);
-    if (writeBlocked.current || storageOperation) {
-      setNotice('Resolve the workspace conflict before deleting a project.');
-      return;
+    if(action.kind==='remove'){
+      forgetMission(action.id);
+      saveDeskSourceFilters(action.id, defaultDeskSourceFilters);
+      if (!result.projects.length) go('overview');
+      setNotice(bn?'প্রকল্প মুছে ফেলা হয়েছে।':'Project deleted.');
+      requestAnimationFrame(()=>main.current?.focus({preventScroll:true}));
+    } else {
+      const before=projects.find(item=>item.id===action.id);
+      const after=result.projects.find(item=>item.id===action.id);
+      if(before && after)keepMissionAfterRename(before,after);
+      setNotice(bn?'প্রকল্পের নাম বদলানো হয়েছে।':'Project renamed.');
     }
-    markDirty();
-    forgetMission(item.id);
-    saveDeskSourceFilters(item.id, defaultDeskSourceFilters);
-    const remaining = projects.filter(record => record.id !== item.id);
-    setRetained(records => retainDeletedProjectReferences(records, item, remaining));
-    setProjects(remaining);
-    if (active === item.id) selectProject(remaining[0]?.id ?? '');
   }
 
   function advance() {
@@ -630,8 +639,8 @@ export default function Atlas() {
     { label: 'Switch workspace mode', run: () => setWorkspaceModeOpen(true) },
   ];
 
-  const projectList = <div className="project-grid">{projects.map(item => <article key={item.id} className="panel journey-project"><h2>{item.title}</h2><p>{item.discipline} · {bn?'সংরক্ষিত তথ্যসূত্র '+item.papers.length.toLocaleString('bn-BD'):item.papers.length+' saved references'}</p>
-    <div className="button-row"><button className="button" onClick={() => { selectProject(item.id); go('roadmap'); }}>{t("Open roadmap")}</button><button className="button secondary" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'export',project:item})}>{t("Export project")}</button><button className="text-button danger" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'remove',project:item})}>{t("Delete project")}</button></div>
+  const projectList = <div className="project-grid">{projects.map(item => <article key={item.id} className="panel journey-project">{policy.guided?<div className="journey-project-heading"><h2>{item.title}</h2>{projectMenu(item)}</div>:<h2>{item.title}</h2>}<p>{item.discipline} · {bn?'সংরক্ষিত তথ্যসূত্র '+item.papers.length.toLocaleString('bn-BD'):item.papers.length+' saved references'}</p>
+    <div className="button-row"><button className="button" onClick={() => { selectProject(item.id); go('roadmap'); }}>{t("Open roadmap")}</button><button className="button secondary" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'export',project:item})}>{t("Export project")}</button>{policy.focus && <button className="text-button danger" aria-haspopup="dialog" onClick={()=>setProjectAction({kind:'remove',project:item})}>{t("Delete project")}</button>}</div>
   </article>)}</div>;
   const recovery = <StorageRecovery revision={diskRevision.current} disabled={saveRevision.current !== savedLocalRevision.current || saveState === 'Saving…' || loadFailed.current || storageConflict} onBusyChange={setStorageOperation} onRestored={workspace => {
     diskRevision.current = workspace.revision;
@@ -671,14 +680,15 @@ export default function Atlas() {
         <button className="nav-item" onClick={()=>go('support')}>{t('Support')}</button>
       </details>}
       <nav className="workspace-utility" aria-label="Workspace utilities"><button className="nav-item" title={t('My projects')} onClick={() => go('projects')}><FolderOpen size={17} aria-hidden="true"/><span className="atlas-rail-label">{t('My projects')}</span></button><button className="nav-item" title={t('Preferences')} onClick={() => go('preferences')}><Settings size={17} aria-hidden="true"/><span className="atlas-rail-label">{t('Preferences')}</span></button><button className="nav-item" title={t('Privacy & data')} onClick={() => go('privacy')}><ClipboardCheck size={17} aria-hidden="true"/><span className="atlas-rail-label">{t('Privacy & data')}</span></button></nav>
-      {project && <div className="journey-active">
+      {guidedHome && project && <div className="clarity-current"><span>{project.title}</span>{projectMenu(project)}</div>}
+      {project && !guidedHome && <div className="journey-active">
         <span className="eyebrow">{t("ACTIVE PROJECT")}</span><strong>{project.title}</strong>
         {next && <button className="text-button" onClick={() => go(next.id)}>Continue project <ArrowRight size={15} /></button>}
         <button className="text-button" onClick={() => go('screen')}><LibraryBig size={15} />Saved literature <span className="nav-count">{project.papers.length}</span></button>
       </div>}
     </aside>
     <div className="main-shell">
-      <header inert={storageOperation} className="topbar journey-topbar">
+      <header inert={storageOperation} className={'topbar journey-topbar'+(guidedHome?' clarity-topbar':'')}>
         <button type="button" className="mobile-wordmark text-button" onClick={() => go('overview')}><LibraryBig size={21} aria-hidden="true" />Research Atlas</button>
         <button type="button" className="mobile-toggle icon-button" onClick={() => setMobile(true)} aria-label="Open navigation" aria-expanded={mobile}><Menu /></button>
         <span className="topbar-spacer" aria-hidden="true" />
@@ -686,7 +696,8 @@ export default function Atlas() {
           {saveState === 'Saved on this device' ? <Check size={15} aria-hidden="true" /> : /^(Saving…|Opening)/.test(saveState) ? <LoaderCircle size={15} aria-hidden="true" /> : <CircleAlert size={17} aria-hidden="true" />}
           {!mission&&<span className="visually-hidden">{t(saveState)}</span>}
         </span>
-        {isPhone && ready && policy.walkthroughs && hasSectionWalkthrough(view) && <MobileToolbarHelp onClick={() => main.current?.querySelector<HTMLButtonElement>('[data-section-walkthrough]')?.click()} />}
+        {guidedHome&&<>{guided.value.languageControl}<HomeHelp go={go} replay={()=>main.current?.querySelector<HTMLButtonElement>('[data-section-walkthrough]')?.click()}/></>}
+        {!guidedHome && isPhone && ready && policy.walkthroughs && hasSectionWalkthrough(view) && <MobileToolbarHelp onClick={() => main.current?.querySelector<HTMLButtonElement>('[data-section-walkthrough]')?.click()} />}
         {isPhone && (evidenceEditing || view === 'writing') && <MobileToolbarMore onClick={() => setMobileSheet('more')} />}
         {supabaseAccounts && <SupabaseAccount {...account} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)} navigate={go}/>}
         {accountsAvailable && !supabaseAccounts && <AccountAccess projects={projects} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)}
@@ -702,10 +713,11 @@ export default function Atlas() {
           <button type="button" className="button secondary small" aria-haspopup="dialog" onClick={() => setWorkspaceModeOpen(true)} data-tour="workspace-mode">
             {workspaceModes.find(option => option.id === (preferences.interfaceMode ?? 'guided'))?.name}<ChevronDown size={14} aria-hidden="true" />
           </button>
-          <button type="button" className="button secondary small" aria-label={t("Open Command Center")} aria-haspopup="dialog" onClick={() => setCommandsOpen(true)}><Command size={16} aria-hidden="true" /></button>
+          {guidedHome?<button id="workspace-create-menu" type="button" className="button secondary small" onClick={()=>setMobileSheet('more')} aria-haspopup="dialog">{t('More')} <ChevronDown size={14}/></button>:
+          <button type="button" className="button secondary small" aria-label={t("Open Command Center")} aria-haspopup="dialog" onClick={() => setCommandsOpen(true)}><Command size={16} aria-hidden="true" /></button>}
         </div>
-        <button id="workspace-create-menu" className="button secondary small desktop-new-project" aria-haspopup="dialog" aria-label="Creation options" onClick={() => setMobileSheet('new')}><Plus size={17} aria-hidden="true" /><ChevronDown size={14} aria-hidden="true" /></button>
-        <button className="button small desktop-new-project" data-tour="new-project" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus size={16} />{t('New project')}</button>
+        {!guidedHome&&<><button id="workspace-create-menu" className="button secondary small desktop-new-project" aria-haspopup="dialog" aria-label="Creation options" onClick={() => setMobileSheet('new')}><Plus size={17} aria-hidden="true" /><ChevronDown size={14} aria-hidden="true" /></button>
+        <button className="button small desktop-new-project" data-tour="new-project" aria-haspopup="dialog" onClick={openNewProject} disabled={!ready}><Plus size={16} />{t('New project')}</button></>}
       </header>
       {isPhone && !mission && view !== 'writing' && !evidenceEditing && !(view === 'primer' && immersiveJourney) &&
         <MobileNavigation active={primaryDestination(view)} navigate={go} openNew={() => setMobileSheet('new')} openMore={() => setMobileSheet('more')} />}
@@ -730,6 +742,11 @@ export default function Atlas() {
         {mobileSheet === 'more' && <AtlasDialog title={t("More")} closeLabel={bn?'বন্ধ করুন':undefined} sheet onClose={() => setMobileSheet(undefined)}>
           <nav className="more-groups" aria-label="More destinations">
             <section aria-labelledby="more-work"><h3 id="more-work">{t("Workspace")}</h3><div className="mobile-sheet-actions">
+            {guidedHome && <>
+              <button className="button secondary" onClick={()=>{setMobileSheet(undefined);requestAnimationFrame(openNewProject)}} disabled={!ready}><Plus size={18}/>{t('New project')}</button>
+              <button className="button secondary" onClick={()=>setMobileSheet('new')}>{bn?'কী তৈরি করবেন':'Creation options'}</button>
+              <button className="button secondary" onClick={()=>{setMobileSheet(undefined);guided.value.edit()}}>{prefs.status==='paused'?(bn?'সেটআপ শেষ করুন':'Resume setup'):(bn?'নিজের মতো সাজান':'Personalize')}</button>
+            </>}
             {navigation.filter(item => !['overview', 'paper-search', 'library'].includes(item.id)).map(item =>
               <button key={item.id} className="button secondary" onClick={() => navigatePrimary(item.id)}><item.icon size={19} aria-hidden="true" />{t(item.title)}</button>)}
             <button className="button secondary" onClick={() => go('projects')}>{t('My projects')}</button>
@@ -779,7 +796,10 @@ export default function Atlas() {
           <button type="button" className="text-button" onClick={() => openLibraryCategory(bookmarkNotice.kind === 'researcher' ? 'researchers' : 'institutions')}>{bn ? 'লাইব্রেরি দেখুন' : 'View Library'}</button>
           <button type="button" className="icon-button" onClick={() => setBookmarkNotice(undefined)} aria-label={t("Dismiss notice")}><X size={16} /></button>
         </div>}
-        {notice && <div className="notice" role="status">{t(personalized && (notice==='Paper saved to your Library.' || notice==='Paper saved to your project library and evidence matrix.') && saveState!=='Saved on this device' ? saveState : notice)}<button className="icon-button" onClick={() => setNotice('')} aria-label={t("Dismiss notice")}><X size={16} /></button></div>}
+        {notice && <div className="notice" role="status"><span>{t(personalized && (notice==='Paper saved to your Library.' || notice==='Paper saved to your project library and evidence matrix.') && saveState!=='Saved on this device' ? saveState : notice)}</span>{['Project deleted.','প্রকল্প মুছে ফেলা হয়েছে।'].includes(notice)&&<button className="text-button" onClick={()=>{go('projects');requestAnimationFrame(()=>{
+          const details=main.current?.querySelector<HTMLDetailsElement>('details.project-recovery');
+          if(details){details.open=true;details.querySelector('summary')?.focus();details.scrollIntoView({block:'start'})}
+        })}}>{bn?'পুনরুদ্ধারের কপি দেখুন':'View recovery snapshots'}</button>}<button className="icon-button"  onClick={() => setNotice('')} aria-label={t("Dismiss notice")}><X size={16} /></button></div>}
         {!scholarRoute && (policy.guided || view === 'preferences') && ready && !storageOperation && !storageConflict && !recoveryRaw && <WorkspaceOrientation key={'orientation:' + tutorialEpoch + ':' + preferences.interfaceMode} view={view} guided={policy.guided} automaticTours={preferences.autoTours !== false} activationRequested={guidedActivationRequested} openMenu={setMobile} startJourney={startGuidedResearch} shapeIdea={openIdeaLab} papers={openDiscover} onSettled={() => setWelcomeSettled(true)} />}
         {view === 'overview' && !accountOpen && <InstallRecommendation enabled={ready && welcomeSettled && !storageOperation && !storageConflict && !recoveryRaw} />}
         {pendingJourneyExit && <AtlasDialog title={t("Leave this draft?")} description={t("Atlas could not save your latest journey decisions in this browser.")} onClose={() => setPendingJourneyExit(undefined)}>
@@ -791,8 +811,11 @@ export default function Atlas() {
           <p>{t("Reloading opens the most recently saved projects. Download a backup first to keep any edits visible only in this tab.")}</p>
           <div className="button-row"><button data-initial-focus className="button secondary" onClick={()=>setReviewReload(false)}>{t("Keep this tab open")}</button><button className="button secondary" onClick={backup}>{t("Download a backup")}</button><button className="button" onClick={()=>window.location.reload()}>{t("Reload saved projects")}</button></div>
         </AtlasDialog>}
-        {projectAction && <AtlasDialog title={projectAction.kind==='remove' ? (bn?'প্রকল্প মুছবেন?':'Delete project?') : t('Export project')} onClose={()=>setProjectAction(undefined)}>
-          <h3>{projectAction.project.title}</h3>{projectAction.kind==='remove' ? <><p>{t("The project and its notes are removed from the active workspace. Its references stay searchable in the Library. Earlier snapshots and backups may still contain copies of the project.")}</p><div className="button-row"><button data-initial-focus className="button secondary" onClick={()=>setProjectAction(undefined)}>{t("Keep project")}</button><button className="button danger" onClick={()=>removeProject(projectAction.project)}>{t("Delete project")}</button></div></> : <><p>{bn?'পরে আবার খোলার জন্য প্রকল্পের কপি নামান। পরিকল্পনা বা প্রমাণের তালিকাও আলাদাভাবে নামাতে পারেন।':'Download a restorable copy of this project, or export its planning document or evidence table.'}</p><div className="button-row"><button className="button" onClick={() => exportProjectBackup(projectAction.project)}>{t("Download project backup")}</button><button className="button secondary" onClick={()=>download('research-protocol.md',protocolMarkdown(projectAction.project),'text/markdown')}>{t("Export protocol")}</button><button className="button secondary" onClick={()=>download('evidence-matrix.csv',matrixCsv(projectAction.project),'text/csv')}>{t("Export evidence")}</button></div></>}
+        {projectAction && projectAction.kind!=='export' && <ProjectActionDialog project={projectAction.project}
+          confirmDelete={projectAction.kind==='remove'} close={()=>setProjectAction(undefined)} apply={changeProject}
+          open={()=>{selectProject(projectAction.project.id);go('roadmap')}}/>}
+        {projectAction?.kind==='export' && <AtlasDialog title={t('Export project')} onClose={()=>setProjectAction(undefined)}>
+          <h3>{projectAction.project.title}</h3><p>{bn?'পরে আবার খোলার জন্য প্রকল্পের কপি নামান। পরিকল্পনা বা প্রমাণের তালিকাও আলাদাভাবে নামাতে পারেন।':'Download a restorable copy of this project, or export its planning document or evidence table.'}</p><div className="button-row"><button className="button" onClick={() => exportProjectBackup(projectAction.project)}>{t("Download project backup")}</button><button className="button secondary" onClick={()=>download('research-protocol.md',protocolMarkdown(projectAction.project),'text/markdown')}>{t("Export protocol")}</button><button className="button secondary" onClick={()=>download('evidence-matrix.csv',matrixCsv(projectAction.project),'text/csv')}>{t("Export evidence")}</button></div>
         </AtlasDialog>}
         <div className="stage-frame" key={view} inert={storageOperation}>
 
@@ -801,8 +824,9 @@ export default function Atlas() {
         {view === 'overview' && policy.guided && <><AtlasHome project={project} ready={ready} hasDraft={hasJourneyDraft()}
           ideaDraft={idea?.topic.trim() || idea?.subject} animateRecommendation={preferences.autoTours !== false}
           onJourney={startGuidedResearch} onCreate={openIdeaLab} onSearch={openDiscover}
-          onResearch={personalized ? resumeResearch : () => go('roadmap')} onWriting={openWriting} />
-          {ready && <><StudyHelp view="overview"/><div className="refined-home-help"><SectionWalkthrough key={'home-help:' + tutorialEpoch} view={view} automatic={false} compact externalTrigger={isPhone} /></div></>}
+          onLearn={()=>go('guide')} actions={project&&projectMenu(project)}
+          onResearch={resumeResearch} onWriting={openWriting} />
+          {ready && <SectionWalkthrough key={'home-help:' + tutorialEpoch} view={view} automatic={false} compact externalTrigger />}
         </>}
         {view === 'overview' && ideaOpen && <IdeaLab draft={idea ?? freshIdea()} suggestedSubject={focus.disciplines.length === 1 ? focus.disciplines[0] : undefined}
             existingJourney={hasJourneyDraft()} change={changeIdea} close={() => {setSeedPaper(undefined);setResumeImport(false);setIdeaOpen(false);}}
@@ -920,6 +944,11 @@ export default function Atlas() {
           setMissionPhrase(phrase);
         }} update={update}
           saved={saveState==='Saved on this device' && !storageConflict && !recoveryRaw && !storageOperation}
+          saveState={saveState} conflict={storageConflict || !!recoveryRaw} onReview={()=>setReviewReload(true)} onRetry={()=>{
+            if (!writeBlocked.current && !loadFailed.current && saveRevision.current !== savedLocalRevision.current) {
+              setSaveState('Saving…'); setProjects(current=>[...current]);
+            }
+          }}
           tools={()=>guided.value.change({tools:true})} exit={()=>go('overview')}
           rewards={preferences.questRewards!==false} celebrate={preferences.questCelebrations!==false} /></Suspense>}
         {!mission && view === 'roadmap' && project && context && <>
@@ -995,7 +1024,7 @@ export default function Atlas() {
 
         {view === 'projects' && <>
           <div className="page-heading"><div><span className="eyebrow">{t("TRACK YOUR WORK")}</span><h1>{t('My projects')}</h1><p>{t("Open a project, review progress, and download a backup.")}</p></div></div>
-          {isPhone && projectList}
+          {(policy.guided || isPhone) && projectList}
           <details className="panel project-backup" open={!isPhone || backupOpen} onToggle={event => { if (isPhone) setBackupOpen(event.currentTarget.open); }}>
             <summary>{t("Back up and restore")}</summary><h2 className="desktop-backup-title">{t("Back up and restore")}</h2><p>{t("Download a backup and keep a copy somewhere you can access if this device is lost. On another device, import the file and compare the project and source counts before relying on the restored copy.")}</p><BackupStatus date={backupDate} /><BackupFileCheckStatus />
             <div className="button-row"><button className="button" onClick={backup} disabled={!ready}><ArrowDownToLine size={17} />{t("Download backup")}</button><label className="button secondary upload">{t("Import backup")}<input type="file" disabled={!ready} accept=".json,application/json" onChange={async event => {
@@ -1020,11 +1049,11 @@ export default function Atlas() {
               <div className="button-row"><button className="button" onClick={importBackup} disabled={bookmarksDisabled || (!imported.length && !importedReferences.length && !importedBookmarks.length)}>{t("Import as new copies")}</button><button className="button secondary" onClick={clearBackupPreview}>{t("Cancel")}</button></div></AtlasDialog>}
           </details>
           {project && <ReferenceExchange key={project.id} project={project} onImport={papers => update({ papers })} />}
-          {!isPhone && projectList}
+          {!policy.guided && !isPhone && projectList}
         </>}
         </div>
         {view === 'projects' && <details open={!isPhone || undefined} className="project-recovery"><summary>{t("Local recovery snapshots")}</summary>{recovery}</details>}
-        <footer inert={storageOperation} className={'public-footer' + (view === 'overview' ? ' refined-home-footer' : '')} aria-label="Research Atlas information"><a href="#privacy" onClick={event => { event.preventDefault(); go('privacy'); }}>{t('Privacy & data')}</a><a href="#terms" onClick={event => { event.preventDefault(); go('terms'); }}>{t('Terms')}</a><a href="#support" onClick={event => { event.preventDefault(); go('support'); }}>{t('Support')}</a></footer>
+        {!guidedHome && <footer inert={storageOperation} className={'public-footer' + (view === 'overview' ? ' refined-home-footer' : '')} aria-label="Research Atlas information"><a href="#privacy" onClick={event => { event.preventDefault(); go('privacy'); }}>{t('Privacy & data')}</a><a href="#terms" onClick={event => { event.preventDefault(); go('terms'); }}>{t('Terms')}</a><a href="#support" onClick={event => { event.preventDefault(); go('support'); }}>{t('Support')}</a></footer>}
       </main>
     </div>
 

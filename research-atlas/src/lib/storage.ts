@@ -1,6 +1,6 @@
 import { readReaderPageNotes, reviseReaderPageNote, type ReaderNoteEdit, type ReaderPageNote } from './reader-notes';
 import { scholarBookmarksSchema, type ScholarBookmark } from './scholar-bookmarks';
-import { retainedReferencesSchema, type RetainedReference } from './atlas-library';
+import { retainDeletedProjectReferences, retainedReferencesSchema, type RetainedReference } from './atlas-library';
 import { backupSchema, projectSchema, type Project } from './model';
 export const snapshotLimit = 8;
 export const snapshotBudgetBytes = 10_000_000;
@@ -110,8 +110,34 @@ export function appendSnapshot(snapshots: WorkspaceSnapshot[], snapshot: Workspa
   if (requireRetention && !next.some(item => item.id === snapshot.id)) throw Error('The current workspace exceeds the local snapshot budget. Download a portable backup before reducing its size or restoring through import. Nothing was replaced.');
   return next;
 }
-type Mutation = { projects?: Project[]; retained?: RetainedReference[]; bookmarks?: ScholarBookmark[]; expectedRevision: number; snapshotOnly?: boolean; restoreId?: string; clearSnapshots?: boolean };
-async function writeWorkspace({ projects, retained, bookmarks, expectedRevision, snapshotOnly, restoreId, clearSnapshots }: Mutation): Promise<WorkspaceState> {
+export type ProjectMutation = { kind: 'remove'; id: string } | { kind: 'rename'; id: string; title: string };
+
+export function activeProjectId(projects: Project[], remembered: string | null) {
+  return projects.find(item => item.id === remembered)?.id ?? projects[0]?.id ?? '';
+}
+
+// Only derive the edit from the workspace read inside the revision-checked transaction.
+export function prepareProjectMutation(current: WorkspaceState, action: ProjectMutation, snapshots: WorkspaceSnapshot[]) {
+  if (current.recovery) throw new WorkspaceRecoveryRequiredError();
+  const target = current.projects.find(item => item.id === action.id);
+  if (!target) throw Error('This project is no longer available. Refresh the workspace and try again.');
+  if (action.kind === 'rename') {
+    const title = action.title.trim();
+    if (!title || title.length > 200) throw Error('Enter a project title of 1 to 200 characters.');
+    const projects = title === target.title ? current.projects : current.projects.map(item =>
+      item === target ? { ...item, title, updatedAt: new Date().toISOString() } : item);
+    return { projects, retained: current.retained };
+  }
+  if (action.kind !== 'remove') throw Error('Unknown project action. Nothing was changed.');
+  // Always capture the exact pre-delete revision, even within the automatic snapshot interval.
+  const requiredSnapshots = appendSnapshot(snapshots, snapshotOf(current, 'manual'), true);
+  const projects = current.projects.filter(item => item.id !== target.id);
+  const retained = retainDeletedProjectReferences(current.retained ?? [], target, projects);
+  return { projects, retained, requiredSnapshots };
+}
+
+type Mutation = { projects?: Project[]; retained?: RetainedReference[]; bookmarks?: ScholarBookmark[]; expectedRevision: number; snapshotOnly?: boolean; restoreId?: string; clearSnapshots?: boolean; projectAction?: ProjectMutation };
+async function writeWorkspace({ projects, retained, bookmarks, expectedRevision, snapshotOnly, restoreId, clearSnapshots, projectAction }: Mutation): Promise<WorkspaceState> {
   const validated = projects === undefined ? undefined : backupSchema.parse({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects }).projects;
   const validatedReferences = retained === undefined ? undefined : retainedReferencesSchema.parse(retained);
   const validatedBookmarks = bookmarks === undefined ? undefined : scholarBookmarksSchema.parse(bookmarks);
@@ -130,17 +156,19 @@ async function writeWorkspace({ projects, retained, bookmarks, expectedRevision,
         const snapshots = readSnapshots(snapshotsRequest.result), restored = restoreId ? snapshots.find(item => item.id === restoreId) : undefined;
         if (restoreId && !restored) throw Error('That snapshot is no longer available. Refresh the snapshot list.');
         if (current.recovery && !restoreId && !snapshotOnly) throw new WorkspaceRecoveryRequiredError();
-        const nextProjects = restored?.projects ?? validated ?? current.projects;
-        const nextRetained = restored ? (restored.retained ?? []) : (validatedReferences ?? current.retained ?? []);
+        const mutation = projectAction && prepareProjectMutation(current, projectAction, snapshots);
+        const nextProjects = mutation?.projects ?? restored?.projects ?? validated ?? current.projects;
+        const nextRetained = restored ? (restored.retained ?? []) : (mutation?.retained ?? validatedReferences ?? current.retained ?? []);
         const nextBookmarks = restored ? (restored.bookmarks ?? []) : (validatedBookmarks ?? current.bookmarks ?? []);
         if (snapshotOnly) {
           const snapshot = snapshotOf(current, 'manual'), next = appendSnapshot(snapshots, snapshot, true);
           store.put(next, 'snapshots'); result = { revision: current.revision, projects: current.projects }; return;
         }
-        if (!restoreId && JSON.stringify(current.projects) === JSON.stringify(nextProjects) && JSON.stringify(current.retained ?? []) === JSON.stringify(nextRetained) && JSON.stringify(current.bookmarks ?? []) === JSON.stringify(nextBookmarks)) { result = { revision: current.revision, projects: current.projects }; return; }
+        if (!restoreId && JSON.stringify(current.projects) === JSON.stringify(nextProjects) && JSON.stringify(current.retained ?? []) === JSON.stringify(nextRetained) && JSON.stringify(current.bookmarks ?? []) === JSON.stringify(nextBookmarks)) { result = current; return; }
         const last = snapshots.at(-1);
         const shouldSnapshot = !!restoreId || ((current.projects.length > 0 || current.retained?.length || current.bookmarks?.length) && (!last || Date.now() - Date.parse(last.createdAt) >= snapshotInterval));
-        if (shouldSnapshot) store.put(appendSnapshot(snapshots, snapshotOf(current, restoreId ? 'before-restore' : 'automatic'), !!restoreId), 'snapshots');
+        if (mutation?.requiredSnapshots) store.put(mutation.requiredSnapshots, 'snapshots');
+        else if (shouldSnapshot) store.put(appendSnapshot(snapshots, snapshotOf(current, restoreId ? 'before-restore' : 'automatic'), !!restoreId), 'snapshots');
         if (current.revision >= Number.MAX_SAFE_INTEGER) throw Error('The workspace revision limit was reached. Export a portable backup before continuing.');
         const revision = current.revision + 1;
         const hasWritingMaterials = nextProjects.some(project => project.writingStudio?.setup?.materials || project.writingStudio?.journeyDraft?.setup.materials);
@@ -155,6 +183,9 @@ async function writeWorkspace({ projects, retained, bookmarks, expectedRevision,
     tx.oncomplete = () => { db.close(); if (changed) notifyWorkspace(result.revision); resolve(result); };
     tx.onabort = () => { db.close(); reject(failure ?? tx.error ?? Error('Local save failed. Keep this tab open and download a recovery backup.')); };
   });
+}
+export function commitProjectMutation(projectAction: ProjectMutation, expectedRevision: number) {
+  return writeWorkspace({ projectAction, expectedRevision });
 }
 export async function saveWorkspace(projects: Project[], expectedRevision: number, retained?: RetainedReference[], bookmarks?: ScholarBookmark[]): Promise<number> { return (await writeWorkspace({ projects, retained, bookmarks, expectedRevision })).revision; }
 export async function saveProjects(projects: Project[]) { const current = await loadWorkspace(); await saveWorkspace(projects, current.revision); }

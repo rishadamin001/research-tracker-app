@@ -89,7 +89,7 @@ export function useAtlasNavigation() {
   const [mobile, setMobile] = useState(false);
   const isPhone = useMobileViewport();
   const [mobileSheet, setMobileSheet] = useState<'new' | 'more'>();
-  const [projectAction, setProjectAction] = useState<{ kind: 'remove' | 'export'; project: Project }>();
+  const [projectAction, setProjectAction] = useState<{ kind: 'remove' | 'menu' | 'export'; project: Project }>();
   const main = useRef<HTMLElement>(null);
   const routeScroll = useRef(new Map<number, number>());
   useEffect(() => {

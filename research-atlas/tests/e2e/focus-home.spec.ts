@@ -1,3 +1,4 @@
+import { homeAction } from '../mobile-controls';
 import { test, expect } from '@playwright/test';
 import { setWorkspaceMode } from './workspace-mode';
 
@@ -18,8 +19,9 @@ test('Focus profile, active projects and catalogue share one workspace', async (
     await expect(home).toBeVisible();
   };
   await page.goto('./#overview');
-  await expect(page.locator('.refined-starts button')).toHaveCount(3);
-  await expect(page.getByRole('heading',{name:'Start your research'})).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Ready to start?' })).toBeVisible();
+  await expect(homeAction(page)).toHaveAccessibleName(/Start guided research/);
+  await expect(page.getByRole('button', { name: 'Other ways to start' })).toHaveAttribute('aria-expanded', 'false');
   await capture('guided');
   await setWorkspaceMode(page,'expert',false);
   await expect(dialog).toBeVisible();
@@ -86,7 +88,9 @@ test('Focus profile, active projects and catalogue share one workspace', async (
   await expect(home.locator('.fs-event').first()).toBeVisible();
   await capture('dark');
   await setWorkspaceMode(page,'guided');
-  await expect(page.locator('.refined-starts button')).toHaveCount(3);
+  await expect(page.getByRole('heading', { level: 1, name: 'Continue your research' })).toBeVisible();
+  await expect(homeAction(page)).toContainText('Synthetic study · Computer vision');
+  await expect(page.getByRole('button', { name: 'Explore other tools' })).toHaveAttribute('aria-expanded', 'false');
   await setWorkspaceMode(page,'expert',false);
   await expect(dialog).toHaveCount(0);
   await expect(home.getByText('Resume manuscript')).toBeVisible();

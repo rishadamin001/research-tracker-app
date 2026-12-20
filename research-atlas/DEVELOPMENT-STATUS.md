@@ -1,5 +1,11 @@
 # Research Atlas development status
 
+## Guided clarity · 0.50.0 candidate
+
+- Branch `codex/guided-clarity` based on main 2e3ca3b. Last verified public build 0.49.0 at a1f38750fca3f7c3125bb1d6f751b5734dccf942.
+- Implemented compact bilingual Home, help and More, direct mission exercises, project actions and transactional deletion. The 18 focused desktop and mobile mission and project cases passed. See [scope and recovery](docs/FOCUS-TOOLBAR-AND-GUIDED-CLEANUP.md).
+- Next, finish the Home checks, require the full GitHub and provider gates, deploy and verify the public build. Then begin the separate Focus Toolbar and Reference Manager release, followed by Research Budget.
+
 ## Adaptive Learning 2.0 · 0.49.0
 
 - [PR #73](https://github.com/rishadamin001/research-tracker-app/pull/73) combined the beginner paths and offline route changes into one build. [Pages](https://github.com/rishadamin001/research-tracker-app/actions/runs/50649295576) deployed a1f38750fca3f7c3125bb1d6f751b5734dccf942. Verified both public build tags and fresh desktop and mobile sessions.

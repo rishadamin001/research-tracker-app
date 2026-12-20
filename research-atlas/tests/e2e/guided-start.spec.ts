@@ -1,3 +1,4 @@
+import { chooseHomeMenuItem } from '../mobile-controls';
 import {test,expect,type Page} from '@playwright/test';
 import {setWorkspaceMode} from './workspace-mode';
 
@@ -34,7 +35,7 @@ test('an optional study profile resumes in the right language without affecting 
   await next();await capture(p,'area');await btn('Computer Science').click();await next();
   await p.getByLabel('Search or enter a subject').fill('Information Systems');
   await btn('Finish later').click();await p.reload();
-  await btn('Resume setup').click();await expect(p.getByLabel('Search or enter a subject')).toHaveValue('Information Systems');
+  await chooseHomeMenuItem(p, 'Resume setup');await expect(p.getByLabel('Search or enter a subject')).toHaveValue('Information Systems');
   await next();await capture(p,'experience');await btn('This is my first time.').click();await next();
   await btn('Just explore').click();await capture(p,'personalized-home');
   await btn(/^Change language/).click();await btn(/^বাংলা ·/).click();

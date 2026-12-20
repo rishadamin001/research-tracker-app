@@ -5,6 +5,7 @@ type Approach = 'qualitative'|'quantitative'|'mixed'|'review'|'computational'|'e
 type Example = {
   id:string; discipline:Pair; match:RegExp; applicableResearchTypes:Approach[];
   topic:Pair; focus:Pair; question:Pair; method:Pair; keywords:string;
+  location?:{who:Pair;where:Pair};
 };
 function example(value:Example) {
   return {...value, conceptId:'question', practiceLabel:['Practice example','অনুশীলনের উদাহরণ'] as Pair};
@@ -110,6 +111,7 @@ export const examples = [
     id:'business',discipline:['Business and management','ব্যবসা ও ব্যবস্থাপনা'], match:/business|management|entrepreneur|marketing|supply chain|ব্যবসা|ব্যবস্থাপনা|বিপণন/i,applicableResearchTypes:['qualitative','mixed'],
     topic:['Digital inventory tools','পণ্যের হিসাব রাখার ডিজিটাল টুল'],
     focus:['small retailers in Dhaka','ঢাকার ছোট দোকানের মালিকেরা'],
+    location:{who:['small retailers','ছোট দোকানের মালিকেরা'],where:['Dhaka','ঢাকা']},
     question:['How do small retailers in Dhaka decide whether to use digital inventory tools?','ঢাকার ছোট দোকানের মালিকেরা পণ্যের হিসাব রাখতে ডিজিটাল টুল ব্যবহার করবেন কি না কীভাবে ঠিক করেন?'],
     method:['Ask willing shop owners how they made the decision. Compare the reasons they give.','আগ্রহী দোকানমালিকদের কাছে সিদ্ধান্তের কারণ জানতে চান। তাঁদের দেওয়া কারণগুলো মিলিয়ে দেখুন।'],
     keywords:'small retailers inventory technology adoption',

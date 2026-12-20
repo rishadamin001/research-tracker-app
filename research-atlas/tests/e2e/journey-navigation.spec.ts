@@ -1,5 +1,5 @@
+import { homeAction, isMobileLayout, journeyOptions, navigateWorkspace, openProjectDialog, startJourney } from '../mobile-controls';
 import { expect, test } from '@playwright/test';
-import { journeyOptions, isMobileLayout, navigateWorkspace } from '../mobile-controls';
 
 test('Journey follows workspace navigation, resumes the same stage and can leave immersive mode', async ({ page }) => {
   await page.goto('/#overview');
@@ -22,12 +22,12 @@ test('Journey follows workspace navigation, resumes the same stage and can leave
   await custom.fill('Learning interfaces');
   await custom.blur();
   await navigateWorkspace(page, 'Home');
-  await expect(page.getByRole('heading', { name: 'Start your research' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Continue your research' })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'What would you like to look at more closely?' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove custom answer Learning interfaces', exact: true })).toBeVisible();
   await page.goForward();
-  await expect(page.getByRole('button', { name: /Continue Research/ })).toContainText('Navigation fixture');
+  await expect(homeAction(page)).toContainText('Navigation fixture');
   await page.goBack();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'What would you like to look at more closely?' })).toBeVisible();
@@ -59,7 +59,7 @@ test('a failed Journey save guards the sidebar and Back until the user confirms'
   await page.goBack();
   await warning.getByRole('button', { name: 'Leave journey' }).click();
   await expect(page).toHaveURL(/#overview$/);
-  await expect(page.getByRole('heading', { name: 'Start your research' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ready to start?' })).toBeVisible();
 });
 
 test('Publish offers a practical choice and opens the existing tool at a shareable route', async ({ page }) => {
@@ -83,5 +83,3 @@ test('Publish offers a practical choice and opens the existing tool at a shareab
   await query.fill('Campus study spaces');
   await expect(query).toHaveValue('Campus study spaces');
 });
-import { openProjectDialog } from '../mobile-controls';
-import { startJourney } from '../mobile-controls';

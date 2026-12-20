@@ -1,3 +1,4 @@
+import { deleteProjectFromList, expectMissionProject, showBackups } from '../mobile-controls';
 import { openResearchTools } from './research-tools';
 import { setWorkspaceMode } from './workspace-mode';
 import { expect, test, type Page } from '@playwright/test';
@@ -128,8 +129,7 @@ test('deleting a project removes its saved source filters', async ({ page }) => 
   await loadProject(page);
   await page.getByLabel('Find in saved literature', { exact: true }).fill('Commuter evidence 2');
   await page.goto('/#projects');
-  await page.getByRole('button', { name: 'Delete project', exact: true }).click();
-  await page.getByRole('dialog').getByRole('button',{name:'Delete project',exact:true}).click();
+  await deleteProjectFromList(page, 'Traceable source journey (imported)');
   await expect(page.getByRole('heading', { name: 'Traceable source journey (imported)', exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('research-atlas-evidence-filters-v1'))).toBeNull();
 });
@@ -151,6 +151,5 @@ test('an unfinished evidence claim blocks navigation until it is saved or cancel
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(merge).toBeEnabled();
   await page.goto('/#roadmap');
-  await expect(page.getByRole('heading', { name: 'Traceable source journey (imported)', exact: true })).toBeVisible();
+  await expectMissionProject(page, 'Traceable source journey (imported)');
 });
-import { showBackups } from '../mobile-controls';

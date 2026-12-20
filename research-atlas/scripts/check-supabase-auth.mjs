@@ -57,7 +57,14 @@ try {
   await page.goto('http://127.0.0.1:4173/#overview');
   const homeCards = page.getByRole('region',{name:'Choose a starting point'}).getByRole('button');
   await homeCards.first().waitFor();
-  assert.equal(await homeCards.count(),3);
+  assert.equal(await homeCards.count(),1);
+  await page.getByRole('button',{name:'Start guided research',exact:false}).waitFor();
+  const options=page.getByRole('button',{name:'Other ways to start'});
+  assert.equal(await options.getAttribute('aria-expanded'),'false');
+  await options.click();
+  for(const name of [/I have an idea/,/Find papers/,/Start writing in Manuscript Studio/])
+    await page.locator('#home-options').getByRole('button',{name}).waitFor();
+  await options.click();
   await page.getByRole('button',{name:'Your account',exact:true}).click();
   const menu = page.locator('.atlas-account-dropdown');
   await menu.waitFor();

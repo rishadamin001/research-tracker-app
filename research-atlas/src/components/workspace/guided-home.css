@@ -1,0 +1,58 @@
+.journey-shell .clarity-home {
+  max-inline-size: 45rem; margin: clamp(.5rem, 5vh, 4rem) auto 1.5rem;
+  display:grid; gap:1rem; container: start / inline-size;
+}
+.journey-shell .clarity-home h1 { font-size:clamp(1.55rem, 2vw, 1.95rem); line-height:1.22; margin:0; text-wrap:balance }
+.clarity-start { position:relative; min-inline-size:0 }
+.journey-shell .clarity-home .refined-feature {
+  inline-size:100%; grid-template-columns:minmax(0, 1fr) minmax(5rem,26%);
+  margin:0; text-align:start; padding:clamp(1.25rem,5cqi,2.4rem); gap:1rem;
+  background:linear-gradient(114deg,var(--learn-navy,#153947) 52%,color-mix(in srgb,var(--learn-accent,#14665f) 65%,#122f46));
+  min-block-size:0; line-height:1.5; font-size:1.0625rem;
+}
+.clarity-start .refined-feature strong {font-size:clamp(1.18rem, 4cqi, 1.5rem);line-height:1.28;letter-spacing:-.02em}
+.clarity-start .refined-feature-action{min-block-size:2.8rem; font-size:.95rem; margin-block-start:.35rem}
+.clarity-subject {font-size:.925rem; overflow-wrap:anywhere }
+.clarity-subject:empty {display:none}
+.clarity-start .project-actions {position:absolute;inset-block-start:.55rem;inset-inline-end:.55rem; color:white;background:#ffffff19}
+.clarity-start:has(.project-actions) .refined-art {margin-block-start:1.5rem}
+.journey-shell .project-actions, .journey-shell .clarity-help {min-inline-size:44px;min-block-size:44px}
+.clarity-toggle {min-block-size:44px; justify-self:start; text-align:start}
+.clarity-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
+.clarity-options {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:.75rem; margin-block-end:.8rem}
+.clarity-options button {text-align:start; min-inline-size:0; overflow-wrap:anywhere}
+.project-actions-list {display:grid;gap:.6rem}
+.project-actions-list button {min-height:44px; justify-content:start; text-align:start}
+.journey-project-heading {display:flex; align-items:start; justify-content:space-between; gap: .5rem}
+.journey-project-heading h2 {min-width:0;overflow-wrap:anywhere}
+.project-action-title {overflow-wrap:anywhere}
+.journey-shell .clarity-help {display:inline-flex; gap:.35rem;align-items:center}
+.journey-shell .clarity-topbar .guided-language {margin:0}
+@container start (max-width: 30rem) {
+  .journey-shell .clarity-home .refined-feature {gap:.55rem;grid-template-columns:minmax(0,1fr) 23%}
+  .journey-shell .clarity-home .refined-feature-action{font-size:.9rem}
+}
+@container start (max-width: 20rem) {
+  .journey-shell .clarity-home .refined-feature {grid-template-columns:minmax(0,1fr)}
+  .clarity-start .refined-art {display:none}
+  .clarity-start:has(.project-actions) .refined-feature-copy strong {padding-inline-end:2.25rem}
+}
+@media (max-width:760px) {
+  .journey-shell .clarity-home {margin-block-start:.25rem;gap:.75rem}
+  .clarity-topbar .clarity-help span, .clarity-topbar .guided-language span {display:none}
+  .journey-shell .clarity-topbar .guided-language {min-height:44px;min-width:44px;padding:.35rem}
+  .journey-shell .clarity-topbar .mobile-wordmark {min-inline-size:0;flex-shrink:1}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .clarity-toggle svg {transition:transform .16s ease}
+}
+.clarity-current { display:flex; align-items:center; gap:.3rem; padding:.65rem; margin-block-start:1rem; border-block-start:1px solid #ffffff29 }
+.clarity-current span { min-inline-size:0; flex:1; font-size:.9rem; color:inherit; overflow-wrap:anywhere }
+.clarity-current .project-actions { color:inherit;flex:none }
+@media (max-width:960px) { .journey-sidebar .clarity-current {display:none} }
+.journey-shell .clarity-home .refined-feature .refined-feature-action {
+  background:var(--learn-bright,#a9dfcf); color:#10252d; min-block-size:44px;
+}
+.journey-shell .clarity-home .refined-feature strong {font-size:clamp(1.2rem,4.3cqi,1.64rem);line-height:1.28}
+.journey-shell .clarity-home .refined-feature-copy {overflow-wrap:anywhere}
+@media (max-width:365px) { .journey-shell .clarity-topbar .mobile-wordmark {font-size:0;gap:0;min-inline-size:36px} }

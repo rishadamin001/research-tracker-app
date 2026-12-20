@@ -37,7 +37,7 @@ const goals = [
 const appearance = [
   ['light',Sun,'Light','হালকা'],['dark',Moon,'Dark','গাঢ়'],['system',Monitor,'Match my device','ডিভাইস অনুযায়ী'],
 ] as const;
-const palettes = [
+export const palettes = [
   ['teal','Atlas Teal','অ্যাটলাস টিল'],['blue','Ocean Blue','সমুদ্র নীল'],['forest','Forest Green','বন সবুজ'],['purple','Soft Purple','হালকা বেগুনি'],
 ] as const;
 const experience = [
