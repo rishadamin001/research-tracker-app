@@ -1,7 +1,7 @@
 import type { LibraryCategory } from '@/lib/scholar-bookmarks';
 import { useEffect, useRef, useState } from 'react';
 import { useMobileViewport } from './mobileViewport';
-import { FilePenLine, Quote } from 'lucide-react';
+import { FilePenLine, Quote, Wrench } from 'lucide-react';
 
 import { BookOpen, CalendarDays, Compass, LibraryBig, Map as MapIcon, Search } from 'lucide-react';
 import { type Project, type Stage } from '@/lib/model';
@@ -9,7 +9,7 @@ import { roadmap } from '@/lib/workflow';
 
 import { publishToolFromHash, type PublishTool } from '@/components/publishing/publish-tools';
 
-export type View = 'overview' | 'primer' | 'explore' | 'guide' | 'conferences' | 'paper-search' | 'roadmap' | 'projects' | 'preferences' | 'privacy' | 'terms' | 'support' | 'library' | 'publish-hub' | 'history' | 'notebook' | 'account-profile' | Stage;
+export type View = 'toolbar' | 'references' | 'overview' | 'primer' | 'explore' | 'guide' | 'conferences' | 'paper-search' | 'roadmap' | 'projects' | 'preferences' | 'privacy' | 'terms' | 'support' | 'library' | 'publish-hub' | 'history' | 'notebook' | 'account-profile' | Stage;
 export type ScholarRoute = { institution?: string; author?: string; task?: 'publications' | 'topic' };
 
 function libraryCategoryFromHash(): LibraryCategory {
@@ -42,11 +42,12 @@ export const professionalNav = [
   { id: 'writing', title: 'Manuscript Studio', icon: FilePenLine },
   { id: 'extract', title: 'Evidence', icon: Quote },
   mainNav[6],
+  { id:'toolbar', title:'Toolbar', icon:Wrench },
 ] as const;
 
 function currentView(): View {
   const page = window.location.hash.slice(1).split('?')[0];
-  if (roadmap.some(task => task.id === page) || mainNav.some(tab => tab.id === page) || ['primer', 'terms', 'support', 'projects', 'preferences', 'privacy', 'explore', 'conferences', 'history', 'notebook', 'account-profile'].includes(page)) return page as View;
+  if (roadmap.some(task => task.id === page) || mainNav.some(tab => tab.id === page) || ['toolbar', 'references', 'primer', 'terms', 'support', 'projects', 'preferences', 'privacy', 'explore', 'conferences', 'history', 'notebook', 'account-profile'].includes(page)) return page as View;
   return 'overview';
 }
 

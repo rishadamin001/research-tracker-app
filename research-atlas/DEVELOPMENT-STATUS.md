@@ -1,5 +1,11 @@
 # Research Atlas development status
 
+## Focus Toolbar and Reference Manager · 0.51.0 candidate
+
+- Branch `codex/focus-references` from 2f2d736. Focus-only Toolbar, Library links and corrections, standalone sources, collections, DOI and PMID lookup, selected import, nine offline CSL styles, comparison, copy and export. Includes recovery, plain and encrypted backup support. [Implementation and limits](docs/FOCUS-TOOLBAR-AND-GUIDED-CLEANUP.md).
+- Typecheck, scoped lint, production build and policy passed. Focused storage, exchange, lookup and CSL checks passed. Four browser workflows, 7 widths, 200% keyboard zoom, 9 automated accessibility checks, offline reload and both provider lookups passed locally. Fixed dark action contrast. Pages-origin requests to Crossref and Europe PMC returned 200.
+- Next run protected checks, merge, deploy and verify the public build and reference actions. Research Budget remains unavailable until the next independent release.
+
 ## Guided clarity · 0.50.0
 
 - [PR #74](https://github.com/rishadamin001/research-tracker-app/pull/74) merged. [Pages](https://github.com/rishadamin001/research-tracker-app/actions/runs/50677220156) published 19abc23727a217ac970a0f285798d5092a0a07a7. Verified both build tags, 8 isolated project action cases, 63 layout checks, offline draft recovery and unchanged Focus and manuscript captures on the public site.

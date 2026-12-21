@@ -40,7 +40,7 @@ function referenceUrl(value: string | undefined) {
   return username || password ? undefined : safe;
 }
 
-function doiFrom(...values: (string | undefined)[]) {
+export function doiFrom(...values: (string | undefined)[]) {
   for (const value of values) {
     if (!value) continue;
     try {
@@ -142,29 +142,35 @@ function displayAuthor(name: string) {
   return first ? `${first} ${last}, ${firstOrSuffix}` : `${firstOrSuffix} ${last}`.trim();
 }
 
-function parseRis(text: string) {
-  const entries: Citation[] = [];
+// Share raw fields with the manager before converting names to Library display strings.
+// Only the preview path recovers individual records. Existing Library imports stay strict.
+export function* readRisRecords(text: string, recover = false) {
   let fields: Map<string, string[]> | undefined;
   let lastTag = '';
+  let outside = false;
+  let count = 0;
   for (const [index, line] of text.split(/\r\n|\n|\r/).entries()) {
     const tag = /^([A-Z][A-Z0-9])\s*-[ \t]?(.*)$/i.exec(line);
     const name = tag?.[1].toUpperCase();
     if (name === 'TY') {
-      if (fields) throw Error(`The RIS record before line ${index + 1} is missing its ER end tag.`);
+      if (fields) {
+        const error = new SyntaxError(`The RIS record before line ${index + 1} is missing its ER end tag.`);
+        if (!recover) throw error;
+        yield error;
+      }
       fields = new Map();
+      outside = false;
     }
-    if (!fields) continue;
+    if (!fields) {
+      if (recover && !outside && line.trim()) {
+        outside = true;
+        yield new SyntaxError(`Expected a RIS TY tag on line ${index + 1}.`);
+      }
+      continue;
+    }
     if (name === 'ER') {
-      const all = (...names: string[]) => names.flatMap(key => fields?.get(key) ?? []);
-      const one = (...names: string[]) => all(...names).find(value => value.trim());
-      const kind = risTypes.get(one('TY')?.trim().toUpperCase() ?? '');
-      const sn = all('SN');
-      entries.push({ title: one('TI', 'T1', 'CT', 'BT') ?? '', authors: (fields.get('AU') ?? fields.get('A1') ?? []).map(displayAuthor),
-        doi: one('DO'), url: one('UR'), key: one('ID', 'AN'), accession: one('AN'), database: one('DB'), date: one('DA', 'Y1', 'PY'), year: one('PY', 'Y1'),
-        venue: one('JF', 'JO', 'T2', 'JA'), venueAbbreviation: one('JA', 'J2'), volume: one('VL'), issue: one('IS'),
-        pages: pageRange(one('SP')?.trim(), one('EP')?.trim()),
-        publisher: one('PB'), serials: sn, isbn: sn.find(value => /^(?:\d[ -]?){9,12}[\dX]$/i.test(value.trim())), kind });
-      if (entries.length > projectReferenceLimit) throw Error(`Import up to ${projectReferenceLimit.toLocaleString()} references at a time.`);
+      if (++count > projectReferenceLimit) throw Error(`Import up to ${projectReferenceLimit.toLocaleString()} references at a time.`);
+      yield fields;
       fields = undefined;
     } else if (name && tag) {
       const prior = fields.get(name);
@@ -176,7 +182,27 @@ function parseRis(text: string) {
       if (prior?.length) prior[prior.length - 1] += ` ${line.trim()}`;
     }
   }
-  if (fields) throw Error('The last RIS record is missing its ER end tag.');
+  if (fields) {
+    const error = new SyntaxError('The last RIS record is missing its ER end tag.');
+    if (!recover) throw error;
+    yield error;
+  }
+}
+
+function parseRis(text: string) {
+  const entries: Citation[] = [];
+  for (const fields of readRisRecords(text)) {
+    if (fields instanceof Error) throw fields;
+    const all = (...names: string[]) => names.flatMap(key => fields.get(key) ?? []);
+    const one = (...names: string[]) => all(...names).find(value => value.trim());
+    const kind = risTypes.get(one('TY')?.trim().toUpperCase() ?? '');
+    const sn = all('SN');
+    entries.push({ title: one('TI', 'T1', 'CT', 'BT') ?? '', authors: (fields.get('AU') ?? fields.get('A1') ?? []).map(displayAuthor),
+      doi: one('DO'), url: one('UR'), key: one('ID', 'AN'), accession: one('AN'), database: one('DB'), date: one('DA', 'Y1', 'PY'), year: one('PY', 'Y1'),
+      venue: one('JF', 'JO', 'T2', 'JA'), venueAbbreviation: one('JA', 'J2'), volume: one('VL'), issue: one('IS'),
+      pages: pageRange(one('SP')?.trim(), one('EP')?.trim()),
+      publisher: one('PB'), serials: sn, isbn: sn.find(value => /^(?:\d[ -]?){9,12}[\dX]$/i.test(value.trim())), kind });
+  }
   return entries;
 }
 
@@ -186,15 +212,19 @@ const texCharacters: Record<string, string> = {
 };
 const texEscapes = new Map(Object.entries(texCharacters).map(([character, escaped]) => [escaped, character]));
 
-function bibText(value = '') {
+export function escapeBibText(value: string) {
+  return value.replace(/[\\{}#$%&_~^]/g, character => texCharacters[character]);
+}
+
+export function bibText(value = '') {
   return value.replace(/\\(?:textbackslash\{\}|textasciitilde\{\}|textasciicircum\{\}|[{}#$%&_])|[{}]/g, escape => texEscapes.get(escape) ?? '');
 }
 
-function bibAuthors(value = '') {
+export function splitBibNames(value = '') {
   const authors: string[] = [];
   let depth = 0;
   let start = 0;
-  for (const match of value.matchAll(/\\[{}]|[{}]|\s+and\s+/gi)) {
+  for (const match of value.matchAll(/\\[{}]|[{}]|(?<!\s)\s+and\s+/gi)) {
     if (match[0] === '{') depth++;
     else if (match[0] === '}') depth--;
     else if (depth === 0 && !match[0].startsWith('\\')) {
@@ -203,7 +233,11 @@ function bibAuthors(value = '') {
     }
   }
   authors.push(value.slice(start));
-  return authors.map(author => {
+  return authors;
+}
+
+function bibAuthors(value = '') {
+  return splitBibNames(value).map(author => {
     const name = bibText(author).trim();
     return author.trim().startsWith('{') ? name : displayAuthor(name);
   });
@@ -212,13 +246,15 @@ function bibAuthors(value = '') {
 const bibTypes = new Map([['article', 'article'], ['inproceedings', 'conference-paper'], ['conference', 'conference-paper'], ['book', 'book'], ['incollection', 'book-chapter'], ['inbook', 'book-chapter'], ['phdthesis', 'dissertation'], ['mastersthesis', 'dissertation'], ['techreport', 'report'], ['report', 'report'], ['dataset', 'dataset']]);
 const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
-function parseBibtex(text: string) {
-  const entries: Citation[] = [];
+export function* readBibtexRecords(text: string, recover = false) {
   const strings = new Map(months.map((name, index) => [name, String(index + 1)]));
   let position = 0;
   let expandedSize = 0;
+  let count = 0;
+  let scanned = 0;
 
   function invalid(message: string): never {
+    if (recover) throw new SyntaxError(message);
     const line = text.slice(0, position).split('\n').length;
     throw Error(`BibTeX line ${line}: ${message}`);
   }
@@ -247,6 +283,8 @@ function parseBibtex(text: string) {
     let braces = 0;
     let parentheses = 0;
     while (position < text.length) {
+      // A broken opener can scan to EOF. Bound rescans when recovering successive broken entries.
+      if (++scanned > referenceFileLimit * 3) throw Error('Too many unclosed BibTeX fields. Check the file delimiters.');
       const character = text[position++];
       if (character === '\\') { position++; continue; }
       if (character === closer && braces === 0 && parentheses === 0) return text.slice(start, position - 1);
@@ -271,7 +309,7 @@ function parseBibtex(text: string) {
         part = strings.get(atom.toLowerCase()) ?? atom;
       }
       expandedSize += part.length;
-      if (expandedSize > referenceFileLimit) return invalid('expanded fields exceed the 1 MB import limit.');
+      if (expandedSize > referenceFileLimit) throw Error('BibTeX expanded fields exceed the 1 MB import limit.');
       value += part;
       skip();
       if (text[position] !== '#') break;
@@ -280,16 +318,14 @@ function parseBibtex(text: string) {
     return value;
   }
 
-  while (position < text.length) {
-    skip();
-    if (position >= text.length) break;
+  function entry() {
     if (text[position++] !== '@') return invalid('expected an entry beginning with @.');
     skip();
     const type = token(/[a-z][a-z0-9_-]*/iy, 'expected an entry type.').toLowerCase();
     skip();
     const opener = text[position];
     if (opener !== '{' && opener !== '(') return invalid('expected an opening brace or parenthesis.');
-    if (type === 'comment' || type === 'preamble') { delimited(opener); continue; }
+    if (type === 'comment' || type === 'preamble') { delimited(opener); return; }
     const closer = opener === '{' ? '}' : ')';
     position++;
     skip();
@@ -312,15 +348,41 @@ function parseBibtex(text: string) {
     position++;
     if (type === 'string') {
       for (const [name, value] of fields) strings.set(name, value);
-      continue;
+      return;
     }
+    return { fields, type, key };
+  }
+
+  while (position < text.length) {
+    skip();
+    if (position >= text.length) break;
+    const start = position;
+    try {
+      const record = entry();
+      if (!record) continue;
+      if (++count > projectReferenceLimit) throw Error(`Import up to ${projectReferenceLimit.toLocaleString()} references at a time.`);
+      yield record;
+    } catch (error) {
+      if (!recover || !(error instanceof SyntaxError)) throw error;
+      yield error;
+      const next = /@[a-z][a-z0-9_-]*\s*[{(]/ig;
+      next.lastIndex = start + 1;
+      position = next.exec(text)?.index ?? text.length;
+    }
+  }
+}
+
+function parseBibtex(text: string) {
+  const entries: Citation[] = [];
+  for (const record of readBibtexRecords(text)) {
+    if (record instanceof Error) throw record;
+    const { type, key, fields } = record;
     const get = (name: string) => bibText(fields.get(name));
     entries.push({ title: get('title'), authors: bibAuthors(fields.get('author')), key, doi: get('doi'), url: get('url'),
       openalex: get('openalex'), accession: get('accession'), database: get('database'),
       venue: get('journaltitle') || get('journal') || get('booktitle'), publisher: get('publisher'),
       venueAbbreviation: get('shortjournal'), volume: get('volume'), issue: get('number'), pages: get('pages'),
       date: get('date'), year: get('year'), serials: [get('issn')], isbn: get('isbn'), kind: bibTypes.get(type) });
-    if (entries.length > projectReferenceLimit) throw Error(`Import up to ${projectReferenceLimit.toLocaleString()} references at a time.`);
   }
   return entries;
 }
@@ -417,7 +479,7 @@ function risRecord(paper: Paper) {
 }
 
 function bibRecord(paper: Paper, key: string) {
-  const escape = (value: string) => clean(value).replace(/[\\{}#$%&_~^]/g, character => texCharacters[character]);
+  const escape = (value: string) => escapeBibText(clean(value));
   const type = exportType(paper)[1];
   const author = creators(paper).map(name => /\s+and\s+|,/i.test(name) ? `{${escape(name)}}` : escape(name)).join(' and ');
   const record = scholarlyRecordId(paper.id, paper.url);

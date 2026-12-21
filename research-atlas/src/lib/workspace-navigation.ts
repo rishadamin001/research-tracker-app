@@ -15,6 +15,7 @@ export function projectTab(view: string) {
 }
 export function primaryDestination(view: string) {
   if (['roadmap', 'projects', 'history', 'notebook', 'profile', 'topic', 'question', 'screen', 'extract', 'methods', 'data', 'writing', 'publication'].includes(view)) return 'roadmap';
+  if (view === 'references') return 'toolbar';
   if (view === 'explore') return 'paper-search';
   if (view === 'discover') return 'paper-search';
   if (view === 'conferences') return 'publish-hub';
