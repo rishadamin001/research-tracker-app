@@ -8,7 +8,7 @@ test('portable backup from a different origin imports as copies and corrupt back
   project.question = 'What do commuter students need?';
   const envelope = await createBackup([project], { sourceOrigin: 'https://rishadamin001.github.io' });
   await page.goto('/#projects');
-  await page.getByRole('heading', { name: 'My projects', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'My Research', exact: true }).waitFor();
   await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({ name: 'portable.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(envelope)) });
   await expect(page.getByText(/source: https:\/\/rishadamin001.github.io/)).toBeVisible();

@@ -15,13 +15,11 @@ test('an empty Library offers paper search and resumes reference import after pr
   const create = start.getByRole('button', { name: 'Create project', exact: true });
   const dialog = page.getByRole('dialog', { name: 'Start a research project' });
   await create.click();
-  await page.getByRole('button',{name:/^Set up manually/}).click();
   await expect(dialog.getByLabel('Working title')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(create).toBeFocused();
 
   await start.getByRole('button', { name: 'Import references', exact: true }).click();
-  await page.getByRole('button',{name:/^Set up manually/}).click();
   await dialog.getByLabel('Working title').fill('Housing sources');
   await dialog.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page).toHaveURL(/#library$/);
@@ -45,7 +43,6 @@ test('an empty Library opens and closes reference import in the active project',
   await page.goto('/#library');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Start a research project' });
-  await page.getByRole('button',{name:/^Set up manually/}).click();
   await dialog.getByLabel('Working title').fill('Existing project');
   await dialog.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.goto('/#library');

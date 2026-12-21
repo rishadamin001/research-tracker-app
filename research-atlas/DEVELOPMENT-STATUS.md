@@ -4,7 +4,8 @@
 
 - Branch `codex/feature-first-053` based on main `0708381`. Production remains 0.52.0 until Pages passes. The optional feature tour, both Homes, project routes and menus, appearance options and topic discovery use the existing data and navigation. Historical Quest fields remain readable.
 - Initial Edge checks verified eight demos and both Homes at 320, 390, 820 and 1440 px. Safe deletion, project recovery, topic search, first-paper removal and failed writes passed targeted tests.
-- Next finish focused test migration, check remaining layouts and legacy data, then submit one PR. Require full checks, Pages and live build identity and workflows before reporting a release.
+- Implementation f99e93b. Typecheck, lint, 250 unit tests and 19 mobile browser cases passed, including legacy Quest, XP and learning history round trips. Corrected desktop assertions for the updated search and localized controls.
+- Next check the full PR gate and remaining screenshots, then verify Pages build identity, the tour and project navigation on production.
 
 ## Research Budget · 0.52.0
 

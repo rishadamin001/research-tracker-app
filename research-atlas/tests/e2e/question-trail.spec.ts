@@ -5,7 +5,7 @@ test('question editing autosaves an uncommitted draft, records one revision and 
   await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Versioned question fixture');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await page.goto('/#question');
+  await page.getByRole('navigation', { name: 'Project workspace' }).getByRole('button', { name: 'Question', exact: true }).click();
   await page.getByRole('button', { name: 'Question wording', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Question wording', exact: true })).toBeFocused();
   await (await openQuestionEditor(page)).fill('How do students choose study spaces?');
@@ -20,7 +20,9 @@ test('question editing autosaves an uncommitted draft, records one revision and 
   await page.getByLabel('Reason for this question revision (optional)').fill('Focus on commuters after examining evidence access.');
   await page.getByRole('button', { name: 'Save question revision' }).click();
   await expect(page.getByText('Question v2', { exact: true })).toBeVisible();
-  await page.goto('/#history');
+  await page.getByRole('button', { name: 'Back to project', exact: true }).click();
+  await page.getByText('Project records and export', { exact: true }).click();
+  await page.getByRole('button', { name: 'Project history', exact: true }).click();
   await page.getByText('Question versions (2)', { exact: true }).click();
   await expect(page.getByText('Focus on commuters after examining evidence access.', { exact: false })).toBeVisible();
   await page.getByLabel('Filter project history').selectOption('QUESTION_CHANGED');

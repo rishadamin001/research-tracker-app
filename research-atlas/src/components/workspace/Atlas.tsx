@@ -69,7 +69,6 @@ import { PublicInformation } from '@/components/settings/PublicInformation';
 import { projectContext } from '@/lib/project-context';
 import { CompanionActivity } from './CompanionActivity';
 
-
 import { ProjectShell } from './CoherentWorkspace';
 import { primaryDestination } from '@/lib/workspace-navigation';
 import { AtlasLibrary } from '@/components/references/AtlasLibrary';
@@ -256,11 +255,9 @@ export default function Atlas() {
 
   const status = project && current && taskStatus(project, current.id);
 
-
   function changePreferences(patch: Partial<Preferences>) {
 
     if (patch.interfaceMode === 'guided' && (view === 'references' || view === 'toolbar' || view === 'budget')) go('overview');
-
 
     const updated = { ...preferences, ...patch };
     setPreferences(updated);

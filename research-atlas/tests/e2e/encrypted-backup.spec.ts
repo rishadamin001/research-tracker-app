@@ -99,7 +99,7 @@ test('verifies legacy and encrypted files without writing, then restores an encr
     await restored.addInitScript(() => localStorage.setItem('atlas-tutorial-activation-v1', 'seen'));
     const lastCheck = restored.getByText('Last successful backup file check', { exact: false });
     await restored.goto('/#overview');
-    await expect(restored.getByRole('heading', { name: 'Ready to start?', exact: true })).toBeVisible();
+    await expect(restored.getByRole('heading', { name: 'What would you like to do?', exact: true })).toBeVisible();
     await expect(lastCheck).toHaveCount(0);
     await restored.goto('/#projects');
     await showBackups(restored);
@@ -150,7 +150,7 @@ test('verifies legacy and encrypted files without writing, then restores an encr
   }
 });
 
-test('My projects reports successful backup file checks separately from downloads and imports', async ({ page }) => {
+test('My Research reports successful backup file checks separately from downloads and imports', async ({ page }) => {
   const fixture = {
     name: 'backup-file-check-fixture.json',
     mimeType: 'application/json',

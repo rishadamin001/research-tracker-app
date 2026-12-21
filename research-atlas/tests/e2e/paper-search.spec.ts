@@ -36,7 +36,7 @@ test('standalone paper search distinguishes price types and sorts by full date',
   await expect(older.getByText('Free open copy', { exact: true })).toBeVisible();
   await expect(older.getByText(/GBP\s+400/)).toBeVisible();
   await expect(recent.getByText('Price unavailable', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open My projects to save papers' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open My Research to save papers' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save paper', exact: true })).toHaveCount(0);
   const searchDetails = page.getByRole('region', { name: 'Search result controls' });
   await searchDetails.getByText('Search actions and details', { exact: true }).click();

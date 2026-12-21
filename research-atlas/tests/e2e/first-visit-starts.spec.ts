@@ -1,92 +1,81 @@
-import { expectMissionProject } from '../mobile-controls';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { setWorkspaceMode } from './workspace-mode';
+import { chooseHomeMenuItem } from '../mobile-controls';
 
 test.use({ storageState: { cookies: [], origins: [] } });
-
-async function finishWorkspaceSteps(page: Page, firstVisit = true) {
-  const next = page.getByRole('button', { name: 'Next', exact: true });
-  const steps = ['Your starting point', 'Choose how to start', 'Discover papers', 'Keep your sources', 'Do the research', 'Learn by doing', 'Explore where to publish'];
-  for (const [index, title] of steps.entries()) {
-    await expect(page.locator('.tour-coach').getByRole('heading', { name: title, exact: true })).toBeFocused();
-    if (firstVisit && index === 1) {
-      const ring = page.locator('.tour-target-ring');
-      const paths = page.locator('[data-tour="home-paths"]');
-      await expect(ring).toBeVisible();
-      await expect.poll(async () => {
-        const [highlight, target] = await Promise.all([ring.boundingBox(), paths.boundingBox()]);
-        return !!highlight && !!target && Math.abs(highlight.x - target.x) <= 4 && highlight.width >= target.width - 4;
-      }).toBe(true);
+for(const mode of ['guided','expert'] as const){
+  test('first visit discovers eight real tools without writing or creating records · '+mode,async({page})=>{
+    test.setTimeout(70000);
+    const requests: string[]=[];
+    await page.route(/api\.(openalex|crossref|ror)\.org|europepmc\.org/,route=>{
+      requests.push(route.request().url());
+      return route.abort();
+    });
+    await page.goto('./#overview');
+    const start=page.getByRole('button',{name:'Start Tutorial'});
+    await expect(start).toBeVisible();
+    if(mode==='expert'){
+      await page.getByRole('button',{name:/Explore Freely/}).click();
+      await setWorkspaceMode(page,mode);
+      await chooseHomeMenuItem(page,'Replay feature tour');
+    }else await start.click();
+    const tour=page.locator('.feature-tour');
+    for(let step=1;step<=8;step++){
+      await expect(tour.locator('.ft-top strong')).toHaveText(step+'/8');
+      await expect(tour.locator('.ft-stage')).toContainText('Demo');
+      await expect(tour.locator('h1')).toBeFocused();
+      await expect(tour.getByRole('textbox')).toHaveCount(0);
+      expect(await tour.evaluate(node=>node.scrollWidth<=node.clientWidth+1)).toBe(true);
+      if(step===1){
+        await tour.getByText('Technology',{exact:true}).click();
+        await expect(tour).toContainText('Campus internet access');
+        if(mode==='guided'){
+          const {violations}=await new AxeBuilder({page}).include('.feature-tour').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+          expect(violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
+        }
+      }
+      if(step===2){
+        await tour.getByText('A campus sleep diary').click();
+        await expect(tour).toContainText('during exams');
+        await tour.locator('.ft-save').first().click();
+        await expect(tour.locator('.ft-save').first()).toHaveAttribute('aria-pressed','true');
+      }
+      if(step===3){
+        await tour.locator('.ft-save').last().click();
+        await expect(tour).toContainText('In Library');
+      }
+      if(step===4){
+        await tour.locator('article button').click();
+        await expect(tour.locator('mark')).toContainText('2015');
+      }
+      if(step===6){
+        await tour.getByText('BMC Public Health',{exact:true}).click();
+        await expect(tour).toContainText('1471-2458');
+      }
+      if(step===8){
+        await tour.getByRole('button',{name:'IEEE'}).click();
+        await expect(tour.locator('output').first()).toHaveText('[1]');
+        await tour.getByRole('button',{name:'More pages'}).click();
+        await expect(tour.locator('output').last()).toContainText('৳20');
+      }
+      await tour.getByRole('button',{name:/^Next/}).click();
     }
-    await next.click();
-  }
-  const completion = page.getByRole('dialog', { name: 'Ready to begin your research?' });
-  await expect(completion).toBeVisible();
-  await expect(page.getByRole('dialog')).toHaveCount(1);
-  return completion;
-}
-
-async function startFreshTour(page: Page) {
-  await page.goto('./#overview');
-  await page.getByRole('dialog', { name: 'Welcome to Research Atlas' })
-    .getByRole('button', { name: 'Start Tutorial' }).click();
-  return finishWorkspaceSteps(page);
-}
-
-test('first visit opens the existing guided Journey from the completion screen', async ({ page }) => {
-  const completion = await startFreshTour(page);
-  const { violations } = await new AxeBuilder({ page }).include('.tour-coach').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  expect(violations.flatMap(({ id, nodes }) => nodes.map(({ target, failureSummary }) => ({ id, target, failureSummary })))).toEqual([]);
-  await completion.getByRole('button', { name: /^Start guided research/ }).click();
-  await expect(page).toHaveURL(/#primer$/);
-  await expect(page.getByRole('heading', { name: 'What are you curious about?' })).toBeVisible();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-});
-
-test('first visit can open Idea Lab and create a project without typing', async ({ page }) => {
-  const completion = await startFreshTour(page);
-  await completion.getByRole('button', { name: 'Shape my idea' }).click();
-  const lab = page.getByRole('dialog', { name: 'Atlas Idea Lab' });
-  await expect(lab.getByRole('heading', { name: 'What are you curious about?' })).toBeFocused();
-  await expect(page.getByRole('dialog')).toHaveCount(1);
-  const next = lab.getByRole('button', { name: 'Continue', exact: true });
-  await lab.getByRole('button', { name: /Education Student motivation/ }).click();
-  await next.click();
-  await lab.getByRole('button', { name: 'Learning technologies', exact: true }).click();
-  await next.click();
-  await lab.getByRole('button', { name: /Review existing research/ }).click();
-  await next.click();
-  await next.click();
-  await next.click();
-  await lab.getByRole('button', { name: 'Create my research project' }).click();
-  await expectMissionProject(page, 'Map the evidence in Learning technologies');
-});
-
-test('Preferences replay can resume Idea Lab and keeps an existing Journey and Focus mode', async ({ page }) => {
-  await page.goto('./#overview');
-  await page.getByRole('button', { name: 'Explore Freely' }).click();
-  await setWorkspaceMode(page, 'expert');
-  const existing = await page.evaluate(() => {
-    const draft = { step: 'topic', answers: { interest: ['Education'] }, papers: [], searches: [], transferId: crypto.randomUUID() };
-    localStorage.setItem('atlas-journey-v1', JSON.stringify(draft));
-    localStorage.setItem('atlas-idea-lab-v1', JSON.stringify({
-      step: 'Topic', subject: 'Education', topic: 'Peer learning', intent: 'unsure',
-      context: '', direction: 0, title: '', question: '', guidance: '',
-    }));
-    return draft;
+    await expect(tour.locator('.ft-grid button')).toHaveCount(8);
+    if(mode==='guided'){
+      await tour.getByText('Explore Research Atlas').click();
+      await expect(page).toHaveURL(/#overview$/);
+    }else{
+      await tour.getByText('Find researchers').click();
+      await expect(page).toHaveURL(/#paper-search\?section=scholars$/);
+    }
+    expect(requests).toEqual([]);
+    await page.goto('./#projects');
+    await expect(page.locator('.research-empty')).toBeVisible();
+    await page.goto('./#overview');
+    await page.reload();
+    await expect(page.locator('.feature-tile')).toHaveCount(8);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('.feature-continue,.mp,.quest')).toHaveCount(0);
   });
-  await page.goto('./#preferences');
-  await page.reload();
-  await page.getByRole('button', { name: 'Replay workspace tour' }).click();
-  const completion = await finishWorkspaceSteps(page, false);
-  await completion.getByRole('button', { name: 'Shape my idea' }).click();
-  const lab = page.getByRole('dialog', { name: 'Atlas Idea Lab' });
-  await expect(page).toHaveURL(/#overview$/);
-  await expect(lab.getByRole('textbox', { name: /enter your own topic/ })).toHaveValue('Peer learning');
-  await expect(page.getByRole('dialog')).toHaveCount(1);
-  await lab.getByRole('button', { name: 'Close Atlas Idea Lab' }).click();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('atlas-journey-v1')!))).toEqual(existing);
-  await page.getByRole('button', { name: /^New Research Project/ }).click();
-  await expect(page.getByRole('dialog', { name: 'Start a research project' })).toBeVisible();
-});
+}

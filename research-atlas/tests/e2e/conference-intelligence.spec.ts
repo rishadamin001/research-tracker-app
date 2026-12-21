@@ -62,7 +62,7 @@ test('project suggestions are optional and explain their match',async({page})=>{
   await page.clock.setFixedTime(new Date('2026-12-12T06:00:00Z'));
   await page.goto('./#overview');
   await showHomeTools(page);
-  await page.getByRole('button',{name:/^(?:Start writing in|Open) Manuscript Studio$/}).click();
+  await page.getByRole('button',{name:'Write a manuscript'}).click();
   await page.getByRole('button',{name:'Create a project',exact:true}).click();
   await page.getByLabel('Working title').fill('Environmental fieldwork');
   await page.getByRole('button',{name:'Create project',exact:true}).click();

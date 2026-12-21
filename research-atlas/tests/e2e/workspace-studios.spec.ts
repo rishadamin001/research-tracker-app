@@ -1,3 +1,4 @@
+import { chooseHomeMenuItem } from '../mobile-controls';
 import { expect, test } from '@playwright/test';
 import { createProject, paperSchema } from '../../src/lib/model';
 import { activeMode, setWorkspaceMode } from './workspace-mode';
@@ -5,14 +6,14 @@ import { activeMode, setWorkspaceMode } from './workspace-mode';
 test('Guided Explorer replays the Discover walkthrough and inserts an example only when empty', async ({ page }) => {
   await page.goto('/#paper-search');
   await expect(activeMode(page)).toHaveText('Guided Explorer');
-  await page.getByRole('button', { name: 'Show me how on this page', exact: true }).click();
+  await chooseHomeMenuItem(page, 'Section walkthrough');
   const coach = page.getByRole('dialog', { name: 'Search for papers' });
   await expect(coach.getByText('Discover · 1 of 3')).toBeVisible();
   await expect(page.locator('.tour-target-ring')).toBeVisible();
   await coach.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Narrow the search' })).toBeFocused();
   await page.getByRole('button', { name: 'Close tour' }).click();
-  await page.getByRole('button', { name: 'Show me how on this page', exact: true }).click();
+  await chooseHomeMenuItem(page, 'Section walkthrough');
   await expect(page.getByRole('heading', { name: 'Narrow the search' })).toBeFocused();
   await page.getByRole('button', { name: 'Skip tour' }).click();
   const search = page.getByRole('textbox', { name: 'Search literature' });
@@ -26,7 +27,7 @@ test('Guided Explorer replays the Discover walkthrough and inserts an example on
   await expect(page).toHaveURL(/#paper-search$/);
   await expect(page.getByRole('button', { name: 'Show me how on this page' })).toHaveCount(0);
   await setWorkspaceMode(page, 'guided');
-  await page.getByRole('button', { name: 'Show me how on this page', exact: true }).click();
+  await chooseHomeMenuItem(page, 'Section walkthrough');
   await expect(coach).toBeVisible();
 });
 
@@ -63,9 +64,7 @@ test('Focus Studio searches commands, saves collection criteria and preserves a 
   await page.getByText('Save or open a collection', { exact: true }).click();
   await page.getByRole('button', { name: 'Open reading', exact: true }).click();
   await expect(page.getByLabel('Smart collection')).toHaveValue('open');
-  const more = page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('button', { name: 'More' });
-  if (await more.isVisible()) await more.click();
-  await page.getByRole('button', { name: 'Open Command Center' }).click();
+  await chooseHomeMenuItem(page, 'Open Command Center');
   await search.fill('manuscript studio');
   await search.press('ArrowDown');
   await search.press('Enter');

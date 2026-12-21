@@ -11,14 +11,15 @@ async function renderedControl(control: Locator) {
 
 test('project actions and navigation stay recognizable at supported widths', async ({ page }) => {
   await page.goto('./#roadmap');
-  const create = page.getByRole('button', { name: 'Start a project', exact: true });
-  const guide = page.getByRole('button', { name: 'Try the guided question builder' });
+  const create = page.getByRole('button', { name: 'New project', exact: true });
+  const guide = page.getByRole('heading',{name:'My Research'});
   await renderedControl(create);
-  await renderedControl(guide);
+  await expect(guide).toBeVisible();
   await create.click();
-  await page.getByRole('button',{name:/^Set up manually/}).click();
   await page.getByLabel('Working title').fill('Control verification project');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
+  await page.getByText('Project records and export',{exact:true}).click();
+  await page.getByRole('button',{name:'Project context',exact:true}).click();
   const workspace = page.getByRole('navigation', { name: 'Project workspace' });
   const tools = page.getByRole('navigation', { name: 'Current project tools' });
   const question = workspace.getByRole('button', { name: 'Question', exact: true });
@@ -47,11 +48,10 @@ test('manuscript formatting and Research Desk communicate their control states i
     theme: 'dark', motion: 'off',
   })));
   await page.goto('./#roadmap');
-  await page.getByRole('button', { name: 'Start a project', exact: true }).click();
-  await page.getByRole('button',{name:/^Set up manually/}).click();
+  await page.getByRole('button', { name: 'New project', exact: true }).click();
   await page.getByLabel('Working title').fill('Manuscript control verification');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await expect(page).toHaveURL(/#profile/);
+  await expect(page).toHaveURL(/#roadmap/);
   await page.goto('./#writing');
   await page.getByRole('button', { name: 'Start writing freely', exact: true }).click();
   await expect(page.locator('.journey-shell')).toHaveCSS('color-scheme', 'dark');

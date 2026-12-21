@@ -603,7 +603,7 @@ export const studyCopy={
   "Online submission instructions": "অনলাইনে জমা দেওয়ার নিয়ম",
   "Open": "খুলুন",
   "Open Google Calendar": "গুগল ক্যালেন্ডার খুলুন",
-  "Open My Projects": "আমার প্রকল্প খুলুন",
+  "Open My Research": "আমার গবেষণা খুলুন",
   "Open My projects": "আমার প্রকল্প খুলুন",
   "Open Notebook": "নোটবই খুলুন",
   "Open evidence matrix": "প্রমাণের সারণি খুলুন",

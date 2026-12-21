@@ -21,7 +21,7 @@ test('Home opens an isolated practice or a project, then tables and grouped cita
   }
   await showHomeTools(page);
   await capture('home-entry');
-  const home = page.getByRole('button', { name: /^(?:Start writing in|Open) Manuscript Studio$/ });
+  const home = page.getByRole('button', { name: 'Write a manuscript' });
   await home.click();
   await page.getByRole('button', { name: 'Try a private demo' }).click();
   const practice = page.getByRole('dialog', { name: 'Practice in Manuscript Studio' });

@@ -96,7 +96,7 @@ test('screening keeps dated reasons and linked evidence survives reload', async 
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({ name: 'roundtrip.json', mimeType: 'application/json', buffer: raw });
   await page.getByRole('button', { name: 'Import as new copies', exact: true }).click();
   const imported = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Commuter housing study (imported)', exact: true }) });
-  await imported.getByRole('button', { name: 'Open roadmap', exact: true }).click();
+  await imported.getByRole('button', { name: 'Open project', exact: true }).click();
   await openResearchTools(page);
   await page.goto('/#writing');
   await page.reload();

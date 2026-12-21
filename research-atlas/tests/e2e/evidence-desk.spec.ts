@@ -1,4 +1,4 @@
-import { deleteProjectFromList, expectMissionProject, showBackups } from '../mobile-controls';
+import { deleteProjectFromList, showBackups } from '../mobile-controls';
 import { openResearchTools } from './research-tools';
 import { setWorkspaceMode } from './workspace-mode';
 import { expect, test, type Page } from '@playwright/test';
@@ -56,6 +56,7 @@ test('one source moves through screening and located evidence while workspace mo
   await expect(extracted.getByText('Full text · Results, Table 3, page 8 · Marked reviewed', { exact: false })).toBeVisible();
   await page.goto('/#roadmap');
   await openResearchTools(page);
+  await page.getByText('Project records and export', { exact: true }).click();
   await page.getByText('Export Research Passport', { exact: true }).click();
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export passport JSON', exact: true }).click();
@@ -151,5 +152,6 @@ test('an unfinished evidence claim blocks navigation until it is saved or cancel
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(merge).toBeEnabled();
   await page.goto('/#roadmap');
-  await expectMissionProject(page, 'Traceable source journey (imported)');
+  await openResearchTools(page);
+  await expect(page.getByRole('heading', { name: 'Traceable source journey (imported)', exact: true })).toBeVisible();
 });

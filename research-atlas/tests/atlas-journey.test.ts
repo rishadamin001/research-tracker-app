@@ -1,9 +1,10 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { freshJourney, journeyQuestions, mergeJourneyProject, parseJourney, questionDirections, reviseJourney } from '../src/lib/atlas-journey';
+import { firstJourneyPaper, freshJourney, journeyQuestions, mergeJourneyProject, parseJourney, questionDirections, recordJourneySearch, reviseJourney, toggleJourneyPaper } from '../src/lib/atlas-journey';
+import { beginnerSearchRecord } from '../src/lib/beginner-exploration';
 import { createProject, paperSchema } from '../src/lib/model';
 
-test('all goals produce a finite path to plan with the corresponding direction', () => {
+test('legacy goal and plan fields remain readable for transferring older drafts', () => {
   const cases = [['Explore experiences', 'people'], ['Identify related factors', 'comparison'], ['Compare alternatives', 'comparison'],
     ['Build a solution', 'users'], ['Evaluate a system', 'users'], ['Review existing research', 'coverage'],
     ['Understand a problem', 'angle'], ['Investigate an open question', 'angle'], ['Still exploring', 'angle'], ['Custom goal', 'angle']];
@@ -15,6 +16,33 @@ test('all goals produce a finite path to plan with the corresponding direction',
     assert.equal(ids.at(-1), 'plan');
     assert.ok(questionDirections({ goal: [goal] }).length > 1);
   }
+});
+
+test('one eligible provider record per Journey draft, regardless of reload, edits, paging or removal', () => {
+  const paper = paperSchema.parse({ id: 'oa:1', title: 'A study', authors: '', year: null, doi: '10.1234/abcd',
+    journal: '', url: '', oa: null, source: 'OpenAlex', decision: 'include', reason: 'Old decision' });
+  const another = { ...paper, id: 'oa:2', doi: null };
+  const time = new Date().toISOString();
+  const item = beginnerSearchRecord({ id: crypto.randomUUID(), provider: 'OpenAlex', mode: 'anonymous-first-page',
+    userQuery: 'study', executedQuery: 'study', filters: [], supportedOperators: [], unsupportedOperators: [],
+    startedAt: time, completedAt: time, pageSize: 20, cursorState: 'not-requested',
+    pages: [{ page: 1, requestedAt: time }], providerDocsDate: '2026-11-09', resultIds: ['oa:1', 'oa:2'] });
+  const invalid = [{ ...paper, isRetracted: true }, { ...paper, title: 'Untitled work' }, { ...paper, id: 'demo' }, { ...paper, source: 'Example' }];
+  assert.equal(firstJourneyPaper(item, invalid), undefined);
+  const empty = recordJourneySearch(freshJourney(), item, firstJourneyPaper(item, []));
+  assert.equal(empty.papers.length, 0);
+  const draft = recordJourneySearch(empty, item, firstJourneyPaper(item, [...invalid, paper, another]));
+  assert.equal(draft.papers.length, 1);
+  assert.equal(draft.papers[0].decision, 'unreviewed');
+  assert.equal(draft.papers[0].reason, '');
+  assert.deepEqual(recordJourneySearch(draft, item, another).papers, draft.papers);
+  const removed = toggleJourneyPaper(draft, { ...paper, id: 'other-provider', doi: '10.1234/ABCD' });
+  const resumed = parseJourney(JSON.parse(JSON.stringify(removed)))!;
+  assert.equal(resumed.firstPaperHandled, true);
+  assert.equal(recordJourneySearch(reviseJourney(resumed, 'topic', ['New']), item, paper).papers.length, 0);
+  assert.equal(recordJourneySearch(freshJourney(), item, another).papers[0].id, another.id);
+  const manual = toggleJourneyPaper(freshJourney(), another);
+  assert.deepEqual(recordJourneySearch(manual, item, paper).papers, manual.papers);
 });
 
 test('dependent choices reset while unrelated answers, manual draft and saved papers stay', () => {
