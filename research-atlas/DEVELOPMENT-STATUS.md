@@ -4,13 +4,13 @@
 
 - `codex/focus-budget` from a5e39eb. Focus Toolbar opens project costs, funding, six templates plus blank, low/base/high scenarios, manual FX, adjustments, cost evidence, CSV and printable reports. Older plans upgrade on detailed edits only. See [calculation and discovery constraints](docs/FOCUS-TOOLBAR-AND-GUIDED-CLEANUP.md).
 - Focused math, migration, storage and discovery tests passed. Six desktop/mobile cases, 126 responsive checks, 24 axe scans, 200% keyboard zoom, offline edit and reload, CSV and PDF verification passed. Live UKRI and Crossref each returned 20 matches in local production preview. Build, production policy, typecheck and scoped lint passed.
-- Next run required GitHub checks, merge, publish and verify the release and both searches in fresh Pages sessions. Also confirm the separate 0.51.0 provider retry.
+- [PR #76](https://github.com/rishadamin001/research-tracker-app/pull/76) at 6f21f69 passed PR checks. Branch WebKit trace showed an empty conference field after fill. Merged refreshed catalogue 25f3749 and added explicit focus and value assertions. Targeted WebKit passed 3/3 locally. Next verify new branch and PR checks, merge, publish and confirm both searches on Pages.
 
 ## Focus Toolbar and Reference Manager · 0.51.0
 
 - [PR #75](https://github.com/rishadamin001/research-tracker-app/pull/75) merged. [Pages](https://github.com/rishadamin001/research-tracker-app/actions/runs/50775153132) deployed 4924c38e62236f92a68a23136aeb56e5f9f09fba. Verified public build tags, DOI and PMID lookups, import, duplicate preview, Unicode export, collections, locators and offline styles. Focus and manuscript screenshot changes confined to the sidebar.
 - Library links, private corrections, standalone records, selected import and export, nine CSL styles, plain and encrypted backup support. [Implementation and limits](docs/FOCUS-TOOLBAR-AND-GUIDED-CLEANUP.md).
-- Final gate passed 225 application, 10 server, 13 conference, 4 account and 739 browser checks with one expected skip. WebKit conference timeout passed unchanged on retry. Seven widths, 200% zoom, 9 axe scans. Both PR and push provider checks passed. Post-merge OpenAlex returned 429. Retry [provider job](https://github.com/rishadamin001/research-tracker-app/actions/runs/50775152513) after 11:44 UTC on 21 December.
+- Final gate passed 225 application, 10 server, 13 conference, 4 account and 739 browser checks with one expected skip. WebKit conference timeout passed unchanged on retry. Seven widths, 200% zoom, 9 axe scans. Both PR and push provider checks passed. The post-merge [provider job](https://github.com/rishadamin001/research-tracker-app/actions/runs/50775152513) passed after waiting out an OpenAlex 429.
 - 390 / 1440 px LCP samples 2144 / 1120 ms cold and 420 / 560 ms warm. Cold entry JS transfer 503,937 B, previously 501,711 B. Warm 0 B. Lazy manager JS 74.16 kB and shared CSL chunk 121.65 kB gzipped. Next release enables Research Budget.
 
 ## Guided clarity · 0.50.0
