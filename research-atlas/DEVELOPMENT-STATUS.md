@@ -1,5 +1,11 @@
 # Research Atlas development status
 
+## Research Budget · 0.52.0 candidate
+
+- `codex/focus-budget` from a5e39eb. Focus Toolbar opens project costs, funding, six templates plus blank, low/base/high scenarios, manual FX, adjustments, cost evidence, CSV and printable reports. Older plans upgrade on detailed edits only. See [calculation and discovery constraints](docs/FOCUS-TOOLBAR-AND-GUIDED-CLEANUP.md).
+- Focused math, migration, storage and discovery tests passed. Six desktop/mobile cases, 126 responsive checks, 24 axe scans, 200% keyboard zoom, offline edit and reload, CSV and PDF verification passed. Live UKRI and Crossref each returned 20 matches in local production preview. Build, production policy, typecheck and scoped lint passed.
+- Next run required GitHub checks, merge, publish and verify the release and both searches in fresh Pages sessions. Also confirm the separate 0.51.0 provider retry.
+
 ## Focus Toolbar and Reference Manager · 0.51.0
 
 - [PR #75](https://github.com/rishadamin001/research-tracker-app/pull/75) merged. [Pages](https://github.com/rishadamin001/research-tracker-app/actions/runs/50775153132) deployed 4924c38e62236f92a68a23136aeb56e5f9f09fba. Verified public build tags, DOI and PMID lookups, import, duplicate preview, Unicode export, collections, locators and offline styles. Focus and manuscript screenshot changes confined to the sidebar.

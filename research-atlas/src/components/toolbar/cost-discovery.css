@@ -1,0 +1,42 @@
+.cost-discovery {
+  container: cost-search / inline-size;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.cost-discovery, .cost-discovery :is(form, section, article, label) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: .65rem;
+}
+.cost-discovery :is(p, h3, h4, ul) { margin: 0; line-height: 1.5 }
+.cost-discovery :is(h3, h4) { font-size: 1rem }
+.cost-discovery :is(small, form p) { color: var(--muted); font-size: .88rem }
+.cost-discovery ul { padding-inline-start: 1.15rem }
+.cost-discovery li + li { margin-top: .7rem }
+.cost-discovery a { color: var(--green); text-decoration: underline; text-underline-offset: .16em }
+.cost-discovery a svg { vertical-align: middle }
+.cost-discovery :is(section, article) { padding-top: .8rem; border-top: 1px solid var(--line) }
+.cost-discovery article strong { font-size: .88rem }
+.cost-discovery label { font-weight: 600; font-size: .9rem; gap: .3rem }
+.cost-discovery :is(select, textarea) {
+  width: 100%; max-width: 100%; min-width: 0; min-height: 44px; padding: .5rem .65rem;
+  font-size: 1rem; font-weight: 400;
+}
+.cost-discovery summary { cursor: pointer; min-height: 44px; padding-block: .65rem; color: var(--green) }
+.cost-discovery .cost-suggestion {
+  display: block; width: 100%; text-align: start; background: transparent; color: inherit; border: 0;
+  border-top: 1px solid var(--line); padding-block: .6rem; min-height: 44px; overflow-wrap: anywhere;
+}
+.cost-discovery .cost-actions { display: flex; align-items: end; flex-wrap: wrap; gap: .5rem }
+.cost-discovery .button {
+  min-width: 0; min-height: 44px; max-width: 100%; white-space: normal; overflow-wrap: anywhere;
+  justify-self: start; display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+}
+.cost-discovery [role=group] .button { flex: 1 1 auto; align-self: stretch; padding-inline: .65rem }
+.cost-discovery .button:is([aria-pressed=true], [type=submit]) { color: white; background: #17665d; border-color: #17665d }
+.cost-discovery [role=status]:empty { display: none }
+@container cost-search (width < 26rem) {
+  .cost-discovery .cost-actions > :is(label,.button) { width: 100% }
+}

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { retainedReferencesSchema, type RetainedReference } from './atlas-library';
 import { parseBackup, projectSchema, type Project } from './model';
 import type { Preferences } from './preferences';
+import { hasDetailedBudget } from './storage-format';
 
 import { version as appVersion } from '../../package.json';
 export { appVersion };
@@ -21,7 +22,7 @@ const originSchema = z.string().max(1200).refine(value => {
   catch { return false; }
 });
 const payloadSchema = z.object({
-  format: z.literal('research-atlas-backup'), backupVersion: z.literal([2, 3, 4, 5, 6]), schemaVersion: z.literal(1),
+  format: z.literal('research-atlas-backup'), backupVersion: z.literal([2, 3, 4, 5, 6, 7]), schemaVersion: z.literal(1),
   appVersion: z.string().min(1).max(40), createdAt: z.iso.datetime(), sourceOrigin: originSchema,
   projectCount: z.number().int().min(0).max(100), projects: z.array(projectSchema).max(100),
   preferences: preferencesSchema.optional(), retained: retainedReferencesSchema.optional(), bookmarks: scholarBookmarksSchema.optional(),
@@ -29,7 +30,7 @@ const payloadSchema = z.object({
 });
 const envelopeSchema = payloadSchema.extend({ checksum: z.string().regex(/^sha256:[0-9a-f]{64}$/) }).strict();
 export type BackupManifest = {
-  backupVersion: 1 | 2 | 3 | 4 | 5 | 6; scholarBookmarkCount?: number; retainedReferenceCount?: number; standaloneReferenceCount?: number;
+  backupVersion: 1 | 2 | 3 | 4 | 5 | 6 | 7; scholarBookmarkCount?: number; retainedReferenceCount?: number; standaloneReferenceCount?: number;
   appVersion: string; createdAt: string; sourceOrigin: string;
   projectCount: number; paperCount: number; screeningEventCount: number; evidenceClaimCount: number; notebookNoteCount: number;
   integrity: 'verified' | 'legacy-unchecked'; preferencesIncluded: boolean;
@@ -57,7 +58,8 @@ async function checksum(value: unknown) {
 type BackupOptions = Omit<ImportedBackup, 'projects' | 'manifest'> & { sourceOrigin?: string; createdAt?: string };
 export async function createBackup(projects: Project[], options: BackupOptions = {}) {
   const payload = payloadSchema.parse({
-    format: 'research-atlas-backup', backupVersion: options.manager ? 6 : options.bookmarks?.length ? 5 : options.retained?.length ? 4 : 3, schemaVersion: 1, appVersion,
+    format: 'research-atlas-backup', schemaVersion: 1, appVersion,
+    backupVersion: hasDetailedBudget(projects) ? 7 : options.manager ? 6 : options.bookmarks?.length ? 5 : options.retained?.length ? 4 : 3,
     manager: options.manager,
     bookmarks: options.bookmarks?.length ? options.bookmarks : undefined,
     retained: options.retained?.length ? options.retained : undefined,
@@ -86,6 +88,7 @@ export async function parseBackupFile(raw: string): Promise<ImportedBackup> {
   if (parsed && typeof parsed === 'object' && !('backupVersion' in parsed)) {
     if ('manager' in parsed) throw Error('This backup has an invalid Library section.');
     const legacy = parseBackup(raw);
+    if (hasDetailedBudget(legacy.projects)) throw Error('A detailed budget requires a version 7 backup.');
     return { projects: legacy.projects, manifest: { ...counts(legacy.projects), backupVersion: 1, appVersion: 'Not recorded',
       createdAt: legacy.exportedAt, sourceOrigin: 'Not recorded in version 1', integrity: 'legacy-unchecked', preferencesIncluded: false } };
   }
@@ -95,7 +98,8 @@ export async function parseBackupFile(raw: string): Promise<ImportedBackup> {
   const { checksum: supplied, ...original } = parsed as Record<string, unknown>;
   if (await checksum(original) !== supplied) throw Error('Backup integrity check failed. The file may be incomplete or changed. Your projects have not changed.');
   const data = result.data;
-  if ((data.manager !== undefined) !== (data.backupVersion === 6)
+  if (hasDetailedBudget(data.projects) !== (data.backupVersion === 7)) throw Error('This backup version does not match its budget records.');
+  if ((data.backupVersion < 7 && (data.manager !== undefined) !== (data.backupVersion === 6))
     || (data.backupVersion < 6 && (data.bookmarks !== undefined) !== (data.backupVersion === 5))
     || (data.backupVersion < 5 && (data.retained !== undefined) !== (data.backupVersion === 4))) throw Error('This backup has an invalid Library section.');
   if (data.projectCount !== data.projects.length) throw Error('The backup project count does not match its records. Your projects have not changed.');

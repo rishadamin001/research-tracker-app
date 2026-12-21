@@ -7,7 +7,7 @@ import { version } from './package.json';
 // Defer evaluation of route-only tools. The worker still installs a complete offline
 // workspace, including shared chunks and CSS, without preloading editors or PDF workers.
 function offlineRoutes():Plugin {
-  const routes = new Set(['ResearchPlanner','ConferencePlanner','PublishHub','MissionPlayer','EvidenceDesk','FocusToolbar','ReferenceManager']);
+  const routes = new Set(['ResearchPlanner','ConferencePlanner','PublishHub','MissionPlayer','EvidenceDesk','FocusToolbar','ReferenceManager','ResearchBudget']);
   return {
     name:'atlas-offline-routes',
     transformIndexHtml:{order:'post',handler(_,ctx){

@@ -19,7 +19,7 @@ assert.deepEqual(directives.get('script-src'), ["'self'"]);
 assert.deepEqual(directives.get('worker-src'), ["'self'"]);
 assert.deepEqual(directives.get('base-uri'), ["'none'"]);
 assert.ok(!directives.has('frame-ancestors'), 'Frame protection belongs in the HTTP policy');
-for (const source of ["'self'", 'https://api.openalex.org', 'https://api.crossref.org', 'https://www.ebi.ac.uk', 'https://api.ror.org/v2/organizations']) {
+for (const source of ["'self'", 'https://api.openalex.org', 'https://api.crossref.org', 'https://www.ebi.ac.uk', 'https://api.ror.org/v2/organizations', 'https://gtr.ukri.org/api/v3/awards']) {
   assert.ok(directives.get('connect-src')?.includes(source), `Expected connection source ${source}`);
 }
 assert.match(html, /<meta name="referrer" content="strict-origin-when-cross-origin">/);
