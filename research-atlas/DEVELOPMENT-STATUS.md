@@ -1,10 +1,11 @@
 # Research Atlas development status
 
-## Focus Toolbar and Reference Manager · 0.51.0 candidate
+## Focus Toolbar and Reference Manager · 0.51.0
 
-- Branch `codex/focus-references` from 2f2d736. Focus-only Toolbar, Library links and corrections, standalone sources, collections, DOI and PMID lookup, selected import, nine offline CSL styles, comparison, copy and export. Includes recovery, plain and encrypted backup support. [Implementation and limits](docs/FOCUS-TOOLBAR-AND-GUIDED-CLEANUP.md).
-- Typecheck, scoped lint, production build and policy passed. Focused storage, exchange, lookup and CSL checks passed. Four browser workflows, 7 widths, 200% keyboard zoom, 9 automated accessibility checks, offline reload and both provider lookups passed locally. Fixed dark action contrast. Pages-origin requests to Crossref and Europe PMC returned 200.
-- Next run protected checks, merge, deploy and verify the public build and reference actions. Research Budget remains unavailable until the next independent release.
+- [PR #75](https://github.com/rishadamin001/research-tracker-app/pull/75) merged. [Pages](https://github.com/rishadamin001/research-tracker-app/actions/runs/50775153132) deployed 4924c38e62236f92a68a23136aeb56e5f9f09fba. Verified public build tags, DOI and PMID lookups, import, duplicate preview, Unicode export, collections, locators and offline styles. Focus and manuscript screenshot changes confined to the sidebar.
+- Library links, private corrections, standalone records, selected import and export, nine CSL styles, plain and encrypted backup support. [Implementation and limits](docs/FOCUS-TOOLBAR-AND-GUIDED-CLEANUP.md).
+- Final gate passed 225 application, 10 server, 13 conference, 4 account and 739 browser checks with one expected skip. WebKit conference timeout passed unchanged on retry. Seven widths, 200% zoom, 9 axe scans. Both PR and push provider checks passed. Post-merge OpenAlex returned 429. Retry [provider job](https://github.com/rishadamin001/research-tracker-app/actions/runs/50775152513) after 11:44 UTC on 21 December.
+- 390 / 1440 px LCP samples 2144 / 1120 ms cold and 420 / 560 ms warm. Cold entry JS transfer 503,937 B, previously 501,711 B. Warm 0 B. Lazy manager JS 74.16 kB and shared CSL chunk 121.65 kB gzipped. Next release enables Research Budget.
 
 ## Guided clarity · 0.50.0
 
