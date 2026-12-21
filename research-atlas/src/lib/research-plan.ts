@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import {budgetCurrencies, detailedBudgetSchema, emptyBudget, validCurrency, type ResearchBudget} from './budget-model';
+export {budgetCurrencies};
 
 export const milestones = [
   { id: 'scope', name: 'Set the question and study plan', days: 84 },
@@ -17,7 +19,7 @@ export const budgetItems = [
   { id: 'poster', name: 'Poster printing and other costs' },
 ] as const;
 
-export const budgetCurrencies = ['BDT', 'USD', 'EUR', 'GBP', 'INR', 'CAD', 'AUD', 'JPY', 'CHF'] as const;
+
 
 export const submissionFields = [
   { id: 'authors', name: 'Author order and contributions', hint: '[Author order agreed on date]. [Name]: [CRediT roles]. [Corresponding author and contact].' },
@@ -49,16 +51,28 @@ export const researchPlanSchema = z.object({
   deadlineZone: z.string().max(80).default(''),
   offsets: z.partialRecord(z.enum(milestones.map(item => item.id)), offset).default({}),
   currency: z.enum(budgetCurrencies).default('BDT'),
-  budget: z.partialRecord(z.enum(budgetItems.map(item => item.id)), amount).default({}),
+  budget: z.union([z.partialRecord(z.enum(budgetItems.map(item => item.id)), amount), detailedBudgetSchema]).default({}),
   venue: z.string().max(300).default(''),
   venueType: z.enum(['undecided', 'journal', 'conference']).default('undecided'),
   requirements: z.object({ manuscript: z.string().max(120).default(''), abstract: z.string().max(120).default(''), figures: note.default('') }).prefault({}),
   checks: z.array(z.enum(submissionChecks.map(item => item.id))).max(submissionChecks.length).default([]),
   submission: z.partialRecord(z.enum(submissionFields.map(item => item.id)), note).default({}),
   reviewerResponses: z.array(z.object({ id: z.string().uuid(), comment: note, response: note, location: z.string().max(300) })).max(40).default([]),
-});
+}).refine(p=>!('version' in p.budget)||validCurrency(p.budget,p.currency),'Budget and exchange currencies must match.');
 
 export type ResearchPlan = z.infer<typeof researchPlanSchema>;
+
+// Derive the detailed view on demand. Only an explicit edit promotes the saved plan.
+export function detailedBudget(plan:ResearchPlan):ResearchBudget {
+  if('version' in plan.budget)return plan.budget;
+  const entries=plan.budget;
+  return {...emptyBudget,lines:budgetItems.flatMap(({id,name})=>{
+    const amount=entries[id];
+    if(amount===undefined)return [];
+    return [{id:'legacy-'+id,name,category:name,unit:'entry',currency:plan.currency,quantity:'1',
+      indirect:false,unitCost:String(amount),legacyAmount:String(amount)}];
+  })};
+}
 
 export function planMilestones(plan: Pick<ResearchPlan, 'deadline' | 'offsets'>) {
   const end = plan.deadline ? Date.parse(`${plan.deadline}T12:00:00Z`) : NaN;

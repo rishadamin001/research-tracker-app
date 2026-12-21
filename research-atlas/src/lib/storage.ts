@@ -3,10 +3,10 @@ import { scholarBookmarksSchema, type ScholarBookmark } from './scholar-bookmark
 import { referenceManagerSchema, type ReferenceManager } from './reference-manager';
 import { retainDeletedProjectReferences, retainedReferencesSchema, type RetainedReference } from './atlas-library';
 import { backupSchema, projectSchema, type Project } from './model';
+import { workspaceFormatVersion, workspaceVersionForSave } from './storage-format';
+export { workspaceFormatVersion };
 export const snapshotLimit = 8;
 export const snapshotBudgetBytes = 10_000_000;
-// Older clients must refuse workspaces with Reference Manager data.
-export const workspaceFormatVersion = 9;
 const optionalManager = referenceManagerSchema.optional();
 const snapshotInterval = 60_000;
 const noticeKey = 'atlas-workspace-revision';
@@ -26,7 +26,9 @@ export class WorkspaceRecoveryRequiredError extends Error {
 }
 export function decodeWorkspace(raw: unknown): WorkspaceState {
   if (raw === undefined) return { projects: [], revision: 0 };
-  if (!raw || typeof raw !== 'object' || !('schemaVersion' in raw) || ![1, 2, 3, 4, 5, 6, 7, 8, workspaceFormatVersion].includes(Number(raw.schemaVersion)) || typeof raw.schemaVersion !== 'number' || !('projects' in raw) || !Array.isArray(raw.projects) || raw.projects.length > 100) throw Error('Saved workspace format could not be read. No stored records have been changed.');
+  if (!raw || typeof raw !== 'object' || !('schemaVersion' in raw) || typeof raw.schemaVersion !== 'number'
+    || !Number.isInteger(raw.schemaVersion) || raw.schemaVersion < 1 || raw.schemaVersion > workspaceFormatVersion
+    || !('projects' in raw) || !Array.isArray(raw.projects) || raw.projects.length > 100) throw Error('Saved workspace format could not be read. No stored records have been changed.');
   const revision = 'revision' in raw ? raw.revision : 0;
   if (!Number.isSafeInteger(revision) || Number(revision) < 0) throw Error('Saved workspace revision is invalid. No stored records have been changed.');
   const projects: Project[] = [], ids = new Set<string>();
@@ -120,7 +122,8 @@ export function boundedSnapshots(snapshots: WorkspaceSnapshot[]): WorkspaceSnaps
 }
 function snapshotOf(state: WorkspaceState, reason: WorkspaceSnapshot['reason']): WorkspaceSnapshot {
   return { id: crypto.randomUUID(), createdAt: new Date().toISOString(), revision: state.revision, projects: state.projects,
-    retained: state.retained, bookmarks: state.bookmarks, manager: state.manager, reason,
+    ...(state.retained && { retained: state.retained }), ...(state.bookmarks && { bookmarks: state.bookmarks }),
+    ...(state.manager && { manager: state.manager }), reason,
     ...(state.recovery ? { rawRecovery: state.recovery.rawJson } : {}) };
 }
 export function appendSnapshot(snapshots: WorkspaceSnapshot[], snapshot: WorkspaceSnapshot, requireRetention: boolean) {
@@ -195,12 +198,7 @@ async function writeWorkspace({ projects, retained, bookmarks, manager, expected
         else if (shouldSnapshot) store.put(appendSnapshot(snapshots, snapshotOf(current, restoreId ? 'before-restore' : 'automatic'), !!restoreId), 'snapshots');
         if (current.revision >= Number.MAX_SAFE_INTEGER) throw Error('The workspace revision limit was reached. Export a portable backup before continuing.');
         const revision = current.revision + 1;
-        const hasWritingMaterials = nextProjects.some(project => project.writingStudio?.setup?.materials || project.writingStudio?.journeyDraft?.setup.materials);
-        const hasTools = nextProjects.some(p => p.dailyObjectives || p.contradictions || p.submissions ||
-          p.writingStudio?.comments || p.manuscriptVersions?.some(v => v.writingStudio?.comments));
-        // Even after an older restore, the before-restore snapshot may contain manager records.
-        const schemaVersion = nextManager || currentRequest.result?.schemaVersion === workspaceFormatVersion
-          ? workspaceFormatVersion : hasTools ? 8 : nextProjects.some(p => p.manuscriptVersions?.length) ? 7 : hasWritingMaterials ? 6 : nextRetained.length ? 5 : 4;
+        const schemaVersion = workspaceVersionForSave(nextProjects, currentRequest.result?.schemaVersion, !!nextManager, nextRetained.length > 0);
         store.put({ schemaVersion, ...(nextRetained.length ? { retained: nextRetained } : {}),
           ...(nextBookmarks.length ? { bookmarks: nextBookmarks } : {}), ...(nextManager && { manager: nextManager }),
           exportedAt: new Date().toISOString(), projects: nextProjects, revision }, 'projects');

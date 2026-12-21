@@ -85,7 +85,12 @@ test('publication filters and evidence keep distinct routes readable and keyboar
   await page.clock.setFixedTime(new Date('2026-12-16T06:00:00Z'));
   await page.route('**/publisher-marks/springer-nature.svg', route => route.abort());
   await page.goto('./#conferences');
-  await page.getByLabel('Search conferences').fill('IUB Undergraduate Law');
+  // WebKit can lose an immediate fill while the lazy route takes initial focus.
+  const query = page.getByLabel('Search conferences');
+  await query.focus();
+  await expect(query).toBeFocused();
+  await query.fill('IUB Undergraduate Law');
+  await expect(query).toHaveValue('IUB Undergraduate Law');
   const iub = page.locator('.conference-card').filter({has:page.getByRole('heading',{name:/IUB Undergraduate Law/})});
   await expect(iub.getByText('Proceedings announced',{exact:false})).toBeVisible();
   const filters = page.getByRole('button', {name:/^Filters/});

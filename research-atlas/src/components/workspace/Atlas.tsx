@@ -91,6 +91,7 @@ import { rememberRecentProject } from '@/components/auth/profileData';
 const supabaseAccounts = import.meta.env.VITE_SUPABASE_AUTH_ENABLED === 'true';
 const accountsAvailable = import.meta.env.VITE_ACCOUNT_FEATURES_ENABLED === 'true' || supabaseAccounts;
 import { mergeReferenceManagers, type ReferenceManager as Manager } from '@/lib/reference-manager';
+const ResearchBudget = lazy(() => import('../toolbar/ResearchBudget'));
 const FocusToolbar = lazy(() => import('../toolbar/FocusToolbar'));
 const ReferenceManager = lazy(() => import('../toolbar/ReferenceManager'));
 const MissionPlayer = lazy(() => import('../guided/MissionPlayer').then(m=>({default:m.MissionPlayer})));
@@ -111,7 +112,7 @@ export default function Atlas() {
   } = useAtlasNavigation();
   const [preferences, setPreferences] = useState(readPreferences);
   const policy = workspacePolicy(preferences);
-  const view = !policy.focus && ['toolbar','references'].includes(routeView) ? 'overview' : routeView;
+  const view = !policy.focus && ['toolbar','references','budget'].includes(routeView) ? 'overview' : routeView;
   const featureAccent = view === 'guide' || view === 'primer' ? 'learning'
     : ['paper-search', 'discover', 'explore'].includes(view) ? 'discovery'
     : ['screen', 'extract', 'library', 'notebook'].includes(view) ? 'evidence'
@@ -262,7 +263,7 @@ export default function Atlas() {
 
   function changePreferences(patch: Partial<Preferences>) {
     if (patch.interfaceMode === 'expert' && !localProfile && !account.loading) editFocus();
-    if (patch.interfaceMode === 'guided' && (view === 'references' || view === 'toolbar')) go('overview');
+    if (patch.interfaceMode === 'guided' && (view === 'references' || view === 'toolbar' || view === 'budget')) go('overview');
     if (patch.interfaceMode) requestGuidedActivation(patch.interfaceMode === 'guided');
 
     const updated = { ...preferences, ...patch };
@@ -735,7 +736,7 @@ export default function Atlas() {
       </header>
       {isPhone && !mission && view !== 'writing' && !evidenceEditing && !(view === 'primer' && immersiveJourney) &&
         <MobileNavigation active={primaryDestination(view)} navigate={go} openNew={() => setMobileSheet('new')} openMore={() => setMobileSheet('more')} />}
-      <main data-page={view} id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover', 'references'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
+      <main data-page={view} id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover', 'references', 'budget'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
         {manuscriptEntry && <WritingLoadBoundary close={() => setManuscriptEntry(false)}><ManuscriptEntry projects={projects} close={() => setManuscriptEntry(false)}
           create={() => { setManuscriptEntry(false); requestAnimationFrame(() => openNewProjectDialog(() => go('writing'),true)); }}
           select={id => { setManuscriptEntry(false); selectProject(id); go('writing'); }} /></WritingLoadBoundary>}
@@ -872,7 +873,15 @@ export default function Atlas() {
             }} isSavedToLibrary={paper => retained.some(record => record.key === libraryIdentity(paper))} key={`${project?.id ?? 'standalone'}-${searchTopic ?? ''}-${reusedSearch?.id ?? ''}`} project={journeyTarget ? undefined : project} initialQuery={searchTopic ?? journeyTarget?.paperQuery} initialRun={reusedSearch} update={project && !journeyTarget ? update : undefined} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} openProjects={() => go('projects')} onCreateForPaper={journeyTarget ? undefined : savePaperToNewProject} onJourneyPaper={journeyTarget?addToJourney:undefined} />
             : <p className="panel" role="status">{t("Opening paper search…")}</p>}
         </>}
-        {view === 'toolbar' && <Suspense fallback={<p role="status">Loading tools…</p>}><FocusToolbar references={()=>go('references')}/></Suspense>}
+        {view === 'toolbar' && <Suspense fallback={<p role="status">Loading tools…</p>}><FocusToolbar budget={()=>go('budget')} references={()=>go('references')}/></Suspense>}
+        {view === 'budget' && ready && <Suspense fallback={<p role="status">Loading budget…</p>}>
+          <ResearchBudget key={project?.id} projects={projects} project={project} select={selectProject} back={()=>go('toolbar')}
+            create={()=>openNewProjectDialog(()=>go('budget'),true)} disabled={bookmarksDisabled}
+            save={researchPlan=>{
+              if(bookmarksDisabled || writeBlocked.current)return false;
+              update({researchPlan});return true;
+            }}/>
+        </Suspense>}
         {view === 'references' && ready && <Suspense fallback={<p role="status">Loading references…</p>}>
           <ReferenceManager projects={projects} retained={retained} manager={manager} back={()=>go('toolbar')}
             disabled={bookmarksDisabled} save={next=>{
