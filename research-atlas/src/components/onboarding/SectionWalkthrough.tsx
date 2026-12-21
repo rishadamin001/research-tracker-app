@@ -11,8 +11,8 @@ const lessons = {
     { target: 'workspace-mode', title: 'Choose your workspace', icon: Map, text: 'Guided Explorer offers walkthroughs and examples. Focus Studio makes research tools easier to reach. Both use the same project.' },
   ] },
   primer: { title: 'Atlas Journey', steps: [
-    { target: 'journey-decisions', title: 'Make one decision at a time', icon: Compass, text: 'Select a choice or use your own words. Choose Skip when you are still deciding.' },
-    { target: 'journey-canvas', title: 'Review your research canvas', icon: Map, text: 'Your choices and draft papers stay in this browser. You can edit the canvas, leave and resume, or transfer the plan to a project.' },
+    { target: 'journey-decisions', title: 'Find a topic', icon: Compass, text: 'Pick an area to see ideas, or choose Something else to enter your own topic.' },
+    { target: 'journey-canvas', title: 'Explore at your pace', icon: Map, text: 'Explore papers without starting a project. Choose Use this topic when you want to add your draft to a project.' },
   ] },
   'paper-search': { title: 'Discover', steps: [
     { target: 'discover-query', title: 'Search for papers', icon: Search, text: 'Try two specific concepts, such as commuter students and study spaces. Choose a database and check which parts of your topic it covers.' },
@@ -51,7 +51,7 @@ const lessons = {
 
 const workedExamples: Record<string, string> = {
   'home-journey': 'Interested in quiet campus spaces? In Atlas Journey, choose an interest and narrow it to a group or setting. You can change your choices before saving a project.',
-  'journey-decisions': 'For a hypothetical campus study, “Which quiet spaces do commuting students use?” gives you a group and a setting. You can leave the study design open until you read relevant work.',
+  'journey-decisions': 'Try Computing & engineering to see topics like machine learning.',
   'discover-query': 'For a campus study, try “commuter students study spaces”. If that returns little, keep one idea and try a synonym such as “campus learning spaces”. Record each query you actually ran.',
   'discover-filters': 'If the project covers 2020 onward, set the year limit to 2020 and record why. An open-access filter can make reading easier but may exclude relevant subscription papers.',
   'project-tasks': 'You can record a reading decision before finishing your methods plan. Revisit that decision when the study criteria change, and keep your original reason in the project history.',

@@ -55,16 +55,12 @@ try {
   await page.getByRole('button',{name:'Your account',exact:true}).waitFor();
   await page.reload();
   await page.goto('http://127.0.0.1:4173/#overview');
-  const homeCards = page.getByRole('region',{name:'Choose a starting point'}).getByRole('button');
+  const homeCards = page.locator('.feature-grid > button');
   await homeCards.first().waitFor();
-  assert.equal(await homeCards.count(),1);
-  await page.getByRole('button',{name:'Start guided research',exact:false}).waitFor();
-  const options=page.getByRole('button',{name:'Other ways to start'});
-  assert.equal(await options.getAttribute('aria-expanded'),'false');
-  await options.click();
-  for(const name of [/I have an idea/,/Find papers/,/Start writing in Manuscript Studio/])
-    await page.locator('#home-options').getByRole('button',{name}).waitFor();
-  await options.click();
+  assert.equal(await homeCards.count(),8);
+  for (const name of ['Find a topic','Find papers','Find researchers','Write a manuscript','Find journals','Check a publication venue','Find conferences','Research tools']) {
+    await page.locator('.feature-grid').getByRole('button',{name,exact:true}).waitFor();
+  }
   await page.getByRole('button',{name:'Your account',exact:true}).click();
   const menu = page.locator('.atlas-account-dropdown');
   await menu.waitFor();

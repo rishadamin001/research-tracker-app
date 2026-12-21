@@ -10,6 +10,7 @@ import { version as appVersion } from '../../package.json';
 export { appVersion };
 export const backupLimitBytes = 10_000_000;
 const preferencesSchema = z.object({
+  textSize: z.enum(['small','standard','large']).optional(),
   theme: z.enum(['light', 'dark', 'system']), density: z.enum(['comfortable', 'compact']),
   motion: z.enum(['system', 'off']), openTasksOnly: z.boolean(),
   interfaceMode: z.enum(['guided', 'expert']).optional(),

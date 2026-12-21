@@ -42,7 +42,7 @@ export function ResearchProfileActivity({ projects, ready, experience, interest,
         {recent.length ? <ul className="atlas-profile-projects">{recent.map(project => <li key={project.id}>
           <strong>{project.title}</strong><button className="text-button" aria-label={studyLabel('Continue research')+': ' + project.title}
             onClick={() => continueProject(project)}>{studyLabel("Continue research")} <ArrowRight size={15} /></button>
-        </li>)}</ul> : <button className="text-button" onClick={openProjects}>{studyLabel("Open My Projects")} <ArrowRight size={15} /></button>}
+        </li>)}</ul> : <button className="text-button" onClick={openProjects}>{studyLabel("Open My Research")} <ArrowRight size={15} /></button>}
       </>}
       <h3>{studyLabel("Learning progress")}</h3>
       <label className="atlas-profile-progress"><span>{bn?<>এই ডিভাইসে {practiceLessons.length}টির মধ্যে {complete.length}টি দক্ষতার অনুশীলন শেষ করেছেন</>:<>{complete.length} of {practiceLessons.length} skills demonstrated on this device</>}</span>

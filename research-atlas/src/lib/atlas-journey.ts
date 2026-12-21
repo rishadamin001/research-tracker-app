@@ -1,6 +1,7 @@
 import { disciplines } from './content';
 import { beginnerPaperKey, beginnerSessionKey, parseBeginnerStarter } from './beginner-exploration';
 import { projectSchema, type Paper, type Project } from './model';
+import { libraryPaper } from './atlas-library';
 
 export const journeyKey = 'atlas-journey-v1';
 export const stages = ['Interest', 'Purpose', 'Literature', 'Direction', 'Plan'] as const;
@@ -13,6 +14,7 @@ type Question = {
 type Answers = Record<string, string[]>;
 export type JourneyDraft = {
   paperQuery?: string; step: string; answers: Answers; papers: Paper[]; searches: Project['searches']; transferId: string;
+  firstPaperHandled?: boolean;
 };
 const choice = (value: string, detail = '', icon?: string): Choice => ({ value, detail, icon });
 const objective = [
@@ -115,6 +117,28 @@ export function journeySeed(draft: JourneyDraft) {
 
 export function journeyPaperKey(paper: Paper) { return beginnerPaperKey(paper); }
 
+// Only called for an explicit topic search. Keep the decision after removal,
+// independent of the rolling search log and of which topic is now selected.
+export function firstJourneyPaper(item: Project['searches'][number], results: Paper[]) {
+  const run = item.run;
+  return results.find(paper => run?.resultIds?.includes(paper.id) && paper.id.trim() &&
+    paper.source === run.provider && !paper.isRetracted && paper.title.trim() && paper.title !== 'Untitled work');
+}
+
+export function recordJourneySearch(draft: JourneyDraft, item: Project['searches'][number], first?: Paper): JourneyDraft {
+  const searches = [...draft.searches.filter(search => search.run?.id !== item.run?.id), item].slice(-20);
+  if (draft.firstPaperHandled || draft.papers.length || !first) return { ...draft, searches };
+  return { ...draft, searches, firstPaperHandled: true, papers: [libraryPaper(first)] };
+}
+
+export function toggleJourneyPaper(draft: JourneyDraft, paper: Paper): JourneyDraft {
+  const key = journeyPaperKey(paper);
+  const remaining = draft.papers.filter(item => journeyPaperKey(item) !== key);
+  const removing = remaining.length !== draft.papers.length;
+  if (!removing && remaining.length >= 30) return draft;
+  return { ...draft, firstPaperHandled: true, papers: removing ? remaining : [...remaining, libraryPaper(paper)] };
+}
+
 export function mergeJourneyProject(project: Project, draft: JourneyDraft): Project {
   const seed = journeySeed(draft);
   const keys = new Set(project.papers.map(journeyPaperKey));
@@ -145,6 +169,7 @@ export function parseJourney(raw: unknown): JourneyDraft | undefined {
   const saved = projectSchema.pick({ papers: true, searches: true }).safeParse(raw);
   return {
     ...('paperQuery' in raw && typeof raw.paperQuery==='string' ? {paperQuery:raw.paperQuery.slice(0,300)} : {}),
+    ...('firstPaperHandled' in raw && raw.firstPaperHandled === true && { firstPaperHandled: true }),
     answers, step: 'step' in raw && choices.some(question => question.id === raw.step) ? String(raw.step) : 'interest',
     papers: saved.success ? saved.data.papers.slice(0, 30) : [], searches: saved.success ? saved.data.searches.slice(-20) : [],
     transferId: 'transferId' in raw && typeof raw.transferId === 'string' && /^[a-f0-9-]{36}$/.test(raw.transferId) ? raw.transferId : crypto.randomUUID(),

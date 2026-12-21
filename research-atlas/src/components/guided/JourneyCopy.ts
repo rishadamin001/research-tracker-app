@@ -5,6 +5,18 @@ import { answer, interest } from '@/lib/atlas-journey';
 // answers, paper metadata, stored drafts or queries through a general string lookup.
 export const journeyBangla = {
   'Atlas Journey':'অ্যাটলাস যাত্রা',
+  'Choose an area':'পড়ার ক্ষেত্র বেছে নিন', 'Suggested topics':'কয়েকটি সম্ভাব্য বিষয়',
+  'Something else…':'অন্য কিছু…', 'Your own topic':'আপনার নিজের বিষয়',
+  'Use this topic':'এই বিষয়টি নিন', 'Change topic':'বিষয় বদলান', 'Open My Research':'আমার গবেষণা খুলুন',
+  'In this draft':'এই খসড়ায়', 'Save to draft':'খসড়ায় রাখুন', 'Remove from draft':'খসড়া থেকে সরান',
+  'Save':'রাখুন', 'Saved':'রাখা হয়েছে', 'Selected':'বেছে নেওয়া হয়েছে', 'Open paper':'গবেষণাপত্র খুলুন',
+  'Free to read':'বিনামূল্যে পড়া যায়', 'Details':'বিস্তারিত', 'Enter search words':'কী লিখে খুঁজবেন জানান',
+  'The first paper will be added to this draft for you to check.':'প্রথম গবেষণাপত্রটি আপনার যাচাইয়ের জন্য এই খসড়ায় যোগ হবে।',
+  'First paper added. You can change it.':'প্রথম গবেষণাপত্র যোগ হয়েছে। চাইলে বদলাতে পারেন।',
+  'This draft has 30 papers. Remove one to add another.':'এই খসড়ায় ৩০টি গবেষণাপত্র আছে। আরেকটি রাখতে একটি সরান।',
+  'Search failed. Try again or change the source.':'খোঁজা যায়নি। আবার চেষ্টা করুন বা উৎস বদলান।',
+  'Retracted paper. Check before using it.':'প্রত্যাহার করা গবেষণাপত্র। ব্যবহারের আগে যাচাই করুন।',
+  'Show more papers':'আরও গবেষণাপত্র দেখুন',
   'Interest':'আগ্রহ', 'Purpose':'উদ্দেশ্য', 'Literature':'গবেষণাপত্র', 'Direction':'দিক', 'Plan':'পরিকল্পনা',
   'Discipline':'পড়ার বিষয়', 'Topic':'গবেষণার বিষয়', 'Setting':'প্রেক্ষাপট', 'Resources':'সুযোগ ও উপকরণ',
   'Previous decision':'আগের প্রশ্ন', 'Decision help':'এই প্রশ্নের সাহায্য', 'Research canvas':'আমার সিদ্ধান্তগুলো',

@@ -258,7 +258,7 @@ export function DiscoverPapers(props: DiscoveryProps) {
             <p>“Free open copy” means an open version is available. Reading access and price depend on the publisher or your library. A journal publishing fee is a separate author charge; confirm current prices and waivers with the journal.</p>
 </>}            <SearchRunDetails run={results.run} />
           </details>
-          {!guided && !project && openProjects && visible.length > 0 && <button type="button" className="text-button" onClick={openProjects}>{(bn?'গবেষণাপত্র রাখতে আমার প্রকল্প খুলুন':'Open My projects to save papers')}</button>}
+          {!guided && !project && openProjects && visible.length > 0 && <button type="button" className="text-button" onClick={openProjects}>{(bn?'গবেষণাপত্র রাখতে আমার প্রকল্প খুলুন':'Open My Research to save papers')}</button>}
         </section>
       )}
       {results?.papers.length === 0 && !latestOnly && <section className="panel"><h3>{(bn?'কোনো গবেষণাপত্র পাওয়া যায়নি':'No papers matched this search')}</h3><p>{(bn?'আরও সাধারণ শব্দ বা অন্য উৎস বেছে নিন। ফল না পেলেও বিষয়ে গবেষণা হয়ে থাকতে পারে।':'Try a broader phrase or a different source. An empty result set cannot establish a gap in the literature.')}</p><a className="text-button" href="#guide?topic=search">{(bn?'অনুসন্ধান অনুশীলন করুন':'Practice building a search')}</a></section>}

@@ -5,10 +5,10 @@ import {AtlasDialog} from '../shared/AtlasDialog';
 import './guided.css';
 export type {GuidedPrefs};
 type Change=(v:Partial<GuidedPrefs>)=>void;
-type Context={prefs:GuidedPrefs;change:Change; bn:boolean;help:boolean;active:boolean;enabled:boolean;languageControl:ReactNode; edit:()=>void;finish:(goal?:string)=>void;close:()=>void; t:(value:string)=>string};
+type Context={prefs:GuidedPrefs;change:Change; bn:boolean;help:boolean;active:boolean;enabled:boolean;languageControl:ReactNode; edit:(step?:1|2)=>void;finish:()=>void;close:()=>void; t:(value:string)=>string};
 export const GuidedContext=createContext<Context>({prefs:defaultGuided,change:()=>{},bn:false,help:false,active:false,enabled:false,languageControl:null,edit:()=>{},finish:()=>{},close:()=>{},t:v=>v});
 export function useGuided(){return useContext(GuidedContext);}
-export function usePersonalization(scope:string,enabled:boolean,theme:GuidedPrefs['appearance'],route:(goal:string)=>void) {
+export function usePersonalization(scope:string,enabled:boolean,theme:GuidedPrefs['appearance']) {
   const original=useMemo(()=>readGuided(scope,theme),[scope,theme]);
   const [local,setLocal]=useState<{scope:string;prefs:GuidedPrefs}>();
   const [failed,setFailed]=useState(false);
@@ -26,10 +26,10 @@ export function usePersonalization(scope:string,enabled:boolean,theme:GuidedPref
     catch {setFailed(true);}
   };
   const close=()=>{change({status:prefs.step===0?'skipped':'paused'});setEditing('');};
-  const finish=(goal='explore')=>{change({goal,status:'done',step:1});setEditing('');route(goal);};
+  const finish=()=>{change({status:'done',step:1});setEditing('');};
   const active=enabled&&prefs.status!=='new';
   const value:Context={prefs:enabled?prefs:defaultGuided,change,enabled,bn,help,active,close,finish,
-    edit:()=>{change({step:prefs.step||1,status:'paused'});setEditing(scope);},
+    edit:(step)=>{change({step:step??(prefs.status==='paused'&&prefs.step>=2?2:1),status:'paused'});setEditing(scope);},
     languageControl:enabled?<Language/>:null,t:v=>bn&&Object.hasOwn(navCopy,v)?navCopy[v as keyof typeof navCopy]:v};
   return {value,editing:enabled&&editing===scope,warning:enabled&&failed?message('storage',bn,{}):''};
 }

@@ -138,7 +138,7 @@ const labels = {
   "Start with a project": "প্রকল্প দিয়ে শুরু করুন",
   "Choose a project to keep venue checks and submission notes together.": "যাচাই ও জমার নোট রাখতে প্রকল্প বাছুন।",
   "Start a project": "প্রকল্প শুরু করুন",
-  "My projects": "আমার প্রকল্প",
+  "My Research": "আমার গবেষণা",
   "Build a journal shortlist": "জার্নাল তালিকা",
   "How would you like to start?": "কীভাবে শুরু করবেন?",
   "Find journals related to my project": "প্রকল্পের জন্য খুঁজুন",

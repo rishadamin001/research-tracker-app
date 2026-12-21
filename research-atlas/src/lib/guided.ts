@@ -23,6 +23,7 @@ export function readGuided(scope:string,theme:GuidedPrefs['appearance']) {
 }
 
 export const navCopy={
+  'Find a topic':'বিষয় বাছুন',
   "Download encrypted backup":"এনক্রিপ্ট করা ব্যাকআপ নিন",
   "Encryption protects the downloaded file. Your working projects are stored separately in this browser.":"এনক্রিপশন শুধু ডাউনলোড করা ফাইলটি সুরক্ষিত রাখে। আপনার চলমান প্রকল্পগুলো এই ব্রাউজারে আলাদাভাবে থাকে।",
   "Verify backup":"ব্যাকআপ যাচাই করুন",
@@ -79,7 +80,7 @@ export const navCopy={
   "Paper saved to your project library and evidence matrix.":"গবেষণাপত্রটি প্রকল্পের গ্রন্থাগার ও প্রমাণের সারণিতে রাখা হয়েছে।",
   "Paper saved to your Library.":"গবেষণাপত্রটি গ্রন্থাগারে রাখা হয়েছে।",
   "Resolve the workspace conflict before deleting a project.":"প্রকল্প মুছতে আগে বিভিন্ন ট্যাবের পরিবর্তন মিলিয়ে নিন।",
-  "Open an existing project from My projects to start this search.":"খুঁজতে আগে আমার প্রকল্প থেকে একটি প্রকল্প খুলুন।",
+  "Open an existing project from My Research to start this search.":"খুঁজতে আগে আমার প্রকল্প থেকে একটি প্রকল্প খুলুন।",
   "Save or cancel your open edits before leaving this view.":"বের হওয়ার আগে পরিবর্তনগুলো সংরক্ষণ বা বাতিল করুন।",
   "Research preferences":"গবেষণার পছন্দ",
   "Confirm":"নিশ্চিত করুন",

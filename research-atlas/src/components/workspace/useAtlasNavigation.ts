@@ -1,7 +1,7 @@
 import type { LibraryCategory } from '@/lib/scholar-bookmarks';
 import { useEffect, useRef, useState } from 'react';
 import { useMobileViewport } from './mobileViewport';
-import { FilePenLine, Quote, Wrench } from 'lucide-react';
+import { FilePenLine, Wrench } from 'lucide-react';
 
 import { BookOpen, CalendarDays, Compass, LibraryBig, Map as MapIcon, Search } from 'lucide-react';
 import { type Project, type Stage } from '@/lib/model';
@@ -29,7 +29,7 @@ function currentScholarRoute(): ScholarRoute | undefined {
 
 export const mainNav = [
   { id: 'overview', title: 'Home', icon: Compass },
-  { id: 'primer', title: 'Atlas Journey', icon: BookOpen },
+  { id: 'primer', title: 'Find a topic', icon: BookOpen },
   { id: 'roadmap', title: 'My Research', icon: MapIcon },
   { id: 'paper-search', title: 'Discover', icon: Search },
   { id: 'library', title: 'Library', icon: LibraryBig },
@@ -40,13 +40,13 @@ export const mainNav = [
 export const professionalNav = [
   mainNav[0], mainNav[2], mainNav[3], mainNav[4],
   { id: 'writing', title: 'Manuscript Studio', icon: FilePenLine },
-  { id: 'extract', title: 'Evidence', icon: Quote },
   mainNav[6],
   { id:'toolbar', title:'Toolbar', icon:Wrench },
 ] as const;
 
 function currentView(): View {
   const page = window.location.hash.slice(1).split('?')[0];
+  if (['mission','quest','research-quest','missions'].includes(page)) return 'roadmap';
   if (roadmap.some(task => task.id === page) || mainNav.some(tab => tab.id === page) || ['toolbar', 'budget', 'references', 'primer', 'terms', 'support', 'projects', 'preferences', 'privacy', 'explore', 'conferences', 'history', 'notebook', 'account-profile'].includes(page)) return page as View;
   return 'overview';
 }
@@ -69,8 +69,6 @@ function currentSourceSelection() {
 export function useAtlasNavigation() {
   const [view, setView] = useState<View>(currentView);
   const [searchTopic, setSearchTopic] = useState(currentTopic);
-  // An unsubmitted suggestion is neither a URL parameter nor a search history entry.
-  const [missionPhrase, setMissionPhrase] = useState<string>();
   const [libraryCategory, setLibraryCategory] = useState(libraryCategoryFromHash);
   const [scholarRoute, setScholarRoute] = useState(currentScholarRoute);
   const [reusedSearch, setReusedSearch] = useState<Project['searches'][number]['run']>();
@@ -134,7 +132,7 @@ export function useAtlasNavigation() {
       setImmersiveJourney(destination === 'primer' ? window.history.state?.atlasImmersive : undefined);
       if (destination !== 'writing') setZenWriting(false);
       if (destination === 'publish-hub') setPublishTool(publishToolFromHash(hash));
-      setView(destination); setMissionPhrase(undefined); setSearchTopic(currentTopic()); setReusedSearch(undefined); setSourceSelection(currentSourceSelection()); setMobile(false); setMobileSheet(undefined);
+      setView(destination); setSearchTopic(currentTopic()); setReusedSearch(undefined); setSourceSelection(currentSourceSelection()); setMobile(false); setMobileSheet(undefined);
       setScholarRoute(currentScholarRoute());
       setLibraryCategory(libraryCategoryFromHash());
       setProjectAction(undefined);
@@ -160,13 +158,13 @@ export function useAtlasNavigation() {
     const hash = destination === 'library' && category !== 'papers' ? '#library?category=' + category : journey && destination==='paper-search' ? '#paper-search?'+new URLSearchParams({plan:'1',topic:topic??''}) : scholarParams ? `#paper-search?${scholarParams}` : destination === 'publish-hub' && tool && tool !== 'guide' ? '#publish-hub?tool=' + tool : topic ? `#${destination}?${new URLSearchParams({ topic })}` : carriedSource ? `#${destination}?${new URLSearchParams({ paper: carriedSource.paperId })}` : `#${destination}`;
     function navigate() {
       routeScroll.current.set(routePosition.current, window.scrollY);
-      const immersive = destination === 'primer' ? (view === 'primer' ? immersiveJourney : isPhone || undefined) : undefined;
+      const immersive = destination === 'primer' ? (view === 'primer' ? immersiveJourney : undefined) : undefined;
       if (window.location.hash !== hash) window.history.pushState({ atlasPosition: ++routePosition.current, atlasImmersive: immersive }, '', hash);
       setImmersiveJourney(immersive);
       if (destination !== 'writing') setZenWriting(false);
       if (destination === 'publish-hub') setPublishTool(tool ?? 'guide');
       setView(destination);
-      setMissionPhrase(undefined);
+
       setSearchTopic(topic);
       setLibraryCategory(category);
       setScholarRoute(scholarParams ? scholars : undefined);
@@ -206,7 +204,7 @@ export function useAtlasNavigation() {
   }
 
   return {
-    view, searchTopic, missionPhrase, setMissionPhrase, scholarRoute, libraryCategory, reusedSearch, sourceSelection, setSourceSelection, currentRoute, literatureLayout,
+    view, searchTopic, scholarRoute, libraryCategory, reusedSearch, sourceSelection, setSourceSelection, currentRoute, literatureLayout,
     setLiteratureLayout, evidenceEditing, evidenceEditingRef, zenWriting, setZenWriting,
     journeyDeparture, immersiveJourney, setImmersiveJourney, pendingJourneyExit, setPendingJourneyExit,
     notice, setNotice, publishTool, mobile, setMobile, isPhone, mobileSheet, setMobileSheet,

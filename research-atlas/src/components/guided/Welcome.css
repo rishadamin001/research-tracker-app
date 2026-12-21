@@ -173,3 +173,10 @@
   .guided-welcome .gw-intro .gw-start button {font-size:.88rem;padding:.45rem}
 }
 @media (max-height:530px) { .gw-intro .gw-art { display:none } .gw-intro {grid-template-columns:1fr} }
+
+.gw-profile{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.25rem;align-items:start}
+.gw-profile .gw-fields{align-content:start}
+.gw-profile select{max-width:100%;width:100%;min-height:44px;font:inherit;font-weight:400;background-color:var(--ref-panel);color:var(--ref-ink)}
+.guided-welcome .gw-inline .gw-choice{padding:.55rem .85rem}
+.guided-welcome .gw-footer .gw-primary:only-child{margin-inline-end:0}
+.guided-welcome .gw-intro button:focus-visible{outline-color:#fff}
