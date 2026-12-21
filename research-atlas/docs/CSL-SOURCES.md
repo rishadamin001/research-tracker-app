@@ -1,8 +1,10 @@
 # Citation formatting sources
 
-Research Atlas formats standalone, plain-text bibliography entries offline using Citeproc JS and the Citation Style Language (CSL). The formatter takes separate family and given names when the source supplies them. A name supplied as a literal stays a literal. For numeric styles, supply records in citation order. Each result retains its input ID, including when APA sorts the bibliography separately.
+Research Atlas uses Citeproc JS and the [Citation Style Language (CSL) project](https://citationstyles.org/) for offline citation formatting. The formatter takes separate family and given names when the source supplies them. A name supplied as a literal stays a literal. For numeric styles, supply records in citation order. A style such as APA may sort the bibliography separately.
 
-The preview covers text and punctuation. It omits typography such as italics and hanging indents. It does not rewrite manuscript markers or resolve journal-specific formatting requirements. Author name parts, dates, journal abbreviations, volume, issue, and page ranges are retained where the source supplies them. Older citations can use Refresh reference metadata to use details already present in their saved source. Review missing details against the publisher's record before submission.
+Reference Manager previews one standalone citation cluster and its bibliography. The plain version omits typography. The rich clipboard version preserves italics, bold, subscripts and superscripts, with a paragraph per entry. Links stay plain text. Check hanging indents and spacing in the destination document. A locator appears only if the chosen style renders it. Narrative previews use the processor's composite mode for supported author–date records. Review wording in context.
+
+The processor starts a new citation history for each preview. Note history, numbering and name or year disambiguation may change in a complete manuscript. These previews do not update any document. The separate Manuscript Studio bibliography preview still uses its own three styles and plain-text output. Review missing details against the publisher's record before submission.
 
 ## Citeproc JS
 
@@ -14,13 +16,21 @@ The license's Exhibit B requires visible credit in the interface that uses the f
 
 ## CSL styles and locale
 
-The pinned files include their individual CSL contributor credits and rights notices. The XML in `src/assets/csl/sources.json` retains the upstream content, stored line by line so the same data can be read offline by browsers and tests. These files are shared under [Creative Commons Attribution-ShareAlike 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+The [CSL styles](https://github.com/citation-style-language/styles#licensing) and [CSL locale](https://github.com/citation-style-language/locales#licensing) are shared under [Creative Commons Attribution-ShareAlike 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The unmodified XML includes its individual author, contributor, translator and rights notices. It is stored line by line in [sources.json](../src/assets/csl/sources.json) for shared assets and [reference-styles.json](../src/assets/csl/reference-styles.json) for Reference Manager.
+
+All nine styles are independent, with no parent required. Each canonical CSL ID is `http://www.zotero.org/styles/` followed by the filename without `.csl`. The files below are pinned to the linked revisions, including the US English (`en-US`) locale used throughout. The checksums cover the original XML bytes, including any final line break.
 
 | Label | Pinned upstream file | SHA-256 of XML |
 | --- | --- | --- |
 | APA 7 | [APA Style 7th edition](https://github.com/citation-style-language/styles/blob/bcae404e9f8130cc2b94b0749d53514212a15a4a/apa.csl) | `3917def5fc951b104d64216c3373096042368b9704ba269ca83c14ebaba889fc` |
 | IEEE | [IEEE Reference Guide version 11.29.2023](https://github.com/citation-style-language/styles/blob/bcae404e9f8130cc2b94b0749d53514212a15a4a/ieee.csl) | `b4c7619fc16c45a31e4cc3271eab94ffe83192d3b4c7fc729470a3b459448de3` |
 | Vancouver | [NLM/Vancouver Citing Medicine, citation-sequence](https://github.com/citation-style-language/styles/blob/bcae404e9f8130cc2b94b0749d53514212a15a4a/nlm-citation-sequence.csl) | `492f7935df42054b33d515f7275122f419780df990ea35925dcbbff0fecf1137` |
+| MLA 9 | [MLA Handbook, in-text citations](https://github.com/citation-style-language/styles/blob/bcae404e9f8130cc2b94b0749d53514212a15a4a/modern-language-association.csl) | `e1432698ef28938d044b06bd45ddcc57d6b974cec25f71007075646a11f99484` |
+| Chicago Author-Date | [Chicago Manual of Style, 18th edition](https://github.com/citation-style-language/styles/blob/bcae404e9f8130cc2b94b0749d53514212a15a4a/chicago-author-date.csl) | `002fade78d7e4fe9d42936a16b43a8066b097013f6255df40b1bfba6631eff9b` |
+| Chicago Notes and Bibliography | [Chicago Manual of Style, 18th edition](https://github.com/citation-style-language/styles/blob/bcae404e9f8130cc2b94b0749d53514212a15a4a/chicago-notes-bibliography.csl) | `4b6be4bceaf8f3c31b49331c9f9e38c977f666d6ab80e19a2ac8482c7511abeb` |
+| Harvard | [Cite Them Right, 12th edition](https://github.com/citation-style-language/styles/blob/bcae404e9f8130cc2b94b0749d53514212a15a4a/harvard-cite-them-right.csl) | `0ca3d2c7c881cd98cdd81098b5349f5921edf430498aa9a5a41918621cf7cc45` |
+| AMA | [AMA Manual of Style, 11th edition](https://github.com/citation-style-language/styles/blob/bcae404e9f8130cc2b94b0749d53514212a15a4a/american-medical-association.csl) | `d70f843d93c2b1e8c59c0e26e2396bea4ed99fb4a1aac69b6dddc249a10fadf7` |
+| ACS | [ACS Guide, 2026 revision](https://github.com/citation-style-language/styles/blob/bcae404e9f8130cc2b94b0749d53514212a15a4a/american-chemical-society.csl) | `6dac0308d4c0e2b462ef4c7607b970fda9be9a730784c93568e6e3cc8639bce6` |
 | US English | [CSL en-US locale](https://github.com/citation-style-language/locales/blob/14940e56f7c783e4173cafbd92e0f5856f2caa14/locales-en-US.xml) | `ac864c7c21166b4390d82c31792cdc509400727fa0060b43d8aa17e07f9cb079` |
 
 ## Fixture references

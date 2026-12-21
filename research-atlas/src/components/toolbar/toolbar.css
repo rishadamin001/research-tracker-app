@@ -1,0 +1,8 @@
+.ft-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap:1rem; margin-block:1.3rem }
+.ft-tool { display:flex; align-items:center; text-align:left; gap:1rem; padding:clamp(1rem,2vw,1.6rem); color:var(--muted); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow-wrap:anywhere }
+.ft-tool>svg:first-child { width:3rem; height:3rem; padding:.75rem; border-radius:12px; background:color-mix(in srgb,var(--green) 10%,var(--surface)); color:var(--green) }
+.ft-tool>svg { flex:none }
+.ft-tool strong { display:block; font-size:1.1rem; color:var(--ink); margin-bottom:.25rem }
+.ft-tool>:last-child { margin-left:auto; color:var(--muted) }
+button.ft-tool:is(:focus-visible,:hover) { border-color:var(--green) }
+@media(max-width:500px){.ft-tool { flex-wrap:wrap; gap:.65rem }.ft-tool span { flex:1 0 65% }}

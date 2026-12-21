@@ -1,4 +1,5 @@
 import { scholarBookmarksSchema, type ScholarBookmark } from './scholar-bookmarks';
+import { referenceManagerSchema, type ReferenceManager } from './reference-manager';
 import { z } from 'zod';
 import { retainedReferencesSchema, type RetainedReference } from './atlas-library';
 import { parseBackup, projectSchema, type Project } from './model';
@@ -20,18 +21,20 @@ const originSchema = z.string().max(1200).refine(value => {
   catch { return false; }
 });
 const payloadSchema = z.object({
-  format: z.literal('research-atlas-backup'), backupVersion: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5)]), schemaVersion: z.literal(1),
+  format: z.literal('research-atlas-backup'), backupVersion: z.literal([2, 3, 4, 5, 6]), schemaVersion: z.literal(1),
   appVersion: z.string().min(1).max(40), createdAt: z.iso.datetime(), sourceOrigin: originSchema,
   projectCount: z.number().int().min(0).max(100), projects: z.array(projectSchema).max(100),
   preferences: preferencesSchema.optional(), retained: retainedReferencesSchema.optional(), bookmarks: scholarBookmarksSchema.optional(),
+  manager: referenceManagerSchema.optional(),
 });
 const envelopeSchema = payloadSchema.extend({ checksum: z.string().regex(/^sha256:[0-9a-f]{64}$/) }).strict();
 export type BackupManifest = {
-  backupVersion: 1 | 2 | 3 | 4 | 5; scholarBookmarkCount?: number; retainedReferenceCount?: number; appVersion: string; createdAt: string; sourceOrigin: string;
+  backupVersion: 1 | 2 | 3 | 4 | 5 | 6; scholarBookmarkCount?: number; retainedReferenceCount?: number; standaloneReferenceCount?: number;
+  appVersion: string; createdAt: string; sourceOrigin: string;
   projectCount: number; paperCount: number; screeningEventCount: number; evidenceClaimCount: number; notebookNoteCount: number;
   integrity: 'verified' | 'legacy-unchecked'; preferencesIncluded: boolean;
 };
-export type ImportedBackup = { projects: Project[]; retained?: RetainedReference[]; bookmarks?: ScholarBookmark[]; manifest: BackupManifest; preferences?: Preferences };
+export type ImportedBackup = { projects: Project[]; retained?: RetainedReference[]; bookmarks?: ScholarBookmark[]; manager?: ReferenceManager; manifest: BackupManifest; preferences?: Preferences };
 
 function canonical(value: unknown, depth = 0): string {
   // Existing records use shallow, fixed schemas. Bound the work for unknown
@@ -51,9 +54,11 @@ async function checksum(value: unknown) {
   return `sha256:${Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')}`;
 }
 
-export async function createBackup(projects: Project[], options: { sourceOrigin?: string; preferences?: Preferences; retained?: RetainedReference[]; bookmarks?: ScholarBookmark[]; createdAt?: string } = {}) {
+type BackupOptions = Omit<ImportedBackup, 'projects' | 'manifest'> & { sourceOrigin?: string; createdAt?: string };
+export async function createBackup(projects: Project[], options: BackupOptions = {}) {
   const payload = payloadSchema.parse({
-    format: 'research-atlas-backup', backupVersion: options.bookmarks?.length ? 5 : options.retained?.length ? 4 : 3, schemaVersion: 1, appVersion,
+    format: 'research-atlas-backup', backupVersion: options.manager ? 6 : options.bookmarks?.length ? 5 : options.retained?.length ? 4 : 3, schemaVersion: 1, appVersion,
+    manager: options.manager,
     bookmarks: options.bookmarks?.length ? options.bookmarks : undefined,
     retained: options.retained?.length ? options.retained : undefined,
     createdAt: options.createdAt ?? new Date().toISOString(), sourceOrigin: options.sourceOrigin ?? 'unknown',
@@ -79,6 +84,7 @@ export async function parseBackupFile(raw: string): Promise<ImportedBackup> {
   let parsed: unknown;
   try { parsed = JSON.parse(raw); } catch { throw Error('This is not a valid Research Atlas JSON backup. Your projects have not changed.'); }
   if (parsed && typeof parsed === 'object' && !('backupVersion' in parsed)) {
+    if ('manager' in parsed) throw Error('This backup has an invalid Library section.');
     const legacy = parseBackup(raw);
     return { projects: legacy.projects, manifest: { ...counts(legacy.projects), backupVersion: 1, appVersion: 'Not recorded',
       createdAt: legacy.exportedAt, sourceOrigin: 'Not recorded in version 1', integrity: 'legacy-unchecked', preferencesIncluded: false } };
@@ -89,12 +95,14 @@ export async function parseBackupFile(raw: string): Promise<ImportedBackup> {
   const { checksum: supplied, ...original } = parsed as Record<string, unknown>;
   if (await checksum(original) !== supplied) throw Error('Backup integrity check failed. The file may be incomplete or changed. Your projects have not changed.');
   const data = result.data;
-  if ((data.bookmarks !== undefined) !== (data.backupVersion === 5)
+  if ((data.manager !== undefined) !== (data.backupVersion === 6)
+    || (data.backupVersion < 6 && (data.bookmarks !== undefined) !== (data.backupVersion === 5))
     || (data.backupVersion < 5 && (data.retained !== undefined) !== (data.backupVersion === 4))) throw Error('This backup has an invalid Library section.');
   if (data.projectCount !== data.projects.length) throw Error('The backup project count does not match its records. Your projects have not changed.');
   const ids = data.projects.map(project => project.id);
   if (new Set(ids).size !== ids.length) throw Error('The backup contains repeated project identifiers. Your projects have not changed.');
-  return { projects: data.projects, retained: data.retained, bookmarks: data.bookmarks, preferences: data.preferences,
-    manifest: { ...counts(data.projects), backupVersion: data.backupVersion, retainedReferenceCount: data.retained?.length, scholarBookmarkCount: data.bookmarks?.length, appVersion: data.appVersion, createdAt: data.createdAt,
+  return { projects: data.projects, retained: data.retained, bookmarks: data.bookmarks, manager: data.manager, preferences: data.preferences,
+    manifest: { ...counts(data.projects), backupVersion: data.backupVersion, retainedReferenceCount: data.retained?.length,
+      scholarBookmarkCount: data.bookmarks?.length, standaloneReferenceCount: data.manager?.standalone.length, appVersion: data.appVersion, createdAt: data.createdAt,
       sourceOrigin: data.sourceOrigin, integrity: 'verified', preferencesIncluded: data.preferences !== undefined } };
 }

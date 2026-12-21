@@ -90,6 +90,9 @@ import { rememberRecentProject } from '@/components/auth/profileData';
 
 const supabaseAccounts = import.meta.env.VITE_SUPABASE_AUTH_ENABLED === 'true';
 const accountsAvailable = import.meta.env.VITE_ACCOUNT_FEATURES_ENABLED === 'true' || supabaseAccounts;
+import { mergeReferenceManagers, type ReferenceManager as Manager } from '@/lib/reference-manager';
+const FocusToolbar = lazy(() => import('../toolbar/FocusToolbar'));
+const ReferenceManager = lazy(() => import('../toolbar/ReferenceManager'));
 const MissionPlayer = lazy(() => import('../guided/MissionPlayer').then(m=>({default:m.MissionPlayer})));
 const ResearchPlanner = lazy(() => import('@/components/learning/ResearchPlanner').then(m=>({default:m.ResearchPlanner})));
 const ConferencePlanner = lazy(() => import('@/components/conferences/ConferencePlanner').then(m=>({default:m.ConferencePlanner})));
@@ -100,12 +103,15 @@ const ScholarExplorer = lazy(() => import('@/components/discovery/ScholarExplore
 export default function Atlas() {
   const account = useAtlasSession(supabaseAccounts);
   const {
-    view, searchTopic, missionPhrase, setMissionPhrase, scholarRoute, libraryCategory, reusedSearch, sourceSelection, setSourceSelection, currentRoute, literatureLayout,
+    view: routeView, searchTopic, missionPhrase, setMissionPhrase, scholarRoute, libraryCategory, reusedSearch, sourceSelection, setSourceSelection, currentRoute, literatureLayout,
     setLiteratureLayout, evidenceEditing, evidenceEditingRef, zenWriting, setZenWriting,
     journeyDeparture, immersiveJourney: journeyOverride, setImmersiveJourney, pendingJourneyExit, setPendingJourneyExit,
     notice, setNotice, publishTool, mobile, setMobile, isPhone, mobileSheet, setMobileSheet,
     projectAction, setProjectAction, main, go, openSource, setOpenEdits, openNote
   } = useAtlasNavigation();
+  const [preferences, setPreferences] = useState(readPreferences);
+  const policy = workspacePolicy(preferences);
+  const view = !policy.focus && ['toolbar','references'].includes(routeView) ? 'overview' : routeView;
   const featureAccent = view === 'guide' || view === 'primer' ? 'learning'
     : ['paper-search', 'discover', 'explore'].includes(view) ? 'discovery'
     : ['screen', 'extract', 'library', 'notebook'].includes(view) ? 'evidence'
@@ -116,9 +122,8 @@ export default function Atlas() {
   const [tutorialEpoch, setTutorialEpoch] = useState(0);
   const [guidedActivationRequested, requestGuidedActivation] = useState(false);
   const [commandsOpen, setCommandsOpen] = useState(false);
-  const [preferences, setPreferences] = useState(readPreferences);
   const {
-    projects, setProjects, retained, setRetained, bookmarks, setBookmarks, active, ready, saveState, setSaveState,
+    projects, setProjects, retained, setRetained, bookmarks, setBookmarks, manager, setManager, active, ready, saveState, setSaveState,
     storageConflict, setStorageConflict, storageOperation, setStorageOperation, recoveryRaw,
     setRecoveryRaw, loadFailed, saveRevision, diskRevision, savedLocalRevision, writeBlocked,
     selectProject, markDirty, applySync, mutateProject
@@ -153,6 +158,7 @@ export default function Atlas() {
   const [imported, setImported] = useState<Project[] | null>(null);
   const [bookmarkNotice, setBookmarkNotice] = useState<ScholarBookmark>();
   const [importedBookmarks, setImportedBookmarks] = useState<ScholarBookmark[]>([]);
+  const [importedManager, setImportedManager] = useState<Manager>();
   const [importedReferences, setImportedReferences] = useState<RetainedReference[]>([]);
   const [importManifest, setImportManifest] = useState<BackupManifest | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -194,7 +200,7 @@ export default function Atlas() {
   const project = projects.find(item => item.id === active);
   const current = roadmap.find(task => task.id === view);
   const projectId = project?.id;
-  const policy = workspacePolicy(preferences);
+
   const guidedCompanion = policy.contextual;
   const navigation = policy.focus ? professionalNav : mainNav;
   const activeNav = policy.focus && (view === 'writing' || view === 'extract') ? view : primaryDestination(view);
@@ -256,6 +262,7 @@ export default function Atlas() {
 
   function changePreferences(patch: Partial<Preferences>) {
     if (patch.interfaceMode === 'expert' && !localProfile && !account.loading) editFocus();
+    if (patch.interfaceMode === 'guided' && (view === 'references' || view === 'toolbar')) go('overview');
     if (patch.interfaceMode) requestGuidedActivation(patch.interfaceMode === 'guided');
 
     const updated = { ...preferences, ...patch };
@@ -510,6 +517,7 @@ export default function Atlas() {
   function clearBackupPreview() {
     const revision = ++importRevision.current;
     setImported(null);
+    setImportedManager(undefined);
     setImportManifest(null);
     setImportedReferences([]);
     setImportedBookmarks([]);
@@ -519,6 +527,7 @@ export default function Atlas() {
   function acceptBackupPreview(backupFile: ImportedBackup, revision: number) {
     if (revision !== importRevision.current) return false;
     setImported(backupFile.projects);
+    setImportedManager(backupFile.manager);
     setImportedReferences(backupFile.retained ?? []);
     setImportedBookmarks(backupFile.bookmarks ?? []);
     setImportManifest(backupFile.manifest);
@@ -528,7 +537,7 @@ export default function Atlas() {
   async function backup() {
     if (!ready) return;
     try {
-      const data = await createBackup(projects, { sourceOrigin: window.location.origin, preferences, retained, bookmarks });
+      const data = await createBackup(projects, { sourceOrigin: window.location.origin, preferences, retained, bookmarks, manager });
       download('research-atlas-backup.json', JSON.stringify(data, null, 2), 'application/json');
       recordBackupDownload(data.createdAt);
     } catch (error) { setNotice(error instanceof Error ? error.message : 'Could not prepare this backup. Your projects remain in this tab.'); }
@@ -545,17 +554,21 @@ export default function Atlas() {
 
   function importBackup() {
     if (!ready || !imported || writeBlocked.current || storageOperation) return;
+    let mergedManager;
+    try { mergedManager = mergeReferenceManagers(manager, importedManager); }
+    catch { setNotice('This backup would exceed a Reference Manager limit. No changes were made.'); return; }
     const mergedBookmarks = mergeScholarBookmarks(bookmarks, importedBookmarks);
     if (mergedBookmarks.length > bookmarkLimit) { setNotice('This import would exceed the 500 Library bookmark limit.'); return; }
     if (imported.length + projects.length > 100) { setNotice('This import would exceed the 100-project limit.'); return; }
     const copies = imported.map(item => ({ ...item, id: crypto.randomUUID(), title: `${item.title.slice(0, 19989)} (imported)` }));
     markDirty();
     if (copies.length) setProjects(items => [...copies, ...items]);
+    if (importedManager) setManager(mergedManager);
     if (importedBookmarks.length) setBookmarks(mergedBookmarks);
     if (importedReferences.length) setRetained(records => mergeRetainedReferences(records, importedReferences));
     if (copies[0]) selectProject(copies[0].id);
     clearBackupPreview();
-    setNotice(`${copies.length} project${copies.length === 1 ? '' : 's'} imported as new copies.${importedReferences.length ? ' Library references restored.' : ''}${importedBookmarks.length ? ' Library bookmarks restored.' : ''}`);
+    setNotice(`${copies.length} project${copies.length === 1 ? '' : 's'} imported as new copies.${importedManager ? ' Reference Manager restored.' : ''}${importedReferences.length ? ' Library references restored.' : ''}${importedBookmarks.length ? ' Library bookmarks restored.' : ''}`);
   }
 
   function saveLibraryPapers(papers: Project['papers']) {
@@ -653,6 +666,7 @@ export default function Atlas() {
     setProjects(workspace.projects);
     setRetained(workspace.retained ?? []);
     setBookmarks(workspace.bookmarks ?? []);
+    setManager(workspace.manager);
     setBookmarkNotice(undefined);
     selectProject(workspace.projects[0]?.id ?? '');
     setSaveState('Saved on this device');
@@ -671,7 +685,7 @@ export default function Atlas() {
       </a>
       <button type="button" className="mobile-close icon-button" onClick={() => setMobile(false)} aria-label="Close navigation"><X /></button>
       <nav aria-label="Main navigation">
-        {navigation.map(item => <button type="button" key={item.id} data-tour={item.id} title={t(item.title)} className={`nav-item ${activeNav === item.id ? 'active' : ''}`} aria-current={activeNav === item.id ? 'page' : undefined} onClick={() => navigatePrimary(item.id)}><item.icon size={18} aria-hidden="true"/><span className="atlas-rail-label">{t(item.title)}</span></button>)}
+        {navigation.map(item => <button type="button" key={item.id} data-tour={item.id} aria-description={item.id==='toolbar'?'Reference and budget tools.':undefined} title={t(item.title)} className={`nav-item ${activeNav === item.id ? 'active' : ''}`} aria-current={activeNav === item.id ? 'page' : undefined} onClick={() => navigatePrimary(item.id)}><item.icon size={18} aria-hidden="true"/><span className="atlas-rail-label">{t(item.title)}</span></button>)}
       </nav>
       {policy.focus && <details className="fs-learning">
         <summary title="Learning and help"><BookOpen size={18} aria-hidden="true"/><span className="atlas-rail-label">{t("Learning & help")}</span></summary>
@@ -721,7 +735,7 @@ export default function Atlas() {
       </header>
       {isPhone && !mission && view !== 'writing' && !evidenceEditing && !(view === 'primer' && immersiveJourney) &&
         <MobileNavigation active={primaryDestination(view)} navigate={go} openNew={() => setMobileSheet('new')} openMore={() => setMobileSheet('more')} />}
-      <main data-page={view} id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
+      <main data-page={view} id="main" ref={main} tabIndex={-1} aria-busy={storageOperation} data-feature={featureAccent} data-layout={['guide', 'primer', 'terms', 'privacy', 'support'].includes(view) ? 'reading' : ['paper-search', 'library', 'screen', 'extract', 'writing', 'discover', 'references'].includes(view) ? 'research' : 'working'} data-interface={preferences.interfaceMode ?? 'guided'}>
         {manuscriptEntry && <WritingLoadBoundary close={() => setManuscriptEntry(false)}><ManuscriptEntry projects={projects} close={() => setManuscriptEntry(false)}
           create={() => { setManuscriptEntry(false); requestAnimationFrame(() => openNewProjectDialog(() => go('writing'),true)); }}
           select={id => { setManuscriptEntry(false); selectProject(id); go('writing'); }} /></WritingLoadBoundary>}
@@ -748,7 +762,7 @@ export default function Atlas() {
               <button className="button secondary" onClick={()=>{setMobileSheet(undefined);guided.value.edit()}}>{prefs.status==='paused'?(bn?'সেটআপ শেষ করুন':'Resume setup'):(bn?'নিজের মতো সাজান':'Personalize')}</button>
             </>}
             {navigation.filter(item => !['overview', 'paper-search', 'library'].includes(item.id)).map(item =>
-              <button key={item.id} className="button secondary" onClick={() => navigatePrimary(item.id)}><item.icon size={19} aria-hidden="true" />{t(item.title)}</button>)}
+              <button key={item.id} aria-description={item.id==='toolbar'?'Reference and budget tools.':undefined} className="button secondary" onClick={() => navigatePrimary(item.id)}><item.icon size={19} aria-hidden="true" />{t(item.title)}</button>)}
             <button className="button secondary" onClick={() => go('projects')}>{t('My projects')}</button>
             {!policy.focus && <button className="button secondary" onClick={() => navigatePrimary('writing')}>Manuscript Studio</button>}
             {policy.focus && <button className="button secondary" onClick={()=>go('primer')}>{t("Atlas Journey")}</button>}
@@ -858,6 +872,14 @@ export default function Atlas() {
             }} isSavedToLibrary={paper => retained.some(record => record.key === libraryIdentity(paper))} key={`${project?.id ?? 'standalone'}-${searchTopic ?? ''}-${reusedSearch?.id ?? ''}`} project={journeyTarget ? undefined : project} initialQuery={searchTopic ?? journeyTarget?.paperQuery} initialRun={reusedSearch} update={project && !journeyTarget ? update : undefined} notify={setNotice} onNote={openNote} onScreen={paperId => screenSavedPaper(active, paperId)} openProjects={() => go('projects')} onCreateForPaper={journeyTarget ? undefined : savePaperToNewProject} onJourneyPaper={journeyTarget?addToJourney:undefined} />
             : <p className="panel" role="status">{t("Opening paper search…")}</p>}
         </>}
+        {view === 'toolbar' && <Suspense fallback={<p role="status">Loading tools…</p>}><FocusToolbar references={()=>go('references')}/></Suspense>}
+        {view === 'references' && ready && <Suspense fallback={<p role="status">Loading references…</p>}>
+          <ReferenceManager projects={projects} retained={retained} manager={manager} back={()=>go('toolbar')}
+            disabled={bookmarksDisabled} save={next=>{
+              if(bookmarksDisabled || writeBlocked.current)return false;
+              markDirty(); setManager(next); return true;
+            }}/>
+        </Suspense>}
         {view === 'library' && <AtlasLibrary category={libraryCategory} onCategory={openLibraryCategory} scholarBookmarks={scholarBookmarks}
           onOpenScholar={route => go('paper-search', undefined, undefined, undefined, route)} resumeImport={resumeImport} onSaveLibraryPapers={saveLibraryPapers} retained={retained} onChangeRetained={records => { markDirty(); setRetained(records); }} projects={projects} activeProjectId={active} ready={ready} onChangeProjects={items => { markDirty(); setProjects(current => items.map(item => { const previous = current.find(p => p.id === item.id); return previous && previous !== item ? updateProject(previous, item) : item; })); }} onOpenProject={screenSavedPaper} onCreateProject={callback=>openNewProjectDialog(callback)} onFindPapers={() => setDiscoverySection('search')} notify={setNotice} />}
         {view === 'guide' && <Suspense fallback={loadingTool}><ResearchPlanner project={project} applied={appliedResearch(projects, readJourney())} key={searchTopic} initialLesson={searchTopic}
@@ -1039,14 +1061,15 @@ export default function Atlas() {
                 acceptBackupPreview(backupFile, revision);
               } catch (error) { if (revision === importRevision.current) setNotice(error instanceof Error ? error.message : 'Could not read this backup.'); }
             }} /></label></div>
-            <EncryptedBackupTools projects={projects} retained={retained} bookmarks={bookmarks} preferences={preferences} ready={ready} onReadyToImport={acceptBackupPreview} onBackupStarted={recordBackupDownload} onClearImport={clearBackupPreview} />
+            <EncryptedBackupTools manager={manager} projects={projects} retained={retained} bookmarks={bookmarks} preferences={preferences} ready={ready} onReadyToImport={acceptBackupPreview} onBackupStarted={recordBackupDownload} onClearImport={clearBackupPreview} />
             {imported && <AtlasDialog title={t("Review backup import")} sheet onClose={clearBackupPreview}><h3>{bn?'আমদানির আগে দেখুন · প্রকল্প '+imported.length.toLocaleString('bn-BD'):'Import preview: '+imported.length+' projects'}</h3><p>{imported.map(item => item.title).join(', ') || t('This backup contains no projects.')}</p>
               {!!importedBookmarks.length && <p>{bn ? 'সংরক্ষিত গবেষক ও প্রতিষ্ঠান' : 'Saved researchers and institutions'} · {importedBookmarks.length.toLocaleString(bn ? 'bn-BD' : undefined)}</p>}
+              {importedManager && <p>Reference Manager · {importedManager.standalone.length} standalone references, {importedManager.corrections.length} corrections and {importedManager.collections.length} collections. Existing items with the same ID are kept.</p>}
               {importedReferences.length > 0 && <p>{importedReferences.length} {importedReferences.length === 1 ? 'reference' : 'references'} saved separately in the Library.</p>}
               {importManifest && <><p>Backup v{importManifest.backupVersion} · app {importManifest.appVersion} · created {new Date(importManifest.createdAt).toLocaleString()} · source: {importManifest.sourceOrigin}</p>
                 <p>{importManifest.paperCount} references · {importManifest.screeningEventCount} screening events · {importManifest.evidenceClaimCount} evidence claims · {importManifest.notebookNoteCount} notebook notes. {importManifest.integrity === 'verified' ? 'Integrity checksum verified.' : 'Older backup: no checksum was recorded.'}</p>
                 <p>{bn?<>আগের প্রকল্প ও প্রদর্শনের পছন্দগুলো অপরিবর্তিত থাকবে। {importManifest.preferencesIncluded&&'ব্যাকআপে আগের পছন্দের বিবরণও আছে।'} নতুন কপিগুলোর আলাদা পরিচয়সংখ্যা হবে।</>:<>Your existing projects and display preferences stay in place. {importManifest.preferencesIncluded && 'Display preferences are present in the backup for reference.'} New project copies receive new identifiers.</>}</p></>}
-              <div className="button-row"><button className="button" onClick={importBackup} disabled={bookmarksDisabled || (!imported.length && !importedReferences.length && !importedBookmarks.length)}>{t("Import as new copies")}</button><button className="button secondary" onClick={clearBackupPreview}>{t("Cancel")}</button></div></AtlasDialog>}
+              <div className="button-row"><button className="button" onClick={importBackup} disabled={bookmarksDisabled || (!imported.length && !importedReferences.length && !importedBookmarks.length && !importedManager)}>{t("Import as new copies")}</button><button className="button secondary" onClick={clearBackupPreview}>{t("Cancel")}</button></div></AtlasDialog>}
           </details>
           {project && <ReferenceExchange key={project.id} project={project} onImport={papers => update({ papers })} />}
           {!policy.guided && !isPhone && projectList}

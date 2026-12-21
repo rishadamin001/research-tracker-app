@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { ScholarBookmark } from '@/lib/scholar-bookmarks';
+import type { ReferenceManager } from '@/lib/reference-manager';
 import { type Project } from '@/lib/model';
 import { retainDeletedProjectReferences, type RetainedReference } from '@/lib/atlas-library';
 import { activeProjectId, commitProjectMutation, loadWorkspace, saveWorkspace, subscribeWorkspace, WorkspaceConflictError, type ProjectMutation } from '@/lib/storage';
@@ -9,6 +10,7 @@ export function useWorkspaceStorage(evidenceEditingRef: React.RefObject<boolean>
   const [projects, setProjects] = useState<Project[]>([]);
   const [retained, setRetained] = useState<RetainedReference[]>([]);
   const [bookmarks, setBookmarks] = useState<ScholarBookmark[]>([]);
+  const [manager, setManager] = useState<ReferenceManager>();
   const [active, setActive] = useState('');
   const [ready, setReady] = useState(false);
   const [saveState, setSaveState] = useState('Opening local workspace…');
@@ -39,6 +41,7 @@ export function useWorkspaceStorage(evidenceEditingRef: React.RefObject<boolean>
       setProjects(records);
       setRetained(workspace.retained ?? []);
       setBookmarks(workspace.bookmarks ?? []);
+      setManager(workspace.manager);
       let remembered: string | null = null;
       try { remembered = sessionStorage.getItem('atlas-active'); } catch { /* Session selection is optional. */ }
       setActive(activeProjectId(records, remembered));
@@ -59,7 +62,7 @@ export function useWorkspaceStorage(evidenceEditingRef: React.RefObject<boolean>
     const revision = saveRevision.current;
     saveQueue.current = saveQueue.current.catch(() => {}).then(async () => {
       if (writeBlocked.current) return;
-      diskRevision.current = await saveWorkspace(projects, diskRevision.current, retained, bookmarks);
+      diskRevision.current = await saveWorkspace(projects, diskRevision.current, retained, bookmarks, manager);
       savedLocalRevision.current = revision;
     }).then(() => {
       if (writeBlocked.current) return;
@@ -68,7 +71,7 @@ export function useWorkspaceStorage(evidenceEditingRef: React.RefObject<boolean>
       if (error instanceof WorkspaceConflictError) { writeBlocked.current = true; setStorageConflict(true); setSaveState('Another tab saved changes — saving paused'); return; }
       if (revision === saveRevision.current) setSaveState('Could not save. Download a backup.');
     });
-  }, [projects, retained, bookmarks, ready, storageOperation]);
+  }, [projects, retained, bookmarks, manager, ready, storageOperation]);
 
   useEffect(() => {
     if (!ready) return;
@@ -164,7 +167,7 @@ export function useWorkspaceStorage(evidenceEditingRef: React.RefObject<boolean>
   }
 
   return {
-    projects, setProjects, retained, setRetained, bookmarks, setBookmarks, active, ready, saveState, setSaveState,
+    projects, setProjects, retained, setRetained, bookmarks, setBookmarks, manager, setManager, active, ready, saveState, setSaveState,
     storageConflict, setStorageConflict, storageOperation, setStorageOperation, recoveryRaw,
     setRecoveryRaw, loadFailed, saveRevision, diskRevision, savedLocalRevision, writeBlocked,
     selectProject, markDirty, applySync, mutateProject

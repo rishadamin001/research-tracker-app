@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const bibliographyText = z.string().trim().min(1).max(500);
-const bibliographyName = z.union([
+export const bibliographyName = z.union([
   z.object({ family: bibliographyText, given: bibliographyText.optional() }),
   z.object({ literal: bibliographyText }),
 ]);

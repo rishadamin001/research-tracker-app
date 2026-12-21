@@ -5,10 +5,14 @@ declare module 'citeproc' {
   }
 
   interface CiteprocEngine {
-    setOutputFormat(format: 'text'): void;
+    setOutputFormat(format: 'text' | 'html'): void;
     updateItems(ids: string[]): void;
-    rebuildProcessorState(citations: { citationID: string; citationItems: { id: string; label?: 'page' | 'section'; locator?: string }[]; properties: { noteIndex: number } }[],
-      mode: 'text', uncitedItemIDs: string[]): [string, number, string][];
+    rebuildProcessorState(citations: {
+      citationID: string;
+      citationItems: { id: string; label?: 'page' | 'section' | 'chapter'; locator?: string; prefix?: string; suffix?: string }[];
+      properties: { noteIndex: number; mode?: 'composite' };
+    }[], mode: 'text' | 'html', uncitedItemIDs: string[]): [string, number, string][];
+    restoreProcessorState(empty: []): void;
     makeBibliography(): [{ entry_ids: string[][] }, string[]] | false;
   }
 
