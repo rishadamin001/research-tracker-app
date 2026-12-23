@@ -1,4 +1,4 @@
-import { homeAction, isMobileLayout, journeyOptions, navigateWorkspace, openProjectDialog, startJourney } from '../mobile-controls';
+import { isMobileLayout, journeyOptions, navigateWorkspace, openProjectDialog, startJourney } from '../mobile-controls';
 import { expect, test } from '@playwright/test';
 
 test('Journey follows workspace navigation, resumes the same stage and can leave immersive mode', async ({ page }) => {
@@ -14,23 +14,22 @@ test('Journey follows workspace navigation, resumes the same stage and can leave
   await page.getByRole('button', { name: 'Immersive mode', exact: true }).click();
   await expect(page.locator('.journey-shell')).toHaveAttribute('data-immersive', 'true');
   await expect(navigation).toBeHidden();
-  await journeyOptions(page);
   await page.getByRole('button', { name: 'Exit immersive mode' }).press('Enter');
   await page.getByRole('button', { name: /Computing & engineering/ }).click();
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  const custom = page.getByLabel('Your own answer');
+  await page.getByRole('button', {name:/Something else/}).click();
+  const custom = page.getByLabel('Your own topic');
   await custom.fill('Learning interfaces');
   await custom.blur();
   await navigateWorkspace(page, 'Home');
-  await expect(page.getByRole('heading', { name: 'Continue your research' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What would you like to do?' })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'What would you like to look at more closely?' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Remove custom answer Learning interfaces', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What are you curious about?' })).toBeVisible();
+  await expect(custom).toHaveValue('Learning interfaces');
   await page.goForward();
-  await expect(homeAction(page)).toContainText('Navigation fixture');
+  await expect(page.locator('.feature-continue')).toContainText('Navigation fixture');
   await page.goBack();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'What would you like to look at more closely?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What are you curious about?' })).toBeVisible();
 });
 
 test('a failed Journey save guards the sidebar and Back until the user confirms', async ({ page }) => {
@@ -43,7 +42,8 @@ test('a failed Journey save guards the sidebar and Back until the user confirms'
   });
   await page.goto('/#overview');
   await startJourney(page);
-  await page.getByLabel('Your own answer').fill('Keep this draft');
+  await page.getByRole('button', {name:/Something else/}).click();
+  await page.getByLabel('Your own topic').fill('Keep this draft');
   if (isMobileLayout(page)) await page.getByRole('button', { name: 'Exit journey' }).click();
   else await navigateWorkspace(page, 'Home');
   const warning = page.getByRole('dialog', { name: 'Leave this draft?' });
@@ -51,7 +51,7 @@ test('a failed Journey save guards the sidebar and Back until the user confirms'
   await warning.getByRole('button', { name: 'Keep this draft' }).click();
   const closeMenu = page.getByRole('button', { name: 'Close navigation' });
   if (await closeMenu.isVisible()) await closeMenu.click();
-  await expect(page.getByLabel('Your own answer')).toHaveValue('Keep this draft');
+  await expect(page.getByLabel('Your own topic')).toHaveValue('Keep this draft');
   await page.goBack();
   await expect(warning).toBeVisible();
   await expect(page).toHaveURL(/#primer$/);
@@ -59,7 +59,7 @@ test('a failed Journey save guards the sidebar and Back until the user confirms'
   await page.goBack();
   await warning.getByRole('button', { name: 'Leave journey' }).click();
   await expect(page).toHaveURL(/#overview$/);
-  await expect(page.getByRole('heading', { name: 'Ready to start?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What would you like to do?' })).toBeVisible();
 });
 
 test('Publish offers a practical choice and opens the existing tool at a shareable route', async ({ page }) => {

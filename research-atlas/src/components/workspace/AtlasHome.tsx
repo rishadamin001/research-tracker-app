@@ -1,75 +1,43 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowRight, BookOpen, ChevronDown, Compass, Lightbulb, Search } from 'lucide-react';
+import { ArrowUpRight, FolderOpen } from 'lucide-react';
 import type { Project } from '@/lib/model';
-import { hasStructuredDraft } from '@/lib/writing-studio';
-import {useGuided} from '../guided/context';
+import { useGuided } from '../guided/context';
+import { features } from './features';
 import './guided-home.css';
-import {guidedAction} from '@/lib/mission';
-import {actionLabel} from '../guided/NextAction';
-import { AtlasArtwork } from './AtlasArtwork';
 
-export function AtlasHome({ project, ready, hasDraft, ideaDraft, animateRecommendation, onJourney, onCreate, onSearch, onResearch, onWriting, onLearn, actions }: {
-  project?: Project; ready: boolean; hasDraft: boolean; ideaDraft?: string; animateRecommendation: boolean;
-  onJourney: () => void; onCreate: () => void; onSearch: () => void; onResearch: () => void; onWriting: () => void; onLearn: () => void; actions?: ReactNode;
+const descriptions = [
+  ['Explore ideas by subject', 'বিষয় অনুযায়ী ধারণা দেখুন'],
+  ['Search and save papers', 'খুঁজে লাইব্রেরিতে রাখুন'],
+  ['People and universities', 'গবেষক ও বিশ্ববিদ্যালয়'],
+  ['Manuscript Studio', 'পাণ্ডুলিপি স্টুডিও'],
+  ['Match journals to a topic', 'বিষয় অনুযায়ী জার্নাল'],
+  ['Look up a journal by name', 'নাম দিয়ে জার্নাল খুঁজুন'],
+  ['Events and deadlines', 'অনুষ্ঠান ও সময়সীমা'],
+  ['References and budgets', 'তথ্যসূত্র ও বাজেট'],
+];
+
+export function AtlasHome({project, ready, focus, open, resume}: {
+  project?: Project; ready: boolean; focus: boolean; open: (index: number) => void; resume: () => void;
 }) {
-  const [firstRecommendation] = useState(() => {
-    try { return !localStorage.getItem('atlas-home-recommendation-v1'); } catch { return false; }
-  });
-  useEffect(() => {
-    if (!animateRecommendation || !firstRecommendation) return;
-    try { localStorage.setItem('atlas-home-recommendation-v1', 'seen'); } catch { /* An unavailable store does not block Home. */ }
-  }, [animateRecommendation, firstRecommendation]);
-  const writing = project && (project.manuscript.trim() || hasStructuredDraft(project));
-  const [expanded, setExpanded] = useState(false);
-  const {bn,active,prefs}=useGuided();
-  const action=guidedAction(project,{journey:hasDraft,idea:!!ideaDraft,goal:prefs.goal});
-  const returning=action.actionId!=='start';
-  const primary=action.destination==='roadmap'?onResearch:action.destination==='idea'?onCreate:onJourney;
-  const tr=(en:string,bd:string)=>bn?bd:en;
-  return <div className={'refined-home clarity-home'+(active?' guided-compact-home':'')}>
-    <h1>{returning?tr('Continue your research','গবেষণা চালিয়ে যান'):tr('Ready to start?','শুরু করতে প্রস্তুত?')}</h1>
-    <section className="clarity-start" data-tour="home-paths" aria-label={tr('Choose a starting point','শুরুর পথ বেছে নিন')}>
-      <button type="button" className="refined-feature" data-tour="home-journey" onClick={primary} disabled={!ready}>
-        <span className="refined-feature-copy">
-          {returning ? <>
-            <strong>{actionLabel(action,bn)}</strong>
-            <span className="clarity-subject">{project?.title || (action.actionId==='idea'?ideaDraft:undefined)}</span>
-          </> : <span>{tr("We'll guide you one step at a time.",'আমরা আপনাকে ধাপে ধাপে সাহায্য করব।')}</span>}
-          <span className="refined-feature-action" data-intro={animateRecommendation && firstRecommendation}>
-            {returning?tr('Continue','এগিয়ে যান'):actionLabel(action,bn)} <ArrowRight size={17} aria-hidden="true"/>
+  const {bn} = useGuided();
+  return <section className="feature-home" data-focus={focus} aria-labelledby="feature-heading">
+    <h1 id="feature-heading">{focus?'Research workspace':bn?'আপনি কী করতে চান?':'What would you like to do?'}</h1>
+    <div className="feature-grid">
+      {features.map(({en,bn:label,icon:Icon},i)=>{
+        const name=bn?label:en;
+        const description=i===7&&!focus ? (bn?'Focus Studio-তে খুলুন':'Open in Focus Studio') : descriptions[i][bn?1:0];
+        return <button key={en} type="button" aria-label={name} aria-describedby={'feature-help-'+i}
+          className="feature-tile" disabled={!ready} onClick={()=>open(i)}>
+          <span className="feature-symbol" aria-hidden="true"><Icon size={26} strokeWidth={1.8}/></span>
+          <span className="feature-label"><strong>{name}</strong>
+            <small id={'feature-help-'+i}>{i===7&&!focus?<>{descriptions[i][bn?1:0]} · </>:null}{description}</small>
           </span>
-        </span>
-        <AtlasArtwork kind="compass" />
-      </button>
-      {actions}
-    </section>
-    <button type="button" className="text-button clarity-toggle" aria-expanded={expanded} aria-controls="home-options" onClick={()=>setExpanded(!expanded)}>
-      {returning?tr('Explore other tools','অন্যান্য সরঞ্জাম দেখুন'):tr('Other ways to start','অন্যভাবে শুরু করুন')} <ChevronDown aria-hidden="true" size={17}/>
-    </button>
-    <div id="home-options" hidden={!expanded}>
-      <div className="clarity-options">
-        <button type="button" className="refined-tile" aria-haspopup="dialog" onClick={onCreate} disabled={!ready}>
-          <span className="refined-tile-icon"><Lightbulb size={22}/></span>
-          <span><strong>{tr('I have an idea','একটি ধারণা আছে')}</strong>{ideaDraft && <small>{ideaDraft}</small>}</span><ArrowRight size={17}/>
-        </button>
-        <button type="button" className="refined-tile" onClick={onSearch}>
-          <span className="refined-tile-icon"><Search size={22}/></span><strong>{tr('Find papers','গবেষণাপত্র খুঁজুন')}</strong><ArrowRight size={17}/>
-        </button>
-        <button type="button" className="refined-tile" onClick={onLearn}>
-          <span className="refined-tile-icon"><BookOpen size={22}/></span><strong>{tr('Learn','শিখুন')}</strong><ArrowRight size={17}/>
-        </button>
-        {action.destination!=='primer' && <button type="button" className="refined-tile" onClick={onJourney}>
-          <span className="refined-tile-icon"><Compass size={22}/></span><strong>{tr('Atlas Journey','অ্যাটলাস যাত্রা')}</strong><ArrowRight size={17}/>
-        </button>}
-      </div>
-    <section className="refined-manuscript" aria-labelledby="manuscript-home-title">
-      <AtlasArtwork kind="manuscript" />
-      <div>
-        <h2 id="manuscript-home-title">Manuscript Studio</h2>
-        <button className="refined-manuscript-link" data-tour="home-manuscript" aria-haspopup={project ? undefined : 'dialog'} onClick={onWriting} disabled={!ready}
-          aria-label={bn?'লেখা শুরু করুন':writing ? 'Continue writing' : 'Start writing in Manuscript Studio'}>{bn?(writing?'লেখা চালিয়ে যান':'লেখা শুরু করুন'):writing ? 'Continue writing' : 'Start writing'} <ArrowRight size={17} aria-hidden="true" /></button>
-      </div>
-    </section>
+          <ArrowUpRight className="feature-arrow" size={17} aria-hidden="true"/>
+        </button>;
+      })}
     </div>
-  </div>;
+    {project && <button type="button" className="feature-continue" onClick={resume} aria-label={bn?'প্রকল্পে ফিরুন':'Continue project'} aria-describedby="current-title">
+      <FolderOpen size={19} aria-hidden="true"/><strong>{bn?'প্রকল্পে ফিরুন':'Continue project'}</strong>
+      <span id="current-title">{project.title}</span><ArrowUpRight size={18} aria-hidden="true"/>
+    </button>}
+  </section>;
 }

@@ -11,7 +11,7 @@ const second = 'Campus services (imported)';
 const button = (scope: Page | Locator, name: string) => scope.getByRole('button', { name, exact: true });
 const heading = (page: Page, name: string) => page.getByRole('heading', { name, exact: true });
 const card = (page: Page, name: string) => page.getByRole('article').filter({ has: heading(page, name) });
-const home = (page: Page) => page.locator('.clarity-start');
+const list = (page: Page) => page.locator('.research-list');
 const removal = (page: Page) => page.getByRole('dialog', { name: 'Delete project?', exact: true });
 const deleted = (page: Page) => page.getByRole('status').filter({ hasText: 'Project deleted.' });
 
@@ -50,7 +50,7 @@ async function importFixture(page: Page, onlyOne = false) {
     { kind: 'institution', openAlex: 'I123', name: 'Example university', savedAt },
   ] });
   await page.goto('./#projects');
-  await expect(heading(page, 'My projects')).toBeVisible();
+  await expect(heading(page, 'My Research')).toBeVisible();
   await showBackups(page);
   await page.getByLabel('Import backup', { exact: true }).setInputFiles({
     name: 'project-fixture.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)),
@@ -80,10 +80,9 @@ async function rename(page: Page, title: string) {
   await expect(heading(page, title)).toBeVisible();
 }
 
-test('cancel from Home, rename by ID, and remove an inactive project without changing selection', async ({ page }, info) => {
+test('cancel from My Research, rename by ID, and remove an inactive project without changing selection', async ({ page }, info) => {
   const before = await importFixture(page);
-  await page.goto('./#overview');
-  const menu = await actions(page, home(page));
+  const menu = await actions(page, card(page, first));
   await expect(menu).toContainText(first);
   const capture = async (name: string) => {
     const dialog = page.locator('dialog[open]');
@@ -116,13 +115,12 @@ test('offline active deletion commits once and restores the exact pre-delete wor
   const before = await importFixture(page), [a, b] = before.workspace.projects;
   const cached = process.env.ATLAS_OFFLINE_PREVIEW === '1';
   if (cached) await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-  await page.goto('./#overview');
-  await button(await actions(page, home(page)), 'Delete project…').click();
+  await button(await actions(page, card(page, first)), 'Delete project…').click();
   await context.setOffline(true);
   // Two submissions before the next render exercise the synchronous submit lock.
   await removal(page).locator('form').evaluate((form: HTMLFormElement) => { form.requestSubmit(); form.requestSubmit(); });
   await expect(deleted(page)).toBeVisible();
-  await expect(home(page)).toContainText(second);
+  await expect(list(page)).toContainText(second);
   const after = await stored(page);
   expect(after.active).toBe(b.id);
   expect(after.workspace.revision).toBe(before.workspace.revision + 1);
@@ -137,7 +135,7 @@ test('offline active deletion commits once and restores the exact pre-delete wor
   });
   if (!cached) await context.setOffline(false);
   await page.reload();
-  await expect(home(page)).toContainText(second);
+  await expect(list(page)).toContainText(second);
   expect(await stored(page)).toEqual(after);
   await context.setOffline(false);
   await page.goto('./#projects');
@@ -155,7 +153,7 @@ test('offline active deletion commits once and restores the exact pre-delete wor
   expect(restored.snapshots.at(-1)?.reason).toBe('before-restore');
 });
 
-test('snapshot failure keeps the only project and retry returns to first-time Home', async ({ page }) => {
+test('snapshot failure keeps the only project and retry returns to an empty list', async ({ page }) => {
   const before = await importFixture(page, true);
   await button(await actions(page, card(page, first)), 'Delete project…').click();
   await page.evaluate(() => {
@@ -174,9 +172,9 @@ test('snapshot failure keeps the only project and retry returns to first-time Ho
   await expect(deleted(page)).toHaveCount(0);
   expect(await stored(page)).toEqual(before);
   await confirm.click();
-  await expect(page).toHaveURL(/#overview$/);
-  await expect(heading(page, 'Ready to start?')).toBeVisible();
-  await expect(button(home(page), 'Project actions')).toHaveCount(0);
+  await expect(page).toHaveURL(/#projects$/);
+  await expect(heading(page, 'My Research')).toBeVisible();
+  await expect(button(list(page), 'Project actions')).toHaveCount(0);
   const after = await stored(page);
   expect(after.workspace.projects).toHaveLength(0);
   expect(after.active).toBe('');

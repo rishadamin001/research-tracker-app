@@ -47,7 +47,7 @@ test('Guided search choices keep editable text, language and filters without sil
   await page.goto('./#overview');
   await click(/^ভাষা বদলান/);
   await click(/^English \+ বাংলা/);
-  await click('Help');
-  await page.getByRole('dialog', { name: 'Help', exact: true }).getByRole('button', { name: 'বাংলা সাহায্য', exact: true }).click();
+  await click('More');
+  await page.getByRole('dialog', { name: 'More', exact: true }).getByRole('button', { name: 'বাংলা সাহায্য', exact: true }).click();
   await expect(page.locator('.guided-glossary')).toContainText('গবেষণার প্রশ্ন');
 });

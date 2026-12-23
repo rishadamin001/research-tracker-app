@@ -7,6 +7,7 @@ test('guided planning saves editable choices and keeps custom research text', as
   await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Guided planning fixture');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
+  await page.goto('/#profile');
   await page.getByText('Add project details (optional)', { exact: true }).click();
   await page.getByText('Enter institution or department', { exact: true }).click();
   await page.getByLabel('Institution or department').fill('Example department');

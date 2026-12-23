@@ -1,85 +1,37 @@
-import { activeMode, setWorkspaceMode } from './workspace-mode';
-import { expect, test } from '@playwright/test';
+import {expect,test} from '@playwright/test';
+import {chooseHomeMenuItem} from '../mobile-controls';
 
-test('Atlas Journey branches, restores a draft and keeps independent choices when the goal changes', async ({ page }) => {
-  await page.goto('/#overview');
-  await page.getByRole('button', { name: /Start guided research/ }).press('Enter');
-  await page.getByRole('button', { name: /Computing & engineering/ }).click();
-  const next = page.getByRole('button', { name: 'Continue', exact: true });
-  await next.press('Enter');
-  await expect(page.getByRole('heading', { name: 'What would you like to look at more closely?' })).toBeFocused();
-  await page.getByLabel('Your own answer').fill('Accessible campus apps');
-  await next.click();
-  await page.getByRole('button', { name: /Explore experiences/ }).click();
-  await next.click();
-  await page.getByRole('button', { name: 'Continue for now' }).click();
-  await page.getByRole('button', { name: 'Students', exact: true }).click();
-  await next.click();
-  await page.getByRole('button', { name: 'Interviews', exact: true }).click();
-  await next.click();
-  await page.getByRole('button', { name: 'One institution', exact: true }).click();
-  await next.click();
-  await page.getByRole('button', { name: 'Save and exit' }).click();
-  await page.getByRole('button', { name: /Resume Atlas Journey/ }).click();
-  await expect(page.getByRole('heading', { name: 'What can you work with?' })).toBeVisible();
-  await page.getByRole('button', { name: 'Purpose', exact: true }).click();
-  await page.getByRole('button', { name: /Build a solution/ }).click();
-  await next.click();
-  await expect(page.getByLabel('Search terms')).toHaveValue('Accessible campus apps');
-  await page.getByRole('button', { name: 'Continue for now' }).click();
-  await expect(page.getByRole('heading', { name: 'Who would use the solution?' })).toBeVisible();
-  const skip = page.getByRole('button', { name: 'Skip for now', exact: true });
-  await skip.click();
-  await expect(page.getByRole('heading', { name: 'How could you tell if it helps?' })).toBeVisible();
-  await skip.click();
-  await expect(page.getByRole('button', { name: 'One institution' })).toHaveAttribute('aria-pressed', 'true');
-  await page.reload();
-  await expect(page.getByRole('button', { name: 'One institution' })).toHaveAttribute('aria-pressed', 'true');
-});
-test.describe('first visit and workspace orientation', () => {
-  test.use({ storageState: {cookies:[],origins:[]} });
-  test('the spotlight resumes, supports keyboard controls and remembers completion', async ({page})=>{
-    await page.goto('/#overview');
-    await page.getByRole('button',{name:'Start Tutorial'}).press('Enter');
-    const coach=page.locator('.tour-coach');
-    await expect(coach.getByRole('heading',{name:'Your starting point'})).toBeFocused();
-    await coach.getByRole('button',{name:'Next',exact:true}).press('Enter');
-    await expect(coach.getByRole('heading',{name:'Choose how to start'})).toBeFocused();
-    await coach.getByRole('button',{name:'Back',exact:true}).press('Enter');
-    await expect(coach.getByRole('heading',{name:'Your starting point'})).toBeFocused();
-    await coach.getByRole('button',{name:'Next',exact:true}).press('Enter');
-    await coach.getByRole('button',{name:'Close tour'}).press('Enter');
-    await expect(page.getByRole('button',{name:'Resume tour'})).toBeFocused();
-    await page.reload();
-    await page.getByRole('button',{name:'Resume tour'}).click();
-    await expect(coach.getByRole('heading',{name:'Choose how to start'})).toBeVisible();
-    await coach.getByRole('button',{name:'Skip tour'}).press('Enter');
-    await expect(page.getByRole('main')).toBeFocused();
-    await page.reload();
-    await expect(page.getByRole('heading',{level:1})).toBeVisible();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-    await page.goto('/#preferences');
-    await page.getByRole('button',{name:'Replay workspace tour'}).click();
-    for(const title of ['Your starting point','Choose how to start','Discover papers','Keep your sources','Do the research','Learn by doing','Explore where to publish']){
-      await expect(coach.getByRole('heading',{name:title,exact:true})).toBeFocused();
-      await expect(page.locator('.tour-target-ring')).toBeVisible();
-      await coach.getByRole('button',{name:'Next',exact:true}).press('Enter');
+test('Changing topics does not require typing. A fresh draft needs confirmation',async({page})=>{
+  await page.goto('./#primer');
+  await page.getByRole('button',{name:/Computing & engineering/}).click();
+  const topic=page.getByRole('button',{name:'Machine learning'});
+  await topic.click();
+  const id=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('atlas-journey-v1')!).transferId);
+  const before=await id();
+  for(const confirm of [false,true]){
+    await page.getByRole('button',{name:'Journey options'}).click();
+    await page.getByRole('button',{name:'Start a fresh draft'}).click();
+    await page.getByRole('button',{name:confirm?'Start fresh':'Keep this draft',exact:true}).click();
+    if(!confirm){
+      await expect(topic).toHaveAttribute('aria-pressed','true');
+      expect(await id()).toBe(before);
     }
-    await coach.getByRole('button',{name:'Finish tour'}).click();
-    await expect(page.getByRole('button',{name:'Replay workspace tour'})).toBeFocused();
-    await page.goto('/#overview');
-    await expect(page.getByRole('heading',{level:1})).toBeVisible();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-  });
-  test('focus workspace dismisses optional guidance and retains the preference on reload', async ({page})=>{
-    await page.goto('/#overview');
-    await page.getByRole('button',{name:'Start Tutorial'}).click();
-    await setWorkspaceMode(page, 'expert');
-    await expect(page.locator('.tour-coach')).toHaveCount(0);
-    await page.reload();
-    await expect(activeMode(page)).toHaveText('Focus Studio');
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-    await page.goto('/#preferences');
-    await expect(page.getByRole('button',{name:'Replay workspace tour'})).toBeVisible();
-  });
+  }
+  await expect(page.getByRole('button',{name:'Use this topic'})).toBeDisabled();
+  expect(await id()).not.toBe(before);
+});
+
+test('manual Discover spotlight retains keyboard controls without interrupting the next visit',async({page})=>{
+  await page.goto('./#paper-search');
+  await expect(page.locator('.tour-coach')).toHaveCount(0);
+  await chooseHomeMenuItem(page,'Section walkthrough');
+  await expect(page.locator('.tour-target-ring')).toBeVisible();
+  await page.getByRole('button',{name:'Next',exact:true}).press('Enter');
+  await expect(page.getByRole('heading',{name:'Narrow the search'})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await expect(page.locator('.tour-coach')).toHaveCount(0);
+  await chooseHomeMenuItem(page,'Section walkthrough');
+  await expect(page.getByRole('heading',{name:'Narrow the search'})).toBeFocused();
+  await page.getByRole('button',{name:'Skip tour'}).click();
 });

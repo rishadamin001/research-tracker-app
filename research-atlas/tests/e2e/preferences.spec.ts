@@ -5,14 +5,14 @@ test('workspace preferences persist and disable section animation', async ({ pag
   await page.getByLabel('Color theme').selectOption('dark');
   await page.getByLabel('Layout density').selectOption('compact');
   await page.getByLabel('Section transitions').selectOption('off');
-  await page.getByLabel('Hide completed tasks on the roadmap').check();
+  await page.getByRole('button',{name:/Large/}).click();
   await page.reload();
   await expect(page.getByLabel('Color theme')).toHaveValue('dark');
   await expect(page.getByLabel('Layout density')).toHaveValue('compact');
-  await expect(page.getByLabel('Hide completed tasks on the roadmap')).toBeChecked();
+  await expect(page.locator('.journey-shell')).toHaveAttribute('data-text-size','large');
   await expect(page.locator('.journey-shell')).toHaveCSS('color-scheme', 'dark');
   await expect(page.locator('.stage-frame')).toHaveCSS('animation-name', 'none');
   await page.getByRole('button', { name: 'Restore display defaults' }).click();
   await expect(page.getByLabel('Color theme')).toHaveValue('light');
-  await expect(page.getByLabel('Hide completed tasks on the roadmap')).not.toBeChecked();
+  await expect(page.locator('.journey-shell')).toHaveAttribute('data-text-size','standard');
 });

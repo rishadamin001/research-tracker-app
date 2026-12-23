@@ -1,4 +1,4 @@
-import { expectMissionProject, showHomeTools } from '../mobile-controls';
+import { expectMissionProject, showHomeTools, chooseHomeMenuItem } from '../mobile-controls';
 import { test, expect, type Page } from '@playwright/test';
 
 const draftKey = 'atlas-idea-lab-v1';
@@ -7,7 +7,7 @@ const journeyKey = 'atlas-journey-v1';
 async function openLab(page: Page) {
   await page.goto('./#overview');
   await showHomeTools(page);
-  await page.getByRole('button', { name: /I have an idea/ }).click();
+  await chooseHomeMenuItem(page, 'Idea Lab');
   return page.getByRole('dialog', { name: 'Atlas Idea Lab' });
 }
 
@@ -53,9 +53,9 @@ test('Escape restores focus and reloading resumes unfinished selections', async 
   await lab.getByRole('button', { name: 'More topics' }).click();
   await lab.getByRole('button', { name: 'AI in education' }).click();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: /I have an idea/ })).toBeFocused();
+  await expect(page.getByRole('button', { name:'More',exact:true })).toBeFocused();
   await page.reload();
-  await page.getByRole('button', { name: /Continue shaping your idea/ }).click();
+  await chooseHomeMenuItem(page, 'Idea Lab');
   await expect(lab.getByRole('textbox', { name: /enter your own topic/ })).toHaveValue('AI in education');
   await expect(lab.getByRole('button', { name: 'Continue', exact: true })).toBeEnabled();
   await page.evaluate(() => window.confirm = () => false);
@@ -111,6 +111,6 @@ test('approved keywords open Discover and an edited idea remains a draft', async
   expect(draft.title).toBe('Private working title');
   expect(draft.question).toBe('Private draft question?');
   await page.goBack();
-  await page.getByRole('button', { name: /Continue shaping your idea/ }).click();
+  await chooseHomeMenuItem(page, 'Idea Lab');
   await expect(lab.getByText('Private draft question?', { exact: true })).toBeVisible();
 });

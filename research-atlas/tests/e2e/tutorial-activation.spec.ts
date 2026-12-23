@@ -1,87 +1,41 @@
-import { showBackups } from '../mobile-controls';
 import { expect, test } from '@playwright/test';
-import { createProject } from '../../src/lib/model';
+import { chooseHomeMenuItem, openProjectDialog } from '../mobile-controls';
 import { setWorkspaceMode } from './workspace-mode';
 
-test.use({ storageState: { cookies: [], origins: [] } });
-
-test('a returning Focus user can activate Guided Explorer, skip invitations and replay without losing research', async ({ page }) => {
-  test.setTimeout(60_000);
-  const go = (route: string) => page.goto('/#' + route, { waitUntil: 'domcontentloaded' });
-  const reload = () => page.reload({ waitUntil: 'domcontentloaded' });
-
-  await go('projects');
-  const project = createProject('Returning research project');
-  await showBackups(page);
-  await page.getByLabel('Import backup', { exact: true }).setInputFiles({
-    name: 'returning-project.json', mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), projects: [project] })),
+test('an existing project, profile and learning history survive tour pause, replay, skip and mode changes',async({page})=>{
+  await page.goto('./#overview');
+  await openProjectDialog(page);
+  await page.getByLabel('Working title').fill('Campus activity');
+  await page.getByRole('button',{name:'Create project',exact:true}).click();
+  await expect(page.locator('.research-workspace h1')).toHaveText('Campus activity');
+  await expect(page.locator('.is-saved')).toBeAttached();
+  await page.evaluate(()=>{
+    localStorage.setItem('atlas-practice-progress-v1','{"review":["campus"]}');
+    localStorage.setItem('atlas-guided-mission-v1:legacy','{"draft":"field notes"}');
   });
-  await page.getByRole('button', { name: 'Import as new copies', exact: true }).click();
-  await expect(page.getByRole('status', { name: 'Saved on this device' })).toBeAttached();
-  await page.evaluate(() => {
-    const skipped = JSON.stringify({ status: 'skipped', step: 0 });
-    localStorage.setItem('atlas-onboarding-v2', skipped);
-    localStorage.setItem('atlas-onboarding-v2:library', skipped);
-    localStorage.setItem('atlas-practice-progress-v1', JSON.stringify({ fixture: { reflection: 'Keep this lesson', mastered: true } }));
-  });
-  await setWorkspaceMode(page, 'expert');
-  await go('overview');
-  await expect(page.getByText('Focus Studio tools', { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('dialog', { name: 'Welcome to Research Atlas' })).toHaveCount(0);
-  await expect(page.getByText('Get to know Home', { exact: true })).toHaveCount(0);
-  await go('preferences');
-  await page.getByText('Focus Studio tools', { exact: true }).click();
-  await expect(page.getByText('Smart Collections', { exact: true }).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Find an action' }).click();
-  await expect(page.getByRole('dialog', { name: 'Atlas Command Center' })).toBeVisible();
+  await page.goto('./#overview');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await chooseHomeMenuItem(page,'Replay feature tour');
+  const tour=page.locator('.feature-tour');
+  const next=tour.getByRole('button',{name:/^Next/});
+  await next.click();await next.click();
+  await tour.getByRole('button',{name:'Back'}).click();
+  await expect(tour.locator('h1')).toHaveText('Find useful research papers.');
   await page.keyboard.press('Escape');
-  await go('paper-search');
-  await expect(page.getByRole('button', { name: 'Show me how on this page' })).toHaveCount(0);
-  await expect(page.getByText('Get to know Discover', { exact: true })).toHaveCount(0);
-  await setWorkspaceMode(page, 'guided');
-  const welcome = page.getByRole('dialog', { name: 'Welcome to Research Atlas' });
-  await expect(welcome.getByRole('button', { name: 'Start Tutorial' })).toBeFocused();
-  await expect(welcome.getByRole('button', { name: 'Skip', exact: true })).toBeVisible();
-  await welcome.getByRole('button', { name: 'Explore Freely' }).click();
-  await expect(page).toHaveURL(/#paper-search$/);
-  const invitation = page.getByRole('complementary', { name: 'Discover walkthrough' });
-  await expect(invitation.getByText('Get to know Discover')).toBeVisible();
-  await invitation.getByRole('button', { name: 'Show me how on this page' }).click();
-  const coach = page.locator('.tour-coach');
-  await expect(coach.getByRole('heading', { name: 'Search for papers' })).toBeFocused();
-  await expect(page.locator('.tour-target-ring')).toBeVisible();
-  await expect(page.locator('.tour-pointer')).toBeVisible();
-  await coach.getByRole('button', { name: 'Next', exact: true }).click();
-  await coach.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(coach.getByRole('heading', { name: 'Search for papers' })).toBeFocused();
-  await coach.getByRole('button', { name: 'Skip tour' }).click();
-  await reload();
-  await expect(invitation.getByText('Get to know Discover')).toHaveCount(0);
-  await go('library');
-  await expect(page.getByRole('button', { name: 'Show me how on this page' })).toBeVisible();
-  await expect(page.getByText('Get to know Library')).toHaveCount(0);
-  await go('preferences');
-  await page.getByRole('button', { name: 'Replay All Tutorials', exact: true }).click();
-  await expect(page.getByText('Tutorial progress reset.', { exact: false })).toBeVisible();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('atlas-practice-progress-v1') ?? '{}')))
-    .toEqual({ fixture: { reflection: 'Keep this lesson', mastered: true } });
-  await go('library');
-  await expect(page.getByText('Get to know Library')).toBeVisible();
-  await page.getByRole('button', { name: 'Skip this walkthrough' }).click();
-  await reload();
-  await expect(page.getByText('Get to know Library')).toHaveCount(0);
-  await go('overview');
-  await welcome.getByRole('button', { name: 'Skip', exact: true }).click();
-  await reload();
-  const help = page.getByRole('button', { name: 'Help', exact: true });
-  await expect(help).toBeVisible();
-  await help.click();
-  await page.getByRole('dialog', { name: 'Help', exact: true }).getByRole('button', { name: 'Replay walkthrough', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Choose a starting point' })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(help).toBeFocused();
-  await expect(welcome).toHaveCount(0);
-  await go('projects');
-  await expect(page.getByRole('heading', { name: 'Returning research project (imported)', exact: true })).toBeVisible();
+  await page.reload();
+  await page.getByRole('button',{name:'Resume tour'}).click();
+  await expect(tour.locator('.ft-top strong')).toHaveText('2/8');
+  await tour.getByRole('button',{name:'Skip tour'}).click();
+  await setWorkspaceMode(page,'expert');
+  await setWorkspaceMode(page,'guided');
+  await page.reload();
+  await expect(page.locator('.feature-continue')).toContainText('Campus activity');
+  await expect(page.locator('.feature-replay,dialog[open]')).toHaveCount(0);
+  await page.goto('./#preferences');
+  await page.getByRole('button',{name:'Replay All Tutorials'}).click();
+  await expect(tour.locator('.ft-top strong')).toHaveText('1/8');
+  await tour.getByRole('button',{name:'Skip tour'}).click();
+  expect(await page.evaluate(()=>[localStorage.getItem('atlas-practice-progress-v1'),localStorage.getItem('atlas-guided-mission-v1:legacy')])).toEqual(['{"review":["campus"]}','{"draft":"field notes"}']);
+  await page.goto('./#projects');
+  await expect(page.locator('.research-list h2')).toHaveText('Campus activity');
 });

@@ -1,0 +1,16 @@
+/* Use the user's default as the baseline for the app's rem sizes.
+   The shell drops the setting entirely when writing or using Focus. */
+html:has(.journey-shell[data-text-size=small]) {font-size:93.75%}
+html:has(.journey-shell[data-text-size=large]) {font-size:112.5%}
+.atlas-appearance {display:grid;gap:1rem;margin-block-end:1rem}
+.appearance-row {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:.65rem;overflow-wrap:anywhere}
+.journey-shell .appearance-row h2 {margin:0}
+.atlas-appearance fieldset {min-width:0;padding:0;border:0;margin:0;display:flex;flex-wrap:wrap;gap:.5rem}
+.atlas-appearance legend {padding:0;font-size:1rem;font-weight:650;margin-bottom:.6rem}
+.journey-shell .atlas-appearance .button {min-height:44px}
+.journey-shell .atlas-appearance .button[aria-pressed=true] {outline:2px solid var(--green);outline-offset:-3px;background:var(--accent-soft)}
+.journey-shell .atlas-appearance .button:focus-visible {outline-offset:3px}
+.palette-chip {inline-size:1rem;block-size:1rem;border-radius:50%;background:#11665e;border:1px solid currentColor}
+.palette-chip[data-swatch=blue]{background:#1a5494}
+.palette-chip[data-swatch=forest]{background:#316338}
+.palette-chip[data-swatch=purple]{background:#6546a0}

@@ -1,0 +1,109 @@
+.atlas-journey.topic-explorer {
+  max-inline-size: 57rem;
+  container: topics / inline-size;
+  overflow-wrap: anywhere;
+}
+.topic-heading, .topic-actions, .topic-saved, .topic-paper, .topic-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  align-items: center;
+}
+.topic-heading, .topic-saved { justify-content: space-between; }
+.topic-heading h1 {
+  flex: 1 1 12rem;
+  font-size: clamp(1.45rem, 4.5cqi, 2rem);
+  line-height: 1.22;
+  margin: 0;
+}
+.topic-explorer :is(button,summary,.topic-paper a) { min-height: 44px; }
+.topic-explorer button, .topic-saved > * { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.topic-explorer .icon-button { min-width: 44px; }
+.topic-picker {
+  margin-block-start: 1.25rem;
+  padding: clamp(.9rem, 3cqi, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+}
+.topic-picker fieldset { padding: 0; border: none; margin: 0; min-width: 0; }
+.topic-picker legend { font-weight: 700; font-size: 1.02rem; margin-bottom: .7rem; padding: 0; }
+.topic-picker .topic-disciplines {
+  display: grid;
+  gap: .55rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem,100%),1fr));
+}
+.topic-disciplines .atlas-choice {
+  grid-template-columns: auto minmax(0,1fr) 1rem;
+  font-size: .94rem;
+  padding: .66rem;
+  line-height: 1.35;
+}
+.topic-disciplines .atlas-choice strong { font-size: inherit; }
+.topic-picker .topic-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: 1.3rem;
+}
+.topic-pick, .topic-query {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .84rem;
+  font-size: .94rem;
+  line-height: 1.35;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: 1.5rem;
+  border: 1px solid var(--line);
+}
+.topic-query svg, .topic-pick svg { flex-shrink: 0; }
+.topic-pick[aria-pressed="true"], .topic-pick[aria-expanded="true"], .topic-pick:hover {
+  color: var(--j-fg);
+  background: var(--j-fill);
+  border-color: var(--j-line);
+}
+.topic-pick[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--j-fg); font-weight: 700; }
+.topic-actions { margin: 1rem 0; }
+.topic-actions > button:last-child { margin-inline-start: auto; }
+.topic-query, .topic-search .field {
+  flex: 1 1 12rem;
+  min-width: 0;
+  border-radius: .65rem;
+  margin: 0;
+  text-align: start;
+}
+.topic-search { align-items: end; margin-block-end: .5rem; }
+.topic-explorer .atlas-journey-tools label { min-width: 0; flex-wrap: wrap; }
+.topic-explorer .atlas-journey-tools select { max-width: 100%; }
+.topic-explorer .journey-literature small { color: var(--muted); }
+.topic-explorer details { margin-top: .45rem; }
+.topic-explorer summary { padding: .66rem 0; line-height: 1.4; }
+.topic-saved { padding: .35rem 0; border-top: 1px solid var(--line); }
+.topic-saved > :first-child { flex: 1 1 12rem; text-align: start; }
+.topic-explorer .topic-paper {
+  border-block-start: 1px solid var(--line);
+  padding: .95rem 0;
+}
+.topic-paper > div:first-child { flex: 1 1 22rem; min-width: 0; }
+.topic-paper h3 { font-size: 1.05rem; line-height: 1.4; }
+.topic-paper p { font-size: .9rem; line-height: 1.4; color: var(--muted); margin: .15rem 0; }
+.topic-paper .button-row { margin: 0; }
+.topic-paper a, .topic-added { display: inline-flex; align-items: center; gap: .25rem; }
+.topic-added, .topic-explorer .topic-paper button[aria-pressed="true"] {
+  background: var(--j-fill);
+  color: var(--j-fg);
+  border-color: var(--j-line);
+  border-radius: .6rem;
+  padding: .5rem .75rem;
+  margin: 0;
+}
+@container topics (max-width: 32rem) {
+  .topic-actions, .topic-search { gap: .4rem; }
+  .topic-search > .field, .topic-search > .topic-query { flex-basis: 100%; }
+  .topic-search > .button, .topic-actions > button { flex: 1 1 8.5rem; }
+  .topic-disciplines .atlas-choice { padding: .35rem .5rem; }
+  .topic-picker .topic-disciplines { gap: .38rem; }
+  .topic-picker .topic-picks { margin-top: .9rem; gap: .4rem; }
+}

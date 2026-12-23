@@ -1,5 +1,12 @@
 # Research Atlas development status
 
+## Feature-first experience · 0.53.0 candidate
+
+- Branch `codex/feature-first-053` based on main `0708381`. Production remains 0.52.0 until Pages passes. The optional feature tour, both Homes, project routes and menus, appearance options and topic discovery use the existing data and navigation. Historical Quest fields remain readable.
+- Initial Edge checks verified eight demos and both Homes at 320, 390, 820 and 1440 px. Safe deletion, project recovery, topic search, first-paper removal and failed writes passed targeted tests.
+- Implementation f99e93b. Typecheck, lint, 250 unit tests and 19 mobile browser cases passed, including legacy Quest, XP and learning history round trips. Corrected desktop assertions for the updated search and localized controls.
+- Next check the full PR gate and remaining screenshots, then verify Pages build identity, the tour and project navigation on production.
+
 ## Research Budget · 0.52.0
 
 - [PR #76](https://github.com/rishadamin001/research-tracker-app/pull/76) merged. [Pages](https://github.com/rishadamin001/research-tracker-app/actions/runs/50850136000) deployed ff18d0cbe4f156aa9d4af4e98069383162b0825a. Verified both public build tags, 20 UKRI awards and 20 Crossref studies, reviewed quotes, scenarios, CSV, printed PDF and retained offline edits. Matched Focus and manuscript work areas had zero changed pixels outside navigation.

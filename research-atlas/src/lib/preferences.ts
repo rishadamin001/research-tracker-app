@@ -1,6 +1,7 @@
 import { focusSchema, type FocusProfile } from './focus-studio';
 
 export type Preferences = {
+  textSize?: 'small' | 'standard' | 'large';
   theme: 'light' | 'dark' | 'system';
   density: 'comfortable' | 'compact';
   motion: 'system' | 'off';
@@ -15,6 +16,7 @@ export type Preferences = {
 };
 
 export const defaultPreferences: Preferences = {
+  textSize: 'standard',
   theme: 'light',
   density: 'comfortable',
   motion: 'system',
@@ -31,6 +33,7 @@ export function readPreferences(): Preferences {
   try {
     const saved = JSON.parse(localStorage.getItem(key) || '{}');
     return {
+      textSize: saved.textSize === 'small' || saved.textSize === 'large' ? saved.textSize : 'standard',
       theme: saved.theme === 'dark' || saved.theme === 'system' ? saved.theme : 'light',
       density: saved.density === 'compact' ? 'compact' : 'comfortable',
       motion: saved.motion === 'off' ? 'off' : 'system',

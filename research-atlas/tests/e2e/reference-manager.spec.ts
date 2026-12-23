@@ -7,7 +7,7 @@ import {setWorkspaceMode} from './workspace-mode';
 const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
 async function open(page:Page){
   await setWorkspaceMode(page,'expert',false);
-  await button(page,'Skip for now').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   if(isMobileLayout(page))await button(page,'More').click();
   await button(page,'Toolbar').click();
   await page.getByRole('button',{name:/Reference Manager/}).click();
@@ -54,7 +54,7 @@ test('standalone book, selected imports, cluster, locator, style comparison and 
   test.setTimeout(90000);
   await page.goto('./#references');
   await expect(page.locator('.rm')).toHaveCount(0);
-  await expect(page.getByRole('heading',{name:'Ready to start?'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'What would you like to do?'})).toBeVisible();
   await page.goto('./#overview');
   await open(page);
   await button(page,'Add reference').click();

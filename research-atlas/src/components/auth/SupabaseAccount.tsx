@@ -69,7 +69,7 @@ export function SupabaseAccount({ user, loading, open, onOpen, onClose, navigate
       <div id={panelId} className="atlas-account-dropdown" hidden={!open}>
         {([
           ['account-profile', 'My Profile', UserRound],
-          ['projects', 'My Projects', FolderOpen],
+          ['projects', 'My Research', FolderOpen],
           ['preferences', 'Preferences', Settings],
           ['privacy', 'Privacy', Shield],
         ] as const).map(([destination, label, Icon]) => <button key={destination} type="button" className="nav-item"

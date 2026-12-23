@@ -1,4 +1,4 @@
-import { tourSteps } from './tourSteps';
+import { features } from '../workspace/features';
 
 const key = 'atlas-onboarding-v2';
 export type TourStatus = 'new' | 'in-progress' | 'skipped' | 'dismissed' | 'completed' | 'replay-requested';
@@ -8,9 +8,12 @@ const states: TourStatus[] = ['new','in-progress','skipped','dismissed','complet
 export function readTour(): TourState {
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? 'null');
-    if (saved && states.includes(saved.status) && Number.isInteger(saved.step) && saved.step >= 0 && saved.step <= tourSteps.length) return saved;
+    if (saved && states.includes(saved.status) && Number.isInteger(saved.step) && saved.step >= 0 && saved.step <= features.length) {
+      // Never resume a new demonstration at an unrelated old spotlight position.
+      return { status: saved.status, step: saved.tour === 'features' ? saved.step : 0 };
+    }
     const previous = JSON.parse(localStorage.getItem('atlas-workspace-tour-v1') ?? 'null');
-    if (previous?.status === 'complete') return {status:'completed',step:tourSteps.length};
+    if (previous?.status === 'complete') return {status:'completed',step:features.length};
     if (previous?.status === 'skipped') return {status:'skipped',step:0};
     if (previous?.status === 'started') return {status:'in-progress',step:0};
     // Earlier versions stored tour, reading, search and display preferences independently.
@@ -19,7 +22,7 @@ export function readTour(): TourState {
   } catch { return { status: 'dismissed', step: 0 }; }
 }
 export function writeTour(state: TourState) {
-  try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* Current-session choices still apply. */ }
+  try { localStorage.setItem(key, JSON.stringify({ ...state, tour:'features' })); } catch { /* Current-session choices still apply. */ }
 }
 
 export function readSectionTour(section: string): TourState {

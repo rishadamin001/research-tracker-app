@@ -9,7 +9,7 @@ const enter=(page:Page,name:string,value:string)=>page.getByLabel(name,{exact:tr
 async function begin(page:Page){
   await page.goto('./#overview');
   await setWorkspaceMode(page,'expert',false);
-  await btn(page,'Skip for now').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   if(isMobileLayout(page))await btn(page,'More').click();
   await btn(page,'Toolbar').click();
   await page.getByRole('button',{name:/Research Budget/}).click();

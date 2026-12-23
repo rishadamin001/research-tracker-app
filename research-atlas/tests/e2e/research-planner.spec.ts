@@ -12,7 +12,6 @@ test('project planner schedules, budgets and exports submission notes', async ({
   await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Housing study plan');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await page.getByRole('button', { name: 'Back to roadmap', exact: true }).click();
   await openResearchTools(page);
   await page.getByText('My plan — timeline, budget & submission', { exact: true }).click();
 

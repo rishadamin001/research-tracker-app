@@ -23,8 +23,8 @@ test('Guided Academy offers one relevant lesson and keeps practice separate from
   await page.getByLabel('Import backup',{exact:true}).setInputFiles({name:'example.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({schemaVersion:1,exportedAt:new Date().toISOString(),projects:[project]}))});
   await button('Import as new copies').click();
-  await button('Open roadmap').click();
-  await expect(page.locator('.mp h1')).toHaveText('Find a topic you can manage');
+  await button('Open project').click();
+  await expect(page.locator('.research-workspace h1')).toHaveText('Campus archives (imported)');
   await page.goto('./#guide');
   const dismiss = page.getByRole('button',{name:'Dismiss notice',exact:true});
   if(await dismiss.isVisible()) await dismiss.click();
@@ -56,7 +56,7 @@ test('Guided Academy offers one relevant lesson and keeps practice separate from
   await page.locator('#academy-categories').getByRole('button',{name:'Research guides',exact:true}).click();
   await expect(page.locator('.academy-activity')).toHaveCount(9);
   await page.goto('./#roadmap');
-  await expect(page.locator('.mp h1')).toHaveText('Find a topic you can manage');
+  await expect(page.locator('.research-workspace h1')).toHaveText('Campus archives (imported)');
 });
 
 test('Guided publishing opens one task, with local advice and no automatic catalogue search', async ({page},info) => {
@@ -82,7 +82,7 @@ test('Guided publishing opens one task, with local advice and no automatic catal
   expect(searches).toBe(0);
   await page.goBack();
   await button(/^Compare saved journals/).click();
-  await expect(page.locator('.atlas-publish').getByRole('button',{name:'My projects',exact:true})).toBeVisible();
+  await expect(page.locator('.atlas-publish').getByRole('button',{name:'My Research',exact:true})).toBeVisible();
   await button('Publishing choices').click();
   await button(/^Learn how publishing works/).click();
   await button('Quartiles').click();

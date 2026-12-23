@@ -7,6 +7,7 @@ async function createFixture(page: Page, title: string) {
   await openProjectDialog(page);
   await page.getByLabel('Working title').fill(title);
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
+  await page.goto('/#profile');
   await page.getByRole('navigation', { name: 'Project setup steps' }).getByRole('button',{name:'Research pathway',exact:true}).click();
   await page.getByRole('button',{name:/^Literature-based/}).click();
 }
@@ -58,7 +59,7 @@ test('guided project choices and edited decision rationale persist', async ({pag
   await page.getByRole('button',{name:'Course project',exact:true}).click();
   await setup.getByRole('button',{name:'Experience',exact:true}).click();
   await page.getByRole('button',{name:'I’m new to research',exact:true}).click();
-  await page.getByRole('button',{name:'Back to roadmap',exact:true}).click();
+  await page.getByRole('button',{name:'Back to project',exact:true}).click();
   await openResearchTools(page);
   await page.getByText('Decision log',{exact:true}).click();
   await expect(page.getByLabel('Decision and rationale')).toHaveCount(0);

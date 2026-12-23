@@ -2,10 +2,10 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const views = [
-    ['overview', 'Ready to start\\?'],
+    ['overview', 'What would you like to do\\?'],
     ['primer', 'What are you curious about?'],
     ['explore', 'Explore disciplines'],
-    ['projects', 'My projects'],
+    ['projects', 'My Research'],
     ['conferences', 'Conference discovery'],
     ['preferences', 'Make Atlas yours'],
     ['paper-search', 'Paper search'],

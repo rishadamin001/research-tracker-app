@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 test('continuous editing and section focus share the saved manuscript', async ({ page }, info) => {
   await page.goto('./#overview');
   await showHomeTools(page);
-  await page.getByRole('button', { name: /^(?:Start writing in|Open) Manuscript Studio$/ }).click();
+  await page.getByRole('button', { name: 'Write a manuscript' }).click();
   await page.getByRole('button', { name: 'Create a project', exact: true }).click();
   await page.getByLabel('Working title').fill('Campus archives');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();

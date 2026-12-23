@@ -10,9 +10,8 @@ async function start(page: Page, title = 'Dhaka digital inclusion') {
 }
 
 async function openStage(page: Page, title: string) {
-  await page.getByRole('button', { name: 'Back to roadmap' }).click();
-  await expect(page.locator('.roadmap-grid')).toBeVisible();
-  await page.getByRole('button', { name: new RegExp(`^${title}`) }).click();
+  if (!page.url().endsWith('#roadmap')) await page.getByRole('button', { name: 'Back to project', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Project workspace' }).getByRole('button', { name: title, exact: true }).click();
 }
 
 test('beginner onboarding, research plan, backup and restore', async ({ page }) => {
@@ -23,6 +22,8 @@ test('beginner onboarding, research plan, backup and restore', async ({ page }) 
   await page.getByLabel('Working title').fill('Dhaka digital inclusion');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await setWorkspaceMode(page, 'expert');
+  await page.getByText('Project records and export', { exact: true }).click();
+  await page.getByRole('button', { name: 'Project context', exact: true }).click();
   await page.getByLabel('Research experience').selectOption('Beginner');
   await page.getByLabel('Research goal').selectOption('Course project');
   await page.getByRole('button', { name: 'Explore topics', exact: true }).click();
@@ -31,7 +32,7 @@ test('beginner onboarding, research plan, backup and restore', async ({ page }) 
   await page.getByRole('button', { name: 'Draft your question' }).click();
   await (await openQuestionEditor(page)).fill('How do small retailers describe barriers to digital adoption?');
   await page.getByLabel('Research objectives').fill('Identify common barriers reported by owners.');
-  await openStage(page, 'Plan methods and ethics');
+  await openStage(page, 'Study');
   await page.getByText('Work through the design questions', { exact: true }).click();
   await page.getByLabel('Knowledge goal').selectOption('understand');
   await page.getByLabel('Unit of analysis').fill('Small retailers in Dhaka');
@@ -49,10 +50,10 @@ test('beginner onboarding, research plan, backup and restore', async ({ page }) 
   expect((await protocol).suggestedFilename()).toBe('research-protocol.md');
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
   await page.reload();
-  await openStage(page, 'Frame your question');
+  await openStage(page, 'Question');
   await expect(page.getByLabel('Your research question')).toHaveValue(/small retailers/);
-  await page.getByRole('button', { name: 'Back to roadmap' }).click();
-  await expect(page.locator('.roadmap-grid')).toBeVisible();
+  await page.getByRole('button', { name: 'Back to project' }).click();
+  await expect(page.getByRole('navigation', { name: 'Project workspace' })).toBeVisible();
   await page.getByText('Project records and export', { exact: true }).click();
   await page.getByRole('button', { name: 'Export project' }).click();
   const backup = page.waitForEvent('download');
@@ -73,31 +74,31 @@ test('beginner onboarding, research plan, backup and restore', async ({ page }) 
 test('saved evidence flows into screening and extraction and survives a revised question', async ({ page }) => {
   await page.route('https://api.openalex.org/**', route => route.fulfill({ json: { results: [{ id: 'https://openalex.org/W123', display_name: 'Digital inclusion in Bangladesh', publication_year: 2024, doi: 'https://doi.org/10.1234/test', authorships: [{ author: { display_name: 'Test Author' } }], primary_location: { source: { display_name: 'Fixture Journal' } }, best_oa_location: { landing_page_url: 'https://example.org/paper' } }] } }));
   await start(page);
-  await openStage(page, 'Frame your question');
+  await openStage(page, 'Question');
   await (await openQuestionEditor(page)).fill('How do small businesses use digital payments?');
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
   await page.getByRole('button', { name: 'Find supporting evidence' }).click();
   await page.getByRole('textbox', { name: 'Search literature' }).fill('digital inclusion Bangladesh');
   await page.getByRole('button', { name: 'Search papers' }).click();
   await page.getByRole('button', { name: 'Save paper', exact: true }).click();
-  await page.getByRole('button', { name: 'Continue to next task' }).click();
+  await openStage(page, 'Literature');
   await page.getByRole('button', { name: 'Cards & matrix', exact: true }).click();
   await page.locator('summary').filter({ hasText: 'Digital inclusion in Bangladesh' }).click();
   await page.getByLabel('Decision reason').fill('Studies the defined setting and population.');
   await page.getByLabel('Screening decision').selectOption('include');
-  await page.getByRole('button', { name: 'Continue to next task' }).click();
+  await openStage(page, 'Evidence');
   await page.getByText('Edit notes for Digital inclusion in Bangladesh').click();
   await page.getByLabel('Extracted finding').fill('The study reported different levels of adoption.');
   await page.getByLabel('Evidence level and page').fill('Full text, page 8.');
-  await openStage(page, 'Frame your question');
+  await openStage(page, 'Question');
   await (await openQuestionEditor(page)).fill('How do retailers in Dhaka adopt digital payments?');
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
-  await openStage(page, 'Synthesize evidence');
+  await openStage(page, 'Evidence');
   await expect(page.getByText('Your question changed.', { exact: false })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'The study reported different levels of adoption.' })).toBeVisible();
   await page.getByRole('button', { name: 'Mark reviewed' }).click();
   await expect(page.getByText('Your question changed.', { exact: false })).toHaveCount(0);
-  await openStage(page, 'Discover literature');
+  await openStage(page, 'Find papers');
   await page.unroute('https://api.openalex.org/**');
   await page.route('https://api.openalex.org/**', route => route.fulfill({ status: 429, body: 'quota' }));
   await page.getByRole('textbox', { name: 'Search literature' }).fill('climate health');

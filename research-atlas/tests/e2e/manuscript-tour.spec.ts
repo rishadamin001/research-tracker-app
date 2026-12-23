@@ -62,7 +62,7 @@ test('manuscript spotlight follows all six controls through navigation and repla
   await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Manuscript walkthrough sample');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await expect(page).toHaveURL(/#profile/);
+  await expect(page).toHaveURL(/#roadmap/);
   await page.goto('./#writing');
   const writing = page.getByRole('complementary', { name: 'Manuscript Studio walkthrough' });
   const tutorial = (name: string | RegExp) => isMobileLayout(page)

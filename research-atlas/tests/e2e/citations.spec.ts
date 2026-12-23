@@ -34,7 +34,7 @@ test('saved OpenAlex references show directed connections after reload', async (
   await page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Earlier study' }) })
     .getByRole('button', { name: 'Save paper' }).click();
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
-  await page.getByRole('button', { name: 'Continue to next task' }).click();
+  await page.getByRole('navigation',{name:'Project workspace'}).getByRole('button',{name:'Literature'}).click();
   await expect(page).toHaveURL(/#screen$/);
   await page.reload();
   await page.getByRole('button', { name: 'Cards & matrix', exact: true }).click();

@@ -1,58 +1,54 @@
-.journey-shell .clarity-home {
-  max-inline-size: 45rem; margin: clamp(.5rem, 5vh, 4rem) auto 1.5rem;
-  display:grid; gap:1rem; container: start / inline-size;
-}
-.journey-shell .clarity-home h1 { font-size:clamp(1.55rem, 2vw, 1.95rem); line-height:1.22; margin:0; text-wrap:balance }
-.clarity-start { position:relative; min-inline-size:0 }
-.journey-shell .clarity-home .refined-feature {
-  inline-size:100%; grid-template-columns:minmax(0, 1fr) minmax(5rem,26%);
-  margin:0; text-align:start; padding:clamp(1.25rem,5cqi,2.4rem); gap:1rem;
-  background:linear-gradient(114deg,var(--learn-navy,#153947) 52%,color-mix(in srgb,var(--learn-accent,#14665f) 65%,#122f46));
-  min-block-size:0; line-height:1.5; font-size:1.0625rem;
-}
-.clarity-start .refined-feature strong {font-size:clamp(1.18rem, 4cqi, 1.5rem);line-height:1.28;letter-spacing:-.02em}
-.clarity-start .refined-feature-action{min-block-size:2.8rem; font-size:.95rem; margin-block-start:.35rem}
-.clarity-subject {font-size:.925rem; overflow-wrap:anywhere }
-.clarity-subject:empty {display:none}
-.clarity-start .project-actions {position:absolute;inset-block-start:.55rem;inset-inline-end:.55rem; color:white;background:#ffffff19}
-.clarity-start:has(.project-actions) .refined-art {margin-block-start:1.5rem}
-.journey-shell .project-actions, .journey-shell .clarity-help {min-inline-size:44px;min-block-size:44px}
-.clarity-toggle {min-block-size:44px; justify-self:start; text-align:start}
-.clarity-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
-.clarity-options {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:.75rem; margin-block-end:.8rem}
-.clarity-options button {text-align:start; min-inline-size:0; overflow-wrap:anywhere}
-.project-actions-list {display:grid;gap:.6rem}
-.project-actions-list button {min-height:44px; justify-content:start; text-align:start}
-.journey-project-heading {display:flex; align-items:start; justify-content:space-between; gap: .5rem}
-.journey-project-heading h2 {min-width:0;overflow-wrap:anywhere}
-.project-action-title {overflow-wrap:anywhere}
-.journey-shell .clarity-help {display:inline-flex; gap:.35rem;align-items:center}
+.feature-home {container:features / inline-size;max-inline-size:68rem;margin:clamp(1rem,5vh,3.75rem) auto 1rem}
+.journey-shell .feature-home h1 {font:700 clamp(1.6rem,3.3cqi,2.1rem)/1.23 var(--font-heading,Georgia,serif);color:var(--ink);margin:0 0 1.35rem;text-wrap:balance}
+.feature-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+.feature-tile,.feature-continue {display:flex;align-items:center;gap:.75rem;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:1rem;text-align:start;min-width:0;padding:1.25rem;box-shadow:0 3px 8px #14284c05}
+.feature-tile {--tone:light-dark(#4e459a,#c5baff);position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1rem}
+.feature-tile:nth-child(2),.feature-tile:nth-child(6) {--tone:light-dark(#08665f,#86e2d3)}
+.feature-tile:nth-child(3),.feature-tile:nth-child(5) {--tone:light-dark(#285c9c,#aaccff)}
+.feature-tile:nth-child(4),.feature-tile:nth-child(7) {--tone:light-dark(#9b4826,#ffbc98)}
+.feature-symbol {flex:none;display:grid;place-items:center;inline-size:3.15rem;aspect-ratio:1;border-radius:32%;background:color-mix(in srgb,var(--tone) 11%,var(--surface));color:var(--tone)}
+.feature-arrow {position:absolute;inset-block-start:1.25rem;inset-inline-end:1rem;color:var(--muted)}
+.feature-label {display:grid;gap:.3rem;min-width:0;overflow-wrap:anywhere}
+.feature-label strong {font-size:1.04rem;line-height:1.32}
+.feature-label small {color:var(--muted);font-size:.865rem;line-height:1.46}
+.feature-continue {width:100%;margin-block-start:1.2rem;padding:.85rem 1.1rem;min-height:3.4rem;font-size:.92rem}
+.feature-continue svg {color:var(--green);flex:none}
+.feature-continue span {color:var(--muted);text-overflow:ellipsis;overflow:hidden;white-space:nowrap;margin-inline-end:auto}
+.feature-home[data-focus=true] {margin-block-start:1.4rem}
+.feature-home[data-focus=true] h1 {font-size:1.55rem;font-family:inherit}
+.feature-home[data-focus=true] .feature-tile {--tone:var(--green);border-radius:.65rem;gap:.8rem;padding:1rem}
+.feature-home[data-focus=true] .feature-symbol {inline-size:2.6rem}
+.feature-home[data-focus=true] .feature-symbol svg {width:1.36rem}
+.journey-shell .theme-toggle {color:var(--ink);width:44px;min-height:44px;flex:none}
 .journey-shell .clarity-topbar .guided-language {margin:0}
-@container start (max-width: 30rem) {
-  .journey-shell .clarity-home .refined-feature {gap:.55rem;grid-template-columns:minmax(0,1fr) 23%}
-  .journey-shell .clarity-home .refined-feature-action{font-size:.9rem}
+.optional-project {margin-block:1rem}
+.optional-project summary {min-height:44px;cursor:pointer;color:var(--green)}
+@media(hover:hover) {
+  .feature-tile:hover,.feature-continue:hover {border-color:var(--green);box-shadow:0 4px 16px #1a325911}
 }
-@container start (max-width: 20rem) {
-  .journey-shell .clarity-home .refined-feature {grid-template-columns:minmax(0,1fr)}
-  .clarity-start .refined-art {display:none}
-  .clarity-start:has(.project-actions) .refined-feature-copy strong {padding-inline-end:2.25rem}
+@media(prefers-reduced-motion:no-preference){
+  .journey-shell:not([data-motion=off]) .feature-tile {transition:border-color .16s,box-shadow .16s}
+  .journey-shell:not([data-motion=off]) .feature-tile:hover .feature-arrow {transform:translate(2px,-2px);transition:transform .16s}
 }
-@media (max-width:760px) {
-  .journey-shell .clarity-home {margin-block-start:.25rem;gap:.75rem}
-  .clarity-topbar .clarity-help span, .clarity-topbar .guided-language span {display:none}
-  .journey-shell .clarity-topbar .guided-language {min-height:44px;min-width:44px;padding:.35rem}
-  .journey-shell .clarity-topbar .mobile-wordmark {min-inline-size:0;flex-shrink:1}
+@container features (max-width:51rem) {
+  .feature-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+  .feature-tile,.feature-home[data-focus=true] .feature-tile {padding:.9rem;gap:.7rem}
 }
-@media (prefers-reduced-motion:no-preference) {
-  .clarity-toggle svg {transition:transform .16s ease}
+@container features (max-width:30rem) {
+  .feature-tile,.feature-home[data-focus=true] .feature-tile {padding:.8rem;gap:.6rem;border-radius:.875rem}
+  .feature-arrow,.feature-tile:not(:last-child) small {display:none}
+  .feature-label strong {font-size:.975rem}
+  .feature-label small {font-size:.8rem}
+  .feature-symbol {inline-size:2.5rem}
+  .feature-symbol svg {width:1.35rem}
+  .feature-continue {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.2rem .6rem}
+  .feature-continue span {grid-column:2;max-width:100%}
+  .feature-continue svg:last-child {grid-area:1/3/3/4}
 }
-.clarity-current { display:flex; align-items:center; gap:.3rem; padding:.65rem; margin-block-start:1rem; border-block-start:1px solid #ffffff29 }
-.clarity-current span { min-inline-size:0; flex:1; font-size:.9rem; color:inherit; overflow-wrap:anywhere }
-.clarity-current .project-actions { color:inherit;flex:none }
-@media (max-width:960px) { .journey-sidebar .clarity-current {display:none} }
-.journey-shell .clarity-home .refined-feature .refined-feature-action {
-  background:var(--learn-bright,#a9dfcf); color:#10252d; min-block-size:44px;
+@container features (max-width:16rem){.feature-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+  .feature-home {margin-block-start:.5rem}
+  .journey-shell .clarity-topbar .guided-language span{display:none}
+  .journey-shell .clarity-topbar .guided-language{min-height:44px;min-width:44px;padding:.35rem}
 }
-.journey-shell .clarity-home .refined-feature strong {font-size:clamp(1.2rem,4.3cqi,1.64rem);line-height:1.28}
-.journey-shell .clarity-home .refined-feature-copy {overflow-wrap:anywhere}
-@media (max-width:365px) { .journey-shell .clarity-topbar .mobile-wordmark {font-size:0;gap:0;min-inline-size:36px} }
+@media(max-width:420px){.journey-shell .journey-topbar .mobile-wordmark{font-size:0;gap:0;min-inline-size:36px}}

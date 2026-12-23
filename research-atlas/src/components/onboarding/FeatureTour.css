@@ -1,0 +1,93 @@
+.journey-shell .atlas-dialog:has(.feature-tour) { width:min(45rem,calc(100vw - 1.25rem)) }
+.ft-inner {display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;padding:clamp(1rem,4cqi,2rem)}
+.ft-top,.ft-controls,.ft-line,.ft-query,.ft-paper,.ft-caption,
+.ft-top span,.ft-line span {display:flex;align-items:center;gap:.6rem}
+.ft-top,.ft-line {justify-content:space-between;flex-wrap:wrap}
+.ft-top {color:var(--ref-teal);margin-inline-end:3rem;font-size:.95rem;font-weight:700;min-height:2rem}
+.ft-top strong {font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.feature-tour h1 {font-size:clamp(1.5rem,5cqi,2rem);margin-block-start:.35rem;outline:none}
+.feature-tour p {font-size:1.03rem;line-height:1.5}
+.ft-stage {
+  display:grid;align-content:center;gap:.8rem;position:relative;isolation:isolate;
+  padding:clamp(.8rem,4cqi,1.8rem);min-height:20rem;
+  border-radius:1.15rem;grid-template-columns:minmax(0,1fr);
+  background:radial-gradient(ellipse at 90% 90%,var(--ref-lavender),transparent 72%),var(--ref-soft);
+}
+.ft-stage::before {content:"";position:absolute;inset:0;z-index:-1;opacity:.1;background:radial-gradient(var(--ref-teal) .8px,transparent 1px) 0 0 / 15px 15px}
+.ft-stage small,.ft-caption {display:block;font-size:.89rem;line-height:1.45;color:var(--ref-muted)}
+.ft-stage>small:first-child {text-align:center;font-size:.83rem;color:var(--ref-ink)}
+.ft-stage .ft-caption {display:flex;justify-content:center;align-items:center;gap:.5rem;color:var(--ref-ink)}
+.ft-stage strong,.ft-stage span {color:var(--ref-ink)}
+.ft-stage .ft-ideas svg {color:var(--ref-teal);margin-inline:.6rem}
+.ft-stage .ft-ideas strong+strong {margin-block-start:.4rem}
+.ft-categories,.ft-books,.ft-tools,.ft-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.ft-categories {grid-template-columns:repeat(4,minmax(0,1fr))}
+.ft-stage button {
+  font-size:.95rem;background:var(--ref-panel);border:1px solid var(--ref-line);padding:.5rem .65rem;
+  transition:color .16s,background .16s;line-height:1.4;
+}
+.ft-categories button {flex-direction:column;min-height:6rem;padding:.6rem .28rem;justify-content:flex-start}
+.ft-categories button:nth-child(even) svg,.ft-books>div:nth-child(even)>svg {color:var(--ref-violet)}
+.feature-tour .ft-stage button[aria-pressed=true] {background:var(--ref-panel);color:var(--ref-teal);border-color:var(--ref-teal)}
+.ft-paper,.ft-page,.ft-books>div,.ft-query {
+  background:var(--ref-panel);border-radius:.95rem;min-width:0;
+  padding:1rem;box-shadow:0 4px 14px #112a3a0b,0 1px 2px #112a3a09;
+}
+.ft-paper {flex-wrap:wrap;gap:.65rem}
+.ft-paper>div,.ft-paper>.ft-link {flex:1 1 10rem}
+.ft-stage .ft-link {border:0;text-align:left;justify-content:flex-start;padding:.25rem .4rem}
+.ft-link[aria-expanded=true] svg {transform:rotate(90deg)}
+.ft-stage .ft-full {width:100%;font-size:.95rem;padding-inline:.4rem}
+.ft-query {padding:.7rem 1rem;border-radius:1rem;color:var(--ref-teal);font-weight:650}
+.ft-query span {font-size:.88rem;margin-inline-start:auto}
+.ft-paper>svg,.ft-page>svg {color:var(--ref-teal)}
+.ft-paper strong {display:block}
+.ft-paper small {margin-top:.15rem}
+.ft-paper .ft-save {margin-inline-start:auto;font-size:.92rem}
+.ft-stage .scholar-portrait,.ft-stage .scholar-portrait img {display:block;border-radius:50%;width:3.5rem;height:3.5rem;object-fit:cover;object-position:50% 23%}
+.ft-stage .ft-connected {margin-inline-start:2rem;position:relative}
+.ft-connected::before {content:"";position:absolute;inset-inline-start:-1.25rem;top:-.8rem;height:calc(50% + .8rem);width:1rem;border-left:2px dashed var(--ref-teal);border-bottom:2px dashed var(--ref-teal);border-radius:0 0 0 1rem}
+.ft-page>.ft-line {padding-block:.5rem}
+.ft-page>.ft-line+.ft-line {border-top:1px solid var(--ref-line)}
+.ft-outline {display:grid;grid-template-columns:1fr 2.5fr;gap:.7rem;padding-top:.75rem;border-top:1px solid var(--ref-line)}
+.ft-outline>div {display:grid;gap:.4rem;align-content:start;font-size:.88rem}
+.ft-outline article {min-width:0}
+.ft-outline article h3,.ft-outline article p {font-family:Georgia,serif;color:var(--ref-ink);margin:0 0 .55rem}
+.ft-outline mark {background:var(--ref-soft);color:var(--ref-teal)}
+.ft-books>div {display:grid;gap:.35rem;position:relative;border-inline-start:.55rem solid var(--ref-teal)}
+.ft-books>div:nth-child(even){border-color:var(--ref-violet)}
+.ft-stage .ft-date {font-size:1.5rem;line-height:1.4;border-top:.45rem solid var(--ref-teal);background:var(--ref-soft);padding:.2rem .55rem;border-radius:.45rem}
+.ft-tools .ft-page {display:grid;gap:.5rem;align-items:start;grid-template-columns:minmax(0,1fr)}
+.ft-tools output {font-size:1.1rem;font-weight:650;color:var(--ref-teal)}
+.ft-tools .ft-line {justify-content:flex-start;align-self:end;padding:0}
+.ft-grid .gw-choice {min-height:4rem}
+.ft-grid .gw-choice svg {color:var(--ref-teal)}
+.ft-controls {flex-wrap:wrap;gap:.35rem}
+.ft-controls .gw-primary {margin-inline-start:auto}
+.feature-replay {min-height:44px;display:inline-flex;gap:.5rem;align-items:center}
+@container welcome (max-width:34rem) {
+  .ft-inner {gap:.6rem}
+  .ft-stage {gap:.6rem;min-height:0}
+  .ft-paper,.ft-page,.ft-books>div {padding:.7rem}
+  .ft-categories {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ft-categories button {min-height:4.8rem}
+  .ft-stage .ft-connected {margin-inline-start:1rem}
+  .ft-connected::before {inset-inline-start:-.7rem;width:.5rem}
+  .ft-tools,.ft-books,.ft-grid {grid-template-columns:minmax(0,1fr)}
+  .ft-tools .ft-page {grid-template-columns:auto 1fr;align-items:center;gap:.35rem .55rem}
+  .ft-tools :is(small,output,.ft-line) {grid-column:1/-1}
+  .ft-tools .ft-line {justify-content:center}
+  .ft-grid .gw-choice {min-height:44px}
+  .ft-controls .gw-primary {width:100%}
+  .ft-controls {justify-content:space-between}
+  .ft-outline {grid-template-columns:minmax(0,1fr)}
+  .ft-outline>div {display:flex;flex-wrap:wrap}
+  .ft-stage .ft-ideas svg {margin-inline:0}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .ft-stage :is(.ft-paper,.ft-page,.ft-books>div,.ft-outline mark,.ft-full){animation:ft-reveal .22s ease-out both}
+  .ft-ideas svg {animation:gw-find .55s ease-out}
+  .ft-stage .ft-paper+.ft-paper,.ft-books>div+div {animation-delay:.06s}
+}
+@media(prefers-reduced-motion:reduce) {.guided-welcome .ft-stage button{transition:none}}
+@keyframes ft-reveal {from {opacity:.6;transform:translateY(.35rem)}}

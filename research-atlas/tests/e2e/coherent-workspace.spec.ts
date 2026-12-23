@@ -9,26 +9,30 @@ test('seven destinations, project tabs, guided mode and returning home stay conn
   if (isMobileLayout(page)) {
     await expect(page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('button')).toHaveText(['Home', 'Discover', 'New', 'Library', 'More']);
   } else {
-    await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button')).toHaveText(['Home','Atlas Journey','My Research','Discover','Library','Learn','Publish']);
+    await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button')).toHaveText(['Home','Find a topic','My Research','Discover','Library','Learn','Publish']);
   }
   await openProjectDialog(page);
   await page.getByLabel('Working title').fill('Student study spaces');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   const projectNav = page.getByRole('navigation', { name: 'Project workspace', exact: true });
-  await expect(projectNav.getByRole('button')).toHaveText(['Overview','Question','Literature','Study','Evidence','Notebook','Write','Publish']);
+  await expect(projectNav.getByRole('button')).toHaveText(['Question','Literature','Study','Evidence','Notebook','Write','Publish','Find papers']);
   await projectNav.getByRole('button', { name: 'Question', exact: true }).click();
   await page.getByRole('button', { name: 'Question wording', exact: true }).click();
   await (await openQuestionEditor(page)).fill('How do commuter students choose study spaces?');
   await page.getByRole('button', { name: 'Save question revision', exact: true }).click();
-  await page.getByRole('button', { name: 'Back to roadmap', exact: true }).click();
+  await page.getByRole('button', { name: 'Back to project', exact: true }).click();
   await openResearchTools(page);
+  await expect(page.getByText('How do commuter students choose study spaces?', { exact: true })).toBeVisible();
   await navigateWorkspace(page, 'Home');
-  await expect(page.getByRole('heading', { name: 'Continue your research', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continue project', exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Your next action' })).toHaveCount(0);
   await navigateWorkspace(page, 'My Research');
-  await expect(page.getByRole('region', { name: 'Your next action' })).toContainText('Find evidence');
+  await expect(page.getByRole('heading', { name: 'My Research', exact: true })).toBeVisible();
+  const project = page.getByRole('article', { name: 'Student study spaces' });
+  await project.getByRole('button', { name: 'Open project', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Your next action' })).toHaveCount(0);
   await projectNav.getByRole('button', { name: 'Study', exact: true }).click();
-  await expect(page.getByText('Learn and check this step', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Plan the study and its ethics review' })).toBeVisible();
   await setWorkspaceMode(page, 'expert');
   await expect(page.getByRole('navigation', { name: 'Study planning steps', exact: true })).toHaveCount(0);
   await expect(page.getByLabel('Analysis and reproducibility')).toBeVisible();

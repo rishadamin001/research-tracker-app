@@ -151,7 +151,7 @@ export function PublishHub({ tool: selected, onTool, project, update, onStart, o
         <button type="button" className="button" onClick={() => openMatch('topic')}>{t("Explore journals by subject")}</button>
       </div>}<h2>{t("Start with a project")}</h2><p>{t("Choose a project to keep venue checks and submission notes together.")}</p><div className="button-row">
         <button className="button" aria-haspopup="dialog" onClick={onStart} disabled={!ready}>{t("Start a project")}</button>
-        <button className="button secondary" onClick={onProjects}>{t("My projects")}</button>
+        <button className="button secondary" onClick={onProjects}>{t("My Research")}</button>
       </div></section>)}
   </div>;
 }

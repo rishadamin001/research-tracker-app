@@ -22,11 +22,13 @@ test('primary workspace surfaces reflow across the full width matrix', async ({p
         ),{message:'Learning navigation fits at '+width+' px'}).toBeLessThanOrEqual(1);
       }
       if (route === 'overview') {
-        await expect.poll(()=>page.locator('.refined-home .refined-tile').evaluateAll(cards =>
-          cards.length === 3 && cards.every(card => {
-            const [,label,arrow] = Array.from(card.children).map(child=>child.getBoundingClientRect());
-            return label.right <= arrow.left &&
-              Math.abs(label.top + label.height/2 - arrow.top - arrow.height/2) <= 1;
+        await expect.poll(()=>page.locator('.feature-grid .feature-tile').evaluateAll(cards =>
+          cards.length === 8 && cards.every(card => {
+            const box = card.getBoundingClientRect();
+            return Array.from(card.children).every(item=>{
+              const rect=item.getBoundingClientRect();
+              return rect.width===0 || rect.left >= box.left && rect.right <= box.right+1 && rect.bottom <= box.bottom+1;
+            });
           }),
         ),{message:'Guided card controls align at '+width+' px'}).toBe(true);
       }
@@ -34,18 +36,14 @@ test('primary workspace surfaces reflow across the full width matrix', async ({p
   }
 });
 
-test('creation menu opens Manuscript Studio and preserves its editor across layout changes', async ({page}, info) => {
+test('creation menu opens Manuscript Studio and preserves its editor across layout changes', async ({page}) => {
   await page.goto('./#overview');
-  const mobile = info.project.name === 'mobile';
-  const opener = page.getByRole('button', { name: mobile ? 'New' : 'More', exact: true });
-  const openCreation = () => mobile ? opener.click() : chooseHomeMenuItem(page, 'Creation options');
-  await openCreation();
-  const menu = page.getByRole('dialog',{name:'Start research'});
-  await expect(menu.getByRole('button',{name:'New manuscript'})).toBeVisible();
+  const opener=page.getByRole('button',{name:'Write a manuscript'});
+  await opener.click();
+  await expect(page.getByRole('dialog',{name:/Manuscript Studio/i})).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(opener).toBeFocused();
-  await openCreation();
-  await menu.getByRole('button',{name:'New manuscript'}).click();
+  await opener.click();
   const entry = page.getByRole('dialog',{name:/Manuscript Studio/i});
   await entry.getByRole('button',{name:/create|start.*project/i}).click();
   await page.getByLabel('Working title').fill('Responsive manuscript fixture');
@@ -62,7 +60,7 @@ test('creation menu opens Manuscript Studio and preserves its editor across layo
 test('the Discover tutorial turns a chosen example into a real search', async ({page}) => {
   await page.route('https://api.openalex.org/**', route => route.fulfill({json:{meta:{count:0, next_cursor:null},results:[]}}));
   await page.goto('./#paper-search');
-  await page.getByRole('button',{name:'Show me how on this page',exact:true}).click();
+  await chooseHomeMenuItem(page, 'Section walkthrough');
   const lesson = page.getByRole('dialog',{name:'Search for papers'});
   await lesson.getByText('Try a search',{exact:true}).click();
   await lesson.getByRole('button',{name:'students',exact:true}).click();

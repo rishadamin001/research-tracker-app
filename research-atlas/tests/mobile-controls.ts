@@ -3,13 +3,11 @@ import { expect, type Page } from '@playwright/test';
 export const isMobileLayout = (page: Page) => (page.viewportSize()?.width ?? 0) <= 760;
 
 export function homeAction(page: Page) {
-  return page.getByRole('region', { name: 'Choose a starting point' }).locator('.refined-feature');
+  return page.locator('.feature-grid').getByRole('button',{name:'Find a topic',exact:true});
 }
 
 export async function showHomeTools(page: Page) {
-  const toggle = page.getByRole('button', { name: /^(Other ways to start|Explore other tools)$/ });
-  if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.feature-grid > button')).toHaveCount(8);
 }
 
 export async function chooseHomeMenuItem(page: Page, name: string) {
@@ -18,7 +16,9 @@ export async function chooseHomeMenuItem(page: Page, name: string) {
 }
 
 export async function openProjectDialog(page: Page) {
-  if (isMobileLayout(page)) {
+  if (page.url().endsWith('#projects')) {
+    await page.locator('.research-list').getByRole('button',{name:'New project',exact:true}).click();
+  } else if (isMobileLayout(page)) {
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await page.getByRole('button', { name: 'New', exact: true }).click();
     await page.getByRole('dialog', { name: 'Start research' }).getByRole('button', { name: 'New project', exact: true }).click();
@@ -30,17 +30,16 @@ export async function openProjectDialog(page: Page) {
     if (await more.isVisible()) await chooseHomeMenuItem(page, 'New project');
     else await create.click();
   }
-  const manual=page.getByRole('button',{name:/^Set up manually/});
-  await manual.or(page.getByLabel('Working title',{exact:true})).first().waitFor();
-  if(await manual.isVisible())await manual.click();
+  await expect(page.getByLabel('Working title',{exact:true})).toBeVisible();
+
 }
 
 export async function startJourney(page: Page) {
-  await page.getByRole('button', { name: /Start guided research/ }).click();
+  await homeAction(page).click();
 }
 
 export async function journeyOptions(page: Page) {
-  if (isMobileLayout(page)) await page.getByRole('button', { name: 'Journey options' }).click();
+  await page.getByRole('button', { name: 'Journey options' }).click();
 }
 
 export async function showBackups(page: Page) {
@@ -103,24 +102,11 @@ export async function deleteProjectFromList(page: Page, title: string) {
 }
 
 export async function expectMissionProject(page: Page, title: string) {
-  const more = page.locator('.mp').getByRole('button', { name: 'More', exact: true });
-  await more.click();
-  const menu = page.getByRole('dialog', { name: 'More', exact: true });
-  await expect(menu.getByRole('heading', { name: title, exact: true })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(more).toBeFocused();
+  await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
+  await expect(page.getByRole('navigation',{name:'Project workspace'})).toBeVisible();
 }
 
 export async function showResearchTools(page: Page) {
-  const tools=page.getByRole('button',{name:'Research tools',exact:true});
-  const roadmap=page.getByRole('button',{name:'Resume step by step',exact:true});
-  const more = page.locator('.mp').getByRole('button', { name: 'More', exact: true });
-  await more.or(roadmap).waitFor();
-  if (await more.isVisible()) {
-    await expect(page.locator('.mp-context').getByRole('status')).toHaveText('Saved on this device');
-    await more.click();
-  }
-  await tools.or(roadmap).waitFor();
-  if(await tools.isVisible())await tools.click();
-  await roadmap.waitFor();
+  await expect(page.getByRole('navigation',{name:'Project workspace'})).toBeVisible();
+  await expect(page.locator('.save-indicator.is-saved')).toBeAttached();
 }
