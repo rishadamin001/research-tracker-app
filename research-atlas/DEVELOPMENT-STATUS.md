@@ -7,6 +7,7 @@
 - Implementation f99e93b. Typecheck, lint, 250 unit tests and 19 mobile browser cases passed, including legacy Quest, XP and learning history round trips. Corrected desktop assertions for the updated search and localized controls.
 - PR #77 merged as 6639a3a before the full browser gate passed. Pages skipped that merge. Production was checked at 0.52.0 ff18d0c. Follow-up on `codex/feature-first-release-fixes` from 0580e3b restores the mobile manuscript tour, separates accessible feature names and descriptions, synchronizes editor updates before new input and verifies conflict recovery from the correct editor.
 - Ten targeted mobile/Firefox checks passed. Reviewed the project workspace, topic results, themes, Bangla and professional tools on desktop and mobile. The production build and content policy passed.
+- PR #78 (15f2bb5 plus WebKit correction) restores focus on closing the manuscript chooser and keeps the OpenAlex test fixture isolated from PWA interception. Nine production checks passed on the first run and the three affected WebKit cases passed on the corrected build.
 - Next require successful checks on the follow-up and publish via the approved Pages workflow. Verify the public SHA, first-visit tour and project navigation before recording the release.
 
 ## Research Budget · 0.52.0

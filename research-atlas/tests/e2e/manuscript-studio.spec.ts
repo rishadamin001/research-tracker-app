@@ -3,6 +3,9 @@ import { createProject, paperSchema } from '../../src/lib/model';
 import { showBackups } from '../mobile-controls';
 import { setWorkspaceMode } from './workspace-mode';
 
+// Keep the OpenAlex fixture in control of requests, including on a PWA preview.
+test.use({ serviceWorkers: 'block' });
+
 test('a personalized manuscript keeps its outline, text and sources through preview and reload', async ({ page }, info) => {
   test.setTimeout(90_000);
   const capture = async (name: string) => {
