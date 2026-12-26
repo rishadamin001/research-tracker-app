@@ -1,14 +1,11 @@
 # Research Atlas development status
 
-## Feature-first experience · 0.53.0 candidate
+## Feature-first experience · 0.53.0
 
-- Branch `codex/feature-first-053` based on main `0708381`. Production remains 0.52.0 until Pages passes. The optional feature tour, both Homes, project routes and menus, appearance options and topic discovery use the existing data and navigation. Historical Quest fields remain readable.
-- Initial Edge checks verified eight demos and both Homes at 320, 390, 820 and 1440 px. Safe deletion, project recovery, topic search, first-paper removal and failed writes passed targeted tests.
-- Implementation f99e93b. Typecheck, lint, 250 unit tests and 19 mobile browser cases passed, including legacy Quest, XP and learning history round trips. Corrected desktop assertions for the updated search and localized controls.
-- PR #77 merged as 6639a3a before the full browser gate passed. Pages skipped that merge. Production was checked at 0.52.0 ff18d0c. Follow-up on `codex/feature-first-release-fixes` from 0580e3b restores the mobile manuscript tour, separates accessible feature names and descriptions, synchronizes editor updates before new input and verifies conflict recovery from the correct editor.
-- Ten targeted mobile/Firefox checks passed. Reviewed the project workspace, topic results, themes, Bangla and professional tools on desktop and mobile. The production build and content policy passed.
-- PR #78 (15f2bb5 plus WebKit correction) restores focus on closing the manuscript chooser and keeps the OpenAlex test fixture isolated from PWA interception. Nine production checks passed on the first run and the three affected WebKit cases passed on the corrected build.
-- Next require successful checks on the follow-up and publish via the approved Pages workflow. Verify the public SHA, first-visit tour and project navigation before recording the release.
+- [PR #77](https://github.com/rishadamin001/research-tracker-app/pull/77) added eight optional demonstrations, direct Guided and Focus Homes, topic discovery, appearance controls and one My Research workspace. The active Quest and XP prompts were retired. Tests restored historical Quest records, lessons, notes and questions without losing user data.
+- [PR #78](https://github.com/rishadamin001/research-tracker-app/pull/78) corrected Home accessibility, WebKit focus return, mobile writing help, editor timing and test fixtures. Branch 3d5a763 and the PR passed the full checks and live providers. [Branch checks](https://github.com/rishadamin001/research-tracker-app/actions/runs/51910912407) passed 731 browser cases with one intentional duplicate mobile sweep skipped, 250 unit, 10 backend, 13 conference and 4 account tests.
+- Reviewed 320, 390, 820 and 1440 px previews including both Homes, English and Bangla, project actions, writing, references and budget.
+- Release commit 487bf9437d30797a1e8466e1f1923201ea0b11bc passed verification and deployed through [Pages](https://github.com/rishadamin001/research-tracker-app/actions/runs/51914874219). Verified version and SHA on [Home](https://rishadamin001.github.io/research-tracker-app/#overview) in fresh 390 px emulation and 1440 px desktop browsers. All eight demos left the project list empty. Created, renamed, reloaded and reopened a sample project, switched modes and opened writing, references and budget without page errors or horizontal overflow. Release checks and live providers passed. No pending release steps.
 
 ## Research Budget · 0.52.0
 
