@@ -1,5 +1,5 @@
 import './writing-studio.css';
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { useLayoutEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import { Slice } from '@tiptap/pm/model';
 import { Plugin, Selection, TextSelection, type Transaction } from '@tiptap/pm/state';
@@ -68,7 +68,7 @@ function insertText(editor: Editor, source: string, citations: ReadonlySet<numbe
 
 export function ManuscriptEditor({ ref, ...props }: Props) {
   const callbacks = useRef(props);
-  useEffect(() => { callbacks.current = props; }, [props]);
+  useLayoutEffect(() => { callbacks.current = props; }, [props]);
   const lastSource = useRef(props.body);
   const hasFocused = useRef(false);
   const [commands, setCommands] = useState(false);
@@ -138,7 +138,9 @@ export function ManuscriptEditor({ ref, ...props }: Props) {
     },
     onFocus: () => { hasFocused.current = true; callbacks.current.onFocus(); },
   });
-  useEffect(() => {
+  // Apply external revisions before the next input event. A deferred sync can
+  // otherwise replace a newer keystroke with the previous render's body.
+  useLayoutEffect(() => {
     if (editor && props.body !== lastSource.current) {
       lastSource.current = props.body;
       editor.commands.setContent(manuscriptContent(props.body, props.citations), { emitUpdate: false });

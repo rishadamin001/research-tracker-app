@@ -25,19 +25,19 @@ export function AtlasHome({project, ready, focus, open, resume}: {
       {features.map(({en,bn:label,icon:Icon},i)=>{
         const name=bn?label:en;
         const description=i===7&&!focus ? (bn?'Focus Studio-তে খুলুন':'Open in Focus Studio') : descriptions[i][bn?1:0];
-        return <button key={en} type="button" aria-label={name} aria-describedby={'feature-help-'+i}
-          className="feature-tile" disabled={!ready} onClick={()=>open(i)}>
+        return <button key={en} type="button" aria-describedby={'feature-help-'+i}
+          className="feature-tile" aria-haspopup={i === 3 && !project ? 'dialog' : undefined} disabled={!ready} onClick={()=>open(i)}>
           <span className="feature-symbol" aria-hidden="true"><Icon size={26} strokeWidth={1.8}/></span>
           <span className="feature-label"><strong>{name}</strong>
-            <small id={'feature-help-'+i}>{i===7&&!focus?<>{descriptions[i][bn?1:0]} · </>:null}{description}</small>
+            <small aria-hidden="true" id={'feature-help-'+i}>{i===7&&!focus?<>{descriptions[i][bn?1:0]} · </>:null}{description}</small>
           </span>
           <ArrowUpRight className="feature-arrow" size={17} aria-hidden="true"/>
         </button>;
       })}
     </div>
-    {project && <button type="button" className="feature-continue" onClick={resume} aria-label={bn?'প্রকল্পে ফিরুন':'Continue project'} aria-describedby="current-title">
+    {project && <button type="button" className="feature-continue" onClick={resume} aria-describedby="current-title">
       <FolderOpen size={19} aria-hidden="true"/><strong>{bn?'প্রকল্পে ফিরুন':'Continue project'}</strong>
-      <span id="current-title">{project.title}</span><ArrowUpRight size={18} aria-hidden="true"/>
+      <span aria-hidden="true" id="current-title">{project.title}</span><ArrowUpRight size={18} aria-hidden="true"/>
     </button>}
   </section>;
 }

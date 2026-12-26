@@ -28,7 +28,7 @@ import { WorkspaceModeDialog, workspaceModes } from './WorkspaceModeDialog';
 import {StudyHelp} from '../guided/StudyHelp';
 
 import { forgetMission, keepMissionAfterRename } from '@/lib/mission';
-import { MobileNavigation, MobileToolbarMore } from './MobileNavigation';
+import { MobileNavigation, MobileToolbarHelp, MobileToolbarMore } from './MobileNavigation';
 import { CircleAlert, LoaderCircle, FilePenLine } from 'lucide-react';
 import { resetTutorialProgress } from '@/components/onboarding/onboardingStorage';
 import { FocusStudioGuide } from '@/components/onboarding/FocusStudioGuide';
@@ -720,6 +720,8 @@ export default function Atlas() {
         {guidedHome && guided.value.languageControl}
         <button className="icon-button theme-toggle" aria-label={bn ? isDark?'গাঢ় রং চালু। হালকা করুন':'হালকা রং চালু। গাঢ় করুন' : isDark?'Dark mode. Switch to light mode':'Light mode. Switch to dark mode'}
           onClick={()=>changeAppearance({theme:isDark?'light':'dark'})}>{isDark?<Sun size={19}/>:<Moon size={19}/>}</button>
+        {isPhone && policy.walkthroughs && ready && !inZen && view === 'writing' && project &&
+          <MobileToolbarHelp onClick={() => main.current?.querySelector<HTMLButtonElement>('[data-section-walkthrough]')?.click()} />}
         {isPhone && (evidenceEditing || view === 'writing') && <MobileToolbarMore onClick={() => setMobileSheet('more')} />}
         {supabaseAccounts && <SupabaseAccount {...account} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)} navigate={go}/>}
         {accountsAvailable && !supabaseAccounts && <AccountAccess projects={projects} open={accountOpen} onOpen={()=>setAccountOpen(true)} onClose={()=>setAccountOpen(false)}
