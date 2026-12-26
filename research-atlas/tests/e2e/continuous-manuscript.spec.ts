@@ -24,6 +24,7 @@ test('continuous editing and section focus share the saved manuscript', async ({
   await expect(methods).toHaveText('We compared two reading rooms.');
   await methods.press('End');
   await methods.pressSequentially(' Both rooms were open.');
+  await expect(methods).toHaveText('We compared two reading rooms. Both rooms were open.');
   if (process.env.ATLAS_CAPTURE_MANUSCRIPT) await page.screenshot({ path: info.outputPath('focused.png') });
   await focus.click();
   await expect(introduction).toHaveText('We studied campus archive access.');

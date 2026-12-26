@@ -46,7 +46,8 @@ export function MobileNavigation({ active, navigate, openNew, openMore }: {
 }
 
 export function MobileToolbarHelp({ onClick }: { onClick: () => void }) {
-  return <button type="button" className="mobile-help icon-button" aria-label="Section walkthrough" aria-haspopup="dialog" onClick={onClick}>
+  const {bn} = useGuided();
+  return <button type="button" className="mobile-help icon-button" aria-label={bn ? 'এই পাতার নির্দেশনা' : 'Section walkthrough'} aria-haspopup="dialog" onClick={onClick}>
     <CircleHelp size={21} aria-hidden="true" />
   </button>;
 }

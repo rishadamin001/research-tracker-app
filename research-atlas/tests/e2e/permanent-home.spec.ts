@@ -8,6 +8,8 @@ for(const mode of ['guided','expert'] as const){
     if(mode==='expert')await setWorkspaceMode(page,mode);
     const tiles=page.locator('.feature-grid button');
     await expect(tiles).toHaveCount(8);
+    await expect(tiles.nth(3)).toHaveAccessibleName('Write a manuscript');
+    await expect(tiles.nth(3)).toHaveAccessibleDescription('Manuscript Studio');
     for(const [i,route,selector] of [
       [0,'primer','.topic-picker'],[1,'paper-search','[data-tour="discover-query"]'],
       [2,'paper-search?section=scholars','main h1'],[4,'publish-hub?tool=match','.atlas-publish'],

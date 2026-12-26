@@ -118,6 +118,8 @@ test('a second tab cannot overwrite a newer saved project and can keep a recover
   await page.getByLabel('Working title').fill('Shared browser project');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.getByText('Saved on this device', { exact: true })).toBeAttached();
+  await page.goto('/#profile');
+  await expect(page.getByLabel('Project title', { exact: true })).toHaveValue('Shared browser project');
   const other = await context.newPage();
   await other.goto('/#profile');
   await expect(other.getByLabel('Project title', { exact: true })).toHaveValue('Shared browser project');
